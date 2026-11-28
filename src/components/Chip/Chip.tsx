@@ -15,7 +15,7 @@ export type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'
   variant?: ChipVariant;
   /** Figma `size`. 높이 28 · 31 · 35 (기본 medium) */
   size?: ChipSize;
-  /** Figma `shape`. 모서리 pill 999 · square 4 (기본 pill) */
+  /** Figma `shape`. 모서리 pill 999 · square 10 (기본 pill) */
   shape?: ChipShape;
   /** Figma `selected`. 선택 상태이며 aria-pressed로도 전달돼요 (기본 false) */
   selected?: boolean;

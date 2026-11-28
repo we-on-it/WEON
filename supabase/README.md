@@ -12,6 +12,7 @@
 | `migrations/20261129000006_team_slug.sql` | 팀 주소용 짧은 이름 `slug` (`?team=capstone`) |
 | `migrations/20261129000007_task_create.sql` | 새 태스크 팝업용: 마일스톤 필수 · 같은 팀 마일스톤만 · 마감일 필수 · 설명 `description` · 세부 태스크 `subtasks` 테이블 (개수 칸 `subtask_done`·`subtask_total`은 삭제) · 담당자는 팀원만 |
 | `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
+| `migrations/20261129000009_demo_task_create.sql` | ⚠️ 시연용: 로그인 없이 새 태스크·세부 태스크를 추가할 수 있게 열기 (로그인 생기면 되돌리기) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법

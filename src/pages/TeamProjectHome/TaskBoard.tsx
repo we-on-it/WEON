@@ -16,6 +16,8 @@ type Props = {
   project: Pick<Project, 'name' | 'color'>;
   initialView?: 'board' | 'list';
   onSave: (task: BoardTask) => void;
+  /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
+  onCreate: () => void;
 };
 
 function TaskProgress({ task }: { task: BoardTask }) {
@@ -102,7 +104,7 @@ export function TaskEditor({ task, onSave, onClose }: { task: BoardTask; onSave:
   );
 }
 
-export function TaskBoard({ tasks, today, project, initialView = 'board', onSave }: Props) {
+export function TaskBoard({ tasks, today, project, initialView = 'board', onSave, onCreate }: Props) {
   const [view, setView] = useState(initialView);
   const [editing, setEditing] = useState<BoardTask | null>(null);
   return (
@@ -120,9 +122,7 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
             value={view}
             onValueChange={setView}
           />
-          <Button size="small" icon="plus" onClick={() => setEditing({
-            id: '', title: '', status: 'todo', assignee: '', dueAt: null, progress: 0, comments: 0, files: 0,
-          })}>새 태스크</Button>
+          <Button size="small" icon="plus" onClick={onCreate}>새 태스크</Button>
         </div>
       </header>
       {view === 'list' ? <TaskTable tasks={tasks} today={today} project={project} onEdit={setEditing} /> : <div className={styles.columns}>

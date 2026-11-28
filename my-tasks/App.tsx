@@ -1,6 +1,8 @@
 import { AppLayout } from '../src/components/AppLayout/AppLayout';
 import { Avatar } from '../src/components/Avatar/Avatar';
 import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
+import { useState } from 'react';
+import { TaskCreatePopup } from '../src/components/TaskCreatePopup/TaskCreatePopup';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
 import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/MyTasks';
@@ -16,6 +18,9 @@ const URL_DEFAULTS = { tab: 'home' };
 export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
   const tab = (MY_TASKS_TABS as readonly string[]).includes(params.tab ?? '') ? (params.tab as MyTasksTab) : 'home';
+  const [creating, setCreating] = useState(false);
+  // 새 태스크를 만들면 화면을 다시 그려 목록에 바로 보이게 해요
+  const [version, setVersion] = useState(0);
 
   return (
     <AppLayout
@@ -37,7 +42,15 @@ export function App() {
         />
       }
     >
-      <MyTasks tab={tab} onTabChange={(next) => setParams({ tab: next })} />
+      <MyTasks
+        key={version}
+        tab={tab}
+        onTabChange={(next) => setParams({ tab: next })}
+        onCreateTask={() => setCreating(true)}
+      />
+      {creating && (
+        <TaskCreatePopup open onClose={() => setCreating(false)} onCreated={() => setVersion((v) => v + 1)} />
+      )}
     </AppLayout>
   );
 }

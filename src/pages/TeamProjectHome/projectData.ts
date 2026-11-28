@@ -52,6 +52,11 @@ const miduSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
+/** DB 태스크 → 보드 카드 한 장 */
+export function toBoardTask(task: Task): BoardTask {
+  return { ...task, assignee: getUser(task.assigneeId)?.name ?? '', comments: 0, files: 0 };
+}
+
 export function getHomeProjects(): Project[] {
   return getMyTeams().map((team) => ({
     // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
@@ -65,10 +70,7 @@ export function getHomeProjects(): Project[] {
       ] : []),
       ...getTeamEvents(team.id),
     ],
-    tasks: getTeamTasks(team.id).map((task) => ({
-      ...task, assignee: getUser(task.assigneeId)?.name ?? '',
-      comments: 0, files: 0,
-    })),
+    tasks: getTeamTasks(team.id).map(toBoardTask),
   }));
 }
 

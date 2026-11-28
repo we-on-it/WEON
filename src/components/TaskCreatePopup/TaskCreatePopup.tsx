@@ -1,0 +1,386 @@
+import { useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { createTask, getCurrentUser, getMyTeams, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
+import type { ID, Task } from '../../mocks/types';
+import { Button } from '../Button/Button';
+import { Icon } from '../Icon/Icon';
+import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
+import { Popup } from '../Popup/Popup';
+import { Select, SelectItem } from '../Select/Select';
+import { TextArea } from '../TextArea/TextArea';
+import styles from './TaskCreatePopup.module.css';
+
+export type TaskCreatePopupProps = {
+  /** 열림 여부 */
+  open: boolean;
+  onClose: () => void;
+  /** 처음에 골라 둘 팀 (팀 프로젝트 홈에서는 보고 있는 팀). 없으면 비워 둬요 */
+  defaultTeamId?: ID;
+  /** 만들기가 끝났을 때. 만든 태스크를 넘겨요 */
+  onCreated?: (task: Task) => void;
+};
+
+type SubtaskDraft = { key: string; title: string; detail: string };
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 마감 시각 고르기: 30분 단위 + 하루 끝(23:59) */
+const TIMES = [
+  ...Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`),
+  '23:59',
+];
+
+/** '2026-11-19' → '11/19 (목)' */
+function formatDate(date: string) {
+  const [y, m, d] = date.split('-').map(Number);
+  const weekday = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+  return `${m}/${d} (${weekday})`;
+}
+
+/** KST 문자열 → '11/9' */
+const monthDay = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+
+/** 지금(MOCK_NOW) 기간 안에 있는 마일스톤. 없으면 비워 둬요 */
+function currentMilestoneId(teamId: ID) {
+  const now = Date.parse(MOCK_NOW);
+  return getTeamMilestones(teamId).find((m) => Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))?.id ?? '';
+}
+
+const newSubtask = (): SubtaskDraft => ({ key: crypto.randomUUID(), title: '', detail: '' });
+
+/**
+ * 새 태스크 팝업 (Figma 893:29239 '개인 -> 새 태스크').
+ * 팀 · 마일스톤 · 마감일이 필수이고, 담당자는 나로 고정이에요.
+ * '프로젝트 핵심 태스크예요'는 팀 공통 값(tasks.is_core)으로 저장돼요.
+ */
+export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: TaskCreatePopupProps) {
+  const me = getCurrentUser();
+  const teams = getMyTeams();
+  const formId = useId();
+  const ids = { team: useId(), assignee: useId(), milestone: useId(), due: useId(), time: useId(), core: useId(), description: useId(), subtasks: useId() };
+
+  const [title, setTitle] = useState('');
+  const [teamId, setTeamId] = useState(defaultTeamId ?? '');
+  const [milestoneId, setMilestoneId] = useState(() => (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''));
+  const [dueDate, setDueDate] = useState('');
+  const [dueTime, setDueTime] = useState('18:00');
+  const [core, setCore] = useState(false);
+  const [description, setDescription] = useState('');
+  const [subtasks, setSubtasks] = useState<SubtaskDraft[]>([]);
+  const [attempted, setAttempted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const focusKey = useRef<string | null>(null);
+
+  const milestones = useMemo(() => (teamId ? getTeamMilestones(teamId) : []), [teamId]);
+  const milestone = milestones.find((m) => m.id === milestoneId);
+
+  const errors = {
+    title: !title.trim(),
+    team: !teamId,
+    milestone: !milestoneId,
+    due: !dueDate,
+  };
+
+  const changeTeam = (next: ID) => {
+    setTeamId(next);
+    setMilestoneId(currentMilestoneId(next));
+  };
+
+  const updateSubtask = (key: string, patch: Partial<SubtaskDraft>) =>
+    setSubtasks((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
+
+  const addSubtask = () => {
+    const item = newSubtask();
+    focusKey.current = item.key;
+    setSubtasks((list) => [...list, item]);
+  };
+
+  const moveSubtask = (from: string, to: string) => {
+    if (from === to) return;
+    setSubtasks((list) => {
+      const next = [...list];
+      const fromIndex = next.findIndex((s) => s.key === from);
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(next.findIndex((s) => s.key === to), 0, item);
+      return next;
+    });
+  };
+
+  const onDragOver = (event: DragEvent, key: string) => {
+    if (!dragKey) return;
+    event.preventDefault();
+    moveSubtask(dragKey, key);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (saving) return;
+    if (Object.values(errors).some(Boolean)) {
+      setAttempted(true);
+      return;
+    }
+    setSaving(true);
+    const task = await createTask({
+      teamId,
+      milestoneId,
+      title: title.trim(),
+      dueAt: `${dueDate}T${dueTime}:00+09:00`,
+      core,
+      description: description.trim(),
+      subtasks: subtasks
+        .filter((s) => s.title.trim())
+        .map((s) => ({ title: s.title.trim(), detail: s.detail.trim() || null })),
+    });
+    setSaving(false);
+    onCreated?.(task);
+    onClose();
+  };
+
+  const show = (error: boolean) => attempted && error;
+
+  return (
+    <Popup
+      open={open}
+      onClose={onClose}
+      closeOnDimClick={false}
+      className={styles.popup}
+      aria-label="새 태스크"
+      actions={
+        <>
+          <Button variant="neutral-weak" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="submit" form={formId} disabled={saving}>
+            만들기
+          </Button>
+        </>
+      }
+    >
+      <form id={formId} className={styles.form} onSubmit={submit} noValidate>
+        <div className={styles.titleField}>
+          <input
+            className={styles.title}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="태스크 제목"
+            aria-label="태스크 제목"
+            aria-required
+            aria-invalid={show(errors.title) || undefined}
+            autoFocus
+          />
+          {show(errors.title) && <p className={styles.error}>태스크 제목을 입력해 주세요.</p>}
+        </div>
+
+        <div className={styles.row}>
+          <div className={styles.field}>
+            <Label id={ids.team} required>
+              팀
+            </Label>
+            <Select
+              className={styles.control}
+              aria-labelledby={ids.team}
+              value={teamId}
+              onValueChange={changeTeam}
+              placeholder="팀 선택"
+              invalid={show(errors.team)}
+              required
+            >
+              {teams.map((team) => (
+                <SelectItem key={team.id} value={team.id}>
+                  {team.name}
+                </SelectItem>
+              ))}
+            </Select>
+            {show(errors.team) && <p className={styles.error}>팀을 골라 주세요.</p>}
+          </div>
+          <div className={styles.field}>
+            <Label id={ids.assignee}>담당자</Label>
+            <p className={styles.readonly} aria-labelledby={ids.assignee}>
+              {me.name} (나)
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <Label id={ids.milestone} required>
+            마일스톤
+          </Label>
+          <Select
+            className={styles.control}
+            aria-labelledby={ids.milestone}
+            value={milestoneId}
+            onValueChange={setMilestoneId}
+            placeholder={teamId ? '마일스톤 선택' : '팀을 먼저 골라 주세요'}
+            disabled={!teamId}
+            invalid={show(errors.milestone)}
+            leading={<Icon name="flag" size={16} />}
+            description={milestone && `${monthDay(milestone.startAt)} – ${monthDay(milestone.endAt)}`}
+            required
+          >
+            {milestones.map((m) => (
+              <SelectItem
+                key={m.id}
+                value={m.id}
+                leading={<Icon name="flag" size={16} />}
+                description={`${monthDay(m.startAt)} – ${monthDay(m.endAt)}`}
+              >
+                {`${MILESTONE_TYPE_LABEL[m.type]} · ${m.name}`}
+              </SelectItem>
+            ))}
+          </Select>
+          {show(errors.milestone) && <p className={styles.error}>마일스톤을 골라 주세요.</p>}
+        </div>
+
+        <div className={styles.row}>
+          <div className={styles.field}>
+            <Label id={ids.due} required>
+              마감일
+            </Label>
+            <div className={styles.dueInputs}>
+              <button
+                type="button"
+                className={[styles.box, styles.date, show(errors.due) && styles.invalid].filter(Boolean).join(' ')}
+                aria-labelledby={`${ids.due} ${ids.due}-value`}
+                aria-invalid={show(errors.due) || undefined}
+                onClick={() => dateRef.current?.showPicker?.()}
+              >
+                <span className={dueDate ? styles.value : styles.placeholder} id={`${ids.due}-value`}>
+                  {dueDate ? formatDate(dueDate) : '날짜 선택'}
+                </span>
+                <Icon name="calendar" size={16} />
+              </button>
+              <input
+                ref={dateRef}
+                type="date"
+                className={styles.hiddenDate}
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+                tabIndex={-1}
+                aria-hidden
+              />
+              <Select className={styles.time} aria-label="마감 시각" value={dueTime} onValueChange={setDueTime}>
+                {TIMES.map((time) => (
+                  <SelectItem key={time} value={time}>
+                    {time}
+                  </SelectItem>
+                ))}
+              </Select>
+            </div>
+            {show(errors.due) && <p className={styles.error}>마감일을 골라 주세요.</p>}
+          </div>
+          <div className={styles.field}>
+            <Label id={ids.core}>핵심</Label>
+            <label className={styles.checkbox}>
+              <input type="checkbox" checked={core} onChange={(event) => setCore(event.target.checked)} aria-describedby={ids.core} />
+              <span className={styles.checkboxBox} aria-hidden>
+                <Icon name="check" size={16} />
+              </span>
+              프로젝트 핵심 태스크예요
+            </label>
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <Label id={ids.description} htmlFor={`${ids.description}-input`}>
+            설명
+          </Label>
+          <TextArea
+            id={`${ids.description}-input`}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="어떤 일을 하는 태스크인지 적어 주세요"
+          />
+        </div>
+
+        <div className={styles.field}>
+          <Label id={ids.subtasks}>세부 태스크</Label>
+          {subtasks.length > 0 && (
+            <ul className={styles.subtasks} aria-labelledby={ids.subtasks}>
+              {subtasks.map((s, index) => (
+                <li
+                  key={s.key}
+                  className={[styles.subtask, dragKey === s.key && styles.dragging].filter(Boolean).join(' ')}
+                  onDragOver={(event) => onDragOver(event, s.key)}
+                  onDrop={(event) => event.preventDefault()}
+                >
+                  <span
+                    className={styles.handle}
+                    draggable
+                    onDragStart={(event) => {
+                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.setDragImage(event.currentTarget.parentElement!, 0, 0);
+                      setDragKey(s.key);
+                    }}
+                    onDragEnd={() => setDragKey(null)}
+                    title="끌어서 순서 바꾸기"
+                    aria-hidden
+                  >
+                    ⋮⋮
+                  </span>
+                  <div className={styles.subtaskText}>
+                    <input
+                      ref={(el) => {
+                        if (el && focusKey.current === s.key) {
+                          focusKey.current = null;
+                          el.focus();
+                        }
+                      }}
+                      className={styles.subtaskTitle}
+                      value={s.title}
+                      onChange={(event) => updateSubtask(s.key, { title: event.target.value })}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                          event.preventDefault();
+                          addSubtask();
+                        }
+                      }}
+                      placeholder="세부 태스크"
+                      aria-label={`세부 태스크 ${index + 1}`}
+                    />
+                    <input
+                      className={styles.subtaskDetail}
+                      value={s.detail}
+                      onChange={(event) => updateSubtask(s.key, { detail: event.target.value })}
+                      placeholder="설명 (선택)"
+                      aria-label={`세부 태스크 ${index + 1} 설명`}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    onClick={() => setSubtasks((list) => list.filter((item) => item.key !== s.key))}
+                    aria-label={`세부 태스크 ${index + 1} 삭제`}
+                  >
+                    삭제
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className={styles.add} onClick={addSubtask}>
+            + 세부 태스크 추가
+          </button>
+        </div>
+      </form>
+    </Popup>
+  );
+}
+
+function Label({ id, htmlFor, required, children }: { id: string; htmlFor?: string; required?: boolean; children: string }) {
+  const Tag = htmlFor ? 'label' : 'span';
+  return (
+    <div className={styles.label}>
+      <Tag id={id} htmlFor={htmlFor}>
+        {children}
+      </Tag>
+      {required && (
+        <span className={styles.required} aria-label="필수">
+          *
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default TaskCreatePopup;

@@ -156,7 +156,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
                   value={m.id}
                   label={m.name}
                   description={MILESTONE_TYPE_LABEL[m.type]}
-                  meta={teams.find((t) => t.id === m.teamId)?.name}
                 />
               ))}
             </MenuRadioGroup>

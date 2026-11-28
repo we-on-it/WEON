@@ -2,10 +2,9 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatDDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
-import { Icon } from '../../../components/Icon/Icon';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusMenu, TASK_STATUSES, TempStatusChip } from '../../../components/StatusMenu/StatusMenu';
-import { TextInput } from '../../../components/TextInput/TextInput';
+import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import attachmentIcon from '../assets/attachment.svg';
@@ -111,10 +110,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   return (
     <section className={styles.panel} aria-label="태스크 관리">
       <div className={styles.toolbar}>
-        <TextInput
-          type="search"
-          className={styles.search}
-          leading={<Icon name="search" size={20} />}
+        <SearchField
           placeholder="태스크 제목을 검색하세요."
           aria-label="태스크 제목 검색"
           value={query}

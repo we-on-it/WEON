@@ -21,12 +21,6 @@
   min-width: 0;
 }
 
-/* 검색: 공용 TextInput(leading = search 아이콘). 폭만 320으로 고정 */
-.search {
-  flex: 0 0 auto;
-  width: 320px;
-}
-
 /* ── toolbar: gap 8 ──────────────────────────────────── */
 .toolbar {
   display: flex;

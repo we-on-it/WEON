@@ -16,20 +16,15 @@ export function WeekCalendar({ days }: WeekCalendarProps) {
   return (
     <ol className={styles.days}>
       {days.map((d) => {
-        const tone = d.isToday
-          ? styles.todayDate
-          : d.weekday === 0
-            ? styles.sunday
-            : d.weekday === 6
-              ? styles.saturday
-              : undefined;
+        // 색은 실제 요일로 (오늘도 같은 규칙), 오늘은 SemiBold만 더해요
+        const tone = d.weekday === 0 ? styles.sunday : d.weekday === 6 ? styles.saturday : undefined;
         return (
           <li
             key={d.day}
             className={styles.day}
             aria-current={d.isToday ? 'date' : undefined}
           >
-            <p className={[styles.date, tone].filter(Boolean).join(' ')}>
+            <p className={[styles.date, tone, d.isToday && styles.todayDate].filter(Boolean).join(' ')}>
               <span aria-hidden>{d.isToday ? '오늘' : WEEKDAY_LABELS[d.weekday]}</span>
               <span aria-hidden>{d.date}</span>
               {/* 스크린리더용: "11일 수요일, 오늘" */}

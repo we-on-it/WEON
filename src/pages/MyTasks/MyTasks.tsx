@@ -23,6 +23,10 @@ const TAB_LABEL: Record<MyTasksTab, string> = {
 export type MyTasksProps = {
   /** 처음 열릴 탭 (기본 home) */
   defaultTab?: MyTasksTab;
+  /** 지금 열린 탭. 넘기면 바깥(주소 등)이 탭을 정해요 */
+  tab?: MyTasksTab;
+  /** 탭을 눌렀을 때 */
+  onTabChange?: (tab: MyTasksTab) => void;
   /** 태스크 줄을 눌렀을 때 (홈 탭) */
   onTaskSelect?: (taskId: ID) => void;
   /** 요청 줄을 눌렀을 때 (홈 탭) */
@@ -42,6 +46,8 @@ export type MyTasksProps = {
  */
 export function MyTasks({
   defaultTab = 'home',
+  tab: tabProp,
+  onTabChange,
   onTaskSelect,
   onRequestSelect,
   onRequestSubmit,
@@ -49,7 +55,12 @@ export function MyTasks({
   onCreateTask,
   className,
 }: MyTasksProps) {
-  const [tab, setTab] = useState<MyTasksTab>(defaultTab);
+  const [tabState, setTabState] = useState<MyTasksTab>(defaultTab);
+  const tab = tabProp ?? tabState;
+  const setTab = (next: MyTasksTab) => {
+    setTabState(next);
+    onTabChange?.(next);
+  };
   const baseOverview = useMemo(() => getMyTasksOverview(), []);
   // 이 화면에서 읽음 처리한 요청. DB(Supabase)에 저장하고, 화면은 이 값으로 바로 다시 그려요
   const [readIds, setReadIds] = useState<ReadonlySet<ID>>(() => new Set());

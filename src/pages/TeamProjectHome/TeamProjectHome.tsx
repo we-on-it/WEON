@@ -15,7 +15,16 @@ import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, typ
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
-const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '첨부파일'];
+const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '첨부파일'] as const;
+export type TeamProjectTab = (typeof tabs)[number];
+/** 주소(?tab=…)에 쓰는 탭 이름 */
+export const TEAM_PROJECT_TAB_SLUG: Record<TeamProjectTab, string> = {
+  '홈': 'home',
+  '전체 일정': 'schedule',
+  '팀 태스크 관리': 'tasks',
+  '히스토리': 'history',
+  '첨부파일': 'files',
+};
 
 function Templates({ project }: { project: Project }) {
   return <ul className={styles.templates}>
@@ -70,11 +79,19 @@ export type TeamProjectHomeProps = {
   onOpenMyTasks?: () => void;
   /** 사이드바 '홈'을 누르면 호출. 없으면 이 화면의 홈 탭으로 바꿔요 */
   onOpenHome?: () => void;
+  /** 지금 보는 프로젝트·탭. 넘기면 바깥(주소 등)이 정해요 */
+  projectId?: string;
+  tab?: TeamProjectTab;
+  /** 프로젝트나 탭을 바꿨을 때 (프로젝트를 바꾸면 탭은 홈으로 돌아가요) */
+  onNavigate?: (next: { projectId: string; tab: TeamProjectTab }) => void;
 };
 
-export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome }: TeamProjectHomeProps) {
-  const [projectId, setProjectId] = useState(projects[0]?.id);
-  const [tab, setTab] = useState('홈');
+export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome,
+  projectId: projectIdProp, tab: tabProp, onNavigate }: TeamProjectHomeProps) {
+  const [projectIdState, setProjectIdState] = useState(projects[0]?.id);
+  const [tabState, setTabState] = useState<TeamProjectTab>('홈');
+  const projectId = projectIdProp ?? projectIdState;
+  const tab = tabProp ?? tabState;
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   const [changes, setChanges] = useState<Record<string, string[]>>({});
@@ -82,6 +99,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
   const tasks = project ? changedTasks[project.id] ?? project.tasks : [];
   const show = (title: string, content: ReactNode) => setDialog({ title, content });
+  function navigate(nextProjectId: string, nextTab: TeamProjectTab) {
+    setProjectIdState(nextProjectId);
+    setTabState(nextTab);
+    onNavigate?.({ projectId: nextProjectId, tab: nextTab });
+  }
+  const setTab = (next: TeamProjectTab) => { if (project) navigate(project.id, next); };
 
   function selectProject(id: string) {
     if (id === ALL_PROJECTS_ID) {
@@ -90,8 +113,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
       )}</div>);
       return;
     }
-    setProjectId(id);
-    setTab('홈');
+    navigate(id, '홈');
     setDialog(null);
   }
 
@@ -133,7 +155,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </DropdownMenu>
           </div>
           <div className={styles.tabScroll}>
-            <Tabs value={tab} onValueChange={setTab} aria-label="프로젝트 메뉴" className={styles.tabs}>
+            <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴" className={styles.tabs}>
               {tabs.map((name) => <TabItem value={name} key={name} className={styles.tab}>{name}</TabItem>)}
             </Tabs>
           </div>

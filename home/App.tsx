@@ -14,7 +14,7 @@ export function App() {
         const page = MENU_PAGES[menu];
         if (page) window.location.assign(page);
       }}
-      onOpenRequests={() => window.location.assign('./my-tasks/')}
+      onOpenRequests={() => window.location.assign('./my-tasks/?tab=requests')}
       onOpenTodos={() => window.location.assign('./my-tasks/')}
       onOpenTasks={() => window.location.assign('./team-project-home/')}
     />

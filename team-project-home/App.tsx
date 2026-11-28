@@ -1,8 +1,27 @@
-import { TeamProjectHome } from '../src/pages/TeamProjectHome/TeamProjectHome';
+import { useUrlState } from '../src/lib/useUrlState';
+import { getHomeProjects } from '../src/pages/TeamProjectHome/projectData';
+import { TEAM_PROJECT_TAB_SLUG, TeamProjectHome, type TeamProjectTab } from '../src/pages/TeamProjectHome/TeamProjectHome';
 
+const projects = getHomeProjects();
+const TAB_BY_SLUG = Object.fromEntries(
+  Object.entries(TEAM_PROJECT_TAB_SLUG).map(([tab, slug]) => [slug, tab as TeamProjectTab]),
+);
+const URL_KEYS = ['team', 'tab'] as const;
+// 첫 번째 팀 · 홈 탭은 주소에서 빼요 (/team-project-home/ 만 있으면 그 화면)
+const URL_DEFAULTS = { team: projects[0]?.id, tab: TEAM_PROJECT_TAB_SLUG['홈'] };
+
+// 지금 보는 팀·탭을 주소(?team=…&tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
+  const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
+  const projectId = projects.some((p) => p.id === params.team) ? params.team : projects[0]?.id;
+  const tab = (params.tab && TAB_BY_SLUG[params.tab]) || '홈';
+
   return (
     <TeamProjectHome
+      projects={projects}
+      projectId={projectId}
+      tab={tab}
+      onNavigate={(next) => setParams({ team: next.projectId, tab: TEAM_PROJECT_TAB_SLUG[next.tab] })}
       onOpenHome={() => window.location.assign('../')}
       onOpenMyTasks={() => window.location.assign('../my-tasks/')}
     />

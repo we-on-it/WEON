@@ -1,12 +1,12 @@
 /* Figma: TodoRow. 나의 할 일 한 줄 · 높이 32. 상태 칩은 눌러서 바로 수정 (chevron)
  * 모든 줄이 같은 칸 위치를 쓰도록 목록(.list)에서 칸을 한 번 정하고, 줄(.item · .row)은 subgrid로 물려받아요.
- * D-day 72 | 팀 뱃지 | 날짜 | 시각 | 제목(남는 너비) | 상태 칩(오른쪽 끝 맞춤)
- * 뱃지·날짜·시각·상태 칸은 모든 줄 중 가장 넓은 것에 맞춰요. 간격 16 · 날짜↔시각 8 (Figma) */
+ * D-day | 팀 뱃지 | 날짜 | 시각 | 제목(남는 너비) | 상태 칩(오른쪽 끝 맞춤)
+ * D-day·뱃지·날짜·시각·상태 칸은 모든 줄 중 가장 넓은 것에 맞춰요. 간격 16 · 날짜↔시각 8 (Figma) */
 
 .list {
   display: grid;
   grid-template-columns:
-    [dday] 72px var(--gap-16) [team] max-content var(--gap-16)
+    [dday] max-content var(--gap-16) [team] max-content var(--gap-16)
     [date] max-content var(--gap-8) [time] max-content var(--gap-16)
     [title] minmax(0, 1fr) var(--gap-16) [status] max-content;
   row-gap: var(--gap-16);

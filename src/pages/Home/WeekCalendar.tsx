@@ -25,7 +25,7 @@ export function WeekCalendar({ days }: WeekCalendarProps) {
         return (
           <li
             key={d.day}
-            className={[styles.day, d.isToday && styles.today].filter(Boolean).join(' ')}
+            className={styles.day}
             aria-current={d.isToday ? 'date' : undefined}
           >
             <p className={[styles.date, tone].filter(Boolean).join(' ')}>

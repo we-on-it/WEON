@@ -13,6 +13,7 @@ import {
 } from '../../mocks/queries';
 import type { ID, Notification, ScheduleEvent, Task, Team, User } from '../../mocks/types';
 import { daysUntil, formatMonthDay } from '../MyTasks/myTasksOverview';
+import { formatWeekOfMonth } from './weekOfMonth';
 
 export { daysUntil, formatMonthDay };
 
@@ -94,17 +95,13 @@ export type CalendarWeek = {
 
 /**
  * 오늘이 속한 주에서 weekOffset만큼 옮긴 주 (일요일 ~ 토요일).
- * 주차는 그 주 일요일이 속한 달 기준, 달의 1일이 든 주를 1주차로 셉니다.
+ * 제목의 "N월 M주차"는 그 주 수요일 기준 (weekOfMonth.ts).
  */
 export function getCalendarWeek(weekOffset = 0, now: string = MOCK_NOW): CalendarWeek {
   const today = kstDay(now);
   const sunday = today - weekdayOf(today) + weekOffset * 7;
   const days = buildDays(sunday, sunday + 6, today);
-
-  const first = dayToDate(sunday);
-  const firstOfMonth = sunday - (first.getUTCDate() - 1);
-  const weekOfMonth = Math.floor((first.getUTCDate() - 1 + weekdayOf(firstOfMonth)) / 7) + 1;
-  return { title: `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월 ${weekOfMonth}주차`, days };
+  return { title: formatWeekOfMonth(dayToIso(sunday)), days };
 }
 
 export type CalendarMonth = {

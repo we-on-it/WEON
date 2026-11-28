@@ -8,6 +8,17 @@
   min-height: 32px;
 }
 
+/* 팀 첫 글자 아바타: 프로젝트 색 (팀 배지와 같은 accent 배경 · 글자).
+ * [data-accent]까지 붙여 Avatar 기본 배경(.avatar)보다 우선해요 */
+.teamAvatar[data-accent] {
+  background: var(--team-bg);
+  color: var(--team-fg);
+}
+.teamAvatar[data-accent='teal'] { --team-bg: var(--accent-background-teal); --team-fg: var(--accent-foreground-teal); }
+.teamAvatar[data-accent='orange'] { --team-bg: var(--accent-background-orange); --team-fg: var(--accent-foreground-orange); }
+.teamAvatar[data-accent='purple'] { --team-bg: var(--accent-background-purple); --team-fg: var(--accent-foreground-purple); }
+.teamAvatar[data-accent='pink'] { --team-bg: var(--accent-background-pink); --team-fg: var(--accent-foreground-pink); }
+
 /* Body1 Medium · primary · 한 줄 */
 .message {
   flex: 1 1 auto;

@@ -13,9 +13,9 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
 
-  --font-size-heading1: 2.125rem; /* 34px */
-  --font-size-heading2: 1.75rem; /* 28px */
-  --font-size-heading3: 1.5rem; /* 24px */
+  --font-size-heading1: 1.75rem; /* 28px */
+  --font-size-heading2: 1.5rem; /* 24px */
+  --font-size-heading3: 1.375rem; /* 22px */
   --font-size-heading4: 1.25rem; /* 20px */
   --font-size-title: 1.125rem; /* 18px */
   --font-size-body1: 1rem; /* 16px */
@@ -23,10 +23,10 @@
   --font-size-caption1: 0.8125rem; /* 13px */
   --font-size-caption2: 0.75rem; /* 12px */
 
-  --line-height-heading: 1.4; /* 34→47.5, 28→39, 24→33.5, 20→28 */
+  --line-height-heading: 1.4; /* 28→39, 24→33.5, 22→31, 20→28 */
   --line-height-text: 1.5; /* Title·Body·Caption */
 
-  --letter-spacing-heading1: -0.015em; /* -0.5px @ 34px */
+  --letter-spacing-heading1: -0.015em; /* -0.42px @ 28px */
 }
 html, body, button, input, select, textarea {
   font-family: var(--font-sans);

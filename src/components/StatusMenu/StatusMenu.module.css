@@ -40,3 +40,10 @@
   --chip-bg: var(--fill-success-weak);
   --chip-fg: var(--foreground-success);
 }
+
+/* 완료 행 meta: '결과물 제출로 이동 ›' — 다른 화면으로 넘어간다는 걸 화살표로 보여줘요 */
+.metaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-2);
+}

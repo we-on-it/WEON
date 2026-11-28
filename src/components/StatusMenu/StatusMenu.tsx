@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
+import { Icon } from '../Icon/Icon';
 import styles from './StatusMenu.module.css';
 
 /** src/mocks/types.ts의 TaskStatus와 같은 값 */
@@ -76,7 +77,14 @@ export function StatusMenu({
             label={STATUS_LABEL[status]}
             showLabel={false}
             leading={renderChip(status)}
-            meta={status === 'done' && value !== 'done' ? '결과물 제출로 이동' : undefined}
+            meta={
+              status === 'done' && value !== 'done' ? (
+                <span className={styles.metaLink}>
+                  결과물 제출로 이동
+                  <Icon name="chevron-right" size={16} />
+                </span>
+              ) : undefined
+            }
           />
         ))}
       </MenuRadioGroup>

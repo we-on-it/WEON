@@ -10,6 +10,7 @@
 | `migrations/20261129000004_notification_request.sql` | 나에게 온 요청용 알림 정보 (보낸 사람 `actor_id` · 상세 `detail` · 종류 `deadline_extension` · `comment`) |
 | `migrations/20261129000005_demo_notification_read.sql` | ⚠️ 시연용: 로그인 없이 알림 `read` 칸만 고칠 수 있게 열기 (로그인 생기면 되돌리기) |
 | `migrations/20261129000006_team_slug.sql` | 팀 주소용 짧은 이름 `slug` (`?team=capstone`) |
+| `migrations/20261129000007_task_create.sql` | 새 태스크 팝업용: 마일스톤 필수 · 같은 팀 마일스톤만 · 마감일 필수 · 설명 `description` · 세부 태스크 `subtasks` 테이블 (개수 칸 `subtask_done`·`subtask_total`은 삭제) · 담당자는 팀원만 |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -28,8 +29,9 @@
 | `team_members` | `TeamMember` | |
 | `events` | `ScheduleEvent` | 모두 팀 소속 (`team_id` 필수) |
 | `milestones` | `Milestone` | |
-| `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수) |
+| `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수). 마일스톤·마감일 필수, 마일스톤은 같은 팀 것만 |
 | `notifications` | `Notification` | |
+| `subtasks` | `Subtask` | 세부 태스크 한 줄. 태스크의 `2/5` 같은 개수는 여기서 셈 |
 
 컬럼 이름은 snake_case입니다 (`startAt` → `start_at`).
 
@@ -39,5 +41,7 @@
 로그인하지 않은 요청(anon key만 사용)은 아무것도 읽을 수 없습니다.
 
 - 팀·마일스톤·팀원 관리는 팀장만
-- 팀 태스크는 팀원 누구나 수정 (진행률 갱신 등)
+- 팀 태스크는 팀원 누구나 수정 (진행률 갱신 등). 담당자는 그 팀 팀원만
+- 세부 태스크는 그 태스크의 팀원 누구나 수정
+- 태스크가 남아 있는 마일스톤은 지울 수 없음 (태스크를 옮긴 뒤 삭제)
 - 알림은 받은 사람만 보고, 같은 팀 사람에게만 보낼 수 있음

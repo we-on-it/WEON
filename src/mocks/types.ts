@@ -67,17 +67,21 @@ export type TaskStatus = 'todo' | 'in_progress' | 'done';
 export interface Task {
   id: ID;
   teamId: ID;
-  milestoneId: ID | null; // 마일스톤 밖 태스크는 null
+  /** 태스크는 꼭 마일스톤 하나에 속해요 (같은 팀 마일스톤만) */
+  milestoneId: ID;
   title: string;
   status: TaskStatus;
   progress: number; // 0~100
   /** 본인이 켠 사이렌 표시. 중요한 태스크 맨 위로 올라가요 */
   siren: boolean;
   assigneeId: ID;
-  dueAt: string | null;
+  /** 마감일 (필수) */
+  dueAt: string;
   createdBy: ID;
   createdAt: string;
-  /** 세부 태스크 완료 수 / 전체 수. 없으면 세부 태스크 없음 */
+  /** 설명 (없으면 빈 문자열 또는 생략) */
+  description?: string;
+  /** 세부 태스크 완료 수 / 전체 수. Subtask 줄에서 센 값이에요. 없으면 세부 태스크 없음 */
   subtasks?: { done: number; total: number };
   /** 댓글 수 (없으면 0) */
   commentCount?: number;
@@ -87,6 +91,19 @@ export interface Task {
   updatedAt?: string;
   /** 결과물을 제출한 시각 (완료 태스크) */
   submittedAt?: string;
+}
+
+/** 세부 태스크 (새 태스크 팝업의 세부 태스크 목록 한 줄) */
+export interface Subtask {
+  id: ID;
+  taskId: ID;
+  title: string;
+  /** 두 번째 줄 (예: '상태 변경·모달 전환 흐름 5개'). 없으면 null */
+  detail: string | null;
+  /** 목록 순서. 작을수록 위 */
+  position: number;
+  done: boolean;
+  createdAt: string;
 }
 
 export type NotificationType =

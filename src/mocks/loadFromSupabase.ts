@@ -1,4 +1,4 @@
-// Supabase에서 7개 테이블을 한 번에 받아와 db.ts의 배열을 갈아끼운다.
+// Supabase에서 테이블들을 한 번에 받아와 db.ts의 배열을 갈아끼운다.
 // 화면은 지금처럼 queries.ts의 동기 함수를 그대로 쓰고, 페이지 진입점(main.tsx)에서 이 함수를 먼저 기다린 뒤 그린다.
 // 받아오기에 실패하면 db.ts의 로컬 더미 데이터를 그대로 쓴다. Storybook은 이 함수를 부르지 않아 항상 로컬 데이터.
 import { supabase } from '../lib/supabase';
@@ -53,6 +53,20 @@ export async function loadFromSupabase(): Promise<boolean> {
     const [p, t, tm, e, m, k, n] = await Promise.all(
       ['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchAll),
     );
+    // 세부 태스크 (migrations/20261129000007). 테이블이 아직 없으면 예전 개수 칸(subtask_done·subtask_total)을 써요
+    const subtaskCount = new Map<string, { done: number; total: number }>();
+    const hasSubtaskTable = await fetchAll('subtasks').then(
+      (rows) => {
+        for (const r of rows) {
+          const c = subtaskCount.get(r.task_id) ?? { done: 0, total: 0 };
+          c.total += 1;
+          if (r.done) c.done += 1;
+          subtaskCount.set(r.task_id, c);
+        }
+        return true;
+      },
+      () => false,
+    );
 
     const me = p.find((r) => r.email === DEMO_USER_EMAIL);
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
@@ -80,9 +94,11 @@ export async function loadFromSupabase(): Promise<boolean> {
     replace<Task>(tasks, k.map((r) => ({
       id: r.id, teamId: r.team_id, milestoneId: r.milestone_id, title: r.title, status: r.status,
       progress: r.progress, siren: r.siren, assigneeId: r.assignee_id, dueAt: kst(r.due_at),
-      createdBy: r.created_by, createdAt: kst(r.created_at),
+      createdBy: r.created_by, createdAt: kst(r.created_at), description: r.description ?? undefined,
+      subtasks: hasSubtaskTable
+        ? subtaskCount.get(r.id)
+        : r.subtask_total != null ? { done: r.subtask_done ?? 0, total: r.subtask_total } : undefined,
       // 태스크 활동 정보 (migrations/20261129000002). 컬럼이 아직 없으면 비워 둬요
-      subtasks: r.subtask_total != null ? { done: r.subtask_done ?? 0, total: r.subtask_total } : undefined,
       commentCount: r.comment_count ?? undefined,
       fileCount: r.file_count ?? undefined,
       updatedAt: r.updated_at ? kst(r.updated_at) : undefined,

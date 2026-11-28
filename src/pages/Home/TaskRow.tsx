@@ -1,9 +1,23 @@
+import type { ReactNode } from 'react';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { STATUS_LABEL, TempStatusChip } from '../../components/StatusMenu/StatusMenu';
 import { daysUntil, formatMonthDay, formatTime, type TeamTaskItem } from './homeData';
 import { TeamBadge } from './TeamBadge';
 import styles from './TaskRow.module.css';
+
+/**
+ * 할 일 표 목록. 칸 위치를 여기서 한 번 정해서, 안의 TaskRow가 줄마다 같은 칸을 써요 (subgrid).
+ * 자식은 TaskRowItem으로 감싸 주세요.
+ */
+export function TaskRowList({ children }: { children: ReactNode }) {
+  return <ul className={styles.list}>{children}</ul>;
+}
+
+/** 할 일 표 목록의 한 칸 (li) */
+export function TaskRowItem({ children }: { children: ReactNode }) {
+  return <li className={styles.item}>{children}</li>;
+}
 
 export type TaskRowProps = {
   task: TeamTaskItem;
@@ -18,42 +32,43 @@ export type TaskRowProps = {
 };
 
 /**
- * Figma `TaskRow`. 팀 할 일 표 한 줄: D-day · 팀 배지 · 제목 · 담당자 · 날짜·시각 · 상태 칩(보기만) · 버튼.
+ * Figma `TaskRow`. 팀 할 일 표 한 줄: D-day · 팀 배지 · 제목 · 담당자 · 날짜 · 시각 · 상태 칩(보기만) · 버튼.
  * 완료 = 확인하기 · 미완료 = 찌르기 → 누르면 "찔렀어요!"(비활성), 6시간 뒤 다시 찌르기.
+ * TaskRowList 안(TaskRowItem)에 넣어야 줄마다 칸 위치가 같아요.
  */
 export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps) {
   const done = task.status === 'done';
   return (
     <div className={styles.row}>
-      <div className={styles.main}>
-        <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} className={[styles.text, styles.dDay].join(' ')} />
-        <span className={styles.badge}>
-          <TeamBadge teamId={task.teamId} size="small" />
-        </span>
-        <span className={[styles.text, styles.title].join(' ')} title={task.title}>
-          {task.title}
-        </span>
-      </div>
-
-      <div className={[styles.meta, styles.text].join(' ')}>
-        <span className={styles.assignee} title={task.assignee?.name}>
-          {task.assignee?.name ?? '미정'}
-        </span>
-        {task.dueAt && (
-          <time className={styles.when} dateTime={task.dueAt}>
-            <span>{formatMonthDay(task.dueAt)}</span>
-            <span className={styles.time}>{formatTime(task.dueAt)}</span>
+      <DDay
+        days={task.dueAt ? daysUntil(task.dueAt, now) : null}
+        className={[styles.text, styles.num, styles.dDay].join(' ')}
+      />
+      <span className={styles.team}>
+        <TeamBadge teamId={task.teamId} size="small" />
+      </span>
+      <span className={[styles.text, styles.title].join(' ')} title={task.title}>
+        {task.title}
+      </span>
+      <span className={[styles.text, styles.assignee].join(' ')} title={task.assignee?.name}>
+        {task.assignee?.name ?? '미정'}
+      </span>
+      {task.dueAt && (
+        <>
+          <time className={[styles.text, styles.num, styles.date].join(' ')} dateTime={task.dueAt}>
+            {formatMonthDay(task.dueAt)}
           </time>
-        )}
-      </div>
+          <span className={[styles.text, styles.num, styles.time].join(' ')}>{formatTime(task.dueAt)}</span>
+        </>
+      )}
 
-      <div className={styles.statusSlot}>
+      <span className={styles.status}>
         <TempStatusChip status={task.status} />
         {/* 임시 칩은 스크린리더에서 숨겨져 있어 상태를 글자로 알려요 */}
         <span className={styles.srOnly}>상태: {STATUS_LABEL[task.status]}</span>
-      </div>
+      </span>
 
-      <div className={styles.action}>
+      <span className={styles.action}>
         {done ? (
           <Button variant="brand-solid" size="xsmall" icon="check" onClick={onConfirm}>
             확인하기
@@ -73,7 +88,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
             찌르기
           </Button>
         )}
-      </div>
+      </span>
     </div>
   );
 }

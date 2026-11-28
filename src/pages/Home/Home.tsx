@@ -20,8 +20,8 @@ import {
 } from './homeData';
 import { CalendarSection } from './CalendarSection';
 import { RequestRow } from './RequestRow';
-import { TaskRow } from './TaskRow';
-import { TodoRow } from './TodoRow';
+import { TaskRow, TaskRowItem, TaskRowList } from './TaskRow';
+import { TodoRow, TodoRowItem, TodoRowList } from './TodoRow';
 import { useNudges } from './useNudges';
 import styles from './Home.module.css';
 
@@ -153,18 +153,18 @@ export function Home({
                 {todos.length === 0 ? (
                   <p className={styles.empty}>이번 주 할 일이 없어요</p>
                 ) : (
-                  <ul className={[styles.list, styles.todoList].join(' ')}>
+                  <TodoRowList>
                     {todos.map((t) => (
-                      <li key={t.id}>
+                      <TodoRowItem key={t.id}>
                         <TodoRow
                           task={t}
                           now={now}
                           onStatusChange={(status) => setStatusOverrides((prev) => ({ ...prev, [t.id]: status }))}
                           onRequestDone={() => showToast('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
                         />
-                      </li>
+                      </TodoRowItem>
                     ))}
-                  </ul>
+                  </TodoRowList>
                 )}
               </div>
             </section>
@@ -196,9 +196,9 @@ export function Home({
               {taskRows.length === 0 ? (
                 <p className={styles.empty}>팀원의 할 일이 없어요</p>
               ) : (
-                <ul className={[styles.list, styles.taskList].join(' ')}>
+                <TaskRowList>
                   {taskRows.map((t) => (
-                    <li key={t.id}>
+                    <TaskRowItem key={t.id}>
                       <TaskRow
                         task={t}
                         now={now}
@@ -212,9 +212,9 @@ export function Home({
                           onConfirmTask ? onConfirmTask(t.id) : showToast('결과물 확인 화면은 준비 중이에요')
                         }
                       />
-                    </li>
+                    </TaskRowItem>
                   ))}
-                </ul>
+                </TaskRowList>
               )}
             </div>
           </section>

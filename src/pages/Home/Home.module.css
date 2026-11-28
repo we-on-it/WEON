@@ -117,13 +117,9 @@
   padding: 0;
   list-style: none;
 }
-/* 요청 줄 간격 20 (gap 토큰에 20이 없어 직접 씀) · 할 일·표 줄 간격 16 */
+/* 요청 줄 간격 20 (gap 토큰에 20이 없어 직접 씀). 할 일·표 목록은 TodoRowList · TaskRowList가 칸과 간격을 정해요 */
 .requestList {
   gap: 20px;
-}
-.todoList,
-.taskList {
-  gap: var(--gap-16);
 }
 
 .empty {

@@ -1,26 +1,40 @@
-/* Figma: TodoRow. 나의 할 일 한 줄 · 간격 16 · 높이 32. 상태 칩은 눌러서 바로 수정 (chevron) */
+/* Figma: TodoRow. 나의 할 일 한 줄 · 높이 32. 상태 칩은 눌러서 바로 수정 (chevron)
+ * 모든 줄이 같은 칸 위치를 쓰도록 목록(.list)에서 칸을 한 번 정하고, 줄(.item · .row)은 subgrid로 물려받아요.
+ * D-day 72 | 팀 뱃지 | 날짜 | 시각 | 제목(남는 너비) | 상태 칩(오른쪽 끝 맞춤)
+ * 뱃지·날짜·시각·상태 칸은 모든 줄 중 가장 넓은 것에 맞춰요. 간격 16 · 날짜↔시각 8 (Figma) */
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-16);
+.list {
+  display: grid;
+  grid-template-columns:
+    [dday] 72px var(--gap-16) [team] max-content var(--gap-16)
+    [date] max-content var(--gap-8) [time] max-content var(--gap-16)
+    [title] minmax(0, 1fr) var(--gap-16) [status] max-content;
+  row-gap: var(--gap-16);
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.row {
   min-height: 32px;
 }
 
-.left {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: var(--gap-16);
-  min-width: 0;
+/* 숫자는 자리 폭을 같게 */
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
-/* dday: 72 고정 · Body2 Medium (색은 DDay가 정함: 지남·오늘 빨강, 1~2일 노랑) */
+/* dday: Body2 Medium (색은 DDay가 정함: 지남·오늘 빨강, 1~2일 노랑) */
 .dDay {
-  flex-shrink: 0;
-  width: 72px;
+  grid-column: dday;
   color: var(--foreground-primary);
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
@@ -28,31 +42,31 @@
   white-space: nowrap;
 }
 
-.badge {
-  flex-shrink: 0;
+.team {
+  grid-column: team;
+  display: flex;
 }
 
-/* when: 날짜 primary + 시각 tertiary · 간격 8 · Body2 Medium */
-.when {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--gap-8);
+/* 날짜 primary · 시각 tertiary · Body2 Medium · 왼쪽 정렬 */
+.date,
+.time {
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
   white-space: nowrap;
 }
 .date {
+  grid-column: date;
   color: var(--foreground-primary);
 }
 .time {
+  grid-column: time;
   color: var(--foreground-tertiary);
 }
 
 /* title: Body1 Medium · 남는 너비 */
 .title {
-  flex: 1 1 auto;
+  grid-column: title;
   min-width: 0;
   overflow: hidden;
   color: var(--foreground-primary);
@@ -63,10 +77,11 @@
   text-overflow: ellipsis;
 }
 
-/* 상태 칩 버튼 (StatusMenu 트리거). 모양은 칩 그대로 */
+/* 상태 칩 버튼 (StatusMenu 트리거). 모양은 칩 그대로, 칸 오른쪽 끝에 붙여요 */
 .statusButton {
+  grid-column: status;
+  justify-self: end;
   display: inline-flex;
-  flex-shrink: 0;
   margin: 0;
   padding: 0;
   border: 0;

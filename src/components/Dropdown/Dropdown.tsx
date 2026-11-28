@@ -47,17 +47,17 @@ export function MenuItemContent({
  * 안 고른 체크박스: Icon/check-square(24)에서 체크 표시를 뺀 빈 상자.
  * 상자 모양(외곽·두께·모서리)은 check-square 원본 경로와 같아요.
  */
-function EmptyCheckbox() {
+function EmptyCheckbox({ size = 24, className = styles.checkbox }: { size?: number; className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={24}
-      height={24}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
       focusable="false"
-      className={styles.checkbox}
+      className={className}
     >
       <path
         fillRule="evenodd"
@@ -65,6 +65,18 @@ function EmptyCheckbox() {
         fill="currentColor"
       />
     </svg>
+  );
+}
+
+/**
+ * 체크박스 모양 아이콘. 고름 = check-square 채움, 안 고름 = 빈 상자 (메뉴 체크박스와 같은 모양).
+ * 메뉴 밖에서 체크박스를 그릴 때 써요. 실제 input은 쓰는 쪽에서 붙여 주세요.
+ */
+export function CheckboxIcon({ checked, size = 24, className }: { checked: boolean; size?: number; className?: string }) {
+  return checked ? (
+    <Icon name="check-square" fill size={size} className={className} />
+  ) : (
+    <EmptyCheckbox size={size} className={className} />
   );
 }
 

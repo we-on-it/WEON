@@ -76,6 +76,15 @@ insert into tasks (id, team_id, milestone_id, title, status, progress, siren, as
   ('00000000-0000-0000-0005-000000000012', '00000000-0000-0000-0002-000000000003', null, '참여 학생 명단 확정', 'done', 100, false, '00000000-0000-0000-0001-000000000003', '2026-11-08T23:59:00+09:00', '00000000-0000-0000-0001-000000000007', '2026-11-02T20:00:00+09:00'),
   ('00000000-0000-0000-0005-000000000013', null, null, '토익 모의고사 1회분 풀기', 'todo', 0, false, '00000000-0000-0000-0001-000000000001', '2026-11-15T23:59:00+09:00', '00000000-0000-0000-0001-000000000001', '2026-11-08T22:00:00+09:00');
 
+-- 태스크 활동 정보 (migrations/20261129000002_task_activity.sql 이후). src/mocks/db.ts와 같은 값
+update tasks set subtask_done = 4, subtask_total = 4, comment_count = 1, file_count = 2, updated_at = '2026-11-09T17:40:00+09:00', submitted_at = '2026-11-09T17:40:00+09:00' where id = '00000000-0000-0000-0005-000000000001';
+update tasks set comment_count = 2, file_count = 1, updated_at = '2026-11-10T09:00:00+09:00' where id = '00000000-0000-0000-0005-000000000014';
+update tasks set status = 'todo', progress = 0, subtask_done = 0, subtask_total = 4 where id = '00000000-0000-0000-0005-000000000016';
+update tasks set comment_count = 3, updated_at = '2026-11-07T21:10:00+09:00', submitted_at = '2026-11-07T21:10:00+09:00' where id = '00000000-0000-0000-0005-000000000005';
+update tasks set progress = 40, subtask_done = 2, subtask_total = 5, comment_count = 3, file_count = 2, updated_at = '2026-11-11T06:00:00+09:00' where id = '00000000-0000-0000-0005-000000000015';
+update tasks set subtask_done = 0, subtask_total = 3 where id = '00000000-0000-0000-0005-000000000010';
+update tasks set updated_at = '2026-11-10T21:30:00+09:00' where id = '00000000-0000-0000-0005-000000000013';
+
 insert into notifications (id, user_id, team_id, task_id, type, message, read, created_at) values
   ('00000000-0000-0000-0006-000000000001', '00000000-0000-0000-0001-000000000001', '00000000-0000-0000-0002-000000000001', '00000000-0000-0000-0005-000000000014', 'report_request', 'MIDU에서 ‘인터뷰 결과 요약’ 진행 상황 보고를 요청했어요', false, '2026-11-11T08:40:00+09:00'),
   ('00000000-0000-0000-0006-000000000002', '00000000-0000-0000-0001-000000000001', '00000000-0000-0000-0002-000000000003', '00000000-0000-0000-0005-000000000010', 'task_assigned', '졸준위에서 ‘전시 포스터 시안 공유하기’ 태스크가 배정됐어요', false, '2026-11-09T23:40:00+09:00'),

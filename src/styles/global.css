@@ -32,8 +32,14 @@ html, body, button, input, select, textarea {
   font-family: var(--font-sans);
 }
 /* 서비스 기본 배경. 그라디언트를 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정 */
+/* 스크롤 끝에서 튕길 때(overscroll) 흰 바탕이 보이지 않게: html은 배경 윗색으로 깔고 튕김을 꺼요 */
+html {
+  background: var(--background-floated-subtle);
+  overscroll-behavior: none;
+}
 body {
   background: var(--background-default) fixed;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

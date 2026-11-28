@@ -1,0 +1,33 @@
+/* 앱 공통 틀: 사이드바 + 본문. 사이드바 바깥 여백 20, 본문은 사이드바 카드에서 40 · 위 53 · 최대 폭 1440 */
+
+.layout {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 1280px; /* README 최소 지원 폭 */
+  min-height: 100dvh;
+  /* 배경은 global.css의 body(background/default, 화면 고정)가 깔아요. 화면별로 다르면 className으로 덮어써요 */
+}
+
+/* 사이드바: 바깥 여백 20, 화면 높이에 고정 */
+.rail {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  height: 100dvh;
+  padding: 20px; /* 숫자 토큰 없음 */
+}
+
+/* 본문 영역: 사이드바 카드에서 40(바깥 여백 20 + 20), 오른쪽은 최소 40. 본문은 왼쪽(사이드바 쪽)에 붙어요 */
+.content {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 53px 40px 40px 20px; /* 숫자 토큰 없음 */
+}
+
+.inner {
+  width: 100%;
+  max-width: 1440px; /* 넓은 화면에서도 이 이상 늘어나지 않아요 */
+  min-width: 0;
+}

@@ -34,7 +34,7 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 120ms ease;
+  transition: background-color 120ms ease, transform 100ms ease;
 }
 
 .chip:hover:not(:disabled) {
@@ -103,4 +103,14 @@
   --chip-bg-pressed: var(--fill-neutral-pressed);
   --chip-fg: var(--foreground-inverted);
   --chip-border: transparent;
+}
+
+/* press: 누른 순간 97%로 살짝 줄어요. 동작 줄이기 설정이면 크기는 그대로 */
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip:active:not(:disabled) {
+    transform: none;
+  }
 }

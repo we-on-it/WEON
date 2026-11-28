@@ -1,6 +1,6 @@
 /* Figma: Components / FilterButton (node 867:18332) */
 
-/* radius 16 · Hug · 배경 fill/neutral-weak. 높이·패딩·간격·글자는 size별 변수로 바꿔 끼웁니다 */
+/* radius 10 · Hug · type=neutral-weak(기본) 배경 fill/neutral-weak, type=neutral-ghost는 평소 배경 없음. 높이·패딩·간격·글자는 size별 변수로 바꿔 끼웁니다 */
 .button {
   /* size=medium 값 (기본) */
   --fb-height: 36px;
@@ -19,7 +19,7 @@
   margin: 0;
   padding: 0 var(--fb-pr) 0 var(--fb-pl);
   border: none;
-  border-radius: var(--round-16);
+  border-radius: var(--round-10);
   background: var(--fill-neutral-weak);
   color: var(--foreground-primary);
   font-family: inherit;
@@ -47,6 +47,27 @@
 .button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* type=neutral-ghost: 평소 배경 없음, hover·open은 fill/transparent-hover */
+.ghost {
+  background: var(--fill-transparent);
+}
+.ghost:hover:not(:disabled),
+.ghost[data-state='open'] {
+  background: var(--fill-transparent-hover);
+}
+
+/* applied: 필터가 걸린 상태. 검은 배경 + 흰 글자·chevron (Figma에는 아직 variant 없음) */
+.applied {
+  background: var(--fill-neutral);
+  color: var(--foreground-inverted);
+}
+
+.applied:hover:not(:disabled),
+.applied[data-state='open'] {
+  background: var(--fill-neutral-hover);
+  box-shadow: none;
 }
 
 /* ── Size ───────────────────────────────────────────── */

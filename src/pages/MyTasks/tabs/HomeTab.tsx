@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import { Badge, type BadgeType } from '../../../components/Badge/Badge';
 import { DDay } from '../../../components/DDay/DDay';
 import { Icon } from '../../../components/Icon/Icon';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
-import { getTeam } from '../../../mocks/queries';
-import type { ID, Milestone, Notification, TeamAccent } from '../../../mocks/types';
+import type { ID, Milestone, Notification } from '../../../mocks/types';
+import { TeamBadge } from '../TeamBadge';
 import {
   formatMonthDay,
   formatRelativeTime,
@@ -12,23 +11,6 @@ import {
   type TaskItem,
 } from '../myTasksOverview';
 import styles from './HomeTab.module.css';
-
-/** 팀 accent → Badge 팀 타입. Badge에 purple 팀 타입이 없어서 purple은 회색으로 보여요 */
-const TEAM_BADGE: Record<TeamAccent, BadgeType> = {
-  pink: 'team1',
-  orange: 'team2',
-  teal: 'team3',
-  purple: 'neutral-weak',
-};
-
-function TeamBadge({ teamId }: { teamId: ID | null }) {
-  const team = teamId ? getTeam(teamId) : undefined;
-  return (
-    <Badge size="large" type={team ? TEAM_BADGE[team.accent] : 'neutral-weak'}>
-      {team?.name ?? '개인'}
-    </Badge>
-  );
-}
 
 /** 핸들러가 있으면 버튼(hover 배경), 없으면 그냥 줄 */
 function Row({ onClick, className, children }: { onClick?: () => void; className: string; children: ReactNode }) {

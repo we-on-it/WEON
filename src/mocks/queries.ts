@@ -122,6 +122,8 @@ export const getTeamMilestones = (teamId: ID): Milestone[] =>
 export type NewTaskInput = {
   teamId: ID;
   milestoneId: ID;
+  /** 담당자 (그 팀 팀원) */
+  assigneeId: ID;
   title: string;
   /** KST 문자열 ('2026-11-19T18:00:00+09:00') */
   dueAt: string;
@@ -133,7 +135,7 @@ export type NewTaskInput = {
 };
 
 /**
- * 새 태스크를 만든다. 담당자·만든 사람은 나, 상태는 할 일.
+ * 새 태스크를 만든다. 만든 사람은 나, 상태는 할 일.
  * 가짜 DB 배열에 바로 넣고, Supabase에서 받아온 데이터로 보고 있으면 DB에도 저장한다.
  */
 export const createTask = async (input: NewTaskInput): Promise<Task> => {
@@ -147,7 +149,7 @@ export const createTask = async (input: NewTaskInput): Promise<Task> => {
     progress: 0,
     siren: false,
     core: input.core,
-    assigneeId: CURRENT_USER_ID,
+    assigneeId: input.assigneeId,
     dueAt: input.dueAt,
     createdBy: CURRENT_USER_ID,
     createdAt: now,

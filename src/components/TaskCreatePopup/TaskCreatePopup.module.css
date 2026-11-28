@@ -64,6 +64,30 @@
   margin-inline-start: auto;
 }
 
+/* AI 생성 버튼: 배경 fill/ai-gradient · 글자 · 아이콘 foreground/ai-gradient */
+.aiButton {
+  --btn-bg: var(--fill-ai-gradient);
+  --btn-bg-hover: var(--fill-ai-gradient);
+  --btn-bg-pressed: var(--fill-ai-gradient);
+}
+
+.aiLabel {
+  background: var(--foreground-ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aiIcon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--foreground-ai-gradient);
+  -webkit-mask: var(--ai-icon) center / contain no-repeat;
+  mask: var(--ai-icon) center / contain no-repeat;
+}
+
 .required {
   color: var(--foreground-critical);
   font-size: var(--font-size-caption2);
@@ -82,9 +106,8 @@
   width: 100%;
 }
 
-/* Select · TextInput과 같은 상자 (담당자 · 마감일 날짜) */
-.box,
-.readonly {
+/* Select와 같은 상자 (마감일 날짜) */
+.box {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -93,13 +116,10 @@
   margin: 0;
   padding: 0 var(--padding-16);
   border: 1px solid var(--border-weak);
-  border-radius: var(--round-16);
-  background: var(--fill-neutral-weak);
+  border-radius: var(--round-10);
+  background: var(--fill-white);
   color: var(--foreground-secondary);
   font: var(--font-weight-medium) var(--font-size-body2) / var(--line-height-text) var(--font-sans);
-}
-
-.box {
   cursor: pointer;
   outline: none;
   text-align: left;

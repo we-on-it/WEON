@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
-import { createTask, getCurrentUser, getMyTeams, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
+import { createTask, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
 import type { ID, Task } from '../../mocks/types';
+import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -8,6 +9,7 @@ import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
 import { Popup } from '../Popup/Popup';
 import { Select, SelectItem } from '../Select/Select';
 import { TextArea } from '../TextArea/TextArea';
+import aiIconUrl from '../../assets/icons/16/ai.svg?url';
 import styles from './TaskCreatePopup.module.css';
 
 export type TaskCreatePopupProps = {
@@ -50,7 +52,8 @@ const newSubtask = (): SubtaskDraft => ({ key: crypto.randomUUID(), title: '', d
 
 /**
  * 새 태스크 팝업 (Figma 893:29239 '개인 -> 새 태스크').
- * 팀 · 마일스톤 · 마감일이 필수이고, 담당자는 나로 고정이에요.
+ * 팀 · 마일스톤 · 마감일이 필수예요. 담당자는 그 팀 팀원 중에서 고르고 기본은 나예요.
+ * 팀을 고르기 전에는 담당자 · 마일스톤이 비활성이에요.
  * '프로젝트 핵심 태스크예요'는 팀 공통 값(tasks.is_core)으로 저장돼요.
  */
 export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: TaskCreatePopupProps) {
@@ -61,6 +64,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 
   const [title, setTitle] = useState('');
   const [teamId, setTeamId] = useState(defaultTeamId ?? '');
+  const [assigneeId, setAssigneeId] = useState(me.id);
   const [milestoneId, setMilestoneId] = useState(() => (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''));
   /** 마일스톤을 자동으로 골라 둔 상태인지. 사용자가 직접 바꾸면 'AI 추천' 뱃지를 숨겨요 */
   const [milestoneSuggested, setMilestoneSuggested] = useState(true);
@@ -76,6 +80,8 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const focusKey = useRef<string | null>(null);
 
   const milestones = useMemo(() => (teamId ? getTeamMilestones(teamId) : []), [teamId]);
+  const members = useMemo(() => (teamId ? getTeamMembers(teamId) : []), [teamId]);
+  const assignee = members.find((m) => m.id === assigneeId);
   const milestone = milestones.find((m) => m.id === milestoneId);
 
   const errors = {
@@ -87,6 +93,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 
   const changeTeam = (next: ID) => {
     setTeamId(next);
+    setAssigneeId(me.id);
     setMilestoneId(currentMilestoneId(next));
     setMilestoneSuggested(true);
   };
@@ -128,6 +135,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
     const task = await createTask({
       teamId,
       milestoneId,
+      assigneeId,
       title: title.trim(),
       dueAt: `${dueDate}T${dueTime}:00+09:00`,
       core,
@@ -200,9 +208,21 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
           </div>
           <div className={styles.field}>
             <Label id={ids.assignee}>담당자</Label>
-            <p className={styles.readonly} aria-labelledby={ids.assignee}>
-              {me.name} (나)
-            </p>
+<Select
+              className={styles.control}
+              aria-labelledby={ids.assignee}
+              value={teamId ? assigneeId : ''}
+              onValueChange={setAssigneeId}
+              placeholder="팀을 먼저 골라 주세요"
+              disabled={!teamId}
+              leading={assignee && <MemberAvatar name={assignee.name} src={assignee.avatarUrl} />}
+            >
+              {members.map((m) => (
+                <SelectItem key={m.id} value={m.id} leading={<MemberAvatar name={m.name} src={m.avatarUrl} />}>
+                  {m.id === me.id ? `${m.name} (나)` : m.name}
+                </SelectItem>
+              ))}
+            </Select>
           </div>
         </div>
 
@@ -394,15 +414,27 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 }
 
 /**
- * 필드 라벨 오른쪽의 AI 생성 버튼. 아이콘 버튼(Button neutral-weak · xsmall + AI 아이콘)이에요.
+ * 필드 라벨 오른쪽의 AI 생성 버튼. Button(xsmall) + AI 아이콘에 AI 색(그라디언트 배경 · 글자 · 아이콘)을 입혀요.
+ * 아이콘은 currentColor라 그라디언트를 못 받아서, 같은 AI 아이콘 모양(mask)에 그라디언트를 채워 그려요.
  * TODO(AI): AI 기능이 아직 없어 누르면 아무것도 안 해요. onClick을 받아 연결하기
  */
 function AiButton({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <Button variant="neutral-weak" size="xsmall" icon="ai" onClick={onClick} aria-label={label}>
-      생성
+    <Button
+      variant="neutral-weak"
+      size="xsmall"
+      className={styles.aiButton}
+      icon={<span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />}
+      onClick={onClick}
+      aria-label={label}
+    >
+      <span className={styles.aiLabel}>생성</span>
     </Button>
   );
+}
+
+function MemberAvatar({ name, src }: { name: string; src: string | null }) {
+  return <Avatar size="small" initial={name.charAt(0)} src={src ?? undefined} />;
 }
 
 function Label({

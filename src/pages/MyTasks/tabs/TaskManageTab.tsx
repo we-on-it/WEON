@@ -122,7 +122,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
           />
         </label>
 
-        <DropdownMenu trigger={<FilterButton applied={project !== ALL}>{projectLabel}</FilterButton>} width={200}>
+        <DropdownMenu trigger={<FilterButton type="neutral-ghost" applied={project !== ALL}>{projectLabel}</FilterButton>} width={200}>
           <MenuRadioGroup value={project} onValueChange={selectProject}>
             <MenuRadioItem value={ALL} label="프로젝트 전체" />
             {teams.map((t) => (
@@ -133,7 +133,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         </DropdownMenu>
 
         {showMilestoneFilter && (
-          <DropdownMenu trigger={<FilterButton applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
+          <DropdownMenu trigger={<FilterButton type="neutral-ghost" applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
             <MenuRadioGroup value={milestoneId} onValueChange={setMilestoneId}>
               <MenuRadioItem value={ALL} label="마일스톤 전체" />
               {milestoneOptions.map((m) => (
@@ -149,7 +149,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         )}
 
         <DropdownMenu
-          trigger={<FilterButton applied={status !== ALL}>{status === ALL ? '상태 전체' : STATUS_LABEL[status as TaskStatus]}</FilterButton>}
+          trigger={<FilterButton type="neutral-ghost" applied={status !== ALL}>{status === ALL ? '상태 전체' : STATUS_LABEL[status as TaskStatus]}</FilterButton>}
           width={200}
         >
           <MenuRadioGroup value={status} onValueChange={setStatus}>

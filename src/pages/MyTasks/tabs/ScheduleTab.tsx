@@ -3,7 +3,6 @@ import { Button } from '../../../components/Button/Button';
 import { MenuRadioGroup, MenuRadioItem, DropdownMenu } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
-import { MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
 import { MOCK_NOW, getMyMilestones, getMyTeams } from '../../../mocks/queries';
 import type { Milestone, Team } from '../../../mocks/types';
 import { kstDay } from '../myTasksOverview';
@@ -29,7 +28,7 @@ const BAR_STEP = 24;
 const WEEK_MIN_HEIGHT = 128;
 
 type Bar = { milestone: Milestone; team: Team; start: number; end: number };
-type Segment = { bar: Bar; col: number; span: number; lane: number; isEnd: boolean };
+type Segment = { bar: Bar; col: number; span: number; lane: number };
 
 /** 한 주(first ~ first+6)에 걸치는 막대 조각. 먼저 시작하고 긴 것부터 빈 줄(lane)에 넣어요 */
 function layoutWeek(bars: Bar[], first: number): { segments: Segment[]; lanes: number } {
@@ -39,7 +38,7 @@ function layoutWeek(bars: Bar[], first: number): { segments: Segment[]; lanes: n
     .map((bar) => {
       const from = Math.max(bar.start, first);
       const to = Math.min(bar.end, last);
-      return { bar, col: from - first, span: to - from + 1, isEnd: bar.end <= last };
+      return { bar, col: from - first, span: to - from + 1 };
     })
     .sort((a, b) => a.col - b.col || b.span - a.span);
 
@@ -158,9 +157,9 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                   </div>
                 );
               })}
-              {segments.map(({ bar, col, span, lane, isEnd }) => {
+              {segments.map(({ bar, col, span, lane }) => {
                 const { milestone, team } = bar;
-                const label = `${team.name} · ${MILESTONE_TYPE_LABEL[milestone.type]} · ${milestone.name}`;
+                const label = `${team.name} / ${milestone.name}`;
                 const style = {
                   '--col': col,
                   '--span': span,
@@ -170,8 +169,8 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                 } as CSSProperties;
                 return (
                   <div key={milestone.id} className={styles.bar} style={style} title={label}>
-                    {/* 마일스톤이 끝나는 주 막대에 깃발 */}
-                    {isEnd && <Icon name="flag" size={12} className={styles.flag} />}
+                    {/* 깃발 = 마일스톤 표시. 마일스톤 막대에는 늘 붙어요 */}
+                    <Icon name="flag" size={12} className={styles.flag} />
                     <span className={styles.barLabel}>{label}</span>
                   </div>
                 );

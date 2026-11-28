@@ -13,7 +13,7 @@ export type AvatarState = (typeof AVATAR_STATES)[number];
 /** 사이즈별 알림 점 지름(px) */
 const DOT_SIZE: Record<AvatarSize, number> = {
   small: 6,
-  medium: 6,
+  medium: 8,
   large: 10,
 };
 
@@ -29,7 +29,7 @@ export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   initial: string;
   /** 프로필 이미지 주소. 있으면 이니셜 대신 이미지를 보여줘요 */
   src?: string;
-  /** Figma `dot`. 오른쪽 위 빨간 알림 점(NotificationDot), 지름 small·medium 6 · large 10 (예: 새 요청). 장식이라 스크린리더용 설명은 감싸는 요소에 적어 주세요 (기본 false) */
+  /** Figma `dot`. 오른쪽 위 빨간 알림 점(NotificationDot), 지름 small 6 · medium 8 · large 10, 위·오른쪽 간격 small 0·0 · medium 1·1 · large 2·2 (예: 새 요청). 장식이라 스크린리더용 설명은 감싸는 요소에 적어 주세요 (기본 false) */
   dot?: boolean;
 };
 

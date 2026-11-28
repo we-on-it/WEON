@@ -3,7 +3,7 @@ import styles from './NotificationDot.module.css';
 
 export type NotificationDotProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   ref?: Ref<HTMLSpanElement>;
-  /** 지름(px). 테두리 1px 포함 (기본 8). Avatar 안에서는 small·medium 6 · large 10 */
+  /** 지름(px). 테두리 1px 포함 (기본 8). Avatar 안에서는 small 6 · medium 8 · large 10 */
   size?: number;
   /** 스크린리더용 설명 (예: "새 알림"). 생략하면 장식으로 숨겨지니, 옆 글자에 개수 등을 함께 적어 주세요 */
   'aria-label'?: string;

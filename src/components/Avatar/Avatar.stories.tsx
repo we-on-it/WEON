@@ -153,7 +153,7 @@ export const MemberFilter: Story = {
   },
 };
 
-/** 사이즈별 dot (small·medium 6 · large 10, 오른쪽 위) */
+/** 사이즈별 dot (지름 small 6 · medium 8 · large 10, 위·오른쪽 0·0 · 1·1 · 2·2) */
 export const WithDot: Story = {
   parameters: { controls: { include: ['initial'] } },
   render: ({ initial }) => (

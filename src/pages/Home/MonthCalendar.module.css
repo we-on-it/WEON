@@ -1,0 +1,104 @@
+/* Figma: calender view-month. 요일 줄 + 날짜 격자 · 간격 16
+ * 칸 사이 선 1px: 칸마다 테두리를 그리면 겹쳐서 2px가 되니, 격자 바탕을 border/weak로 칠하고 칸을 1px 간격으로 놓아요 */
+
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+
+/* 요일 줄과 날짜 격자가 같은 7칸이 되도록 같은 값을 써요 (바깥 테두리 1px만큼 안쪽으로) */
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+}
+
+/* 요일: Body2 Medium · 칸 시작에서 10 · 일 빨강 · 토 파랑 · 나머지 tertiary */
+.weekdays {
+  margin: 0;
+  padding: 0 1px;
+  list-style: none;
+}
+.weekday {
+  padding-inline-start: var(--padding-10);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 날짜 격자: 바깥 테두리 1px · radius 12 · 칸 최소 높이 128 (일정이 많은 날이 있으면 그 줄만 늘어나요) */
+.grid {
+  grid-auto-rows: minmax(128px, auto);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-12);
+  background: var(--border-weak);
+  list-style: none;
+}
+
+/* 날짜 칸: 배경 background/floated · 날짜는 위 8 · 왼쪽 10, 일정은 그 아래 (Figma top 40) · 아래 8 (일정 3개까지 128 안에) */
+.day {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  min-width: 0;
+  padding: var(--padding-8) var(--padding-10);
+  background: var(--background-floated);
+}
+/* 오늘: 칸 배경 background/floated-subtle (주간과 같음) */
+.day.today {
+  background: var(--background-floated-subtle);
+}
+
+/* 날짜: Body1 Medium · 기본 primary */
+.date {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.sunday {
+  color: var(--foreground-critical);
+}
+.saturday {
+  color: var(--foreground-brand);
+}
+/* 다른 달 날짜: foreground/disabled (요일 색보다 우선) */
+.outside {
+  color: var(--foreground-disabled);
+}
+/* 오늘: "오늘 N" · brand */
+.todayDate {
+  color: var(--foreground-brand);
+}
+
+/* 일정 목록 · 간격 10 · Figma 일정 왼쪽 12에 맞춰 칸 여백(10)보다 2 안쪽 (숫자 토큰에 2가 없어 직접 씀) */
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,33 +1,35 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import type { TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
+import { ToastBar } from '../../components/ToastBar/ToastBar';
 import { MOCK_NOW, getCurrentUser, getMyTeams } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 import {
   ALL_TEAMS,
   countTodayEvents,
-  getCalendarWeek,
   getRequests,
   getTeamFilters,
   getTeamTaskRows,
   getTodos,
   greetingTime,
+  type CalendarView,
 } from './homeData';
+import { CalendarSection } from './CalendarSection';
 import { RequestRow } from './RequestRow';
 import { TaskRow } from './TaskRow';
-import { TempToast, useTempToast } from './TempToast';
 import { TodoRow } from './TodoRow';
 import { useNudges } from './useNudges';
-import { WeekCalendar } from './WeekCalendar';
 import styles from './Home.module.css';
 
 export type HomeProps = {
   /** 기준 시각 (인사말·캘린더 오늘·D-day). 기본은 시연용 MOCK_NOW */
   now?: string;
+  /** 캘린더 처음 보기 (기본 week) */
+  initialCalendarView?: CalendarView;
   /** 사이드바 메뉴를 눌렀을 때 (화면 이동) */
   onMenuSelect?: (menu: SidebarMenu) => void;
   /** '나에게 온 요청' ↗ */
@@ -36,6 +38,11 @@ export type HomeProps = {
   onOpenTodos?: () => void;
   /** '할 일' 표 ↗ */
   onOpenTasks?: () => void;
+  /**
+   * 할 일 표에서 완료된 태스크의 '확인하기'를 눌렀을 때.
+   * TODO(팀원 결과물 화면): 화면이 나오면 연결해 주세요. 없으면 "준비 중" 토스트를 띄워요
+   */
+  onConfirmTask?: (taskId: ID) => void;
 };
 
 /** 섹션 제목 줄: 제목(+ 앞에 붙는 것) · 오른쪽 ↗ 버튼 */
@@ -59,15 +66,20 @@ function SectionHeader({ id, title, before, openLabel, onOpen }: {
 
 /**
  * 홈 화면. 왼쪽 Sidebar + 오른쪽 본문:
- * 인사말 → 주간 캘린더 → [나에게 온 요청 | 나의 할 일] → 할 일 표.
+ * 인사말 → 캘린더(주간/월간) → [나에게 온 요청 | 나의 할 일] → 할 일 표.
  * 데이터는 src/mocks를 읽어요.
  */
-export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos, onOpenTasks }: HomeProps) {
+export function Home({
+  now = MOCK_NOW,
+  initialCalendarView,
+  onMenuSelect,
+  onOpenRequests,
+  onOpenTodos,
+  onOpenTasks,
+  onConfirmTask,
+}: HomeProps) {
   const user = getCurrentUser();
   const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
-
-  const [weekOffset, setWeekOffset] = useState(0);
-  const week = useMemo(() => getCalendarWeek(weekOffset, now), [weekOffset, now]);
 
   const requests = useMemo(() => getRequests(), []);
 
@@ -83,7 +95,13 @@ export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos
   const taskRows = useMemo(() => getTeamTaskRows(teamFilter), [teamFilter]);
 
   const { isNudged, nudge } = useNudges();
-  const toast = useTempToast();
+
+  // ToastBar (홈은 되돌리기 없음). id가 바뀌면 같은 문구라도 3초를 새로 세요
+  const [toast, setToast] = useState<{ id: number; message: string; open: boolean }>({ id: 0, message: '', open: false });
+  const showToast = useCallback(
+    (message: string) => setToast((prev) => ({ id: prev.id + 1, message, open: true })),
+    [],
+  );
 
   return (
     <div className={styles.page}>
@@ -109,11 +127,7 @@ export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos
         </header>
 
         <div className={styles.sections}>
-          <WeekCalendar
-            week={week}
-            onPrevWeek={() => setWeekOffset((w) => w - 1)}
-            onNextWeek={() => setWeekOffset((w) => w + 1)}
-          />
+          <CalendarSection now={now} initialView={initialCalendarView} />
 
           <div className={styles.pair}>
             <section className={styles.section} aria-labelledby="home-requests">
@@ -146,7 +160,7 @@ export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos
                           task={t}
                           now={now}
                           onStatusChange={(status) => setStatusOverrides((prev) => ({ ...prev, [t.id]: status }))}
-                          onRequestDone={() => toast.show('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
+                          onRequestDone={() => showToast('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
                         />
                       </li>
                     ))}
@@ -191,9 +205,12 @@ export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos
                         nudged={isNudged(t.id)}
                         onNudge={() => {
                           nudge(t.id);
-                          toast.show(`${t.assignee?.name ?? '담당자'}님을 찔렀어요! 24시간 뒤에 다시 찌를 수 있어요`);
+                          showToast(`${t.assignee?.name ?? '담당자'}님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요`);
                         }}
-                        onConfirm={() => toast.show('결과물 확인 화면은 준비 중이에요')}
+                        onConfirm={() =>
+                          // TODO(팀원 결과물 화면): onConfirmTask가 연결되면 이 임시 토스트는 지워 주세요
+                          onConfirmTask ? onConfirmTask(t.id) : showToast('결과물 확인 화면은 준비 중이에요')
+                        }
                       />
                     </li>
                   ))}
@@ -204,7 +221,12 @@ export function Home({ now = MOCK_NOW, onMenuSelect, onOpenRequests, onOpenTodos
         </div>
       </main>
 
-      <TempToast message={toast.message} />
+      <ToastBar
+        key={toast.id}
+        open={toast.open}
+        message={toast.message}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   );
 }

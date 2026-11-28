@@ -11,6 +11,8 @@
   min-height: 100vh;
   /* 그라디언트라 background-color가 아니라 background */
   background: var(--background-default);
+  /* ToastBar를 사이드바를 뺀 본문 가운데에 띄우도록 사이드바 영역 너비(여백 20 + Sidebar 247)를 알려줘요 */
+  --toastbar-area-start: 267px;
   color: var(--foreground-primary);
   font-family: var(--font-sans);
 }

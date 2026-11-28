@@ -52,15 +52,39 @@ export const greetingTime = (now: string = MOCK_NOW): string => {
 
 /* ── 주간 캘린더 ─────────────────────────────────────── */
 
+export type CalendarView = 'week' | 'month';
+
 export type CalendarDay = {
   /** 날짜 번호 (kstDay) */
   day: number;
   /** 0 = 일요일 … 6 = 토요일 */
   weekday: number;
+  /** 몇 월 (1~12) */
+  month: number;
   /** 몇 일 (1~31) */
   date: number;
   isToday: boolean;
+  /** 월간 보기에서 이 달 날짜인지 (앞뒤 다른 달 날짜는 false). 주간은 늘 true */
+  inMonth: boolean;
   events: ScheduleEvent[];
+};
+
+/** from ~ to(포함) 날짜 칸 만들기 */
+const buildDays = (from: number, to: number, today: number, month?: number): CalendarDay[] => {
+  const events = getMyEvents(dayToIso(from), dayToIso(to + 1));
+  return Array.from({ length: to - from + 1 }, (_, i) => {
+    const day = from + i;
+    const d = dayToDate(day);
+    return {
+      day,
+      weekday: weekdayOf(day),
+      month: d.getUTCMonth() + 1,
+      date: d.getUTCDate(),
+      isToday: day === today,
+      inMonth: month === undefined || d.getUTCMonth() + 1 === month,
+      events: events.filter((e) => kstDay(e.startAt) === day),
+    };
+  });
 };
 
 export type CalendarWeek = {
@@ -76,23 +100,36 @@ export type CalendarWeek = {
 export function getCalendarWeek(weekOffset = 0, now: string = MOCK_NOW): CalendarWeek {
   const today = kstDay(now);
   const sunday = today - weekdayOf(today) + weekOffset * 7;
-  const events = getMyEvents(dayToIso(sunday), dayToIso(sunday + 7));
-
-  const days: CalendarDay[] = Array.from({ length: 7 }, (_, i) => {
-    const day = sunday + i;
-    return {
-      day,
-      weekday: i,
-      date: dayToDate(day).getUTCDate(),
-      isToday: day === today,
-      events: events.filter((e) => kstDay(e.startAt) === day),
-    };
-  });
+  const days = buildDays(sunday, sunday + 6, today);
 
   const first = dayToDate(sunday);
   const firstOfMonth = sunday - (first.getUTCDate() - 1);
   const weekOfMonth = Math.floor((first.getUTCDate() - 1 + weekdayOf(firstOfMonth)) / 7) + 1;
   return { title: `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월 ${weekOfMonth}주차`, days };
+}
+
+export type CalendarMonth = {
+  /** "2026년 11월" */
+  title: string;
+  /** 주(일~토) 단위로 나눈 날짜 칸. 앞뒤 다른 달 날짜도 채워요 */
+  weeks: CalendarDay[][];
+};
+
+/** 오늘이 속한 달에서 monthOffset만큼 옮긴 달. 1일이 든 주의 일요일 ~ 말일이 든 주의 토요일 */
+export function getCalendarMonth(monthOffset = 0, now: string = MOCK_NOW): CalendarMonth {
+  const today = kstDay(now);
+  const t = dayToDate(today);
+  const target = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + monthOffset, 1));
+  const year = target.getUTCFullYear();
+  const month = target.getUTCMonth() + 1;
+  const first = Date.UTC(year, month - 1, 1) / DAY_MS;
+  const last = Date.UTC(year, month, 0) / DAY_MS;
+  const start = first - weekdayOf(first);
+  const end = last + (6 - weekdayOf(last));
+
+  const days = buildDays(start, end, today, month);
+  const weeks = Array.from({ length: days.length / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  return { title: `${year}년 ${month}월`, weeks };
 }
 
 /** 오늘 일정 수 (인사말 "오늘 N개의 일정이 있으시네요") */

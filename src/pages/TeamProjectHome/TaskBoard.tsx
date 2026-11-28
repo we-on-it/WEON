@@ -4,6 +4,7 @@ import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
+import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { deadline, type BoardTask, type Project } from './projectData';
@@ -109,14 +110,16 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
       <header className={styles.boardHeader}>
         <h2 className={styles.boardTitle}>전체 <Badge shape="pill">{tasks.length}</Badge></h2>
         <div className={styles.boardActions}>
-          <div className={styles.toggle} role="group" aria-label="태스크 보기">
-            {(['board', 'list'] as const).map((mode) => (
-              <button key={mode} aria-pressed={mode === view} aria-label={mode === 'board' ? '칸반 보기' : '목록 보기'}
-                onClick={() => setView(mode)}>{mode === 'board'
-                  ? <Icon name="kanban" fill={mode === view} size={24} />
-                  : <Icon name="list-bullet" size={24} />}</button>
-            ))}
-          </div>
+          <SegmentedControl
+            variant="icon-only"
+            aria-label="태스크 보기"
+            options={[
+              { value: 'board', label: '칸반 보기', icon: <Icon name="kanban" fill /> },
+              { value: 'list', label: '목록 보기', icon: <Icon name="list-bullet" /> },
+            ]}
+            value={view}
+            onValueChange={setView}
+          />
           <Button size="small" icon="plus" onClick={() => setEditing({
             id: '', title: '', status: 'todo', assignee: '', dueAt: null, progress: 0, comments: 0, files: 0,
           })}>새 태스크</Button>

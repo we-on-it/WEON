@@ -53,38 +53,9 @@
   outline-offset: 2px;
 }
 
-/* ── view-toggle: 배경 fill/neutral-weak · pill · padding 3 · gap 2 ── */
+/* ── view-toggle: SegmentedControl. 제목 줄 오른쪽 끝으로 ── */
 .toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-2);
   margin-inline-start: auto;
-  /* Figma padding 3 (숫자 토큰에 3이 없어 직접 씀) */
-  padding: 3px;
-  border-radius: var(--round-pill);
-  background: var(--fill-neutral-weak);
-}
-/* 항목: padding 6 12 · Title 18 SemiBold · 고른 쪽 흰 배경 + primary, 나머지 tertiary */
-.toggleItem {
-  margin: 0;
-  padding: var(--padding-6) var(--padding-12);
-  border: 0;
-  border-radius: var(--round-pill);
-  background: transparent;
-  color: var(--foreground-tertiary);
-  font-family: inherit;
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-text);
-  cursor: pointer;
-}
-.toggleItem[aria-pressed='true'] {
-  background: var(--background-floated);
-  color: var(--foreground-primary);
-}
-.toggleItem:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 
 /* ── 카드: 배경 background/floated · radius 32 · padding 24 ── */

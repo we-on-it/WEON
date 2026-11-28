@@ -10,11 +10,11 @@
 .page :where(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .main { display: grid; align-content: start; min-width: 0; gap: 38px; padding-bottom: var(--padding-4); }
 .header { display: grid; gap: 20px; margin: 0 0 -15px -5px; }
-.heading, .fold, .inline, .boardActions, .toggle, .boardTitle, .taskFooter, .taskFooter span, .column h3 {
+.heading, .fold, .inline, .boardActions, .boardTitle, .taskFooter, .taskFooter span, .column h3 {
   display: flex; align-items: center;
 }
 .heading { gap: var(--gap-12); }
-.iconButton, .toggle button, .fold, .sectionLink, .notice {
+.iconButton, .fold, .sectionLink, .notice {
   cursor: pointer; border: 0; margin: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: start;
 }
 .iconButton { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--round-4); }
@@ -70,9 +70,6 @@
 .boardHeader { height: 39px; margin-bottom: var(--gap-24); }
 .boardTitle { gap: var(--gap-6); font-size: 26px; font-weight: 700; line-height: var(--line-height-text); }
 .boardActions { gap: var(--gap-12); }
-.toggle { gap: var(--gap-2); background: var(--fill-neutral-weak); border-radius: var(--round-pill); padding: 3px; }
-.toggle button { display: grid; place-items: center; padding: var(--padding-6) var(--padding-12); border-radius: var(--round-pill); color: var(--foreground-tertiary); }
-.toggle button[aria-pressed='true'] { background: var(--fill-white); color: var(--foreground-secondary); }
 .columns { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-24); }
 .column { display: grid; min-width: 0; gap: var(--gap-12); padding: var(--padding-16); border-radius: var(--round-32); background: var(--background-floated-subtle); }
 .column h3 { gap: var(--gap-8); font-size: var(--font-size-body1); font-weight: var(--font-weight-medium); color: var(--foreground-tertiary); }

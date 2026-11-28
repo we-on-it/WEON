@@ -1,0 +1,54 @@
+/* Figma: 공용 컴포넌트 / Segmented Control — SegmentedControl · SegmentedControlItem */
+
+/* 묶음: fill/neutral-weak · pill · padding 3 · gap 2 */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-2);
+  /* Figma padding 3 (숫자 토큰에 3이 없어 직접 씀) */
+  padding: 3px;
+  border-radius: var(--round-pill);
+  background: var(--fill-neutral-weak);
+}
+
+/* 칸: padding 6/12 · gap 4 · pill · Title/Title (18 SemiBold)
+ * selected=false: 글자·아이콘 foreground/tertiary */
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  margin: 0;
+  padding: var(--padding-6) var(--padding-12);
+  border: 0;
+  border-radius: var(--round-pill);
+  background: transparent;
+  color: var(--foreground-tertiary);
+  font-family: inherit;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* selected=true: fill/white · 글자 foreground/primary · 아이콘 foreground/secondary */
+.item[aria-checked='true'] {
+  background: var(--fill-white);
+  color: var(--foreground-primary);
+  cursor: default;
+}
+.item[aria-checked='true'] .icon {
+  color: var(--foreground-secondary);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 아이콘 24 */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}

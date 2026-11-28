@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon/Icon';
+import { SegmentedControl, type SegmentedControlOption } from '../../components/SegmentedControl/SegmentedControl';
 import { getCalendarMonth, getCalendarWeek, type CalendarView } from './homeData';
 import { MonthCalendar } from './MonthCalendar';
 import { WeekCalendar } from './WeekCalendar';
 import styles from './CalendarSection.module.css';
 
-const VIEW_LABEL: Record<CalendarView, string> = { week: '주간', month: '월간' };
+const VIEW_OPTIONS = [
+  { value: 'week', label: '주간' },
+  { value: 'month', label: '월간' },
+] as const satisfies readonly SegmentedControlOption<CalendarView>[];
 
 export type CalendarSectionProps = {
   /** 기준 시각 (오늘 표시) */
@@ -45,19 +49,13 @@ export function CalendarSection({ now, initialView = 'week' }: CalendarSectionPr
           </button>
         </div>
 
-        <div className={styles.toggle} role="group" aria-label="캘린더 보기">
-          {(['week', 'month'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={styles.toggleItem}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-            >
-              {VIEW_LABEL[v]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          className={styles.toggle}
+          aria-label="캘린더 보기"
+          options={VIEW_OPTIONS}
+          value={view}
+          onValueChange={setView}
+        />
       </div>
 
       <div className={styles.card}>

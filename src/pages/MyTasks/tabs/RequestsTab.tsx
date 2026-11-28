@@ -64,7 +64,7 @@ function RequestAvatar({ n, unread }: { n: Notification; unread: boolean }) {
 }
 
 export type RequestsTabProps = {
-  /** 읽음 처리된 알림 id (화면 상태). DB의 read와 합쳐서 봐요 */
+  /** 이 화면에서 읽음 처리한 알림 id. 처음 받아온 read 값과 합쳐서 봐요 */
   readIds: ReadonlySet<ID>;
   /** 알림을 읽음으로 바꿀 때 */
   onMarkRead: (ids: ID[]) => void;

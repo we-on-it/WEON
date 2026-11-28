@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { TabItem, Tabs } from '../../components/Tab/Tab';
+import { markNotificationsRead } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 import { getMyTasksOverview } from './myTasksOverview';
 import styles from './MyTasks.module.css';
@@ -50,9 +51,12 @@ export function MyTasks({
 }: MyTasksProps) {
   const [tab, setTab] = useState<MyTasksTab>(defaultTab);
   const baseOverview = useMemo(() => getMyTasksOverview(), []);
-  // 화면에서 읽음 처리한 요청. 시연 모드는 DB에 쓸 수 없어서 화면 상태로만 들고 있어요
+  // 이 화면에서 읽음 처리한 요청. DB(Supabase)에 저장하고, 화면은 이 값으로 바로 다시 그려요
   const [readIds, setReadIds] = useState<ReadonlySet<ID>>(() => new Set());
-  const markRead = (ids: ID[]) => setReadIds((prev) => new Set([...prev, ...ids]));
+  const markRead = (ids: ID[]) => {
+    markNotificationsRead(ids);
+    setReadIds((prev) => new Set([...prev, ...ids]));
+  };
   const overview = useMemo(
     () => ({ ...baseOverview, unreadRequests: baseOverview.unreadRequests.filter((n) => !readIds.has(n.id)) }),
     [baseOverview, readIds],

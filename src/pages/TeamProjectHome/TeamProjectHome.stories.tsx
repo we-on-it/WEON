@@ -59,7 +59,6 @@ export const ScheduleCalendar: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('tab', { name: '전체 일정' }));
-    // 보기 전환은 SegmentedControl(role=radio)이라 button이 아니라 radio로 찾아요
-    await userEvent.click(canvas.getByRole('radio', { name: '캘린더' }));
+    await userEvent.click(canvas.getByRole('button', { name: '캘린더' }));
   },
 };

@@ -171,22 +171,22 @@
 }
 
 .teal {
-  --project-bg-hover: var(--accent-background-teal);
+  --project-bg-hover: var(--accent-background-teal-hover);
   --project-bg-pressed: var(--accent-background-teal-press);
   --project-fg: var(--accent-foreground-teal);
 }
 .orange {
-  --project-bg-hover: var(--accent-background-orange);
+  --project-bg-hover: var(--accent-background-orange-hover);
   --project-bg-pressed: var(--accent-background-orange-press);
   --project-fg: var(--accent-foreground-orange);
 }
 .purple {
-  --project-bg-hover: var(--accent-background-purple);
+  --project-bg-hover: var(--accent-background-purple-hover);
   --project-bg-pressed: var(--accent-background-purple-press);
   --project-fg: var(--accent-foreground-purple);
 }
 .pink {
-  --project-bg-hover: var(--accent-background-pink);
+  --project-bg-hover: var(--accent-background-pink-hover);
   --project-bg-pressed: var(--accent-background-pink-press);
   --project-fg: var(--accent-foreground-pink);
 }

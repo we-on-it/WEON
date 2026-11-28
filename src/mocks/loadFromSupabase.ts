@@ -93,7 +93,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     })));
     replace<Task>(tasks, k.map((r) => ({
       id: r.id, teamId: r.team_id, milestoneId: r.milestone_id, title: r.title, status: r.status,
-      progress: r.progress, siren: r.siren, assigneeId: r.assignee_id, dueAt: kst(r.due_at),
+      progress: r.progress, siren: r.siren, core: r.is_core ?? undefined, assigneeId: r.assignee_id, dueAt: kst(r.due_at),
       createdBy: r.created_by, createdAt: kst(r.created_at), description: r.description ?? undefined,
       subtasks: hasSubtaskTable
         ? subtaskCount.get(r.id)

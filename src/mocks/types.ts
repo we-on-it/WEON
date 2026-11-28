@@ -74,6 +74,8 @@ export interface Task {
   progress: number; // 0~100
   /** 본인이 켠 사이렌 표시. 중요한 태스크 맨 위로 올라가요 */
   siren: boolean;
+  /** 프로젝트 핵심 태스크. 팀 공통이라 팀원 모두에게 똑같이 보여요 (없으면 false) */
+  core?: boolean;
   assigneeId: ID;
   /** 마감일 (필수) */
   dueAt: string;

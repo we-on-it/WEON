@@ -11,6 +11,7 @@
 | `migrations/20261129000005_demo_notification_read.sql` | ⚠️ 시연용: 로그인 없이 알림 `read` 칸만 고칠 수 있게 열기 (로그인 생기면 되돌리기) |
 | `migrations/20261129000006_team_slug.sql` | 팀 주소용 짧은 이름 `slug` (`?team=capstone`) |
 | `migrations/20261129000007_task_create.sql` | 새 태스크 팝업용: 마일스톤 필수 · 같은 팀 마일스톤만 · 마감일 필수 · 설명 `description` · 세부 태스크 `subtasks` 테이블 (개수 칸 `subtask_done`·`subtask_total`은 삭제) · 담당자는 팀원만 |
+| `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -29,7 +30,7 @@
 | `team_members` | `TeamMember` | |
 | `events` | `ScheduleEvent` | 모두 팀 소속 (`team_id` 필수) |
 | `milestones` | `Milestone` | |
-| `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수). 마일스톤·마감일 필수, 마일스톤은 같은 팀 것만 |
+| `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수). 마일스톤·마감일 필수, 마일스톤은 같은 팀 것만. 핵심 태스크 `is_core`는 팀 공통, 사이렌 `siren`은 본인 표시 |
 | `notifications` | `Notification` | |
 | `subtasks` | `Subtask` | 세부 태스크 한 줄. 태스크의 `2/5` 같은 개수는 여기서 셈 |
 

@@ -1,0 +1,137 @@
+/* 새 팀 프로젝트 모달 · 작은 달력 (DateField 전용) */
+
+/*
+ * 폭 262 · padding 16 · radius 16 · 배경 background/floated · 그림자 shadow/weak.
+ * 테두리 1px border/weak는 Figma처럼 안쪽에 그려서(inset) 날짜 7칸(32×7 + 간격 1×6 = 230)이 262 안에 딱 맞아요.
+ * document.body에 portal로 붙고, 위치(top·left)는 DateField 버튼 기준으로 JS가 정해요.
+ */
+.picker {
+  position: fixed;
+  /* Popup dim(100)보다 위 */
+  z-index: 110;
+  box-sizing: border-box;
+  width: 262px;
+  padding: var(--padding-16);
+  border-radius: var(--round-16);
+  background: var(--background-floated);
+  box-shadow:
+    inset 0 0 0 1px var(--border-weak),
+    var(--shadow-weak);
+  color: var(--foreground-primary);
+}
+
+/* ── 상단 줄: [‹] 2026년 11월 [›] · gap 16 · 높이 36 ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+  height: 36px;
+}
+
+/* 32×32 원형 · chevron 16 (fill/neutral) */
+.arrow {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: none;
+  color: var(--fill-neutral);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.arrow:hover {
+  background: var(--background-floated-subtle);
+}
+
+/* Body1 Medium · primary · 가운데 */
+.month {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-align: center;
+}
+
+/* ── 표: 위 padding 16 · 요일 줄 바로 아래 날짜 줄 (사이 간격 없음) ── */
+.table {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--padding-16);
+}
+
+/* 날짜 줄끼리 1px */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* 한 줄 = 7칸 · 칸 사이 1px */
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, 32px);
+  gap: 1px;
+}
+
+/* 요일 줄: 칸 32×18 · Caption2 Medium · secondary */
+.weekday {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 날짜 칸: 32×32 · Caption1 Medium · primary */
+.day {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: none;
+  color: var(--foreground-primary);
+  font: var(--font-weight-medium) var(--font-size-caption1) / var(--line-height-text) var(--font-sans);
+}
+
+.dayButton {
+  cursor: pointer;
+}
+/* hover: 고를 수 있는 날만 background/floated-subtle 원 */
+.dayButton:not(.selected, .disabled):hover {
+  background: var(--background-floated-subtle);
+}
+.dayButton:focus-visible,
+.arrow:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+/* 선택된 날: 32 원 · fill/neutral · inverted 글자 */
+.selected {
+  background: var(--fill-neutral);
+  color: var(--foreground-inverted);
+}
+
+/* 앞뒤 달 날짜 · minDate보다 앞선 날: disabled 색, 클릭 불가 */
+.outside,
+.disabled {
+  color: var(--foreground-disabled);
+}
+.disabled {
+  cursor: default;
+}

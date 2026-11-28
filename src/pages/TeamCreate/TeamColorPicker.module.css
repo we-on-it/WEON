@@ -1,0 +1,54 @@
+/* 새 팀 프로젝트 모달 · 팀 색 */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-8);
+  width: 100%;
+  min-width: 0;
+}
+
+/* 32px 원 4개 · gap 10 */
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+}
+
+.swatch {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-pill);
+  cursor: pointer;
+}
+.swatch:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.orange {
+  background: var(--accent-background-orange);
+}
+.teal {
+  background: var(--accent-background-teal);
+}
+.purple {
+  background: var(--accent-background-purple);
+}
+.pink {
+  background: var(--accent-background-pink);
+}
+
+/* 선택: 1px 테두리 border/default (box-sizing: border-box라 크기는 32 그대로) */
+.checked {
+  border: 1px solid var(--border-default);
+}

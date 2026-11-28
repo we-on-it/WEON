@@ -110,10 +110,10 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
         <div className={styles.boardActions}>
           <div className={styles.toggle} role="group" aria-label="태스크 보기">
             {(['board', 'list'] as const).map((mode) => (
-              <button key={mode} aria-pressed={mode === view} aria-label={mode === 'board' ? '칸반 보기' : '캘린더 보기'}
+              <button key={mode} aria-pressed={mode === view} aria-label={mode === 'board' ? '칸반 보기' : '목록 보기'}
                 onClick={() => setView(mode)}>{mode === 'board'
                   ? <Icon name="kanban" fill={mode === view} size={24} />
-                  : <Icon name="calendar" size={24} />}</button>
+                  : <Icon name="list-bullet" size={24} />}</button>
             ))}
           </div>
           <Button size="small" icon="plus" onClick={() => setEditing({

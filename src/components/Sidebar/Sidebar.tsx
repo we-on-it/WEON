@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
 import { Icon } from '../Icon/Icon';
+import { Skeleton } from '../Skeleton/Skeleton';
 import type { FillableIconName } from '../Icon/icons';
 import styles from './Sidebar.module.css';
 
@@ -142,6 +143,8 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   onProjectSelect?: (projectId: string) => void;
   /** 프로필 옆 더보기(⋯) 버튼 */
   onUserMenuClick?: () => void;
+  /** 데이터를 불러오는 중. 프로젝트 목록과 하단 프로필을 스켈레톤으로 그려요 (메뉴는 그대로) */
+  loading?: boolean;
 };
 
 /**
@@ -157,6 +160,7 @@ export function Sidebar({
   onMenuSelect,
   onProjectSelect,
   onUserMenuClick,
+  loading = false,
   className,
   ...rest
 }: SidebarProps) {
@@ -183,16 +187,22 @@ export function Sidebar({
           <li>
             {menuItem('team-project')}
             <ul className={styles.projects} aria-label="팀 프로젝트">
-              {projectItems.map((p) => (
-                <li key={p.id}>
-                  <SidebarProjectItem
-                    label={p.name}
-                    color={p.color}
-                    selected={activeProjectId === p.id}
-                    onClick={() => onProjectSelect?.(p.id)}
-                  />
-                </li>
-              ))}
+              {loading
+                ? [120, 96, 140].map((w) => (
+                    <li key={w} className={styles.skeletonItem}>
+                      <Skeleton width={w} height={18} />
+                    </li>
+                  ))
+                : projectItems.map((p) => (
+                    <li key={p.id}>
+                      <SidebarProjectItem
+                        label={p.name}
+                        color={p.color}
+                        selected={activeProjectId === p.id}
+                        onClick={() => onProjectSelect?.(p.id)}
+                      />
+                    </li>
+                  ))}
             </ul>
           </li>
           <li className={styles.divider} role="separator" />
@@ -202,8 +212,17 @@ export function Sidebar({
 
         <div className={styles.profile}>
           <div className={styles.user}>
-            {avatar}
-            <span className={styles.userName}>{userName}</span>
+            {loading ? (
+              <>
+                <Skeleton width={22} circle />
+                <Skeleton width={72} height={18} />
+              </>
+            ) : (
+              <>
+                {avatar}
+                <span className={styles.userName}>{userName}</span>
+              </>
+            )}
           </div>
           <button type="button" className={styles.more} aria-label="계정 메뉴" onClick={onUserMenuClick}>
             <Icon name="more" size={24} />

@@ -92,6 +92,11 @@ const grid: CSSProperties = {
 };
 
 /** Sidebar/MenuItem · Sidebar/ProjectItem variant 표. hover·press는 직접 마우스를 올려 확인하세요 */
+/** 데이터를 불러오는 중: 메뉴는 그대로, 프로젝트 목록·프로필만 스켈레톤 */
+export const Loading: Story = {
+  args: { loading: true, activeMenu: 'home' },
+};
+
 export const Items: Story = {
   parameters: { controls: { disable: true } },
   decorators: [(Story) => <div style={{ padding: 32, background: 'var(--background-floated)' }}><Story /></div>],

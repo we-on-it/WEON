@@ -81,7 +81,7 @@ export function StatusMenu({
               status === 'done' && value !== 'done' ? (
                 <span className={styles.metaLink}>
                   결과물 제출로 이동
-                  <Icon name="chevron-right" size={16} />
+                  <Icon name="chevron-right" size={12} />
                 </span>
               ) : undefined
             }

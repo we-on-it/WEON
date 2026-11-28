@@ -22,10 +22,6 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 /** 마감까지 남은 날 수. 지났으면 음수, 오늘이면 0 */
 export const daysUntil = (dueAt: string, now: string = MOCK_NOW): number => kstDay(dueAt) - kstDay(now);
 
-/** 3 → 'D-3', 0 → 'D-Day', -1 → 'D+1' */
-export const formatDDay = (days: number): string =>
-  days < 0 ? `D+${-days}` : days === 0 ? 'D-Day' : `D-${days}`;
-
 /** '11/4' */
 export const formatMonthDay = (iso: string): string => {
   const d = kstDate(iso);

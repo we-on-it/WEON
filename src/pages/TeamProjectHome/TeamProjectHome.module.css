@@ -95,7 +95,7 @@
   font-size: var(--font-size-body2);
   line-height: round(up, calc(1em * var(--line-height-text)), 1px);
 }
-.siren, .task [data-due-today='true'] { color: var(--foreground-critical); }
+.siren { color: var(--foreground-critical); }
 .task strong { font-weight: var(--font-weight-semibold); }
 .progressRow { display: flex; gap: var(--gap-4); align-items: center; color: var(--foreground-secondary); }
 .progressRow, .taskFooter {
@@ -128,7 +128,6 @@
 .taskTable th:last-child, .taskTable td:last-child { padding-right: 4px; }
 .taskTable td { height: 77px; }
 .taskTable td > strong { display: block; overflow-wrap: anywhere; font-weight: var(--font-weight-semibold); }
-.taskTable [data-critical=true] { color: var(--foreground-critical); }
 .taskTable [data-done=true], .time, .rowMeta { color: var(--foreground-tertiary); }
 .rowMeta { display: flex; align-items: center; gap: var(--gap-8); font-size: var(--font-size-caption1); }
 .rowMeta span:last-child { display: inline-flex; align-items: center; gap: var(--gap-4); }

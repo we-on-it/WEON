@@ -1,0 +1,13 @@
+/* 마감 D-day. 글자 서식은 부모를 따르고 색만 정해요 */
+
+.dDay {
+  white-space: nowrap;
+}
+
+/* 속성 선택자로 우선순위를 높여 부모가 준 기본색(className)보다 앞서요 */
+.dDay[data-tone='critical'] {
+  color: var(--foreground-critical);
+}
+.dDay[data-tone='warning'] {
+  color: var(--foreground-warning);
+}

@@ -76,11 +76,9 @@ export const demoToday = MOCK_NOW.slice(0, 10);
 
 /** WEON 데모의 마감 시각은 KST로 저장됩니다. */
 export function deadline(dueAt: string | null, today: string) {
-  if (!dueAt) return { day: '마감 미정', date: '미정', isToday: false } as const;
-  const days = Math.round((Date.parse(dueAt.slice(0, 10)) - Date.parse(today)) / 86_400_000);
+  if (!dueAt) return { days: null, date: '미정' } as const;
   return {
-    day: days === 0 ? 'D-DAY' : days < 0 ? 'D+' + Math.abs(days) : 'D-' + days,
+    days: Math.round((Date.parse(dueAt.slice(0, 10)) - Date.parse(today)) / 86_400_000),
     date: dueAt.slice(5, 10).replace('-', '/') + ' ' + dueAt.slice(11, 16),
-    isToday: days === 0,
   } as const;
 }

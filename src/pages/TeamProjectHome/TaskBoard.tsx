@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { STATUS_LABEL, TASK_STATUSES, TempStatusChip } from '../../components/StatusMenu/StatusMenu';
@@ -35,7 +36,7 @@ function TaskTable({ tasks, today, project, onEdit }: Pick<Props, 'tasks' | 'tod
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
       return <tr key={task.id}>
-        <td data-critical={Boolean(task.dueAt && task.dueAt.slice(0, 10) <= today)}>{due.day}</td>
+        <td><DDay days={due.days} /></td>
         <td><Badge size="large" style={{ background: 'var(--accent-background-' + project.color + ')',
           color: 'var(--accent-foreground-' + project.color + ')' }}>{project.name}</Badge></td>
         <td>{day} <span className={styles.time}>{time}</span></td>
@@ -55,9 +56,9 @@ function TaskCard({ task, today, onEdit }: { task: BoardTask; today: string; onE
   return (
     <article className={styles.task}>
       <div className={styles.row}>
-        <strong className={styles.inline} data-due-today={due.isToday}>
+        <strong className={styles.inline}>
           {task.siren && <Icon name="siren" size={16} className={styles.siren} title="사이렌" />}
-          {due.day}
+          <DDay days={due.days} />
         </strong>
         <button className={styles.iconButton} aria-label={task.title + ' 편집'} onClick={onEdit}><Icon name="more" /></button>
       </div>

@@ -45,6 +45,42 @@
   margin-left: auto;
 }
 
+/* 마일스톤 표시 체크박스: check-square 20 (켜면 채움) + Body2 Medium */
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-6);
+  height: 36px;
+  padding: 0 var(--padding-4);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+/* 실제 input은 화면에서 숨기고(키보드·스크린리더용으로 남김) 아이콘으로 그려요 */
+.checkboxInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkboxIcon {
+  color: var(--foreground-tertiary);
+}
+.checkboxInput:checked + .checkboxIcon {
+  color: var(--foreground-primary);
+}
+.checkboxInput:focus-visible + .checkboxIcon {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+  border-radius: var(--round-4);
+}
+
 /* ── 요일: H 22 · Caption1/Medium · 칸마다 left 10 ───── */
 .weekdays {
   display: grid;

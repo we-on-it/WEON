@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Button } from '../../../components/Button/Button';
-import { MenuRadioGroup, MenuRadioItem, DropdownMenu } from '../../../components/Dropdown/Dropdown';
+import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
 import { MOCK_NOW, getMyMilestones, getMyTeams } from '../../../mocks/queries';
@@ -105,16 +105,16 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
               ))}
             </MenuRadioGroup>
           </DropdownMenu>
-          <DropdownMenu
-            trigger={<FilterButton>{showMilestones ? '마일스톤 표시' : '마일스톤 숨김'}</FilterButton>}
-            align="end"
-            width={200}
-          >
-            <MenuRadioGroup value={showMilestones ? 'show' : 'hide'} onValueChange={(v) => setShowMilestones(v === 'show')}>
-              <MenuRadioItem value="show" label="마일스톤 표시" />
-              <MenuRadioItem value="hide" label="마일스톤 숨김" />
-            </MenuRadioGroup>
-          </DropdownMenu>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              className={styles.checkboxInput}
+              checked={showMilestones}
+              onChange={(e) => setShowMilestones(e.target.checked)}
+            />
+            <CheckboxIcon checked={showMilestones} size={20} className={styles.checkboxIcon} />
+            마일스톤 표시
+          </label>
         </div>
       </div>
 

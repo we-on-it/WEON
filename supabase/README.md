@@ -6,12 +6,13 @@
 |---|---|
 | `migrations/20261129000000_init.sql` | 테이블 7개, enum, 접근 권한(RLS), 가입·팀 생성 트리거 |
 | `migrations/20261129000002_task_activity.sql` | 태스크 활동 정보 컬럼 (세부 태스크 수 · 댓글 수 · 첨부 수 · 최근 업데이트 · 제출 시각) |
+| `migrations/20261129000003_team_required.sql` | 일정·태스크를 모두 팀 소속으로 (`team_id` not null, 개인 일정·태스크 삭제) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
 
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만든다 (무료 플랜)
-2. 대시보드 → **SQL Editor**에 `migrations/20261129000000_init.sql` 전체를 붙여넣고 실행
+2. 대시보드 → **SQL Editor**에 `migrations/` 파일을 이름 순서대로 하나씩 붙여넣고 실행
 3. 같은 곳에서 `seed.sql` 실행
 4. **Table Editor**에서 데이터가 들어갔는지 확인
 
@@ -22,9 +23,9 @@
 | `profiles` | `User` | 로그인 계정(`auth.users`)과 `auth_user_id`로 연결. 시드 유저와 같은 이메일로 가입하면 자동 연결 |
 | `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨 |
 | `team_members` | `TeamMember` | |
-| `events` | `ScheduleEvent` | `team_id`가 null이면 개인 일정 |
+| `events` | `ScheduleEvent` | 모두 팀 소속 (`team_id` 필수) |
 | `milestones` | `Milestone` | |
-| `tasks` | `Task` | `team_id`가 null이면 개인 태스크 |
+| `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수) |
 | `notifications` | `Notification` | |
 
 컬럼 이름은 snake_case입니다 (`startAt` → `start_at`).

@@ -1,0 +1,23 @@
+/* 나의 태스크 스켈레톤. 헤더·요약 카드·패널 틀은 MyTasks.module.css · HomeTab.module.css를 그대로 써요 */
+
+/* 탭 이름 자리 (Tab 간격과 비슷하게) */
+.tabs {
+  gap: 32px; /* 숫자 토큰에 32가 없어 직접 씀 */
+}
+
+/* 요약 카드 숫자 자리 (Heading3 한 줄 높이) */
+.statValue {
+  margin: 0;
+  padding-block: 2px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+}

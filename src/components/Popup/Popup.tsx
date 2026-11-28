@@ -14,6 +14,11 @@ export type PopupProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   actions?: ReactNode;
   /** dim을 눌러 닫을지 여부 (기본 true). 입력 중 실수로 닫히면 안 되는 팝업은 false */
   closeOnDimClick?: boolean;
+  /**
+   * 크기. default는 Figma Popup(폭 920 · 최소 720×400),
+   * small은 확인용 짧은 팝업(폭 400 · 내용만큼 높이, 버튼은 내용 아래에 붙음) (기본 default)
+   */
+  size?: 'default' | 'small';
   /** 닫기 버튼의 스크린리더용 이름 */
   closeLabel?: string;
   children?: ReactNode;
@@ -33,6 +38,7 @@ export function Popup({
   title,
   actions,
   closeOnDimClick = true,
+  size = 'default',
   closeLabel = '닫기',
   className,
   children,
@@ -100,7 +106,7 @@ export function Popup({
         aria-modal="true"
         aria-labelledby={hasTitle ? titleId : undefined}
         tabIndex={-1}
-        className={[styles.popup, actions ? styles.hasActions : undefined, className]
+        className={[styles.popup, size === 'small' && styles.small, actions ? styles.hasActions : undefined, className]
           .filter(Boolean)
           .join(' ')}
         {...rest}

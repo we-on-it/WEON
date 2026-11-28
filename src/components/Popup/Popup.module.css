@@ -99,3 +99,24 @@
 .actions > * {
   pointer-events: auto;
 }
+
+/* size=small: 확인용 짧은 팝업. 폭 400, 높이는 내용만큼, 버튼은 떠 있지 않고 내용 아래에 붙어요 */
+.small {
+  width: 400px;
+  min-width: 0;
+  min-height: 0;
+}
+.small .content {
+  flex: 0 1 auto;
+  padding-top: var(--padding-12);
+  padding-bottom: 0;
+  color: var(--foreground-secondary);
+}
+.small.hasActions .content {
+  padding-bottom: 0;
+}
+.small .actions {
+  position: static;
+  padding: var(--padding-24) var(--popup-px) var(--popup-px);
+  background: none;
+}

@@ -221,7 +221,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
             placeholder={teamId ? '마일스톤 선택' : '팀을 먼저 골라 주세요'}
             disabled={!teamId}
             invalid={show(errors.milestone)}
-            leading={<Icon name="flag" size={16} />}
+            leading={<Icon name="flag" size={16} fill />}
             description={milestone && `${monthDay(milestone.startAt)} – ${monthDay(milestone.endAt)}`}
             // TODO(AI): 지금은 기간으로만 골라요. 제목·설명을 보고 AI가 마일스톤을 추천하게 바꾸기
             trailing={
@@ -237,7 +237,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               <SelectItem
                 key={m.id}
                 value={m.id}
-                leading={<Icon name="flag" size={16} />}
+                leading={<Icon name="flag" size={16} fill />}
                 description={`${monthDay(m.startAt)} – ${monthDay(m.endAt)}`}
               >
                 {`${MILESTONE_TYPE_LABEL[m.type]} · ${m.name}`}

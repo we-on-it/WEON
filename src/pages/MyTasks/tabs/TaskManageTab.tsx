@@ -293,6 +293,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
         <span role="columnheader" className={styles.colMore} aria-label="더보기" />
       </div>
       {rows.map((row) => {
+        const updated = formatUpdatedAgo(row.updatedAt);
         return (
           <div key={row.id} className={[styles.tableRow, styles.taskRow].join(' ')} role="row" data-clickable={!!actions.onTaskSelect || undefined}>
             <span role="cell" className={styles.colDDay}>
@@ -305,6 +306,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
               <Title row={row} actions={actions} className={styles.rowTitle} />
               <span className={styles.meta}>
                 {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
+                <span>{updated ? `최근 업데이트 ${updated}` : '업데이트 없음'}</span>
                 <Count icon={commentIcon} label="댓글" value={row.commentCount} />
               </span>
             </span>

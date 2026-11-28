@@ -134,18 +134,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
           </MenuRadioGroup>
         </DropdownMenu>
 
-        <DropdownMenu
-          trigger={<FilterButton applied={status !== ALL}>{status === ALL ? '상태 전체' : STATUS_LABEL[status as TaskStatus]}</FilterButton>}
-          width={200}
-        >
-          <MenuRadioGroup value={status} onValueChange={setStatus}>
-            <MenuRadioItem value={ALL} label="상태 전체" />
-            {TASK_STATUSES.map((s) => (
-              <MenuRadioItem key={s} value={s} label={STATUS_LABEL[s]} />
-            ))}
-          </MenuRadioGroup>
-        </DropdownMenu>
-
         {showMilestoneFilter && (
           <DropdownMenu trigger={<FilterButton applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
             <MenuRadioGroup value={milestoneId} onValueChange={setMilestoneId}>
@@ -161,6 +149,19 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
             </MenuRadioGroup>
           </DropdownMenu>
         )}
+
+        <DropdownMenu
+          trigger={<FilterButton applied={status !== ALL}>{status === ALL ? '상태 전체' : STATUS_LABEL[status as TaskStatus]}</FilterButton>}
+          width={200}
+        >
+          <MenuRadioGroup value={status} onValueChange={setStatus}>
+            <MenuRadioItem value={ALL} label="상태 전체" />
+            {TASK_STATUSES.map((s) => (
+              <MenuRadioItem key={s} value={s} label={STATUS_LABEL[s]} />
+            ))}
+          </MenuRadioGroup>
+        </DropdownMenu>
+
 
         <div className={styles.spacer} />
 

@@ -92,6 +92,8 @@ export type NotificationType =
   | 'revision_request' // 수정 요청
   | 'nudge' // 찌르기
   | 'deadline_reminder' // 마감 리마인드
+  | 'deadline_extension' // 마감 연기 승인
+  | 'comment' // 댓글
   | 'task_assigned' // 태스크 배정
   | 'event_created' // 일정 추가
   | 'team_invite'; // 팀 초대
@@ -102,6 +104,8 @@ export const REQUEST_TYPES: readonly NotificationType[] = [
   'revision_request',
   'nudge',
   'deadline_reminder',
+  'deadline_extension',
+  'comment',
 ];
 
 export interface Notification {
@@ -110,7 +114,11 @@ export interface Notification {
   teamId: ID | null;
   taskId: ID | null; // 특정 태스크에 대한 알림이면 그 태스크
   type: NotificationType;
+  /** 보낸 사람. null이면 팀(보고 요청 등)이나 시스템(마감 리마인드)이 보낸 알림 */
+  actorId: ID | null;
   message: string;
+  /** 두 번째 줄 내용 (수정 요청 내용, 댓글 본문 등). 없으면 null */
+  detail: string | null;
   read: boolean;
   createdAt: string;
 }

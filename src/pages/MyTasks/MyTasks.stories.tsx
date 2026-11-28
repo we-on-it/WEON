@@ -19,6 +19,7 @@ const meta = {
     onRequestSelect: { action: 'requestSelect' },
     onCreateTask: { action: 'createTask' },
     onRequestSubmit: { action: 'requestSubmit' },
+    onReportProgress: { action: 'reportProgress' },
   },
   decorators: [
     // 실제 화면과 같은 공통 틀(AppLayout) 안에 넣어 보여줘요
@@ -51,5 +52,5 @@ export const Schedule: Story = { args: { defaultTab: 'schedule' } };
 /** 태스크 관리 탭 – 목록 (Figma 454:18124). 우선순위 아이콘·상태 칩을 눌러 바꿀 수 있어요 */
 export const TaskManage: Story = { args: { defaultTab: 'manage' } };
 
-/** 시안이 아직 없는 탭은 빈 자리로 보여요 */
-export const RequestsPlaceholder: Story = { args: { defaultTab: 'requests' } };
+/** 나에게 온 요청 탭 (Figma 454:18667). 종류별로 거르고, 버튼을 누르거나 ‘모두 읽음’을 누르면 읽음 처리돼요 */
+export const Requests: Story = { args: { defaultTab: 'requests' } };

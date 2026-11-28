@@ -38,6 +38,16 @@ export const formatRelativeTime = (iso: string, now: string = MOCK_NOW): string 
   return `${formatMonthDay(iso)} ${time}`;
 };
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 요청 목록 시각: '오늘 09:10' · '어제 22:14' · 그 전은 날짜만 '11/09 (월)' */
+export const formatRequestTime = (iso: string, now: string = MOCK_NOW): string => {
+  const diff = kstDay(now) - kstDay(iso);
+  if (diff === 0 || diff === 1) return formatRelativeTime(iso, now);
+  const d = kstDate(iso);
+  return `${pad2(d.getUTCMonth() + 1)}/${pad2(d.getUTCDate())} (${WEEKDAYS[d.getUTCDay()]})`;
+};
+
 /** 중요한 태스크 패널에 보여줄 최대 개수 */
 export const IMPORTANT_LIMIT = 4;
 

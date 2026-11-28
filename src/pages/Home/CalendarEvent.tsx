@@ -18,9 +18,9 @@ export type CalendarEventProps = {
  * month: 한 줄 — timed = 팀 색 점 + 제목 + 시작 시각 · all-day = 팀 색 배경 + 제목
  */
 export function CalendarEvent({ event, view = 'week' }: CalendarEventProps) {
-  const team = event.teamId ? getTeam(event.teamId) : undefined;
+  const team = getTeam(event.teamId);
   const title = calendarEventTitle(event);
-  const teamName = team?.name ?? '개인';
+  const teamName = team?.name;
   const accent = team && styles[team.accent];
   const viewClass = view === 'month' ? styles.month : undefined;
 

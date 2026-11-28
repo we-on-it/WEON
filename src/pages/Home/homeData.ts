@@ -1,7 +1,6 @@
 // 홈 화면에서 쓰는 날짜 계산·데이터 고르기. 기준 시각은 MOCK_NOW (KST)
 import {
   MOCK_NOW,
-  eventLabel,
   getCurrentUser,
   getMyEvents,
   getMyTasks,
@@ -138,8 +137,8 @@ export const countTodayEvents = (now: string = MOCK_NOW): number => {
   return getMyEvents(dayToIso(today), dayToIso(today + 1)).length;
 };
 
-/** 캘린더 일정 표시용 이름: 팀 일정은 팀 이름을 뺀 제목 (팀은 배지·라벨로 보여줘요) */
-export const calendarEventTitle = (e: ScheduleEvent): string => (e.teamId ? e.title : eventLabel(e));
+/** 캘린더 일정 표시용 이름: 팀 이름을 뺀 제목 (팀은 배지·라벨·점 색으로 보여줘요) */
+export const calendarEventTitle = (e: ScheduleEvent): string => e.title;
 
 /* ── 나에게 온 요청 ──────────────────────────────────── */
 

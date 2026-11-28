@@ -55,11 +55,7 @@
   padding: var(--padding-6) var(--padding-8);
   /* Figma radius 6 (숫자 토큰에 6이 없어 직접 씀) */
   border-radius: 6px;
-  background: var(--event-bg, var(--background-floated));
-}
-/* 월간 칸은 배경이 흰색이라 개인 일정 기본 배경을 fill/neutral-weak로 */
-.month.allDay {
-  background: var(--event-bg, var(--fill-neutral-weak));
+  background: var(--event-bg);
 }
 .allDay .title {
   width: 100%;
@@ -88,10 +84,10 @@
   width: 8px;
   height: 8px;
   border-radius: var(--round-pill);
-  background: var(--event-dot, var(--foreground-quaternary));
+  background: var(--event-dot);
 }
 
-/* 팀 accent별 하루 종일 배경 · 점 색 (개인 일정은 기본값: 배경 background/floated · 점 quaternary) */
+/* 팀 accent별 하루 종일 배경 · 점 색 (일정은 모두 팀 소속) */
 .teal {
   --event-bg: var(--accent-background-teal);
   --event-dot: var(--accent-foreground-teal);

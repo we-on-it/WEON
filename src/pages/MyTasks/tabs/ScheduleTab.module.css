@@ -28,33 +28,14 @@
   white-space: nowrap;
 }
 
-/* ‹ › : Heading4 글리프 */
+/* 이전·다음 달: 아이콘 버튼(Button neutral-ghost xsmall, 32 × 32 · 아이콘 16) */
 .nav {
   display: flex;
   align-items: center;
+  gap: var(--gap-2);
 }
-.navButton {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--round-4);
-  background: var(--fill-transparent);
-  color: var(--foreground-tertiary);
-  font: inherit;
-  font-size: var(--font-size-heading4);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
-  cursor: pointer;
-}
-.navButton:hover {
-  background: var(--fill-transparent-hover);
-}
-.navButton:focus-visible {
-  outline: 2px solid var(--border-focus);
-}
+
+
 
 /* spacer 대신 auto margin으로 오른쪽 정렬 */
 .filters {

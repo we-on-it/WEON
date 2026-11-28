@@ -89,12 +89,8 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
           {monthDate.getUTCFullYear()}년 {monthDate.getUTCMonth() + 1}월
         </h2>
         <div className={styles.nav}>
-          <button type="button" className={styles.navButton} aria-label="이전 달" onClick={() => setMonth((m) => monthStart(m, -1))}>
-            ‹
-          </button>
-          <button type="button" className={styles.navButton} aria-label="다음 달" onClick={() => setMonth((m) => monthStart(m, 1))}>
-            ›
-          </button>
+          <Button variant="neutral-ghost" size="xsmall" icon="chevron-left" aria-label="이전 달" onClick={() => setMonth((m) => monthStart(m, -1))} />
+          <Button variant="neutral-ghost" size="xsmall" icon="chevron-right" aria-label="다음 달" onClick={() => setMonth((m) => monthStart(m, 1))} />
         </div>
         <Button variant="neutral-weak" onClick={() => setMonth(monthStart(today))}>
           오늘
@@ -170,7 +166,7 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                 return (
                   <div key={milestone.id} className={styles.bar} style={style} title={label}>
                     {/* 깃발 = 마일스톤 표시. 마일스톤 막대에는 늘 붙어요 */}
-                    <Icon name="flag" size={12} className={styles.flag} />
+                    <Icon name="flag" fill size={12} className={styles.flag} />
                     <span className={styles.barLabel}>{label}</span>
                   </div>
                 );

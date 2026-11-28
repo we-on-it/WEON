@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { SegmentedControl, type SegmentedControlOption } from '../../components/SegmentedControl/SegmentedControl';
 import { getCalendarMonth, getCalendarWeek, type CalendarView } from './homeData';
@@ -20,7 +21,8 @@ export type CalendarSectionProps = {
 
 /**
  * 홈 캘린더 섹션 (보기 전용, 일정 클릭 동작 없음).
- * 제목 줄: "2026년 11월 2주차"(주간) · "2026년 11월"(월간) + ‹ › 이동 + 오른쪽 주간/월간 토글.
+ * 제목 줄: "2026년 11월 2주차"(주간) · "2026년 11월"(월간) + "오늘" + ‹ › 이동 + 오른쪽 주간/월간 토글.
+ * "오늘"을 누르면 주간은 오늘이 가운데인 7일로, 월간은 이번 달로 돌아가요.
  */
 export function CalendarSection({ now, initialView = 'week' }: CalendarSectionProps) {
   const [view, setView] = useState<CalendarView>(initialView);
@@ -33,6 +35,10 @@ export function CalendarSection({ now, initialView = 'week' }: CalendarSectionPr
   const isWeek = view === 'week';
   const unit = isWeek ? '주' : '달';
   const move = (delta: number) => (isWeek ? setWeekOffset((w) => w + delta) : setMonthOffset((m) => m + delta));
+  const goToday = () => {
+    setWeekOffset(0);
+    setMonthOffset(0);
+  };
 
   return (
     <section className={styles.section} aria-labelledby="home-calendar-title">
@@ -41,6 +47,9 @@ export function CalendarSection({ now, initialView = 'week' }: CalendarSectionPr
           <h2 id="home-calendar-title" className={styles.title} aria-live="polite">
             {isWeek ? week.title : month.title}
           </h2>
+          <Button variant="neutral-outlined" size="xsmall" onClick={goToday}>
+            오늘
+          </Button>
           <button type="button" className={styles.nav} aria-label={`이전 ${unit}`} onClick={() => move(-1)}>
             <Icon name="chevron-left" size={16} />
           </button>

@@ -163,6 +163,22 @@
   line-height: var(--line-height-text);
 }
 
+/* 여러 주에 걸친 마일스톤: 이어지는 쪽은 칸 끝까지 붙이고 모서리를 각지게 해서 한 막대로 보이게 */
+.bar[data-from-prev] {
+  left: calc(100% / 7 * var(--col));
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.bar[data-to-next] {
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.bar[data-from-prev][data-to-next] {
+  width: calc(100% / 7 * var(--span));
+}
+
 .flag {
   flex-shrink: 0;
 }

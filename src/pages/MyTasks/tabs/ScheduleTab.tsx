@@ -28,7 +28,8 @@ const BAR_STEP = 24;
 const WEEK_MIN_HEIGHT = 128;
 
 type Bar = { milestone: Milestone; team: Team; start: number; end: number };
-type Segment = { bar: Bar; col: number; span: number; lane: number };
+/** fromPrev: 지난주에서 이어짐 · toNext: 다음 주로 이어짐 */
+type Segment = { bar: Bar; col: number; span: number; lane: number; fromPrev: boolean; toNext: boolean };
 
 /** 한 주(first ~ first+6)에 걸치는 막대 조각. 먼저 시작하고 긴 것부터 빈 줄(lane)에 넣어요 */
 function layoutWeek(bars: Bar[], first: number): { segments: Segment[]; lanes: number } {
@@ -38,7 +39,7 @@ function layoutWeek(bars: Bar[], first: number): { segments: Segment[]; lanes: n
     .map((bar) => {
       const from = Math.max(bar.start, first);
       const to = Math.min(bar.end, last);
-      return { bar, col: from - first, span: to - from + 1 };
+      return { bar, col: from - first, span: to - from + 1, fromPrev: bar.start < first, toNext: bar.end > last };
     })
     .sort((a, b) => a.col - b.col || b.span - a.span);
 
@@ -153,7 +154,7 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                   </div>
                 );
               })}
-              {segments.map(({ bar, col, span, lane }) => {
+              {segments.map(({ bar, col, span, lane, fromPrev, toNext }) => {
                 const { milestone, team } = bar;
                 const label = `${team.name} / ${milestone.name}`;
                 const style = {
@@ -164,7 +165,14 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                   background: `var(--accent-background-${team.accent})`,
                 } as CSSProperties;
                 return (
-                  <div key={milestone.id} className={styles.bar} style={style} title={label}>
+                  <div
+                    key={milestone.id}
+                    className={styles.bar}
+                    style={style}
+                    title={label}
+                    data-from-prev={fromPrev || undefined}
+                    data-to-next={toNext || undefined}
+                  >
                     {/* 깃발 = 마일스톤 표시. 마일스톤 막대에는 늘 붙어요 */}
                     <Icon name="flag" fill size={12} className={styles.flag} />
                     <span className={styles.barLabel}>{label}</span>

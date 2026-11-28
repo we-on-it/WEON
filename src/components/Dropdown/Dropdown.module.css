@@ -1,6 +1,6 @@
 /* Figma: Components / Drop down — Menu (node 867:18204), MenuItem (node 867:18203) */
 
-/* Menu: W 280 · padding 10 / 4 · gap 2 · radius 16
+/* Menu: W 280 · padding 10 / 10 · gap 2 · radius 16
  * 배경 background/floated · 테두리 border/weak 1px · 그림자 shadow-normal */
 .menu {
   box-sizing: border-box;
@@ -9,7 +9,7 @@
   gap: var(--gap-2);
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow-y: auto;
-  padding: var(--padding-10) var(--padding-4);
+  padding: var(--padding-10);
   border: 1px solid var(--border-weak);
   border-radius: var(--round-16);
   background: var(--background-floated);

@@ -8,7 +8,7 @@
   min-width: 0;
 }
 
-/* 높이 40 · padding 8/16 · gap 8 · 테두리 1px border/weak · radius 10 · 배경 background/floated · 가로 꽉 */
+/* 높이 40 · padding 8/16 · gap 8 · 테두리 1px border/weak · radius 10 · 배경 fill/white · 가로 꽉 */
 .button {
   box-sizing: border-box;
   display: flex;
@@ -21,7 +21,7 @@
   border: 1px solid var(--border-weak);
   border-radius: var(--round-10);
   outline: 0;
-  background: var(--background-floated);
+  background: var(--fill-white);
   /* 값 없을 때: 아이콘·글자 quaternary */
   color: var(--foreground-quaternary);
   text-align: start;

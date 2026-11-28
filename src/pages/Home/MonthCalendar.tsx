@@ -28,6 +28,7 @@ export function MonthCalendar({ weeks }: MonthCalendarProps) {
 
       <ol className={styles.grid}>
         {weeks.flat().map((d) => {
+          // 색: 다른 달 → disabled, 오늘 → brand, 그 밖엔 실제 요일로
           const tone = !d.inMonth
             ? styles.outside
             : d.isToday
@@ -40,7 +41,7 @@ export function MonthCalendar({ weeks }: MonthCalendarProps) {
           return (
             <li
               key={d.day}
-              className={styles.day}
+              className={[styles.day, d.isToday && styles.today].filter(Boolean).join(' ')}
               aria-current={d.isToday ? 'date' : undefined}
             >
               <p className={[styles.date, tone].filter(Boolean).join(' ')}>

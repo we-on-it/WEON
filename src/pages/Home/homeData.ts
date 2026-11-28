@@ -13,6 +13,7 @@ import {
 } from '../../mocks/queries';
 import type { ID, Notification, ScheduleEvent, Task, Team, User } from '../../mocks/types';
 import { daysUntil, formatMonthDay } from '../MyTasks/myTasksOverview';
+import { formatWeekOfMonth } from './weekOfMonth';
 
 export { daysUntil, formatMonthDay };
 
@@ -87,24 +88,22 @@ const buildDays = (from: number, to: number, today: number, month?: number): Cal
 };
 
 export type CalendarWeek = {
-  /** "2026년 11월 2주차" */
+  /** "2026년 11월 2주차" (가운데 날짜 기준) */
   title: string;
+  /** 가운데 날짜 -3일 ~ +3일, 7일. 첫 칸이 일요일이 아닐 수 있어요 */
   days: CalendarDay[];
 };
 
 /**
- * 오늘이 속한 주에서 weekOffset만큼 옮긴 주 (일요일 ~ 토요일).
- * 주차는 그 주 일요일이 속한 달 기준, 달의 1일이 든 주를 1주차로 셉니다.
+ * 주간 캘린더 7일: 가운데 날짜 -3일 ~ +3일 (일~토 고정이 아니에요).
+ * 처음엔 오늘이 가운데(4번째 칸)이고, weekOffset 1마다 가운데 날짜가 7일씩 옮겨가요.
+ * 제목 "N월 M주차"는 가운데 날짜가 속한 달에서 몇 번째 주인지 (weekOfMonth.ts).
  */
 export function getCalendarWeek(weekOffset = 0, now: string = MOCK_NOW): CalendarWeek {
   const today = kstDay(now);
-  const sunday = today - weekdayOf(today) + weekOffset * 7;
-  const days = buildDays(sunday, sunday + 6, today);
-
-  const first = dayToDate(sunday);
-  const firstOfMonth = sunday - (first.getUTCDate() - 1);
-  const weekOfMonth = Math.floor((first.getUTCDate() - 1 + weekdayOf(firstOfMonth)) / 7) + 1;
-  return { title: `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월 ${weekOfMonth}주차`, days };
+  const center = today + weekOffset * 7;
+  const days = buildDays(center - 3, center + 3, today);
+  return { title: formatWeekOfMonth(dayToIso(center)), days };
 }
 
 export type CalendarMonth = {

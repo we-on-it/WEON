@@ -9,7 +9,7 @@ const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.acc
 // 앱 레이아웃이 생기기 전까지 쓰는 임시 껍데기: 사이드바(바깥 여백 20) + 본문 (Storybook Pages/MyTasks와 같은 배치)
 export function App() {
   return (
-    <div style={{ display: 'flex', minWidth: 1280, minHeight: '100vh', background: 'var(--background-default)' }}>
+    <div style={{ display: 'flex', minWidth: 1280, minHeight: '100vh' }}>
       <div style={{ position: 'sticky', top: 0, height: '100vh', padding: '20px 0 20px 20px', boxSizing: 'border-box', flexShrink: 0 }}>
         <Sidebar
           activeMenu="my-tasks"

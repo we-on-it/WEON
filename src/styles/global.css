@@ -31,7 +31,9 @@
 html, body, button, input, select, textarea {
   font-family: var(--font-sans);
 }
+/* 서비스 기본 배경. 그라디언트를 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정 */
 body {
+  background: var(--background-default) fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

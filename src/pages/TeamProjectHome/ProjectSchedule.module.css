@@ -1,10 +1,11 @@
-.schedule { min-width: 0; margin-left: -5px; display: grid; gap: 28px; align-content: start; }
+html:has(.schedule) { overflow-y: scroll; }
+.schedule { grid-template-columns: minmax(0, 1fr); min-width: 0; margin-left: -5px; display: grid; gap: 28px; align-content: start; }
 .heading, .tools, .filters, .filters label, .navigation, .toggle, .toggle button, .milestone { display: flex; align-items: center; }
 .heading { justify-content: space-between; gap: var(--gap-16); }
 .heading h2 { margin: 0; font-size: var(--font-size-heading3); }
 .heading p { margin: var(--gap-4) 0 0; color: var(--foreground-secondary); }
-.panel { min-width: 0; padding: var(--padding-24); border-radius: 24px; background: var(--background-floated); }
-.tools { min-height: 46px; gap: var(--gap-8); margin-bottom: var(--gap-16); }
+.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: 24px; background: var(--background-floated); }
+.tools { min-height: 46px; gap: var(--gap-8); margin-bottom: var(--gap-24); }
 .tools strong { font-size: var(--font-size-heading4); }
 .navigation button, .toggle button { border: 0; font: inherit; cursor: pointer; color: inherit; background: transparent; }
 .navigation button { display: grid; place-items: center; padding: 2px; }
@@ -26,7 +27,7 @@
 .dates time[data-outside=true] { color: var(--foreground-quaternary); }
 .dates time[aria-current=date] { background: var(--fill-brand-weak); color: var(--foreground-brand); }
 .bars { position: relative; padding: 32px 0 4px; grid-auto-flow: row dense; gap: 2px 0; pointer-events: none; }
-.bar, .event { color: var(--foreground-brand); background: var(--fill-brand-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-caption2); }
+.bar { color: var(--foreground-brand); background: var(--fill-brand-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-caption2); }
 .bar { padding: 1px 8px; border-radius: 6px; margin: 0 4px; }
 .timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; }
 .days, .track { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); }
@@ -39,7 +40,8 @@
 .milestone { gap: 8px; min-height: 58px; padding: 0 12px; border-radius: 10px; background: var(--fill-white); border: 1px solid var(--border-weak); font-weight: var(--font-weight-semibold); }
 .milestone small { background: var(--fill-neutral-weak); color: var(--foreground-tertiary); border-radius: var(--round-pill); padding: 4px 10px; white-space: nowrap; }
 .milestone span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.event { border-radius: var(--round-pill); padding: 5px 8px; }
+.event { overflow: hidden; }
+.event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timeline > button { margin-top: auto; align-self: flex-start; }
 .form, .form label { display: grid; gap: 8px; }
 .form { gap: 16px; }

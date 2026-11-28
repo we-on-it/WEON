@@ -198,3 +198,11 @@
   --item-bg-pressed: var(--project-bg-pressed);
   --item-fg: var(--project-fg);
 }
+
+.sidebar[data-compact] .body { padding-top: 0; }
+.sidebar[data-compact] .item {
+  padding: var(--padding-10) var(--padding-14);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-text);
+}
+.sidebar[data-compact] .icon { width: 24px; height: 24px; }

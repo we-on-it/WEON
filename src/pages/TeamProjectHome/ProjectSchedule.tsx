@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
@@ -57,13 +58,17 @@ function Timeline({ first, today, events, onCreate, onJump }: { first: number; t
       aria-current={first + i === today ? 'date' : undefined}>{date(first + i).getUTCDate()}</time>)}</div>
     {today >= first && today < first + 10 && <div className={styles.marker} style={{ left: ((today - first + .5) * 10) + '%' }} />}
     <div className={styles.tracks}>{inPeriod(events, first, 10).map(({ event, start, end, columns }, i) => {
-      const milestone = event.kind === 'milestone';
-      return <div className={styles.track} key={i}><div className={milestone ? styles.milestone : styles.event} style={columns} title={event.title}>
-        {milestone && start < first && <button className={styles.edge} aria-label={event.title + ' 시작일로 이동'} onClick={() => onJump(start)}><Icon name="arrow-left" size={16} /></button>}
-        {milestone && <Icon name="flag" fill size={18} />}
-        <span>{!milestone && !event.allDay && event.startAt.includes('T') && event.startAt.slice(11, 16) + ' '}{event.title}</span>
-        {milestone && <small>● {today < start ? '시작 전' : today > end ? '완료' : '진행 중'}</small>}
-        {milestone && end >= first + 10 && <button className={styles.edge} aria-label={event.title + ' 종료일로 이동'} onClick={() => onJump(end)}><Icon name="chevron-right" size={16} /></button>}
+      if (event.kind !== 'milestone') {
+        const time = !event.allDay && event.startAt.includes('T') ? event.startAt.slice(11, 16) + ' ' : '';
+        return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
+          className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
+      }
+      return <div className={styles.track} key={i}><div className={styles.milestone} style={columns} title={event.title}>
+        {start < first && <button className={styles.edge} aria-label={event.title + ' 시작일로 이동'} onClick={() => onJump(start)}><Icon name="arrow-left" size={16} /></button>}
+        <Icon name="flag" fill size={18} />
+        <span>{event.title}</span>
+        <small>● {today < start ? '시작 전' : today > end ? '완료' : '진행 중'}</small>
+        {end >= first + 10 && <button className={styles.edge} aria-label={event.title + ' 종료일로 이동'} onClick={() => onJump(end)}><Icon name="chevron-right" size={16} /></button>}
       </div></div>;
     })}</div>
     <Button size="large" variant="neutral-ghost" icon="plus" onClick={onCreate}>새로 만들기</Button>

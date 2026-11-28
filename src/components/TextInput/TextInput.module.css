@@ -13,6 +13,17 @@
   transition: border-color 120ms ease;
 }
 
+/* leading(앞 아이콘)이 있으면 아이콘 쪽 패딩을 4 줄여 시각 균형을 맞춰요 (Button과 같은 규칙) */
+.hasLeading {
+  padding-left: var(--padding-12);
+}
+
+.leading {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+}
+
 .field:focus-within,
 .field[data-state='focus'] {
   border-color: var(--border-focus);

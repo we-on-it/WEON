@@ -13,6 +13,8 @@ export type TextInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
   showSuffix?: boolean;
   /** Figma text property for the trailing helper text. */
   suffixText?: ReactNode;
+  /** Figma `leading`. 입력 앞 아이콘 자리 (예: 검색 `<Icon name="search" size={20} />`). 있으면 왼쪽 패딩이 4 줄어요 */
+  leading?: ReactNode;
 };
 
 /** Figma `TextInput` component, with native input behavior and accessible state. */
@@ -21,18 +23,24 @@ export function TextInput({
   invalid = false,
   showSuffix = false,
   suffixText = 'Enter로 등록',
+  leading,
   placeholder = '플레이스홀더',
   disabled = false,
   className,
   'aria-invalid': ariaInvalid,
   ...inputProps
 }: TextInputProps) {
-  const classes = [styles.field, invalid && styles.invalid, disabled && styles.disabled, className]
+  const classes = [styles.field, leading != null && styles.hasLeading, invalid && styles.invalid, disabled && styles.disabled, className]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div className={classes} data-state={state}>
+      {leading != null && (
+        <span className={styles.leading} aria-hidden>
+          {leading}
+        </span>
+      )}
       <input
         className={styles.input}
         placeholder={placeholder}

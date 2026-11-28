@@ -305,8 +305,8 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
               <Title row={row} actions={actions} className={styles.rowTitle} />
               <span className={styles.meta}>
                 {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
-                <span>{updated ? `최근 업데이트 ${updated}` : '업데이트 없음'}</span>
                 <Count icon={commentIcon} label="댓글" value={row.commentCount} />
+                <span>{updated ? `최근 업데이트 ${updated}` : '업데이트 없음'}</span>
               </span>
             </span>
             <span role="cell" className={[styles.colDue, styles.due].join(' ')}>

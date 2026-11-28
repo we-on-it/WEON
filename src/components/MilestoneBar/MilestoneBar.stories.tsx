@@ -1,0 +1,125 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
+import { TASK_STATUSES } from '../StatusMenu/StatusMenu';
+import { TOOLTIP_TYPES } from '../Tooltip/Tooltip';
+import { MILESTONE_BAR_STATES, MilestoneBar, type MilestoneBarProps } from './MilestoneBar';
+
+const PERIOD = '11/20 (금) – 11/25 (수)';
+const CRITICAL = '최종 마감일(12/3) 뒤로는 옮길 수 없어요';
+
+const meta = {
+  title: 'Components/MilestoneBar',
+  component: MilestoneBar,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Figma MilestoneBar 컴포넌트. 마일스톤 타임라인 막대이며 MilestoneChip과는 다른 컴포넌트입니다. 모양과 상태만 그리고, 끌기·마감일 계산은 타임라인 화면에서 처리해 state로 넘깁니다.',
+      },
+    },
+  },
+  decorators: [
+    // 툴팁이 막대 위에 뜨므로 위쪽 여백을 둬요. 너비는 Figma 시안처럼 473 (실제로는 기간만큼)
+    (Story) => (
+      <div style={{ width: 473, paddingTop: 40 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    state: 'default',
+    disabled: false,
+    label: '중간 발표 자료 준비',
+    showFlag: true,
+    showStatus: true,
+    status: 'todo',
+    overflowStart: false,
+    overflowEnd: false,
+    tooltip: { text: PERIOD, type: 'neutral' },
+  },
+  argTypes: {
+    state: { control: 'inline-radio', options: MILESTONE_BAR_STATES },
+    status: { control: 'inline-radio', options: TASK_STATUSES },
+    label: { control: 'text' },
+    tooltip: { control: 'object' },
+  },
+} satisfies Meta<typeof MilestoneBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Controls에서 모든 prop을 바꿔볼 수 있어요. state=default에서 마우스를 올리면 hover 모양과 툴팁이 나와요 */
+export const Playground: Story = {};
+
+const label: CSSProperties = {
+  fontSize: 12,
+  color: '#6b7280',
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+};
+
+const VARIANTS: { name: string; props: Partial<MilestoneBarProps> }[] = [
+  { name: 'state=default · has-value=true', props: {} },
+  { name: 'state=default · has-value=false', props: { label: undefined } },
+  { name: 'state=hover', props: { state: 'hover', tooltip: { text: PERIOD, type: 'neutral' } } },
+  { name: 'state=editing · has-value=true', props: { state: 'editing' } },
+  { name: 'state=editing · has-value=false', props: { state: 'editing', label: undefined } },
+  { name: 'state=dragging', props: { state: 'dragging', tooltip: { text: PERIOD, type: 'neutral' } } },
+  { name: 'state=critical', props: { state: 'critical', tooltip: { text: CRITICAL, type: 'critical' } } },
+  { name: 'disabled=true', props: { disabled: true } },
+];
+
+/** Figma 8개 variant. 툴팁은 hover · dragging(neutral) · critical(critical)에서 막대 위에 떠요 */
+export const AllStates: Story = {
+  parameters: { controls: { include: ['showFlag', 'showStatus', 'status', 'overflowStart', 'overflowEnd'] } },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {VARIANTS.map(({ name, props }) => (
+        <div key={name} style={{ display: 'flex', flexDirection: 'column', gap: 44 }}>
+          <span style={label}>{name}</span>
+          <MilestoneBar {...args} tooltip={undefined} state="default" {...props} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** 처음 팀 만들 때(AI 추천): 전부 시작 전이라 상태 칩을 끔 */
+export const Onboarding: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <MilestoneBar label="주제 리서치" showStatus={false} tooltip={{ text: '11/10 (화) – 11/14 (토)' }} />
+      <MilestoneBar label="중간 발표 자료 준비" showStatus={false} tooltip={{ text: PERIOD }} />
+      <MilestoneBar showStatus={false} state="editing" />
+    </div>
+  ),
+};
+
+/** 팀 프로젝트 관리: 상태 칩을 켜고, 화면 밖으로 이어지는 막대는 ← / → 버튼 */
+export const TeamProject: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <MilestoneBar label="주제 리서치" status="done" overflowStart tooltip={{ text: '11/10 (화) – 11/14 (토)' }} />
+      <MilestoneBar label="중간 발표 자료 준비" status="in_progress" tooltip={{ text: PERIOD }} />
+      <MilestoneBar label="최종 발표" status="todo" overflowEnd tooltip={{ text: '11/30 (월) – 12/3 (목)' }} />
+    </div>
+  ),
+};
+
+/** 툴팁 type은 Tooltip 컴포넌트와 같아요 */
+export const TooltipTypes: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
+      {TOOLTIP_TYPES.map((type) => (
+        <MilestoneBar
+          key={type}
+          state={type === 'critical' ? 'critical' : 'hover'}
+          label="중간 발표 자료 준비"
+          tooltip={{ text: type === 'critical' ? CRITICAL : PERIOD, type }}
+        />
+      ))}
+    </div>
+  ),
+};

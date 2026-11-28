@@ -92,7 +92,7 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
           <Button variant="neutral-ghost" size="xsmall" icon="chevron-left" aria-label="이전 달" onClick={() => setMonth((m) => monthStart(m, -1))} />
           <Button variant="neutral-ghost" size="xsmall" icon="chevron-right" aria-label="다음 달" onClick={() => setMonth((m) => monthStart(m, 1))} />
         </div>
-        <Button variant="neutral-weak" onClick={() => setMonth(monthStart(today))}>
+        <Button variant="neutral-weak" size="xsmall" onClick={() => setMonth(monthStart(today))}>
           오늘
         </Button>
 

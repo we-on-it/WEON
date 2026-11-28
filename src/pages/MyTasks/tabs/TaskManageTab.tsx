@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatDDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
@@ -265,7 +265,8 @@ function Progress({ row, label }: { row: Row; label: ReactNode }) {
 function Count({ icon, label, value }: { icon: string; label: string; value: number | undefined }) {
   return (
     <span className={styles.count} aria-label={`${label} ${value ?? 0}개`}>
-      <img src={icon} width={14} height={14} alt="" className={styles.icon} />
+      {/* SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */}
+      <span className={styles.maskIcon} style={{ '--icon-url': `url("${icon}")` } as CSSProperties} aria-hidden />
       {value ?? 0}
     </span>
   );

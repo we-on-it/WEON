@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
+import { Icon } from '../Icon/Icon';
 import styles from './StatusMenu.module.css';
 
 /** src/mocks/types.ts의 TaskStatus와 같은 값 */
@@ -16,11 +17,16 @@ export const STATUS_LABEL: Record<TaskStatusValue, string> = {
  * TODO(StatusChip): StatusChip 컴포넌트가 생기면 `renderChip` 기본값을 그걸로 바꾸고 이 함수는 지워 주세요.
  * Figma StatusChip 모양을 흉내 낸 임시 칩입니다 (dot 8 + Body2 SemiBold, pill, 최소 높이 32).
  */
-export function TempStatusChip({ status }: { status: TaskStatusValue }) {
+export function TempStatusChip({ status, chevron = false }: {
+  status: TaskStatusValue;
+  /** Figma `chevron`. 눌러서 상태를 바꿀 수 있는 칩(StatusMenu 트리거)일 때 켜요 (기본 false) */
+  chevron?: boolean;
+}) {
   return (
     <span className={[styles.tempChip, styles[status]].join(' ')} aria-hidden>
       <span className={styles.dot} />
       {STATUS_LABEL[status]}
+      {chevron && <Icon name="chevron-down" size={16} />}
     </span>
   );
 }

@@ -110,8 +110,25 @@
 .progressRow progress::-webkit-progress-value { background: var(--progress-color); border-radius: var(--round-4); }
 .progressRow progress::-moz-progress-bar { background: var(--progress-color); border-radius: var(--round-4); }
 .taskFooter { gap: var(--gap-12); color: var(--foreground-tertiary); }
-.columns[data-view='list'] { grid-template-columns: 1fr; }
-.columns[data-view='list'] .task { grid-template-columns: minmax(90px, .55fr) 2fr 1fr auto; align-items: center; }
 .panel h2 { margin-bottom: 16px; }
 .muted { color: var(--foreground-tertiary); font-size: var(--font-size-body2); }
 .projectPicker { display: flex; flex-wrap: wrap; gap: var(--gap-8); }
+
+.important { display: inline-flex; gap: var(--gap-8); align-items: center; margin-top: var(--gap-16); cursor: pointer; }
+.important input { width: 16px; height: 16px; accent-color: var(--fill-brand); }
+.taskTable { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
+.taskTable th, .taskTable td { padding: 0 12px 0 4px; border-bottom: 1px solid var(--border-weak); text-align: start; }
+.taskTable th { padding-bottom: 10px; color: var(--foreground-tertiary); font-size: var(--font-size-caption1); font-weight: var(--font-weight-medium); }
+.taskTable th:nth-child(1) { width: 64px; }
+.taskTable th:nth-child(2) { width: 72px; }
+.taskTable th:nth-child(3) { width: 110px; }
+.taskTable th:nth-child(5) { width: 130px; }
+.taskTable th:nth-child(6) { width: 100px; }
+.taskTable th:last-child { width: 24px; }
+.taskTable th:last-child, .taskTable td:last-child { padding-right: 4px; }
+.taskTable td { height: 77px; }
+.taskTable td > strong { display: block; overflow-wrap: anywhere; font-weight: var(--font-weight-semibold); }
+.taskTable [data-critical=true] { color: var(--foreground-critical); }
+.taskTable [data-done=true], .time, .rowMeta { color: var(--foreground-tertiary); }
+.rowMeta { display: flex; align-items: center; gap: var(--gap-8); font-size: var(--font-size-caption1); }
+.rowMeta span:last-child { display: inline-flex; align-items: center; gap: var(--gap-4); }

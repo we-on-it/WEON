@@ -135,7 +135,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           </div>
         </header>
         {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('첨부파일')} />}
-        {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={'tasks-' + project.id} tasks={tasks} today={today}
+        {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={'tasks-' + project.id} tasks={tasks} today={today} project={project}
           initialView={initialView} onSave={saveTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onSaveTask={saveTask}

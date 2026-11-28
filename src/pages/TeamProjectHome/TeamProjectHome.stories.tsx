@@ -26,7 +26,13 @@ const referenceProjects = projects.map((project, index) => {
 
 export const Figma: Story = { args: { projects: referenceProjects, today: '2026-11-12', profile: { name: 'NAME', avatarUrl: avatar } } };
 export const Demo: Story = {};
-export const ListView: Story = { args: { initialView: 'list' } };
+export const ListView: Story = { args: {
+  ...Figma.args, initialView: 'list', projects: referenceProjects.map((project, index) => index ? project : {
+    ...project, tasks: project.tasks.map(task => ({
+      ...task, title: '인터뷰 결과 요약', assignee: '문가영', recentReport: '3시간 전', dueAt: '2026-11-11T18:00:00+09:00',
+    })),
+  }),
+} };
 export const EmptyBoard: Story = { args: { projects: [{ ...projects[0], tasks: [] }] } };
 
 export const ScheduleTimeline: Story = {

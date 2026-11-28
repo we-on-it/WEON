@@ -4,6 +4,7 @@ import type { ProjectColor } from '../../components/Sidebar/Sidebar';
 
 export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'dueAt'> & {
   siren?: boolean;
+  recentReport?: string;
   assignee: string;
   progress: number;
   comments: number;

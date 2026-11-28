@@ -148,10 +148,10 @@
 .cell[data-outside] .date {
   color: var(--foreground-disabled);
 }
-/* 오늘: 검정 Bold (bold 토큰이 없어 숫자로 씀) */
+/* 오늘: 검정 Caption1/SemiBold */
 .cell[data-today] .date {
   color: var(--foreground-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* ── 마일스톤 막대: H 20 · padding 2/8 · radius 6 · 칸 안쪽 4px ── */

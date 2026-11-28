@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Figma Toast 컴포넌트. 화면 아래에서 72, 사이드바를 뺀 본문 영역 가운데에 3초 동안 떠요. 화면은 CSS 변수 --toastbar-area-start에 사이드바 영역 너비를 넣어 주세요 (홈: 267px).',
+          'Figma Toast 컴포넌트. 화면 아래에서 72, 사이드바를 뺀 본문 영역 가운데에 3초 동안 떠요. 화면은 CSS 변수 --toastbar-area-start에 사이드바 영역 너비를 넣어 주세요 (홈: 215px = 바깥 여백 20 + Sidebar 195).',
       },
       story: { inline: false, height: '260px' },
     },
@@ -73,11 +73,11 @@ export const WithUndo: Story = {
   ),
 };
 
-/** 사이드바가 있는 화면: 사이드바(267)를 뺀 본문 영역 가운데 */
+/** 사이드바가 있는 화면: 사이드바 영역(215)을 뺀 본문 영역 가운데 */
 export const WithSidebarArea: Story = {
   render: (args) => (
-    <div style={{ minHeight: 260, ['--toastbar-area-start' as string]: '267px' }}>
-      <div style={{ position: 'fixed', inset: '0 auto 0 0', width: 267, background: 'var(--fill-neutral-weak)' }} />
+    <div style={{ minHeight: 260, ['--toastbar-area-start' as string]: '215px' }}>
+      <div style={{ position: 'fixed', inset: '0 auto 0 0', width: 215, background: 'var(--fill-neutral-weak)' }} />
       <ToastBar {...args} onClose={() => {}} />
     </div>
   ),

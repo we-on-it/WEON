@@ -2,14 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
-/** 스토리 "오늘" 2026-11-11 기준 팀 (기간 11/18(수) ~ 12/03(목)) */
+/** 스토리 "오늘" 2026-11-11 기준 팀 (11/2(월) 시작 · 12/3(목) 마감) */
 const TEAM = {
   name: 'MIDU',
-  startDate: new Date(2026, 10, 18),
+  startDate: new Date(2026, 10, 2),
   endDate: new Date(2026, 11, 3),
 };
 
-const DELIVERABLE = '발표+프로토타입';
+const DELIVERABLE = '중간 발표';
 const OVERVIEW = 'UXUI 디자인 수업 기말 과제예요. 앱 리디자인을 피그마 프로토타입까지 만들고 12/4에 발표해요.';
 
 const meta = {
@@ -42,6 +42,8 @@ export const Empty: Story = {
     const page = within(document.body);
     await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
     await expect(page.getByText(`0 / ${OVERVIEW_MAX_LENGTH}자`)).toBeVisible();
+    await expect(page.getByText('11/2(월)')).toBeVisible();
+    await expect(page.getByText('12/3(목)')).toBeVisible();
   },
 };
 

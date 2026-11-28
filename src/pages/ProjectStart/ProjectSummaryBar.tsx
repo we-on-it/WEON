@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import styles from './ProjectSummaryBar.module.css';
 
 export type ProjectSummaryItem = {
-  /** 라벨 (예: "프로젝트 기간") */
+  /** 라벨 (예: "프로젝트 시작일") */
   label: string;
-  /** 값 (예: "11/18(수) ~ 12/03(목)") */
+  /** 값 (예: "11/2(월)") */
   value: ReactNode;
 };
 
 export type ProjectSummaryBarProps = {
-  /** 가로로 나열할 항목. 지금은 "프로젝트 기간" 하나지만 늘어날 수 있어요 */
+  /** 가로로 나열할 항목 (gap 40). 다음 단계(마일스톤 로딩 · 결과)에서도 항목을 바꿔 재사용해요 */
   items: ProjectSummaryItem[];
   className?: string;
 };
@@ -29,16 +29,10 @@ export function ProjectSummaryBar({ items, className }: ProjectSummaryBarProps) 
 }
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
-const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** "11/18(수)" */
-export function formatShortDate(date: Date): string {
-  return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}(${WEEKDAYS[date.getDay()]})`;
-}
-
-/** "11/18(수) ~ 12/03(목)" */
-export function formatPeriod(start: Date, end: Date): string {
-  return `${formatShortDate(start)} ~ ${formatShortDate(end)}`;
+/** 요약 바 날짜: "11/2(월)" (앞자리 0 없이, 띄어쓰기 없이) */
+export function formatSummaryDate(date: Date): string {
+  return `${date.getMonth() + 1}/${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
 }
 
 export default ProjectSummaryBar;

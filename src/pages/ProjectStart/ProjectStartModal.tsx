@@ -3,7 +3,7 @@ import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
 import { TextAreaField } from '../../components/TextAreaField/TextAreaField';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
-import { ProjectSummaryBar, formatPeriod } from './ProjectSummaryBar';
+import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
 import { StepChips } from './StepChips';
 import styles from './ProjectStartModal.module.css';
 
@@ -85,7 +85,12 @@ function ProjectStartForm({ team, onClose, onNext, initialValues }: Omit<Project
           <p className={styles.subheading}>작성해주신 내용을 기반으로 단계를 나눠 드려요.</p>
         </div>
 
-        <ProjectSummaryBar items={[{ label: '프로젝트 기간', value: formatPeriod(team.startDate, team.endDate) }]} />
+        <ProjectSummaryBar
+          items={[
+            { label: '프로젝트 시작일', value: formatSummaryDate(team.startDate) },
+            { label: '최종 마감일', value: formatSummaryDate(team.endDate) },
+          ]}
+        />
 
         <TextInputField
           label="최종 결과물"

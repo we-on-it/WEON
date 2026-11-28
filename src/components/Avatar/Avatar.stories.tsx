@@ -27,6 +27,7 @@ const meta = {
     initial: '한',
     size: 'large',
     state: 'default',
+    dot: false,
   },
   argTypes: {
     size: { control: 'inline-radio', options: AVATAR_SIZES },
@@ -34,6 +35,7 @@ const meta = {
     state: { control: 'inline-radio', options: AVATAR_STATES },
     initial: { control: 'text' },
     src: { control: 'text' },
+    dot: { control: 'boolean' },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -63,10 +65,10 @@ const grid = (cols: number): CSSProperties => ({
   justifyItems: 'start',
 });
 
-/** size × type × state 12개 조합 (Figma variant 표와 같은 배치) */
+/** size 3 × type 2 × state 3 = 18개 조합 (Figma variant 표와 같은 배치). Controls에서 dot을 켜면 전체에 점이 붙어요 */
 export const AllCombinations: Story = {
-  parameters: { controls: { include: ['initial'] } },
-  render: ({ initial }) => (
+  parameters: { controls: { include: ['initial', 'dot'] } },
+  render: ({ initial, dot }) => (
     <div style={grid(AVATAR_STATES.length)}>
       <span />
       {AVATAR_STATES.map((state) => (
@@ -87,6 +89,7 @@ export const AllCombinations: Story = {
                 state={state}
                 initial={initial}
                 src={type === 'image' ? SAMPLE_PHOTO : undefined}
+                dot={dot}
               />
             ))}
           </div>
@@ -148,4 +151,57 @@ export const MemberFilter: Story = {
       </div>
     );
   },
+};
+
+/** 사이즈별 dot (small·medium 6 · large 10, 오른쪽 위) */
+export const WithDot: Story = {
+  parameters: { controls: { include: ['initial'] } },
+  render: ({ initial }) => (
+    <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+      {AVATAR_SIZES.map((size) => (
+        <Avatar key={size} size={size} initial={initial} dot />
+      ))}
+      {AVATAR_SIZES.map((size) => (
+        <Avatar key={`img-${size}`} size={size} initial={initial} src={SAMPLE_PHOTO} dot />
+      ))}
+    </div>
+  ),
+};
+
+const REQUESTS = [
+  { id: 'r1', name: '박지유', text: '중간 발표 자료를 올려 주세요', time: '방금', unread: true },
+  { id: 'r2', name: '한서윤', text: '회의록 검토 부탁해요', time: '12분 전', unread: true, src: SAMPLE_PHOTO },
+  { id: 'r3', name: '이하린', text: '일정을 확인해 주세요', time: '어제', unread: false },
+];
+
+/** 실제 사용 예시: 요청 목록 (medium + dot). 읽지 않은 요청만 점을 켜고, 스크린리더에는 "새 요청"을 글자로 알려요 */
+export const RequestList: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <ul style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 360, margin: 0, padding: 0, listStyle: 'none' }}>
+      {REQUESTS.map((r) => (
+        <li key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {/* 이름을 옆에 글자로 적으니 아바타는 스크린리더에서 숨겨요 (이니셜을 두 번 읽지 않게) */}
+          <Avatar size="medium" initial={r.name[0]} src={r.src} dot={r.unread} aria-hidden />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--foreground-primary)' }}>
+              {r.name}
+              {r.unread && <span style={visuallyHidden}> (새 요청)</span>}
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--foreground-tertiary)' }}>{r.text}</div>
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--foreground-quaternary)' }}>{r.time}</span>
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+const visuallyHidden: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
 };

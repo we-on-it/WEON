@@ -1,0 +1,15 @@
+/* Figma: Components / NotificationDot. 8×8 원 · fill critical · 테두리 1px border/weak (안쪽) */
+
+.dot {
+  --dot-size: 8px;
+
+  box-sizing: border-box;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-pill);
+  background: var(--fill-critical);
+  vertical-align: middle;
+}

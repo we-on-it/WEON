@@ -6,11 +6,10 @@
   min-width: 1280px;
   min-height: 100dvh;
   padding: 20px clamp(20px, 2.8vw, 42px) 20px 20px;
-  /* 그라디언트를 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정 */
-  background: var(--background-default) fixed;
   color: var(--foreground-primary);
   font: var(--font-weight-medium) var(--font-size-body1)/var(--line-height-text) var(--font-sans);
 }
+/* 홈 탭만 다른 그라디언트 (기본 배경은 global.css의 body) */
 .page[data-home='true'] {
   background: linear-gradient(180deg, var(--background-floated-subtle) 59.615%, var(--fill-brand-weak) 99.519%) fixed;
 }

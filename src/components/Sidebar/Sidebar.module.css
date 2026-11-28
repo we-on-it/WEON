@@ -30,11 +30,12 @@
 
 .body {
   display: flex;
-  flex: 1;
+  /* 남는 높이를 채우되 내용보다 줄어들지 않아요. 창이 낮으면 Sidebar가 내용만큼 늘어나고
+   * 감싼 영역(AppLayout·홈의 사이드바 영역)이 스크롤돼요. 줄어들면 아래 프로필이 카드 밖으로 넘쳐요 */
+  flex: 1 0 auto;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--gap-12);
-  min-height: 0;
 }
 
 .menu,

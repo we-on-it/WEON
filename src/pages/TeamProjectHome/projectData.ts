@@ -2,7 +2,9 @@ import { getCurrentUser, getMyTeams, getTeamEvents, getTeamTasks, getUser, MOCK_
 import type { Task } from '../../mocks/types';
 import type { ProjectColor } from '../../components/Sidebar/Sidebar';
 
-export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'dueAt'> & {
+export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
+  /** 저장된 태스크는 마감일이 꼭 있지만, 새로 만드는 중인 빈 태스크는 아직 null이에요 */
+  dueAt: string | null;
   siren?: boolean;
   recentReport?: string;
   assignee: string;

@@ -6,8 +6,9 @@
   --badge-fg: var(--foreground-primary);
 
   /* 사이즈별 값. 높이 = 최소 너비라서 숫자 한 자리를 넣으면 pill이 원형이 돼요 */
-  --badge-size: 26px;
-  --badge-px: var(--padding-6);
+  --badge-size: 20px;
+  --badge-py: 0;
+  --badge-px: var(--padding-4);
 
   box-sizing: border-box;
   display: inline-flex;
@@ -15,7 +16,7 @@
   justify-content: center;
   min-width: var(--badge-size);
   min-height: var(--badge-size);
-  padding: var(--padding-4) var(--badge-px);
+  padding: var(--badge-py) var(--badge-px);
   border-radius: var(--round-4);
   background: var(--badge-bg);
   color: var(--badge-fg);
@@ -26,21 +27,25 @@
 }
 
 /* ── Size ───────────────────────────────────────────── */
-/* 높이 26 · 28 · 31. small: Caption2/Medium, medium: Caption1/Medium, large: Body2/SemiBold */
+/* 높이 20 · 28 · 31. small: Caption2/Medium, medium: Caption1/Medium, large: Body2/SemiBold
+ * small은 위아래 여백 없이 높이 20으로 고정해요 (padding 토큰은 4가 가장 작아서) */
 .small {
-  --badge-size: 26px;
-  --badge-px: var(--padding-6);
+  --badge-size: 20px;
+  --badge-py: 0;
+  --badge-px: var(--padding-4);
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);
 }
 .medium {
   --badge-size: 28px;
+  --badge-py: var(--padding-4);
   --badge-px: var(--padding-8);
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
 }
 .large {
   --badge-size: 31px;
+  --badge-py: var(--padding-4);
   --badge-px: var(--padding-8);
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-semibold);

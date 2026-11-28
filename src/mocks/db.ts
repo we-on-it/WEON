@@ -11,8 +11,11 @@ import type {
   User,
 } from './types';
 
-/** 지금 로그인된 유저 */
-export const CURRENT_USER_ID = 'u1';
+/** 지금 로그인된 유저. Supabase에서 데이터를 받아오면 그 DB의 id로 바뀐다 (loadFromSupabase.ts) */
+export let CURRENT_USER_ID: string = 'u1';
+export const setCurrentUserId = (id: string) => {
+  CURRENT_USER_ID = id;
+};
 
 /** 가짜 '오늘'. 화면에서 new Date() 대신 이 값을 기준으로 쓰면 데모가 항상 같은 모습이 됨 */
 export const MOCK_NOW = '2026-11-11T09:00:00+09:00';

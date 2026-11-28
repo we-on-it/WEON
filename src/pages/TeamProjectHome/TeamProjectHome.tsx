@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { getMyNotifications, getMyTasks } from '../../mocks/queries';
+import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
@@ -111,12 +112,11 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   }
 
   return (
-    <div className={styles.page} data-home={tab === '홈'}>
-      <aside className={styles.rail}>
-        <Sidebar className={styles.sidebar} activeMenu="team-project" projects={projects} activeProjectId={project?.id}
-          userName={profile.name} avatar={<Avatar initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
-          onMenuSelect={selectMenu} onProjectSelect={selectProject} onUserMenuClick={() => show('계정 정보', profile.name)} />
-      </aside>
+    <AppLayout className={styles.page} sidebar={
+      <Sidebar activeMenu="team-project" projects={projects} activeProjectId={project?.id}
+        userName={profile.name} avatar={<Avatar initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
+        onMenuSelect={selectMenu} onProjectSelect={selectProject} onUserMenuClick={() => show('계정 정보', profile.name)} />
+    }>
       {project ? <main className={styles.main}>
         <header className={styles.header}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
@@ -152,6 +152,6 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         </section>}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
-    </div>
+    </AppLayout>
   );
 }

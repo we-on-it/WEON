@@ -31,7 +31,13 @@
 html, body, button, input, select, textarea {
   font-family: var(--font-sans);
 }
+/* 스크롤 끝에서 튕길 때(overscroll) 흰 바탕이 보이지 않게: 바탕을 화면 배경 윗색으로 깔고 튕김을 꺼요 */
+html {
+  background: var(--palette-gray-50);
+  overscroll-behavior: none;
+}
 body {
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

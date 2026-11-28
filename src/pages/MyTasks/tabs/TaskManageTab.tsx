@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { formatDDay } from '../../../components/DDay/DDay';
+import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
@@ -284,12 +284,6 @@ function Count({ icon, label, value }: { icon: string; label: string; value: num
   );
 }
 
-const DDayText = ({ row, className }: { row: Row; className: string }) => (
-  <span className={className} data-overdue={(row.status !== 'done' && row.days !== null && row.days < 0) || undefined}>
-    {formatDDay(row.days)}
-  </span>
-);
-
 /* ── 목록 보기 (Figma 454:18164) ────────────────────────── */
 
 function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
@@ -310,7 +304,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
         return (
           <div key={row.id} className={[styles.tableRow, styles.taskRow].join(' ')} role="row" data-clickable={!!actions.onTaskSelect || undefined}>
             <span role="cell" className={styles.colDDay}>
-              <DDayText row={row} className={styles.dDay} />
+              <DDay days={row.days} done={row.status === 'done'} className={styles.dDay} />
             </span>
             <span role="cell" className={styles.colProject}>
               <TeamBadge teamId={row.teamId} />
@@ -411,7 +405,7 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
   return (
     <article className={styles.card} data-clickable={!!actions.onTaskSelect || undefined}>
       <div className={styles.cardTop}>
-        <DDayText row={row} className={styles.cardDDay} />
+        <DDay days={row.days} done={row.status === 'done'} className={styles.cardDDay} />
         <TeamBadge teamId={row.teamId} />
       </div>
       <Title row={row} actions={actions} className={styles.cardTitle} />

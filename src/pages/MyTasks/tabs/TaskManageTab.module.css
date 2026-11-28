@@ -131,10 +131,6 @@
   color: var(--foreground-primary);
 }
 
-.dDay[data-overdue],
-.cardDDay[data-overdue] {
-  color: var(--foreground-critical);
-}
 
 /* 진행률 막대: 64 × 6 (카드는 늘어남) · radius 3 · 진행 중 brand, 완료 success */
 .progressRow {

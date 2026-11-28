@@ -76,9 +76,12 @@ export const getMyNotifications = () =>
     .filter((n) => n.userId === CURRENT_USER_ID)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-/** 나에게 온 요청(보고·수정·찌르기·리마인드) 중 안 읽은 것, 최신순 */
-export const getMyUnreadRequests = (): Notification[] =>
-  getMyNotifications().filter((n) => !n.read && REQUEST_TYPES.includes(n.type));
+/** 나에게 온 요청(보고·수정·찌르기·리마인드·마감 연기·댓글) 전체, 최신순 */
+export const getMyRequests = (): Notification[] =>
+  getMyNotifications().filter((n) => REQUEST_TYPES.includes(n.type));
+
+/** 나에게 온 요청 중 안 읽은 것, 최신순 */
+export const getMyUnreadRequests = (): Notification[] => getMyRequests().filter((n) => !n.read);
 
 export const getMilestone = (id: ID): Milestone | undefined => milestones.find((m) => m.id === id);
 

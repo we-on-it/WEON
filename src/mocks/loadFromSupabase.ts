@@ -77,8 +77,8 @@ export async function loadFromSupabase(): Promise<boolean> {
       submittedAt: r.submitted_at ? kst(r.submitted_at) : undefined,
     })));
     replace<Notification>(notifications, n.map((r) => ({
-      id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, message: r.message,
-      read: r.read, createdAt: kst(r.created_at),
+      id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, actorId: r.actor_id ?? null,
+      message: r.message, detail: r.detail ?? null, read: r.read, createdAt: kst(r.created_at),
     })));
     setCurrentUserId(me.id);
     return true;

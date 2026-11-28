@@ -39,7 +39,12 @@
   cursor: default;
 }
 
-.item:focus-visible {
+/* 키보드 포커스만 링. 마우스로 누른 탭(data-pointer-focus)은 브라우저 기본 outline까지 없앰 */
+.item[data-pointer-focus] {
+  outline: none;
+}
+
+.item:focus-visible:not([data-pointer-focus]) {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
   border-radius: var(--round-4);

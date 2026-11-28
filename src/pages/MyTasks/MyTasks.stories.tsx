@@ -16,6 +16,7 @@ const meta = {
     defaultTab: { control: 'inline-radio', options: MY_TASKS_TABS },
     onTaskSelect: { action: 'taskSelect' },
     onRequestSelect: { action: 'requestSelect' },
+    onCreateTask: { action: 'createTask' },
   },
   decorators: [
     // 앱 레이아웃 흉내: 사이드바(바깥 여백 20) + 본문. 시안 1502px 기준 본문은 left 312(= 20 + 사이드바 195 + 97) · top 53 · 오른쪽 31
@@ -42,6 +43,9 @@ type Story = StoryObj<typeof meta>;
 
 /** 홈 탭 (Figma 454:18251). 가짜 '오늘'은 2026-11-11(수) 09:00 */
 export const Home: Story = {};
+
+/** 나의 일정 탭 (Figma 454:18407). 내 팀 마일스톤을 월간 캘린더에 막대로 보여줘요 */
+export const Schedule: Story = { args: { defaultTab: 'schedule' } };
 
 /** 시안이 아직 없는 탭은 빈 자리로 보여요 */
 export const RequestsPlaceholder: Story = { args: { defaultTab: 'requests' } };

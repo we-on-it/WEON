@@ -1,14 +1,23 @@
 /* Figma: Components / FilterButton (node 867:18332) */
 
-/* H 36 · padding 0 / 8 / 0 / 12 · gap 2 · radius 16 · Hug · 배경 fill/neutral-weak */
+/* radius 16 · Hug · 배경 fill/neutral-weak. 높이·패딩·간격·글자는 size별 변수로 바꿔 끼웁니다 */
 .button {
+  /* size=medium 값 (기본) */
+  --fb-height: 36px;
+  --fb-pr: var(--padding-8);
+  --fb-pl: var(--padding-12);
+  --fb-gap: var(--gap-2);
+  --fb-font-size: var(--font-size-body2);
+  --fb-font-weight: var(--font-weight-medium);
+  --fb-line-height: var(--line-height-text);
+
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: var(--gap-2);
-  height: 36px;
+  gap: var(--fb-gap);
+  height: var(--fb-height);
   margin: 0;
-  padding: 0 var(--padding-8) 0 var(--padding-12);
+  padding: 0 var(--fb-pr) 0 var(--fb-pl);
   border: none;
   border-radius: var(--round-16);
   background: var(--fill-neutral-weak);
@@ -40,15 +49,28 @@
   cursor: not-allowed;
 }
 
-/* label: Body2 Medium · primary */
+/* ── Size ───────────────────────────────────────────── */
+/* medium: H 36 · padding 0 / 8 / 0 / 12 · gap 2 · Body2 Medium · chevron 16 (위 기본값) */
+/* large: H 42 · padding 0 / 10 / 0 / 14 · gap 4 · Heading3 SemiBold · chevron 20 */
+.large {
+  --fb-height: 42px;
+  --fb-pr: var(--padding-10);
+  --fb-pl: var(--padding-14);
+  --fb-gap: var(--gap-4);
+  --fb-font-size: var(--font-size-heading3);
+  --fb-font-weight: var(--font-weight-semibold);
+  --fb-line-height: var(--line-height-heading);
+}
+
+/* label · primary */
 .label {
-  font-size: var(--font-size-body2);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-text);
+  font-size: var(--fb-font-size);
+  font-weight: var(--fb-font-weight);
+  line-height: var(--fb-line-height);
   white-space: nowrap;
 }
 
-/* chevron 16 · default·hover = down, open = up */
+/* chevron · default·hover = down, open = up */
 .chevronUp,
 .button[data-state='open'] .chevronDown {
   display: none;

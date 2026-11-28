@@ -43,7 +43,7 @@
   line-height: var(--line-height-text);
 }
 
-/* MenuItem: min-height 44 · padding 8 / 10 · gap 10 · radius 12 (= Menu 16 − 좌우 패딩 4) · Menu 안에서 Fill */
+/* MenuItem: min-height 44 · padding 8 / 10 · gap 10 · radius 10 · Menu 안에서 Fill */
 .item {
   box-sizing: border-box;
   display: flex;
@@ -51,7 +51,7 @@
   gap: var(--gap-10);
   min-height: 44px;
   padding: var(--padding-8) var(--padding-10);
-  border-radius: var(--round-12);
+  border-radius: var(--round-10);
   color: var(--foreground-primary);
   cursor: pointer;
   user-select: none;

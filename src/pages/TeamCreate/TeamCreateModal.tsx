@@ -1,24 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { DateField } from './DateField';
 import { isBeforeDay } from './dateUtils';
 import { MemberStepper } from './MemberStepper';
+import { createMockTeam, type CreateTeam, type CreatedTeam, type TeamCreateValues } from './team';
 import { TeamColorPicker, type TeamColor } from './TeamColorPicker';
+import { TeamCreatedStep } from './TeamCreatedStep';
 import styles from './TeamCreateModal.module.css';
 
-/** [다음]을 누르면 넘기는 1단계 값 */
-export type TeamCreateValues = {
-  /** 프로젝트 이름 (앞뒤 공백 제거) */
-  name: string;
-  /** 수업/소속 (앞뒤 공백 제거) */
-  course: string;
-  startDate: Date;
-  endDate: Date;
-  memberCount: number;
-  color: TeamColor;
-};
+export type { CreateTeam, CreatedTeam, TeamCreateValues } from './team';
 
 /** 입력 중인 값 (아직 비어 있을 수 있어요) */
 export type TeamCreateDraft = {
@@ -30,14 +22,26 @@ export type TeamCreateDraft = {
   color: TeamColor | null;
 };
 
+/** 'info' 1단계 팀 정보 입력 · 'created' 2단계 팀 생성 완료 */
+export type TeamCreateStep = 'info' | 'created';
+
 export type TeamCreateModalProps = {
   open: boolean;
-  /** [취소] · 닫기 버튼 · Esc */
-  onClose: () => void;
-  /** [다음]. 필수가 다 채워졌을 때만 눌려요 */
-  onNext: (values: TeamCreateValues) => void;
+  /**
+   * 닫기 ([취소] · X · Esc). 팀을 만들기 전에 닫으면 team 없이,
+   * 한 번이라도 [다음]을 눌러 팀을 만들었으면 그 team과 함께 불려요
+   */
+  onClose: (team?: CreatedTeam) => void;
+  /** 2단계 [프로젝트 시작하기]. 다음 단계(마일스톤 · 그라운드룰) 이동은 부모가 해요 */
+  onStart: (team: CreatedTeam) => void;
+  /** 팀 만들기 (기본 목 데이터: 새 id · 초대 링크). 스토리는 링크를 고정하려고 바꿔 끼워요 */
+  createTeam?: CreateTeam;
   /** 처음 값 (스토리·다시 열기용). 열 때마다 이 값으로 시작해요 */
   initialValues?: Partial<TeamCreateDraft>;
+  /** 이미 만든 팀 (리뷰용: 2단계부터 보여줄 때). 주면 initialValues 대신 이 값으로 채워요 */
+  initialTeam?: CreatedTeam;
+  /** 처음 단계 (기본 info). created는 initialTeam이 있어야 해요 */
+  initialStep?: TeamCreateStep;
   /** 오늘. 날짜칸이 비었을 때 보여줄 날짜와 달력 처음 달 (스토리 고정용, 기본 진짜 오늘) */
   today?: Date;
   /** 처음부터 최종 마감일 달력을 연 상태로 (리뷰용 스토리) */
@@ -54,25 +58,42 @@ const EMPTY_DRAFT: TeamCreateDraft = {
 };
 
 /**
- * "새 팀 프로젝트" 만들기 모달 1단계 (팀 정보 입력).
- * 이름 · 수업/소속 · 시작일 · 최종 마감일 · 인원 수 · 팀 색을 받고, 필수가 다 채워지면 [다음]이 켜져요.
+ * "새 팀 프로젝트" 만들기 모달.
+ * 1단계(팀 정보 입력)에서 [다음]을 누르면 팀을 만들고, 같은 Popup 안에서 2단계(팀 생성 완료 · 초대 링크)로 내용만 바꿔요.
+ * 2단계 [이전]으로 돌아가 고치고 다시 [다음]을 누르면 새로 만들지 않고 같은 팀(id · 초대 링크 유지)의 정보만 고쳐요.
  */
 export function TeamCreateModal({ open, ...rest }: TeamCreateModalProps) {
-  // 닫혔다 다시 열면 처음 값부터 (안쪽을 새로 마운트)
-  return open ? <TeamCreateForm {...rest} /> : null;
+  // 닫혔다 다시 열면 처음부터 (안쪽을 새로 마운트)
+  return open ? <TeamCreateFlow {...rest} /> : null;
 }
 
-function TeamCreateForm({
+function TeamCreateFlow({
   onClose,
-  onNext,
+  onStart,
+  createTeam = createMockTeam,
   initialValues,
+  initialTeam,
+  initialStep = 'info',
   today,
   defaultEndDateOpen = false,
 }: Omit<TeamCreateModalProps, 'open'>) {
   const [draft, setDraft] = useState<TeamCreateDraft>(() => ({
     ...EMPTY_DRAFT,
-    ...initialValues,
+    ...(initialTeam ?? initialValues),
   }));
+  const [team, setTeam] = useState<CreatedTeam | null>(initialTeam ?? null);
+  const [step, setStep] = useState<TeamCreateStep>(initialTeam ? initialStep : 'info');
+
+  /* ── 단계가 바뀌면 새 단계의 첫 요소로 포커스 (처음 열 때는 Popup이 패널에 포커스) ── */
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const copyButtonRef = useRef<HTMLButtonElement>(null);
+  const prevStepRef = useRef(step);
+  useEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    (step === 'info' ? nameInputRef : copyButtonRef).current?.focus();
+  }, [step]);
+
   const set = <K extends keyof TeamCreateDraft>(key: K, value: TeamCreateDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
@@ -86,18 +107,50 @@ function TeamCreateForm({
       endDate: d.endDate && isBeforeDay(d.endDate, startDate) ? null : d.endDate,
     }));
 
+  const next = () => {
+    if (!values) return;
+    // 이미 만든 팀이면 정보만 고쳐요 (id · 초대 링크는 그대로, 이미 공유한 링크가 깨지지 않게)
+    setTeam((t) => (t ? { ...t, ...values } : createTeam(values)));
+    setStep('created');
+  };
+
+  const close = () => onClose(team ?? undefined);
+
+  if (step === 'created' && team) {
+    return (
+      <Popup
+        open
+        onClose={close}
+        title="새 팀 프로젝트"
+        closeOnDimClick={false}
+        actions={
+          <>
+            <Button variant="neutral-weak" onClick={() => setStep('info')}>
+              이전
+            </Button>
+            <Button variant="neutral-solid" onClick={() => onStart(team)}>
+              프로젝트 시작하기
+            </Button>
+          </>
+        }
+      >
+        <TeamCreatedStep team={team} copyButtonRef={copyButtonRef} />
+      </Popup>
+    );
+  }
+
   return (
     <Popup
       open
-      onClose={onClose}
+      onClose={close}
       title="새 팀 프로젝트"
       closeOnDimClick={false}
       actions={
         <>
-          <Button variant="neutral-weak" onClick={onClose}>
+          <Button variant="neutral-weak" onClick={close}>
             취소
           </Button>
-          <Button variant="neutral-solid" disabled={!values} onClick={() => values && onNext(values)}>
+          <Button variant="neutral-solid" disabled={!values} onClick={next}>
             다음
           </Button>
         </>
@@ -110,6 +163,7 @@ function TeamCreateForm({
         </div>
 
         <TextInputField
+          ref={nameInputRef}
           label="프로젝트 이름"
           indicator="required"
           placeholder="프로젝트 이름을 써주세요"

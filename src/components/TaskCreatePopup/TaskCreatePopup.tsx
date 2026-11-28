@@ -394,14 +394,14 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 }
 
 /**
- * Figma 'Button/✦ 생성'. 필드 라벨 오른쪽의 AI 버튼.
+ * 필드 라벨 오른쪽의 AI 생성 버튼. 아이콘 버튼(Button neutral-weak · xsmall + AI 아이콘)이에요.
  * TODO(AI): AI 기능이 아직 없어 누르면 아무것도 안 해요. onClick을 받아 연결하기
  */
 function AiButton({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <button type="button" className={styles.aiButton} onClick={onClick} aria-label={label}>
-      <span className={styles.aiLabel}>✦ 생성</span>
-    </button>
+    <Button variant="neutral-weak" size="xsmall" icon="ai" onClick={onClick} aria-label={label}>
+      생성
+    </Button>
   );
 }
 

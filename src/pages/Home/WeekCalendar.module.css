@@ -1,0 +1,124 @@
+/* Figma: 홈 주간 캘린더. 제목 줄(주차 + ‹ ›) / 카드(요일 칸 7개) */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+
+/* ── 제목 줄: "2026년 11월 2주차" + ‹ › (간격 10) ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  min-height: 36px;
+}
+
+/* Heading3 */
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* 30 원형 · 배경 background/floated · 테두리 1px border/weak · chevron 16 */
+.nav {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-pill);
+  background: var(--background-floated);
+  color: var(--foreground-primary);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.nav:hover {
+  background: var(--fill-neutral-weak);
+}
+.nav:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── 카드: 배경 background/floated · radius 32 · padding 24 ── */
+.card {
+  padding: var(--padding-24);
+  border-radius: var(--round-32);
+  background: var(--background-floated);
+}
+
+/* 요일 칸 7개 · 간격 8 · 같은 높이 */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 요일 칸: 배경 fill/neutral-weak · radius 14 · padding 12 12 14 · gap 10 · 최소 높이 132 */
+.day {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  min-width: 0;
+  min-height: 132px;
+  padding: var(--padding-12) var(--padding-12) var(--padding-14);
+  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
+  border-radius: 14px;
+  background: var(--fill-neutral-weak);
+}
+
+/* 날짜: 요일 + 일 · 간격 6 · Caption2 Medium · 기본 tertiary */
+.date {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-6);
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+/* 일요일 빨강 · 토요일 파랑 */
+.sunday {
+  color: var(--foreground-critical);
+}
+.saturday {
+  color: var(--foreground-brand);
+}
+/* 오늘: "오늘" + SemiBold · primary */
+.today {
+  color: var(--foreground-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 일정 목록 · 간격 10 */
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

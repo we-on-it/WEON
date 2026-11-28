@@ -1,0 +1,22 @@
+/* Figma: 나에게 온 요청 한 줄. Avatar 32 + 문구 · 간격 12 · 높이 32 */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  min-width: 0;
+  min-height: 32px;
+}
+
+/* Body1 Medium · primary · 한 줄 */
+.message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

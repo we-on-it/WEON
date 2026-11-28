@@ -1,0 +1,92 @@
+/* Figma: TaskRow. 팀 할 일 표 한 줄 · 간격 34 · 높이 32
+ * main(D-day · 팀 · 제목) | meta(담당자 · 날짜·시각) | status-slot 112 | action 96 */
+
+.row {
+  display: flex;
+  align-items: center;
+  /* Figma 간격 34 (gap 토큰에 34가 없어 직접 씀) */
+  gap: 34px;
+  min-width: 0;
+  min-height: 32px;
+}
+
+/* main: 간격 20 · 남는 너비 */
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  /* Figma 간격 20 (gap 토큰에 20이 없어 직접 씀) */
+  gap: 20px;
+  min-width: 0;
+}
+
+.text {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* dday: 62 고정 · Body1 Medium */
+.dDay {
+  flex-shrink: 0;
+  width: 62px;
+}
+
+.badge {
+  flex-shrink: 0;
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* meta: 담당자 64 + 날짜·시각 · 간격 44 */
+.meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  /* Figma 간격 44 (gap 토큰에 44가 없어 직접 씀) */
+  gap: 44px;
+}
+.assignee {
+  width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+}
+.time {
+  color: var(--foreground-tertiary);
+}
+
+/* status-slot 112 · action 96 (칩·버튼 너비가 달라도 열이 맞도록 고정) */
+.statusSlot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 112px;
+}
+.action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 96px;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

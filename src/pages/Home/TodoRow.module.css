@@ -1,0 +1,81 @@
+/* Figma: TodoRow. 나의 할 일 한 줄 · 간격 16 · 높이 32. 상태 칩은 눌러서 바로 수정 (chevron) */
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+  min-width: 0;
+  min-height: 32px;
+}
+
+.left {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+
+/* dday: 72 고정 · Body2 Medium (색은 DDay가 정함: 지남·오늘 빨강, 1~2일 노랑) */
+.dDay {
+  flex-shrink: 0;
+  width: 72px;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+}
+
+/* when: 날짜 primary + 시각 tertiary · 간격 8 · Body2 Medium */
+.when {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gap-8);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.date {
+  color: var(--foreground-primary);
+}
+.time {
+  color: var(--foreground-tertiary);
+}
+
+/* title: Body1 Medium · 남는 너비 */
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 상태 칩 버튼 (StatusMenu 트리거). 모양은 칩 그대로 */
+.statusButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-pill);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.statusButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

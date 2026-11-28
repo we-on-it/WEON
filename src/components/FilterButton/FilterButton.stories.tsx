@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
-import { FILTER_BUTTON_SIZES, FilterButton } from './FilterButton';
+import { FILTER_BUTTON_SIZES, FILTER_BUTTON_TYPES, FilterButton } from './FilterButton';
 
 const meta = {
   title: 'Components/FilterButton',
   component: FilterButton,
-  args: { children: '프로젝트 전체', size: 'medium' },
+  args: { children: '프로젝트 전체', size: 'medium', type: 'neutral-weak' },
   argTypes: {
+    type: { control: 'inline-radio', options: FILTER_BUTTON_TYPES },
     size: { control: 'inline-radio', options: FILTER_BUTTON_SIZES },
   },
 } satisfies Meta<typeof FilterButton>;
@@ -31,6 +32,24 @@ export const States: Story = {
       <FilterButton {...args} applied data-state="open">
         MIDU
       </FilterButton>
+    </div>
+  ),
+};
+
+/** type 2종: neutral-weak(기본, 회색 배경) · neutral-ghost(배경 없음, hover·open 때만 연한 배경) */
+export const Types: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'max-content repeat(3, max-content)', gap: 16, alignItems: 'center' }}>
+      {FILTER_BUTTON_TYPES.map((type) => (
+        <div key={type} style={{ display: 'contents' }}>
+          <span style={{ fontSize: 12, color: '#6b7280', fontFamily: 'ui-monospace, monospace' }}>{type}</span>
+          <FilterButton {...args} type={type} />
+          <FilterButton {...args} type={type} data-state="open" />
+          <FilterButton {...args} type={type} applied>
+            MIDU
+          </FilterButton>
+        </div>
+      ))}
     </div>
   ),
 };

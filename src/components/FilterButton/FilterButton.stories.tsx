@@ -18,13 +18,19 @@ type Story = StoryObj<typeof meta>;
 /** 마우스를 올리면 hover. 실제로는 DropdownMenu의 trigger로 씁니다 (Components/Dropdown 참고) */
 export const Playground: Story = {};
 
-/** Figma state 3종. open은 DropdownMenu가 붙여 주는 data-state=open으로 표시돼요 */
+/** Figma state 3종 + applied(필터 적용됨: 검은 배경·흰 글자). open은 DropdownMenu가 붙여 주는 data-state=open으로 표시돼요 */
 export const States: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
       <FilterButton {...args} />
       <FilterButton {...args} data-state="open" />
       <FilterButton {...args} disabled />
+      <FilterButton {...args} applied>
+        MIDU
+      </FilterButton>
+      <FilterButton {...args} applied data-state="open">
+        MIDU
+      </FilterButton>
     </div>
   ),
 };

@@ -49,6 +49,18 @@
   cursor: not-allowed;
 }
 
+/* applied: 필터가 걸린 상태. 검은 배경 + 흰 글자·chevron (Figma에는 아직 variant 없음) */
+.applied {
+  background: var(--fill-neutral);
+  color: var(--foreground-inverted);
+}
+
+.applied:hover:not(:disabled),
+.applied[data-state='open'] {
+  background: var(--fill-neutral-hover);
+  box-shadow: none;
+}
+
 /* ── Size ───────────────────────────────────────────── */
 /* medium: H 36 · padding 0 / 8 / 0 / 12 · gap 2 · Body2 Medium · chevron 16 (위 기본값) */
 /* large: H 42 · padding 0 / 10 / 0 / 14 · gap 4 · Heading3 SemiBold · chevron 20 */

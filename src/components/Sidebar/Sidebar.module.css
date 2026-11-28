@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px; /* Figma 20 (숫자 토큰 없음) */
-  width: 247px;
+  width: 195px; /* Figma 사이드바 카드 195 (Hug) */
   height: 100%;
   padding: var(--padding-24);
   border-radius: var(--round-32);
@@ -15,11 +15,15 @@
 
 .logo {
   display: flex;
-  width: 70px;
-  height: 61px;
-  padding: 9px 0 0 9px;
+  width: 46px;
+  height: 40px;
+  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 34 (왼쪽·위 약 6) */
   box-sizing: border-box;
   color: var(--foreground-primary);
+}
+.logo svg {
+  width: 34px;
+  height: 34px;
 }
 
 .body {
@@ -38,9 +42,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.menu {
-  gap: var(--gap-12);
 }
 
 .divider {
@@ -70,9 +71,9 @@
 .userName {
   overflow: hidden;
   color: var(--foreground-primary);
-  font-size: var(--font-size-heading4);
+  font-size: var(--font-size-title); /* Figma Title/Title 18 */
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-text);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -111,7 +112,7 @@
   gap: var(--gap-12);
   width: 100%;
   margin: 0;
-  padding: var(--padding-10) var(--padding-14);
+  padding: var(--padding-10) var(--padding-16) var(--padding-10) var(--padding-12);
   border: none;
   border-radius: var(--round-pill);
   background: var(--fill-transparent);

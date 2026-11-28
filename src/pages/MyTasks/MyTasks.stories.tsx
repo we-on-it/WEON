@@ -31,7 +31,7 @@ const meta = {
             avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           />
         </div>
-        <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 45px' }}>
+        <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 97px' }}>
           <Story />
         </div>
       </div>

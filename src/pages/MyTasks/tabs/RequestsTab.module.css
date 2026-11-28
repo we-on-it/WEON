@@ -1,0 +1,132 @@
+/* Figma: 나의 태스크 > 06 나에게 온 요청 (node 454:18667)
+ * 시안의 palette 색은 가장 가까운 semantic 토큰으로 바꿔 씀 (README 컬러 규칙) */
+
+/* content: 흰 카드 · padding 28/24 · gap 20 · round 24 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* 토큰 없음 */
+  padding: var(--padding-28) var(--padding-24);
+  border-radius: 24px; /* 토큰 없음 */
+  background: var(--background-floated);
+}
+
+/* top: 종류 필터 + (spacer) + 모두 읽음 */
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-8);
+}
+
+/* 시안: Caption1/Medium · gray 500 텍스트 버튼 */
+.markAll {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* request-item: padding 18/8 · gap 16 · 아래 구분선 */
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-16);
+  padding: 18px var(--padding-8); /* 18 토큰 없음 */
+  border-bottom: 1px solid var(--background-floated-subtle);
+}
+
+/* 읽은 요청은 흐리게 (시안 opacity 70%) */
+.read {
+  opacity: 0.7;
+}
+
+/* 아바타 배경 = 팀 색 (Avatar 기본 회색보다 우선하도록 .item 아래로). 리마인드는 기본 회색 */
+.item .teal {
+  background: var(--accent-background-teal);
+  color: var(--accent-foreground-teal);
+}
+.item .orange {
+  background: var(--accent-background-orange);
+  color: var(--accent-foreground-orange);
+}
+.item .purple {
+  background: var(--accent-background-purple);
+  color: var(--accent-foreground-purple);
+}
+.item .pink {
+  background: var(--accent-background-pink);
+  color: var(--accent-foreground-pink);
+}
+
+.body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-6);
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+/* Body1/SemiBold */
+.message {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Body2/Medium */
+.detail {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 오른쪽: 시각 + 버튼 · gap 10 · 오른쪽 정렬 */
+.side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--gap-10);
+}
+
+/* Caption1/Medium */
+.time {
+  color: var(--foreground-quaternary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}

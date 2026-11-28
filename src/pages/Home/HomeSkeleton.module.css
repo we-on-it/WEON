@@ -1,0 +1,32 @@
+/* 홈 스켈레톤. 카드·섹션 틀은 Home.module.css · CalendarSection.module.css를 그대로 써요 */
+
+/* 주간 캘린더 요일 칸 7개 (WeekCalendar와 같은 간격 8) */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-8);
+}
+
+/* 캘린더 주간/월간 토글 자리 (오른쪽 끝) */
+.toggle {
+  margin-inline-start: auto;
+}
+
+/* 목록 줄 간격 20 (Home 요청 목록과 같음) */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+}
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-6);
+  min-width: 0;
+}

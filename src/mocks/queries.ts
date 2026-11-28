@@ -11,6 +11,7 @@ import {
   teams,
   users,
 } from './db';
+import { saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { ID, Milestone, Notification, ScheduleEvent, Task, Team, TeamRole, User } from './types';
 
@@ -76,9 +77,21 @@ export const getMyNotifications = () =>
     .filter((n) => n.userId === CURRENT_USER_ID)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-/** 나에게 온 요청(보고·수정·찌르기·리마인드) 중 안 읽은 것, 최신순 */
-export const getMyUnreadRequests = (): Notification[] =>
-  getMyNotifications().filter((n) => !n.read && REQUEST_TYPES.includes(n.type));
+/** 나에게 온 요청(보고·수정·찌르기·리마인드·마감 연기·댓글) 전체, 최신순 */
+export const getMyRequests = (): Notification[] =>
+  getMyNotifications().filter((n) => REQUEST_TYPES.includes(n.type));
+
+/** 알림을 읽음으로 바꾼다. 더미 데이터를 바로 고치고, Supabase로 보고 있으면 DB에도 저장해요 */
+export const markNotificationsRead = (ids: ID[]): void => {
+  const set = new Set(ids);
+  notifications.forEach((n) => {
+    if (set.has(n.id)) n.read = true;
+  });
+  void saveNotificationsRead(ids);
+};
+
+/** 나에게 온 요청 중 안 읽은 것, 최신순 */
+export const getMyUnreadRequests = (): Notification[] => getMyRequests().filter((n) => !n.read);
 
 export const getMilestone = (id: ID): Milestone | undefined => milestones.find((m) => m.id === id);
 

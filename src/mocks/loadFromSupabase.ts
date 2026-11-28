@@ -28,6 +28,16 @@ function kst(iso: string | null) {
 
 type Row = Record<string, any>;
 
+/** Supabase에서 받아온 데이터로 보고 있는지. 아니면(로컬 더미 · Storybook) DB에 쓰지 않는다 */
+let loadedFromSupabase = false;
+
+/** 알림을 읽음으로 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다 */
+export async function saveNotificationsRead(ids: string[]): Promise<void> {
+  if (!loadedFromSupabase || ids.length === 0) return;
+  const { error } = await supabase.from('notifications').update({ read: true }).in('id', ids);
+  if (error) console.error('[WEON] 알림 읽음 표시를 저장하지 못했어요.', error);
+}
+
 async function fetchAll(table: string): Promise<Row[]> {
   const { data, error } = await supabase.from(table).select('*');
   if (error) throw new Error(`${table}: ${error.message}`);
@@ -51,7 +61,9 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url, createdAt: kst(r.created_at),
     })));
     replace<Team>(teams, t.map((r) => ({
-      id: r.id, name: r.name, description: r.description, color: r.color, accent: r.accent, createdAt: kst(r.created_at),
+      // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요
+      id: r.id, slug: r.slug ?? r.id, name: r.name, description: r.description, color: r.color, accent: r.accent,
+      createdAt: kst(r.created_at),
     })));
     replace<TeamMember>(teamMembers, tm.map((r) => ({
       teamId: r.team_id, userId: r.user_id, role: r.role, joinedAt: kst(r.joined_at),
@@ -77,10 +89,11 @@ export async function loadFromSupabase(): Promise<boolean> {
       submittedAt: r.submitted_at ? kst(r.submitted_at) : undefined,
     })));
     replace<Notification>(notifications, n.map((r) => ({
-      id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, message: r.message,
-      read: r.read, createdAt: kst(r.created_at),
+      id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, actorId: r.actor_id ?? null,
+      message: r.message, detail: r.detail ?? null, read: r.read, createdAt: kst(r.created_at),
     })));
     setCurrentUserId(me.id);
+    loadedFromSupabase = true;
     return true;
   } catch (err) {
     console.error('[WEON] Supabase에서 데이터를 못 받아와서 로컬 더미 데이터로 보여줘요.', err);

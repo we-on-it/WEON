@@ -1,0 +1,59 @@
+/* 스켈레톤: 시안 없음. 바탕 fill/neutral-weak 위로 밝은 띠(background/floated-subtle)가 지나가요.
+ * 띠는 화면 기준(background-attachment: fixed)이라 여러 막대가 한 줄로 이어져 같이 움직여요 */
+
+.skeleton {
+  display: block;
+  flex-shrink: 0;
+  width: var(--skeleton-width);
+  max-width: 100%;
+  height: var(--skeleton-height);
+  border-radius: var(--skeleton-radius);
+  background-color: var(--fill-neutral-weak);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(--background-floated-subtle) 50%,
+    transparent 70%
+  );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: 200vw 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: -200vw 0; }
+  to { background-position: 100vw 0; }
+}
+
+/* 0.15초 안에 끝나는 로딩은 아예 안 보이게, 그 뒤로는 0.2초에 걸쳐 나타나요 */
+.group {
+  animation: appear 200ms ease-out 150ms both;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background-image: none;
+    animation: none;
+  }
+  .group {
+    animation: none;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

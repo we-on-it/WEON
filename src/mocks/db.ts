@@ -36,6 +36,7 @@ export const users: User[] = [
 export const teams: Team[] = [
   {
     id: 't1',
+    slug: 'midu',
     name: 'MIDU',
     description: '모바일 UX 수업 팀 프로젝트',
     color: 'var(--fill-brand)',
@@ -44,6 +45,7 @@ export const teams: Team[] = [
   },
   {
     id: 't2',
+    slug: 'capstone',
     name: '캡스톤',
     description: '캡스톤 디자인 — WEON 서비스 개발',
     color: 'var(--accent-foreground-purple)',
@@ -52,6 +54,7 @@ export const teams: Team[] = [
   },
   {
     id: 't3',
+    slug: 'grad-show',
     name: '졸준위',
     description: '졸업전시 준비위원회',
     color: 'var(--fill-success)',
@@ -139,12 +142,14 @@ export const tasks: Task[] = [
 // ── 알림 ──────────────────────────────────────────────
 // u1의 안 읽은 요청(n1·n6·n7·n8)은 나의 태스크 홈 '안 읽은 요청'과 맞춰 둠
 export const notifications: Notification[] = [
-  { id: 'n1', userId: 'u1', teamId: 't1', taskId: 'k14', type: 'report_request', message: 'MIDU에서 ‘인터뷰 결과 요약’ 진행 상황 보고를 요청했어요', read: false, createdAt: '2026-11-11T08:40:00+09:00' },
-  { id: 'n2', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'task_assigned', message: '졸준위에서 ‘전시 포스터 시안 공유하기’ 태스크가 배정됐어요', read: false, createdAt: '2026-11-09T23:40:00+09:00' },
-  { id: 'n3', userId: 'u1', teamId: 't3', taskId: null, type: 'event_created', message: '졸준위에서 ‘디자인 회의’ 일정이 추가됐어요', read: true, createdAt: '2026-11-09T23:50:00+09:00' },
-  { id: 'n4', userId: 'u1', teamId: 't1', taskId: null, type: 'event_created', message: 'MIDU에서 ‘중간 발표일’ 일정이 추가됐어요', read: true, createdAt: '2026-11-06T15:00:00+09:00' },
-  { id: 'n5', userId: 'u2', teamId: 't2', taskId: 'k9', type: 'task_assigned', message: '캡스톤에서 ‘중간 점검 보고서 초안’ 태스크가 배정됐어요', read: false, createdAt: '2026-11-10T09:00:00+09:00' },
-  { id: 'n6', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'revision_request', message: '정예린님이 ‘하이파이 목업 제작하기’에 수정을 요청했어요', read: false, createdAt: '2026-11-10T22:14:00+09:00' },
-  { id: 'n7', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'nudge', message: '박지유님이 ‘하이파이 목업 제작하기’에 찌르기를 보냈어요', read: false, createdAt: '2026-11-11T08:30:00+09:00' },
-  { id: 'n8', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'deadline_reminder', message: '‘전시 포스터 시안 공유하기’ 마감이 내일이에요', read: false, createdAt: '2026-11-11T00:00:00+09:00' },
+  { id: 'n1', userId: 'u1', teamId: 't1', taskId: 'k14', type: 'report_request', actorId: null, message: 'MIDU에서 ‘인터뷰 결과 요약’ 진행 상황 보고를 요청했어요', detail: '중간 발표 전에 지금까지 정리한 내용을 공유해 주세요.', read: false, createdAt: '2026-11-11T08:40:00+09:00' },
+  { id: 'n2', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'task_assigned', actorId: 'u7', message: '졸준위에서 ‘전시 포스터 시안 공유하기’ 태스크가 배정됐어요', detail: null, read: false, createdAt: '2026-11-09T23:40:00+09:00' },
+  { id: 'n3', userId: 'u1', teamId: 't3', taskId: null, type: 'event_created', actorId: 'u7', message: '졸준위에서 ‘디자인 회의’ 일정이 추가됐어요', detail: null, read: true, createdAt: '2026-11-09T23:50:00+09:00' },
+  { id: 'n4', userId: 'u1', teamId: 't1', taskId: null, type: 'event_created', actorId: 'u2', message: 'MIDU에서 ‘중간 발표일’ 일정이 추가됐어요', detail: null, read: true, createdAt: '2026-11-06T15:00:00+09:00' },
+  { id: 'n5', userId: 'u2', teamId: 't2', taskId: 'k9', type: 'task_assigned', actorId: 'u1', message: '캡스톤에서 ‘중간 점검 보고서 초안’ 태스크가 배정됐어요', detail: null, read: false, createdAt: '2026-11-10T09:00:00+09:00' },
+  { id: 'n6', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'revision_request', actorId: 'u5', message: '정예린님이 ‘하이파이 목업 제작하기’에 수정을 요청했어요', detail: '버튼 위치가 IA랑 달라요. 상단 고정으로 맞춰 주세요.', read: false, createdAt: '2026-11-10T22:14:00+09:00' },
+  { id: 'n7', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'nudge', actorId: 'u2', message: '박지유님이 ‘하이파이 목업 제작하기’에 찌르기를 보냈어요', detail: '진행 상황이 궁금해요!', read: false, createdAt: '2026-11-11T08:30:00+09:00' },
+  { id: 'n8', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'deadline_reminder', actorId: null, message: '‘전시 포스터 시안 공유하기’ 마감이 내일이에요', detail: '제출 항목: 결과물 · 핵심 요약 · AI 활용도', read: false, createdAt: '2026-11-11T00:00:00+09:00' },
+  { id: 'n9', userId: 'u1', teamId: 't1', taskId: 'k16', type: 'deadline_extension', actorId: 'u2', message: '박지유님이 ‘발표 스크립트 초안’ 마감 연기를 승인했어요', detail: '마감이 11/15 → 11/17로 바뀌었어요.', read: true, createdAt: '2026-11-09T16:20:00+09:00' },
+  { id: 'n10', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'comment', actorId: 'u6', message: '강나은님이 ‘하이파이 목업 제작하기’에 댓글을 남겼어요', detail: '필터 영역 좋습니다!', read: true, createdAt: '2026-11-10T14:05:00+09:00' },
 ];

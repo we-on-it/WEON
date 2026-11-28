@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { TabItem, Tabs } from '../../components/Tab/Tab';
+import { markNotificationsRead } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 import { getMyTasksOverview } from './myTasksOverview';
 import styles from './MyTasks.module.css';
@@ -22,13 +23,19 @@ const TAB_LABEL: Record<MyTasksTab, string> = {
 export type MyTasksProps = {
   /** 처음 열릴 탭 (기본 home) */
   defaultTab?: MyTasksTab;
+  /** 지금 열린 탭. 넘기면 바깥(주소 등)이 탭을 정해요 */
+  tab?: MyTasksTab;
+  /** 탭을 눌렀을 때 */
+  onTabChange?: (tab: MyTasksTab) => void;
   /** 태스크 줄을 눌렀을 때 (홈 탭) */
   onTaskSelect?: (taskId: ID) => void;
   /** 요청 줄을 눌렀을 때 (홈 탭) */
   onRequestSelect?: (notificationId: ID) => void;
   /** 태스크를 ‘완료’로 바꾸려 할 때 — 결과물 제출 화면으로 (태스크 관리 탭) */
   onRequestSubmit?: (taskId: ID) => void;
-  /** 새 태스크(+) 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 탭) */
+  /** 진행 보고 버튼을 눌렀을 때 — 보고 요청 · 찌르기 (나에게 온 요청 탭) */
+  onReportProgress?: (taskId: ID) => void;
+  /** 새 태스크(+) 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 · 나에게 온 요청 탭) */
   onCreateTask?: () => void;
   className?: string;
 };
@@ -39,14 +46,32 @@ export type MyTasksProps = {
  */
 export function MyTasks({
   defaultTab = 'home',
+  tab: tabProp,
+  onTabChange,
   onTaskSelect,
   onRequestSelect,
   onRequestSubmit,
+  onReportProgress,
   onCreateTask,
   className,
 }: MyTasksProps) {
-  const [tab, setTab] = useState<MyTasksTab>(defaultTab);
-  const overview = useMemo(() => getMyTasksOverview(), []);
+  const [tabState, setTabState] = useState<MyTasksTab>(defaultTab);
+  const tab = tabProp ?? tabState;
+  const setTab = (next: MyTasksTab) => {
+    setTabState(next);
+    onTabChange?.(next);
+  };
+  const baseOverview = useMemo(() => getMyTasksOverview(), []);
+  // 이 화면에서 읽음 처리한 요청. DB(Supabase)에 저장하고, 화면은 이 값으로 바로 다시 그려요
+  const [readIds, setReadIds] = useState<ReadonlySet<ID>>(() => new Set());
+  const markRead = (ids: ID[]) => {
+    markNotificationsRead(ids);
+    setReadIds((prev) => new Set([...prev, ...ids]));
+  };
+  const overview = useMemo(
+    () => ({ ...baseOverview, unreadRequests: baseOverview.unreadRequests.filter((n) => !readIds.has(n.id)) }),
+    [baseOverview, readIds],
+  );
   const overdueCount = overview.overdue.length;
 
   return (
@@ -66,8 +91,8 @@ export function MyTasks({
             </TabItem>
           ))}
         </Tabs>
-        {/* 시안: 나의 일정 · 태스크 관리 탭에서 오른쪽에 새 태스크 버튼 */}
-        {(tab === 'schedule' || tab === 'manage') && (
+        {/* 시안: 홈을 뺀 탭에서 오른쪽에 새 태스크 버튼 */}
+        {tab !== 'home' && (
           <Button className={styles.tabAction} icon="plus" onClick={onCreateTask}>
             새 태스크
           </Button>
@@ -80,7 +105,15 @@ export function MyTasks({
         )}
         {tab === 'schedule' && <ScheduleTab />}
         {tab === 'manage' && <TaskManageTab onTaskSelect={onTaskSelect} onRequestSubmit={onRequestSubmit} />}
-        {tab === 'requests' && <RequestsTab />}
+        {tab === 'requests' && (
+          <RequestsTab
+            readIds={readIds}
+            onMarkRead={markRead}
+            onTaskSelect={onTaskSelect}
+            onRequestSubmit={onRequestSubmit}
+            onReportProgress={onReportProgress}
+          />
+        )}
       </div>
     </main>
   );

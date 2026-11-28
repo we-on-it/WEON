@@ -40,6 +40,7 @@
   min-height: 40px;
 }
 
-.tabAction {
+/* Button 자체의 margin: 0보다 우선하도록 .tabRow 아래로 */
+.tabRow .tabAction {
   margin-left: auto;
 }

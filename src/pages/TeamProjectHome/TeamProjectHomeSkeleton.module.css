@@ -1,0 +1,66 @@
+/* 팀 프로젝트 홈 스켈레톤. 페이지·보드·칼럼 틀은 TeamProjectHome.module.css를 그대로 써요 */
+
+/* 실제 헤더는 글자 여백만큼 왼쪽 -5 · 아래 -15로 당겨 두는데, 막대는 여백이 없어서 카드 왼쪽 끝에 그대로 맞춰요 */
+.header {
+  margin: 0;
+}
+.tabs {
+  display: flex;
+  gap: var(--gap-40);
+}
+
+/* 팀 공지 줄 (높이 58 · radius 22) */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: var(--padding-12) var(--padding-16);
+  border-radius: 22px;
+  background: var(--background-floated);
+}
+
+/* 그라운드 룰 · 양식 카드 (431 : 691) */
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 431fr) minmax(0, 691fr);
+  gap: var(--gap-24);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  padding: 18px var(--padding-24) var(--padding-24);
+  border-radius: 22px;
+  background: var(--background-floated);
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  padding: var(--padding-24);
+  border-radius: 24px;
+  background: var(--background-floated);
+}
+.milestoneBar {
+  display: flex;
+  gap: var(--gap-8);
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  padding: 18px;
+  border: 1px solid var(--fill-neutral-weak);
+  border-radius: var(--round-16);
+  background: var(--background-floated);
+}

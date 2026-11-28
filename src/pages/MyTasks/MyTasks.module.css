@@ -33,9 +33,11 @@
 }
 
 /* tab-row: 탭 + (spacer) + 오른쪽 버튼. 시안에서 버튼은 나의 일정 탭에만 있어요 */
+/* Figma tab-row. 오른쪽 버튼(새 태스크, 높이 40)이 있는 탭·없는 탭 모두 높이가 같게 40으로 고정 */
 .tabRow {
   display: flex;
   align-items: center;
+  min-height: 40px;
 }
 
 .tabAction {

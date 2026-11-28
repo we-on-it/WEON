@@ -232,7 +232,7 @@
   flex-direction: column;
 }
 
-/* 열: 우선순위 56 · 남은 일수 56 · 프로젝트 72 · 태스크 fill · 마감 100 · 진행도 140 · 상태 92 · 더보기 24, gap 16 */
+/* 열: 남은 일수 56 · 프로젝트 72 · 태스크 fill · 마감 100 · 진행도 140 · 상태 92 · 더보기 24, gap 16 */
 .tableRow {
   display: flex;
   align-items: center;
@@ -240,7 +240,6 @@
   padding: 0 var(--padding-4);
 }
 
-.colPriority,
 .colDDay {
   flex: 0 0 56px;
   display: flex;
@@ -426,13 +425,7 @@
   gap: var(--gap-8);
 }
 
-/* Priority + D-day: gap 8 · Body2/Medium */
-.cardPriority {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-8);
-}
-
+/* D-day: Body2/Medium */
 .cardDDay {
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);

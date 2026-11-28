@@ -3,53 +3,32 @@ import { formatDDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
-import { PriorityMenu, PRIORITY_LABEL } from '../../../components/PriorityMenu/PriorityMenu';
 import { STATUS_LABEL, StatusMenu, TASK_STATUSES, TempStatusChip } from '../../../components/StatusMenu/StatusMenu';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import attachmentIcon from '../assets/attachment.svg';
 import commentIcon from '../assets/comment.svg';
 import moreIcon from '../assets/more.svg';
-import priorityHigh from '../assets/priority-high.svg';
-import priorityHighest from '../assets/priority-highest.svg';
-import priorityLow from '../assets/priority-low.svg';
-import priorityMedium from '../assets/priority-medium.svg';
 import searchIcon from '../assets/search.svg';
 import viewBoardActive from '../assets/view-board-active.svg';
 import viewBoard from '../assets/view-board.svg';
 import viewListActive from '../assets/view-list-active.svg';
 import viewList from '../assets/view-list.svg';
 import {
-  autoPriority,
   daysUntil,
   formatMonthDay,
   formatTime,
   formatUpdatedAgo,
-  priorityRank,
   taskProgress,
-  type Priority,
 } from '../myTasksOverview';
 import { TeamBadge } from '../TeamBadge';
 import styles from './TaskManageTab.module.css';
 
-/* Figma Priority 아이콘(16). 색이 아이콘에 들어 있어요 */
-const PRIORITY_ICON: Record<Priority, string> = {
-  highest: priorityHighest,
-  high: priorityHigh,
-  medium: priorityMedium,
-  low: priorityLow,
-};
-
-function PriorityIcon({ level }: { level: Priority }) {
-  return <img src={PRIORITY_ICON[level]} width={16} height={16} alt="" className={styles.icon} />;
-}
-
 export type TaskView = 'list' | 'board';
-type SortKey = 'due' | 'priority' | 'updated';
+type SortKey = 'due' | 'updated';
 
 const SORT_LABEL: Record<SortKey, string> = {
   due: '마감 임박순',
-  priority: '우선순위순',
   updated: '최근 업데이트순',
 };
 
@@ -59,7 +38,6 @@ const DONE_PREVIEW_LIMIT = 3;
 /** 화면에 그릴 태스크 한 줄 (상태·우선순위는 화면에서 바꾼 값이 반영돼요) */
 type Row = Task & {
   days: number | null;
-  priority: Priority;
   milestone: Milestone | undefined;
   percent: number;
 };
@@ -79,7 +57,7 @@ export type TaskManageTabProps = {
 /**
  * 나의 태스크 > 태스크 관리 탭. 목록(Figma 454:18124) · 보드(Figma 454:18189) 두 가지 보기.
  * 검색 · 프로젝트 · 상태 · 마일스톤으로 거르고, 목록은 정렬도 바꿀 수 있어요.
- * 우선순위·상태 변경은 아직 화면 안에서만 반영돼요 (가짜 DB는 그대로).
+ * 상태 변경은 아직 화면 안에서만 반영돼요 (가짜 DB는 그대로). 우선순위는 DB에 없어서 보여주지 않아요.
  */
 export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSubmit }: TaskManageTabProps) {
   const [view, setView] = useState<TaskView>(defaultView);
@@ -89,7 +67,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   const [milestoneId, setMilestoneId] = useState<string>(ALL);
   const [sort, setSort] = useState<SortKey>('due');
   const [statusOverride, setStatusOverride] = useState<Record<ID, TaskStatus>>({});
-  const [priorityOverride, setPriorityOverride] = useState<Record<ID, Priority>>({});
 
   const teams = useMemo(() => getMyTeams(), []);
   const milestones = useMemo(() => getMyMilestones(), []);
@@ -104,7 +81,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
           ...t,
           status: statusOverride[t.id] ?? t.status,
           days: t.dueAt ? daysUntil(t.dueAt) : null,
-          priority: priorityOverride[t.id] ?? autoPriority(t, milestone),
           milestone,
           percent: taskProgress(t),
         };
@@ -113,7 +89,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
       .filter((t) => project === ALL || (project === PERSONAL ? t.teamId === null : t.teamId === project))
       .filter((t) => status === ALL || t.status === status)
       .filter((t) => milestoneId === ALL || t.milestoneId === milestoneId);
-  }, [query, project, status, milestoneId, statusOverride, priorityOverride]);
+  }, [query, project, status, milestoneId, statusOverride]);
 
   const selectProject = (value: string) => {
     setProject(value);
@@ -123,7 +99,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
 
   const actions: RowActions = {
     onTaskSelect,
-    onPriorityChange: (id, p) => setPriorityOverride((prev) => ({ ...prev, [id]: p })),
     onStatusChange: (id, s) => setStatusOverride((prev) => ({ ...prev, [id]: s })),
     onRequestSubmit: (id) => onRequestSubmit?.(id),
   };
@@ -226,7 +201,6 @@ function sortRows(rows: Row[], sort: SortKey): Row[] {
   const due = (r: Row) => (r.dueAt ? Date.parse(r.dueAt) : Infinity);
   const byKey: Record<SortKey, (a: Row, b: Row) => number> = {
     due: (a, b) => due(a) - due(b),
-    priority: (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || due(a) - due(b),
     updated: (a, b) => (b.updatedAt ? Date.parse(b.updatedAt) : 0) - (a.updatedAt ? Date.parse(a.updatedAt) : 0),
   };
   return [...rows].sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || byKey[sort](a, b));
@@ -236,7 +210,6 @@ function sortRows(rows: Row[], sort: SortKey): Row[] {
 
 type RowActions = {
   onTaskSelect?: (taskId: ID) => void;
-  onPriorityChange: (taskId: ID, priority: Priority) => void;
   onStatusChange: (taskId: ID, status: TaskStatus) => void;
   onRequestSubmit: (taskId: ID) => void;
 };
@@ -248,21 +221,6 @@ function Title({ row, actions, className }: { row: Row; actions: RowActions; cla
     <button type="button" className={[className, styles.titleButton].join(' ')} onClick={() => actions.onTaskSelect?.(row.id)}>
       {row.title}
     </button>
-  );
-}
-
-function PriorityTrigger({ row, actions }: { row: Row; actions: RowActions }) {
-  return (
-    <PriorityMenu
-      value={row.priority}
-      onValueChange={(p) => actions.onPriorityChange(row.id, p)}
-      renderIcon={(level) => <PriorityIcon level={level} />}
-      trigger={
-        <button type="button" className={styles.iconButton} aria-label={`우선순위 ${PRIORITY_LABEL[row.priority]}`}>
-          <PriorityIcon level={row.priority} />
-        </button>
-      }
-    />
   );
 }
 
@@ -322,7 +280,6 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
   return (
     <div className={styles.table} role="table" aria-label="태스크 목록">
       <div className={[styles.tableRow, styles.tableHead].join(' ')} role="row">
-        <span role="columnheader" className={styles.colPriority}>우선순위</span>
         <span role="columnheader" className={styles.colDDay}>남은 일수</span>
         <span role="columnheader" className={styles.colProject}>프로젝트</span>
         <span role="columnheader" className={styles.colTitle}>태스크</span>
@@ -335,9 +292,6 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
         const updated = formatUpdatedAgo(row.updatedAt);
         return (
           <div key={row.id} className={[styles.tableRow, styles.taskRow].join(' ')} role="row" data-clickable={!!actions.onTaskSelect || undefined}>
-            <span role="cell" className={styles.colPriority}>
-              <PriorityTrigger row={row} actions={actions} />
-            </span>
             <span role="cell" className={styles.colDDay}>
               <DDayText row={row} className={styles.dDay} />
             </span>
@@ -441,10 +395,7 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
   return (
     <article className={styles.card} data-clickable={!!actions.onTaskSelect || undefined}>
       <div className={styles.cardTop}>
-        <span className={styles.cardPriority}>
-          <PriorityTrigger row={row} actions={actions} />
-          <DDayText row={row} className={styles.cardDDay} />
-        </span>
+        <DDayText row={row} className={styles.cardDDay} />
         <TeamBadge teamId={row.teamId} />
       </div>
       <Title row={row} actions={actions} className={styles.cardTitle} />

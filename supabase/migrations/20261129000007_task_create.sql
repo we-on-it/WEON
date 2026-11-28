@@ -20,12 +20,12 @@ select v.* from (values
 where exists (select 1 from teams where teams.id = v.team_id)
 on conflict (id) do nothing;
 
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000004' where id = '00000000-0000-0000-0005-000000000003' and milestone_id is null; -- 프로토타입 플로우 수정 → 중간 발표
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000003' where id = '00000000-0000-0000-0005-000000000005' and milestone_id is null; -- 디자인 토큰 스토리북 정리 → 프로토타입
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000003' where id = '00000000-0000-0000-0005-000000000007' and milestone_id is null; -- 일정 API 설계 → 프로토타입
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000005' where id = '00000000-0000-0000-0005-000000000009' and milestone_id is null; -- 중간 점검 보고서 초안 → 중간 점검
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000006' where id = '00000000-0000-0000-0005-000000000011' and milestone_id is null; -- 전시장 대관 견적 받기 → 전시 준비
-update tasks set milestone_id = '00000000-0000-0000-0004-000000000006' where id = '00000000-0000-0000-0005-000000000012' and milestone_id is null; -- 참여 학생 명단 확정 → 전시 준비
+-- 프로토타입 플로우 수정 → 중간 발표 / 디자인 토큰 스토리북 정리 · 일정 API 설계 → 프로토타입
+-- 중간 점검 보고서 초안 → 중간 점검 / 전시장 대관 견적 받기 · 참여 학생 명단 확정 → 전시 준비
+update tasks set milestone_id = '00000000-0000-0000-0004-000000000004' where id = '00000000-0000-0000-0005-000000000003';
+update tasks set milestone_id = '00000000-0000-0000-0004-000000000003' where id in ('00000000-0000-0000-0005-000000000005', '00000000-0000-0000-0005-000000000007');
+update tasks set milestone_id = '00000000-0000-0000-0004-000000000005' where id = '00000000-0000-0000-0005-000000000009';
+update tasks set milestone_id = '00000000-0000-0000-0004-000000000006' where id in ('00000000-0000-0000-0005-000000000011', '00000000-0000-0000-0005-000000000012');
 
 -- 1-2. 태스크의 마일스톤은 같은 팀 것만. (milestone_id, team_id)를 함께 참조한다.
 --      태스크가 남아 있는 마일스톤은 지울 수 없다 (태스크를 다른 마일스톤으로 옮긴 뒤 지운다).

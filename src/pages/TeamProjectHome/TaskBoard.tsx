@@ -4,7 +4,7 @@ import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
-import { STATUS_LABEL, TASK_STATUSES, TempStatusChip } from '../../components/StatusMenu/StatusMenu';
+import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { deadline, type BoardTask, type Project } from './projectData';
 import styles from './TeamProjectHome.module.css';
@@ -44,7 +44,7 @@ function TaskTable({ tasks, today, project, onEdit }: Pick<Props, 'tasks' | 'tod
           <div className={styles.rowMeta}><span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
-        <td aria-label={STATUS_LABEL[task.status]}><TempStatusChip status={task.status} /></td>
+        <td aria-label={STATUS_LABEL[task.status]}><StatusChip status={task.status} /></td>
         <td><button className={styles.iconButton} aria-label={task.title + ' 편집'} onClick={() => onEdit(task)}><Icon name="more" /></button></td>
       </tr>;
     })}{tasks.length === 0 && <tr><td colSpan={7}>태스크가 없습니다.</td></tr>}</tbody>
@@ -128,7 +128,7 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
           return (
             <section key={status} className={styles.column} aria-label={STATUS_LABEL[status]}>
               <h3 aria-label={STATUS_LABEL[status] + ' ' + group.length + '개'}>
-                <TempStatusChip status={status} /><span>{group.length}</span>
+                <StatusChip status={status} /><span>{group.length}</span>
               </h3>
               {group.map((task) => <TaskCard key={task.id} task={task} today={today} onEdit={() => setEditing(task)} />)}
               {group.length === 0 && <p className={styles.muted}>태스크가 없습니다.</p>}

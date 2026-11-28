@@ -204,7 +204,7 @@
   flex-direction: column;
 }
 
-/* 열: 남은 일수 56 · 프로젝트 72 · 태스크 fill · 마감 100 · 진행도 140 · 상태 92 · 더보기 24, gap 16 */
+/* 열: 남은 일수 56 · 프로젝트 72 · 태스크 fill · 마감 100 · 진행도 140 · 상태 104 · 더보기 24, gap 16 */
 .tableRow {
   display: flex;
   align-items: center;
@@ -233,7 +233,7 @@
   flex: 0 0 140px;
 }
 .colStatus {
-  flex: 0 0 92px;
+  flex: 0 0 104px; /* 상태 칩(chevron 포함 98)이 들어가게 */
   display: flex;
   align-items: center;
 }

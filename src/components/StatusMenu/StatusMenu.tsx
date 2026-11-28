@@ -3,30 +3,11 @@ import { Button } from '../Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
 import { Icon } from '../Icon/Icon';
 import { Popup } from '../Popup/Popup';
+import { STATUS_LABEL, StatusChip, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
 import styles from './StatusMenu.module.css';
 
-/** src/mocks/types.ts의 TaskStatus와 같은 값 */
-export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const;
-export type TaskStatusValue = (typeof TASK_STATUSES)[number];
-
-export const STATUS_LABEL: Record<TaskStatusValue, string> = {
-  todo: '시작 전',
-  in_progress: '진행 중',
-  done: '완료',
-};
-
-/**
- * TODO(StatusChip): StatusChip 컴포넌트가 생기면 `renderChip` 기본값을 그걸로 바꾸고 이 함수는 지워 주세요.
- * Figma StatusChip 모양을 흉내 낸 임시 칩입니다 (dot 8 + Body2 SemiBold, pill, 최소 높이 32).
- */
-export function TempStatusChip({ status }: { status: TaskStatusValue }) {
-  return (
-    <span className={[styles.tempChip, styles[status]].join(' ')} aria-hidden>
-      <span className={styles.dot} />
-      {STATUS_LABEL[status]}
-    </span>
-  );
-}
+// 상태 값·라벨은 StatusChip에 있어요. 기존 import 경로가 깨지지 않게 다시 내보내요
+export { STATUS_LABEL, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
 
 export type StatusMenuProps = {
   /** 지금 상태. 이 항목이 selected(배경 + check)가 돼요 */
@@ -40,7 +21,7 @@ export type StatusMenuProps = {
    * ref를 받는 요소여야 해요 (button 등).
    */
   trigger: ReactElement;
-  /** 각 행에 그릴 칩. 기본은 임시 칩(TempStatusChip) — StatusChip이 생기면 연결 */
+  /** 각 행에 그릴 칩 (기본 StatusChip) */
   renderChip?: (status: TaskStatusValue) => ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -56,7 +37,7 @@ export function StatusMenu({
   onValueChange,
   onRequestDone,
   trigger,
-  renderChip = (status) => <TempStatusChip status={status} />,
+  renderChip = (status) => <StatusChip status={status} />,
   open,
   onOpenChange,
 }: StatusMenuProps) {

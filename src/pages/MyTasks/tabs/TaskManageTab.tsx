@@ -3,7 +3,8 @@ import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
-import { STATUS_LABEL, StatusMenu, TASK_STATUSES, TempStatusChip } from '../../../components/StatusMenu/StatusMenu';
+import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
+import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
@@ -248,7 +249,7 @@ function StatusTrigger({ row, actions }: { row: Row; actions: RowActions }) {
       onRequestDone={() => actions.onRequestSubmit(row.id)}
       trigger={
         <button type="button" className={styles.chipButton} aria-label={`상태 ${STATUS_LABEL[row.status]}`}>
-          <TempStatusChip status={row.status} />
+          <StatusChip status={row.status} chevron />
         </button>
       }
     />
@@ -373,7 +374,7 @@ function TaskBoard({ rows, actions }: { rows: Row[]; actions: RowActions }) {
         return (
           <section key={s} className={styles.column} aria-label={`${STATUS_LABEL[s]} ${all.length}개`}>
             <h3 className={styles.columnHead}>
-              <TempStatusChip status={s} />
+              <StatusChip status={s} />
               <span className={styles.columnCount}>{all.length}</span>
             </h3>
             {cards.map((row) => (

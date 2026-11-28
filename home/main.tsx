@@ -1,22 +1,11 @@
 import { createRoot } from 'react-dom/client';
-import type { SidebarMenu } from '../src/components/Sidebar/Sidebar';
-import { Home } from '../src/pages/Home/Home';
+import { loadFromSupabase } from '../src/mocks/loadFromSupabase';
 import '../src/styles/global.css';
 
-/** 사이드바 메뉴 → 이동할 화면 (아직 없는 화면은 그대로 머물러요) */
-const MENU_PAGES: Partial<Record<SidebarMenu, string>> = {
-  'my-tasks': '../my-tasks/',
-  'team-project': '../team-project-home/',
-};
-
-createRoot(document.getElementById('root')!).render(
-  <Home
-    onMenuSelect={(menu) => {
-      const page = MENU_PAGES[menu];
-      if (page) window.location.assign(page);
-    }}
-    onOpenRequests={() => window.location.assign('../my-tasks/')}
-    onOpenTodos={() => window.location.assign('../my-tasks/')}
-    onOpenTasks={() => window.location.assign('../team-project-home/')}
-  />,
-);
+// Supabase에서 데이터를 받아온 뒤에 화면 모듈을 불러온다 (my-tasks/main.tsx와 같은 방식).
+// 받아오기에 실패하면 로컬 더미 데이터로 보여준다.
+loadFromSupabase()
+  .then(() => import('./App'))
+  .then(({ App }) => {
+    createRoot(document.getElementById('root')!).render(<App />);
+  });

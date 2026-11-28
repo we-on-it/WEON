@@ -6,7 +6,8 @@ import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
 import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/MyTasks';
 
 const user = getCurrentUser();
-const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const teams = getMyTeams();
+const projects = teams.map((t) => ({ id: t.id, name: t.name, color: t.accent }));
 const URL_KEYS = ['tab'] as const;
 const URL_DEFAULTS = { tab: 'home' };
 
@@ -29,7 +30,8 @@ export function App() {
             if (menu === 'team-project') window.location.href = '../team-project-home/';
           }}
           onProjectSelect={(id) => {
-            const query = id === ALL_PROJECTS_ID ? '' : `?team=${encodeURIComponent(id)}`;
+            const slug = teams.find((t) => t.id === id)?.slug;
+            const query = id === ALL_PROJECTS_ID || !slug ? '' : `?team=${encodeURIComponent(slug)}`;
             window.location.href = `../team-project-home/${query}`;
           }}
         />

@@ -36,6 +36,7 @@ export const users: User[] = [
 export const teams: Team[] = [
   {
     id: 't1',
+    slug: 'midu',
     name: 'MIDU',
     description: '모바일 UX 수업 팀 프로젝트',
     color: 'var(--fill-brand)',
@@ -44,6 +45,7 @@ export const teams: Team[] = [
   },
   {
     id: 't2',
+    slug: 'capstone',
     name: '캡스톤',
     description: '캡스톤 디자인 — WEON 서비스 개발',
     color: 'var(--accent-foreground-purple)',
@@ -52,6 +54,7 @@ export const teams: Team[] = [
   },
   {
     id: 't3',
+    slug: 'grad-show',
     name: '졸준위',
     description: '졸업전시 준비위원회',
     color: 'var(--fill-success)',

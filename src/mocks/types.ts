@@ -14,6 +14,8 @@ export interface User {
 
 export interface Team {
   id: ID;
+  /** 주소에 쓰는 짧은 이름 (예: 'capstone'). 영문 소문자·숫자·- */
+  slug: string;
   name: string;
   description: string;
   color: string; // 캘린더·태그 구분용 semantic 변수명 (예: 'var(--fill-brand)')

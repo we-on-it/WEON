@@ -55,9 +55,9 @@ export function getHomeProjects(): Project[] {
     // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
     id: team.id, name: team.name, description: team.description, color: team.accent,
     rules: [], templates: [],
-    ...(team.id === 't1' ? miduSettings : {}),
+    ...(team.name === 'MIDU' ? miduSettings : {}),
     schedule: [
-      ...(team.id === 't1' ? [
+      ...(team.name === 'MIDU' ? [
         { title: '리서치 · 사용자 인터뷰', kind: 'milestone' as const, startAt: '2026-11-04', endAt: '2026-11-11', color: 'pink' as const },
         { title: '문제정의', kind: 'milestone' as const, startAt: '2026-11-12', endAt: '2026-11-17', color: 'orange' as const },
       ] : []),

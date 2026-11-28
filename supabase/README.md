@@ -1,0 +1,39 @@
+# Supabase DB
+
+`src/mocks/types.ts`의 가짜 DB를 실제 Postgres 테이블로 옮긴 것입니다.
+
+| 파일 | 내용 |
+|---|---|
+| `migrations/20261129000000_init.sql` | 테이블 7개, enum, 접근 권한(RLS), 가입·팀 생성 트리거 |
+| `migrations/20261129000002_task_activity.sql` | 태스크 활동 정보 컬럼 (세부 태스크 수 · 댓글 수 · 첨부 수 · 최근 업데이트 · 제출 시각) |
+| `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
+
+## 적용 방법
+
+1. [supabase.com](https://supabase.com)에서 프로젝트를 만든다 (무료 플랜)
+2. 대시보드 → **SQL Editor**에 `migrations/20261129000000_init.sql` 전체를 붙여넣고 실행
+3. 같은 곳에서 `seed.sql` 실행
+4. **Table Editor**에서 데이터가 들어갔는지 확인
+
+## 테이블
+
+| 테이블 | mocks 타입 | 비고 |
+|---|---|---|
+| `profiles` | `User` | 로그인 계정(`auth.users`)과 `auth_user_id`로 연결. 시드 유저와 같은 이메일로 가입하면 자동 연결 |
+| `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨 |
+| `team_members` | `TeamMember` | |
+| `events` | `ScheduleEvent` | `team_id`가 null이면 개인 일정 |
+| `milestones` | `Milestone` | |
+| `tasks` | `Task` | `team_id`가 null이면 개인 태스크 |
+| `notifications` | `Notification` | |
+
+컬럼 이름은 snake_case입니다 (`startAt` → `start_at`).
+
+## 접근 권한 (RLS)
+
+로그인한 사람은 **자기가 속한 팀 데이터와 자기 개인 데이터만** 보고 고칠 수 있습니다.
+로그인하지 않은 요청(anon key만 사용)은 아무것도 읽을 수 없습니다.
+
+- 팀·마일스톤·팀원 관리는 팀장만
+- 팀 태스크는 팀원 누구나 수정 (진행률 갱신 등)
+- 알림은 받은 사람만 보고, 같은 팀 사람에게만 보낼 수 있음

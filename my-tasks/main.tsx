@@ -1,33 +1,11 @@
 import { createRoot } from 'react-dom/client';
-import { AppLayout } from '../src/components/AppLayout/AppLayout';
-import { Avatar } from '../src/components/Avatar/Avatar';
-import { Sidebar } from '../src/components/Sidebar/Sidebar';
-import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
-import { MyTasks } from '../src/pages/MyTasks/MyTasks';
+import { loadFromSupabase } from '../src/mocks/loadFromSupabase';
 import '../src/styles/global.css';
 
-const user = getCurrentUser();
-const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent }));
-
-// 공통 틀(AppLayout) + 사이드바 + 나의 태스크 (Storybook Pages/MyTasks와 같은 배치)
-function App() {
-  return (
-    <AppLayout
-      sidebar={
-        <Sidebar
-          activeMenu="my-tasks"
-          projects={projects}
-          userName={user.name}
-          avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
-          onMenuSelect={(menu) => {
-            if (menu === 'team-project') window.location.href = '../team-project-home/';
-          }}
-        />
-      }
-    >
-      <MyTasks />
-    </AppLayout>
-  );
-}
-
-createRoot(document.getElementById('root')!).render(<App />);
+// Supabase에서 데이터를 받아온 뒤에 화면 모듈을 불러온다.
+// 화면 모듈 중에는 불러오는 순간 더미 데이터를 읽는 것이 있어서, 먼저 import하면 받아오기 전 데이터가 박힌다.
+loadFromSupabase()
+  .then(() => import('./App'))
+  .then(({ App }) => {
+    createRoot(document.getElementById('root')!).render(<App />);
+  });

@@ -13,17 +13,19 @@
   background: var(--background-floated);
 }
 
+/* 로고 프레임 46×40, 마크 33.8px를 left·top 6에 */
 .logo {
   display: flex;
+  flex-shrink: 0;
   width: 46px;
   height: 40px;
-  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 34 (왼쪽·위 약 6) */
+  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
   box-sizing: border-box;
   color: var(--foreground-primary);
 }
 .logo svg {
-  width: 34px;
-  height: 34px;
+  width: 33.8px;
+  height: 33.8px;
 }
 
 .body {

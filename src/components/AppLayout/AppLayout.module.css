@@ -5,9 +5,7 @@
   display: flex;
   min-width: 1280px; /* README 최소 지원 폭 */
   min-height: 100dvh;
-  /* 화면 배경 그라디언트. fixed라서 길게 스크롤해도 늘어나지 않고 늘 화면 기준으로 보여요 */
-  background: var(--background-default);
-  background-attachment: fixed;
+  /* 배경은 global.css의 body(background/default, 화면 고정)가 깔아요. 화면별로 다르면 className으로 덮어써요 */
 }
 
 /* 사이드바: 바깥 여백 20, 화면 높이에 고정 */

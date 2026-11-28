@@ -106,6 +106,14 @@
   width: 100%;
 }
 
+/* 담당자: 프로필 사진과 이름 사이를 6으로 좁혀요 (Select gap 12 · MenuItem gap 10) */
+.assignee > :first-child {
+  margin-inline-end: calc(var(--gap-6) - var(--gap-12));
+}
+.assigneeItem {
+  gap: var(--gap-6);
+}
+
 /* Select와 같은 상자 (마감일 날짜) */
 .box {
   box-sizing: border-box;

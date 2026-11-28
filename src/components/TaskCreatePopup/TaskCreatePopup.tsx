@@ -208,8 +208,8 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
           </div>
           <div className={styles.field}>
             <Label id={ids.assignee}>담당자</Label>
-<Select
-              className={styles.control}
+            <Select
+              className={`${styles.control} ${styles.assignee}`}
               aria-labelledby={ids.assignee}
               value={teamId ? assigneeId : ''}
               onValueChange={setAssigneeId}
@@ -218,7 +218,12 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               leading={assignee && <MemberAvatar name={assignee.name} src={assignee.avatarUrl} />}
             >
               {members.map((m) => (
-                <SelectItem key={m.id} value={m.id} leading={<MemberAvatar name={m.name} src={m.avatarUrl} />}>
+                <SelectItem
+                  key={m.id}
+                  value={m.id}
+                  className={styles.assigneeItem}
+                  leading={<MemberAvatar name={m.name} src={m.avatarUrl} />}
+                >
                   {m.id === me.id ? `${m.name} (나)` : m.name}
                 </SelectItem>
               ))}

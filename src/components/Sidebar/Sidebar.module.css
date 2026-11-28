@@ -91,12 +91,19 @@
   background: var(--fill-transparent);
   color: var(--foreground-quaternary);
   cursor: pointer;
+  transition: transform 100ms ease;
 }
 .more:hover {
   background: var(--fill-transparent-hover);
 }
 .more:active {
   background: var(--fill-transparent-pressed);
+  transform: scale(0.97); /* press: 아이콘 버튼은 살짝 줄어요 */
+}
+@media (prefers-reduced-motion: reduce) {
+  .more:active {
+    transform: none;
+  }
 }
 
 /* ── Item (MenuItem · ProjectItem 공통) ─────────────────── */

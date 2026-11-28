@@ -509,3 +509,22 @@
 .moreDone:hover {
   text-decoration: underline;
 }
+
+/* press: 보기 토글·아이콘 버튼·상태 칩은 누른 순간 97%로 살짝 줄어요 (공용 Button과 같은 모션) */
+.viewButton,
+.iconButton,
+.chipButton {
+  transition: transform 100ms ease;
+}
+.viewButton:active,
+.iconButton:active,
+.chipButton:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewButton:active,
+  .iconButton:active,
+  .chipButton:active {
+    transform: none;
+  }
+}

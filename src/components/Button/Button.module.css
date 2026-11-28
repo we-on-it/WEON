@@ -35,7 +35,7 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 120ms ease;
+  transition: background-color 120ms ease, transform 100ms ease;
 }
 
 .button:hover:not(:disabled) {
@@ -154,4 +154,14 @@
   --btn-bg-hover: var(--fill-critical-weak-hover);
   --btn-bg-pressed: var(--fill-critical-weak-pressed);
   --btn-fg: var(--foreground-critical);
+}
+
+/* press: 누른 순간 97%로 살짝 줄어요. 동작 줄이기 설정이면 크기는 그대로 */
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }

@@ -395,7 +395,6 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
     : row.dueAt
       ? `마감 ${formatMonthDay(row.dueAt)} ${formatTime(row.dueAt)}`
       : '마감 미정';
-  const subtasks = row.subtasks && row.subtasks.total > 0 ? ` · ${row.subtasks.done}/${row.subtasks.total}` : '';
 
   return (
     <article className={styles.card} data-clickable={!!actions.onTaskSelect || undefined}>
@@ -407,7 +406,7 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
       {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
       <span className={styles.cardDate}>{dateLine}</span>
       <div className={styles.progressRow}>
-        <Progress row={row} label={`${row.percent}%${subtasks}`} />
+        <Progress row={row} label={`${row.percent}%`} />
       </div>
       <div className={styles.cardFooter}>
         <Count icon={commentIcon} label="댓글" value={row.commentCount} />

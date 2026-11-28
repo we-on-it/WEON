@@ -49,12 +49,11 @@
   line-height: var(--line-height-text);
 }
 
-/* ── all-day: 팀 색 배경 · padding 6 8 · gap 2 · radius 6 ── */
+/* ── all-day: 팀 색 배경 · padding 6 8 · gap 2 · radius 4 ── */
 .allDay {
   gap: var(--gap-2);
   padding: var(--padding-6) var(--padding-8);
-  /* Figma radius 6 (숫자 토큰에 6이 없어 직접 씀) */
-  border-radius: 6px;
+  border-radius: var(--round-4);
   background: var(--event-bg);
 }
 .allDay .title {

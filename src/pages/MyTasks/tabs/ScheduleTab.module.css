@@ -1,13 +1,13 @@
 /* Figma: 나의 태스크 > 02 나의 일정 (node 454:18407) — content 패널
  * 시안의 palette 색은 가장 가까운 semantic 토큰으로 바꿔 씀 (README 컬러 규칙) */
 
-/* padding 24 · radius 24 · gap 16 */
+/* padding 24 · radius 32 · gap 16 */
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--gap-16);
   padding: var(--padding-24);
-  border-radius: 24px; /* 숫자 토큰 없음 (HomeTab 패널과 같음) */
+  border-radius: var(--round-32);
   background: var(--background-floated);
 }
 
@@ -154,7 +154,7 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* ── 마일스톤 막대: H 20 · padding 2/8 · radius 6 · 칸 안쪽 4px ── */
+/* ── 마일스톤 막대: H 20 · padding 4/8 · radius 4 · 칸 안쪽 4px ── */
 .bar {
   position: absolute;
   left: calc(100% / 7 * var(--col) + 4px);
@@ -164,9 +164,9 @@
   align-items: center;
   gap: var(--gap-4);
   height: 20px;
-  padding: 2px var(--padding-8);
+  padding: var(--padding-4) var(--padding-8);
   overflow: hidden;
-  border-radius: 6px; /* 숫자 토큰 없음 */
+  border-radius: var(--round-4);
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);

@@ -5,7 +5,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 20px; /* Figma 20 (숫자 토큰 없음) */
+  gap: var(--gap-24);
   width: 248px; /* Figma: 메뉴 목록 200 + 좌우 패딩 24 × 2 */
   height: 100%;
   padding: var(--padding-24);

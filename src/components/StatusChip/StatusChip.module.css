@@ -1,12 +1,12 @@
 /* Figma: StatusChip (node 588:28185)
- * Hug · 최소 높이 32 · padding 2 / 12 · gap 4 · pill · Body2 SemiBold · dot 8 */
+ * Hug · 최소 높이 32 · padding 4 / 12 · gap 4 · pill · Body2 SemiBold · dot 8 */
 .chip {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--gap-4);
   min-height: 32px;
-  padding: 2px var(--padding-12); /* 2: 숫자 토큰 없음 */
+  padding: var(--padding-4) var(--padding-12);
   border-radius: var(--round-pill);
   background: var(--chip-bg);
   color: var(--chip-fg);

@@ -60,6 +60,36 @@
   line-height: var(--line-height-text);
 }
 
+.labelAction {
+  margin-inline-start: auto;
+}
+
+/* Figma 'Button/✦ 생성': AI 그라디언트 배경 · 글자, padding 4 / 10 · radius 10 · Caption1 Medium */
+.aiButton {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--padding-4) var(--padding-10);
+  border: 0;
+  border-radius: var(--round-10);
+  background: var(--fill-ai-gradient);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+.aiButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.aiLabel {
+  background: var(--foreground-ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .required {
   color: var(--foreground-critical);
   font-size: var(--font-size-caption2);

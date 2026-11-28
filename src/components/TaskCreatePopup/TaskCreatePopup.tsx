@@ -1,6 +1,7 @@
-import { useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { createTask, getCurrentUser, getMyTeams, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
 import type { ID, Task } from '../../mocks/types';
+import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
@@ -61,6 +62,8 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const [title, setTitle] = useState('');
   const [teamId, setTeamId] = useState(defaultTeamId ?? '');
   const [milestoneId, setMilestoneId] = useState(() => (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''));
+  /** 마일스톤을 자동으로 골라 둔 상태인지. 사용자가 직접 바꾸면 'AI 추천' 뱃지를 숨겨요 */
+  const [milestoneSuggested, setMilestoneSuggested] = useState(true);
   const [dueDate, setDueDate] = useState('');
   const [dueTime, setDueTime] = useState('18:00');
   const [core, setCore] = useState(false);
@@ -85,6 +88,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const changeTeam = (next: ID) => {
     setTeamId(next);
     setMilestoneId(currentMilestoneId(next));
+    setMilestoneSuggested(true);
   };
 
   const updateSubtask = (key: string, patch: Partial<SubtaskDraft>) =>
@@ -210,12 +214,23 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
             className={styles.control}
             aria-labelledby={ids.milestone}
             value={milestoneId}
-            onValueChange={setMilestoneId}
+            onValueChange={(next) => {
+              setMilestoneId(next);
+              setMilestoneSuggested(false);
+            }}
             placeholder={teamId ? '마일스톤 선택' : '팀을 먼저 골라 주세요'}
             disabled={!teamId}
             invalid={show(errors.milestone)}
             leading={<Icon name="flag" size={16} />}
             description={milestone && `${monthDay(milestone.startAt)} – ${monthDay(milestone.endAt)}`}
+            // TODO(AI): 지금은 기간으로만 골라요. 제목·설명을 보고 AI가 마일스톤을 추천하게 바꾸기
+            trailing={
+              milestone && milestoneSuggested ? (
+                <Badge type="ai" size="small">
+                  AI 추천
+                </Badge>
+              ) : undefined
+            }
             required
           >
             {milestones.map((m) => (
@@ -282,7 +297,12 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
         </div>
 
         <div className={styles.field}>
-          <Label id={ids.description} htmlFor={`${ids.description}-input`}>
+          <Label
+            id={ids.description}
+            htmlFor={`${ids.description}-input`}
+            // TODO(AI): 제목·마일스톤을 보고 설명 초안을 AI로 써 넣기
+            action={<AiButton label="설명 AI로 생성" />}
+          >
             설명
           </Label>
           <TextArea
@@ -294,7 +314,13 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
         </div>
 
         <div className={styles.field}>
-          <Label id={ids.subtasks}>세부 태스크</Label>
+          <Label
+            id={ids.subtasks}
+            // TODO(AI): 제목·설명을 보고 세부 태스크 목록을 AI로 만들어 채우기
+            action={<AiButton label="세부 태스크 AI로 생성" />}
+          >
+            세부 태스크
+          </Label>
           {subtasks.length > 0 && (
             <ul className={styles.subtasks} aria-labelledby={ids.subtasks}>
               {subtasks.map((s, index) => (
@@ -367,7 +393,32 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   );
 }
 
-function Label({ id, htmlFor, required, children }: { id: string; htmlFor?: string; required?: boolean; children: string }) {
+/**
+ * Figma 'Button/✦ 생성'. 필드 라벨 오른쪽의 AI 버튼.
+ * TODO(AI): AI 기능이 아직 없어 누르면 아무것도 안 해요. onClick을 받아 연결하기
+ */
+function AiButton({ label, onClick }: { label: string; onClick?: () => void }) {
+  return (
+    <button type="button" className={styles.aiButton} onClick={onClick} aria-label={label}>
+      <span className={styles.aiLabel}>✦ 생성</span>
+    </button>
+  );
+}
+
+function Label({
+  id,
+  htmlFor,
+  required,
+  action,
+  children,
+}: {
+  id: string;
+  htmlFor?: string;
+  required?: boolean;
+  /** 라벨 줄 오른쪽 끝 버튼 */
+  action?: ReactNode;
+  children: string;
+}) {
   const Tag = htmlFor ? 'label' : 'span';
   return (
     <div className={styles.label}>
@@ -379,6 +430,7 @@ function Label({ id, htmlFor, required, children }: { id: string; htmlFor?: stri
           *
         </span>
       )}
+      {action && <span className={styles.labelAction}>{action}</span>}
     </div>
   );
 }

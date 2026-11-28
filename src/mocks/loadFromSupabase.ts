@@ -70,6 +70,12 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, teamId: r.team_id, milestoneId: r.milestone_id, title: r.title, status: r.status,
       progress: r.progress, siren: r.siren, assigneeId: r.assignee_id, dueAt: kst(r.due_at),
       createdBy: r.created_by, createdAt: kst(r.created_at),
+      // 태스크 활동 정보 (migrations/20261129000002). 컬럼이 아직 없으면 비워 둬요
+      subtasks: r.subtask_total != null ? { done: r.subtask_done ?? 0, total: r.subtask_total } : undefined,
+      commentCount: r.comment_count ?? undefined,
+      fileCount: r.file_count ?? undefined,
+      updatedAt: r.updated_at ? kst(r.updated_at) : undefined,
+      submittedAt: r.submitted_at ? kst(r.submitted_at) : undefined,
     })));
     replace<Notification>(notifications, n.map((r) => ({
       id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, message: r.message,

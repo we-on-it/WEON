@@ -15,7 +15,8 @@ type Story = StoryObj<typeof meta>;
 
 const projects = getHomeProjects();
 const referenceProjects = projects.map((project, index) => {
-  if (index !== 0) return { ...project, name: index === 1 ? '졸준위' : '캡스톤' };
+  // 이름·색은 가짜 DB(src/mocks) 그대로 써요. 시안과 맞추려고 MIDU 태스크만 바꿔요
+  if (index !== 0) return project;
   return { ...project, tasks: (['todo', 'in_progress', 'in_progress', 'in_progress', 'done', 'done'] as const)
     .map((status, i) => ({
       id: 'poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,

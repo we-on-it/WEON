@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { DDay } from '../../components/DDay/DDay';
-import { STATUS_LABEL, StatusMenu, TempStatusChip, type TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
+import { StatusChip } from '../../components/StatusChip/StatusChip';
+import { STATUS_LABEL, StatusMenu, type TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
 import type { Task } from '../../mocks/types';
 import { daysUntil, formatMonthDay, formatTime } from './homeData';
 import { TeamBadge } from './TeamBadge';
@@ -62,7 +63,7 @@ export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowPro
             className={styles.statusButton}
             aria-label={`상태: ${STATUS_LABEL[task.status]}, 바꾸기`}
           >
-            <TempStatusChip status={task.status} chevron />
+            <StatusChip status={task.status} chevron />
           </button>
         }
       />

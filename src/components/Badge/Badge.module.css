@@ -48,7 +48,7 @@
 
 /* ── Shape ──────────────────────────────────────────── */
 .square {
-  border-radius: var(--round-4);
+  border-radius: var(--round-10);
 }
 .pill {
   border-radius: var(--round-pill);

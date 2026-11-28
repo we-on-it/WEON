@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
-import { STATUS_LABEL, TempStatusChip } from '../../components/StatusMenu/StatusMenu';
+import { StatusChip } from '../../components/StatusChip/StatusChip';
 import { daysUntil, formatMonthDay, formatTime, type TeamTaskItem } from './homeData';
 import { TeamBadge } from './TeamBadge';
 import styles from './TaskRow.module.css';
@@ -63,9 +63,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
       )}
 
       <span className={styles.status}>
-        <TempStatusChip status={task.status} />
-        {/* 임시 칩은 스크린리더에서 숨겨져 있어 상태를 글자로 알려요 */}
-        <span className={styles.srOnly}>상태: {STATUS_LABEL[task.status]}</span>
+        <StatusChip status={task.status} />
       </span>
 
       <span className={styles.action}>

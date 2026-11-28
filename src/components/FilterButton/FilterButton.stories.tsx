@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
-import { FILTER_BUTTON_SIZES, FilterButton } from './FilterButton';
+import { FILTER_BUTTON_SIZES, FILTER_BUTTON_TYPES, FilterButton } from './FilterButton';
 
 const meta = {
   title: 'Components/FilterButton',
   component: FilterButton,
-  args: { children: '프로젝트 전체', size: 'medium' },
+  args: { children: '프로젝트 전체', size: 'medium', type: 'neutral-weak' },
   argTypes: {
+    type: { control: 'inline-radio', options: FILTER_BUTTON_TYPES },
     size: { control: 'inline-radio', options: FILTER_BUTTON_SIZES },
   },
 } satisfies Meta<typeof FilterButton>;
@@ -18,13 +19,37 @@ type Story = StoryObj<typeof meta>;
 /** 마우스를 올리면 hover. 실제로는 DropdownMenu의 trigger로 씁니다 (Components/Dropdown 참고) */
 export const Playground: Story = {};
 
-/** Figma state 3종. open은 DropdownMenu가 붙여 주는 data-state=open으로 표시돼요 */
+/** Figma state 3종 + applied(필터 적용됨: 검은 배경·흰 글자). open은 DropdownMenu가 붙여 주는 data-state=open으로 표시돼요 */
 export const States: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
       <FilterButton {...args} />
       <FilterButton {...args} data-state="open" />
       <FilterButton {...args} disabled />
+      <FilterButton {...args} applied>
+        MIDU
+      </FilterButton>
+      <FilterButton {...args} applied data-state="open">
+        MIDU
+      </FilterButton>
+    </div>
+  ),
+};
+
+/** type 2종: neutral-weak(기본, 회색 배경) · neutral-ghost(배경 없음, hover·open 때만 연한 배경) */
+export const Types: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'max-content repeat(3, max-content)', gap: 16, alignItems: 'center' }}>
+      {FILTER_BUTTON_TYPES.map((type) => (
+        <div key={type} style={{ display: 'contents' }}>
+          <span style={{ fontSize: 12, color: '#6b7280', fontFamily: 'ui-monospace, monospace' }}>{type}</span>
+          <FilterButton {...args} type={type} />
+          <FilterButton {...args} type={type} data-state="open" />
+          <FilterButton {...args} type={type} applied>
+            MIDU
+          </FilterButton>
+        </div>
+      ))}
     </div>
   ),
 };

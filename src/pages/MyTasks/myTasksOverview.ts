@@ -93,3 +93,27 @@ export function getMyTasksOverview(now: string = MOCK_NOW): MyTasksOverview {
     activeMilestones: getMyActiveMilestones(),
   };
 }
+
+/* ── 태스크 관리 탭 ─────────────────────────────────────── */
+
+/** '18:00' */
+export const formatTime = (iso: string): string => {
+  const d = kstDate(iso);
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+};
+
+/** 최근 업데이트: '방금' · '3시간 전' · '어제' · '2일 전'. 없으면 null */
+export const formatUpdatedAgo = (iso: string | undefined, now: string = MOCK_NOW): string | null => {
+  if (!iso) return null;
+  const hours = Math.floor((Date.parse(now) - Date.parse(iso)) / 3_600_000);
+  if (hours < 1) return '방금';
+  if (hours < 24) return `${hours}시간 전`;
+  const days = kstDay(now) - kstDay(iso);
+  return days <= 1 ? '어제' : `${days}일 전`;
+};
+
+/** 세부 태스크가 있으면 완료 비율, 없으면 태스크 진행률 */
+export const taskProgress = (task: Pick<Task, 'progress' | 'subtasks'>): number =>
+  task.subtasks && task.subtasks.total > 0
+    ? Math.round((task.subtasks.done / task.subtasks.total) * 100)
+    : task.progress;

@@ -75,6 +75,16 @@ export interface Task {
   dueAt: string | null;
   createdBy: ID;
   createdAt: string;
+  /** 세부 태스크 완료 수 / 전체 수. 없으면 세부 태스크 없음 */
+  subtasks?: { done: number; total: number };
+  /** 댓글 수 (없으면 0) */
+  commentCount?: number;
+  /** 첨부 파일 수 (없으면 0) */
+  fileCount?: number;
+  /** 마지막으로 내용이 바뀐 시각. 없으면 '업데이트 없음' */
+  updatedAt?: string;
+  /** 결과물을 제출한 시각 (완료 태스크) */
+  submittedAt?: string;
 }
 
 export type NotificationType =

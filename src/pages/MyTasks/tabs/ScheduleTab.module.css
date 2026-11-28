@@ -28,33 +28,14 @@
   white-space: nowrap;
 }
 
-/* ‹ › : Heading4 글리프 */
+/* 이전·다음 달: 아이콘 버튼(Button neutral-ghost xsmall, 32 × 32 · 아이콘 16) */
 .nav {
   display: flex;
   align-items: center;
+  gap: var(--gap-2);
 }
-.navButton {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--round-4);
-  background: var(--fill-transparent);
-  color: var(--foreground-tertiary);
-  font: inherit;
-  font-size: var(--font-size-heading4);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
-  cursor: pointer;
-}
-.navButton:hover {
-  background: var(--fill-transparent-hover);
-}
-.navButton:focus-visible {
-  outline: 2px solid var(--border-focus);
-}
+
+
 
 /* spacer 대신 auto margin으로 오른쪽 정렬 */
 .filters {
@@ -62,6 +43,42 @@
   align-items: center;
   gap: var(--gap-10);
   margin-left: auto;
+}
+
+/* 마일스톤 표시 체크박스: check-square 20 (켜면 채움) + Body2 Medium */
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-6);
+  height: 36px;
+  padding: 0 var(--padding-4);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+/* 실제 input은 화면에서 숨기고(키보드·스크린리더용으로 남김) 아이콘으로 그려요 */
+.checkboxInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkboxIcon {
+  color: var(--foreground-tertiary);
+}
+.checkboxInput:checked + .checkboxIcon {
+  color: var(--foreground-primary);
+}
+.checkboxInput:focus-visible + .checkboxIcon {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+  border-radius: var(--round-4);
 }
 
 /* ── 요일: H 22 · Caption1/Medium · 칸마다 left 10 ───── */
@@ -144,6 +161,22 @@
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
+}
+
+/* 여러 주에 걸친 마일스톤: 이어지는 쪽은 칸 끝까지 붙이고 모서리를 각지게 해서 한 막대로 보이게 */
+.bar[data-from-prev] {
+  left: calc(100% / 7 * var(--col));
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.bar[data-to-next] {
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.bar[data-from-prev][data-to-next] {
+  width: calc(100% / 7 * var(--span));
 }
 
 .flag {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEventHandler, type Ref } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
-import { STATUS_LABEL, TempStatusChip, type TaskStatusValue } from '../StatusMenu/StatusMenu';
+import { STATUS_LABEL, StatusChip, type TaskStatusValue } from '../StatusChip/StatusChip';
 import { Tooltip, type TooltipType } from '../Tooltip/Tooltip';
 import styles from './MilestoneBar.module.css';
 
@@ -137,7 +137,7 @@ export function MilestoneBar({
             </div>
             {showStatus && (
               <span className={styles.status}>
-                <TempStatusChip status={status} />
+                <StatusChip status={status} />
                 {/* 임시 칩은 스크린리더에서 숨겨져 있어 상태를 글자로 알려요 */}
                 <span className={styles.visuallyHidden}>상태: {STATUS_LABEL[status]}</span>
               </span>

@@ -1,35 +1,13 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
+import { Button } from '../Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdown';
 import { Icon } from '../Icon/Icon';
+import { Popup } from '../Popup/Popup';
+import { STATUS_LABEL, StatusChip, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
 import styles from './StatusMenu.module.css';
 
-/** src/mocks/types.ts의 TaskStatus와 같은 값 */
-export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const;
-export type TaskStatusValue = (typeof TASK_STATUSES)[number];
-
-export const STATUS_LABEL: Record<TaskStatusValue, string> = {
-  todo: '시작 전',
-  in_progress: '진행 중',
-  done: '완료',
-};
-
-/**
- * TODO(StatusChip): StatusChip 컴포넌트가 생기면 `renderChip` 기본값을 그걸로 바꾸고 이 함수는 지워 주세요.
- * Figma StatusChip 모양을 흉내 낸 임시 칩입니다 (dot 8 + Body2 SemiBold, pill, 최소 높이 32).
- */
-export function TempStatusChip({ status, chevron = false }: {
-  status: TaskStatusValue;
-  /** Figma `chevron`. 눌러서 상태를 바꿀 수 있는 칩(StatusMenu 트리거)일 때 켜요 (기본 false) */
-  chevron?: boolean;
-}) {
-  return (
-    <span className={[styles.tempChip, styles[status]].join(' ')} aria-hidden>
-      <span className={styles.dot} />
-      {STATUS_LABEL[status]}
-      {chevron && <Icon name="chevron-down" size={16} />}
-    </span>
-  );
-}
+// 상태 값·라벨은 StatusChip에 있어요. 기존 import 경로가 깨지지 않게 다시 내보내요
+export { STATUS_LABEL, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
 
 export type StatusMenuProps = {
   /** 지금 상태. 이 항목이 selected(배경 + check)가 돼요 */
@@ -43,7 +21,7 @@ export type StatusMenuProps = {
    * ref를 받는 요소여야 해요 (button 등).
    */
   trigger: ReactElement;
-  /** 각 행에 그릴 칩. 기본은 임시 칩(TempStatusChip) — StatusChip이 생기면 연결 */
+  /** 각 행에 그릴 칩 (기본 StatusChip) */
   renderChip?: (status: TaskStatusValue) => ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -52,41 +30,82 @@ export type StatusMenuProps = {
 /**
  * Figma `StatusMenu` 컴포넌트 (node 877:23215). 칩을 누르면 열리는 완성형 메뉴.
  * 행 = 칩(라벨 숨김) · 완료 행 meta ‘결과물 제출로 이동’ · footer 안내. 문구·순서는 여기 고정입니다.
+ * 완료인 태스크를 시작 전·진행 중으로 내리면 바로 바꾸지 않고 확인 팝업(완료를 취소할까요?)을 띄워요.
  */
 export function StatusMenu({
   value,
   onValueChange,
   onRequestDone,
   trigger,
-  renderChip = (status) => <TempStatusChip status={status} />,
+  renderChip = (status) => <StatusChip status={status} />,
   open,
   onOpenChange,
 }: StatusMenuProps) {
+  /** 완료 → 시작 전·진행 중으로 내리려 할 때 확인을 기다리는 값 */
+  const [pendingUndo, setPendingUndo] = useState<Exclude<TaskStatusValue, 'done'> | null>(null);
+
   const handleChange = (next: string) => {
-    if (next === 'done') onRequestDone();
-    else onValueChange(next as Exclude<TaskStatusValue, 'done'>);
+    if (next === value) return;
+    if (next === 'done') {
+      onRequestDone();
+      return;
+    }
+    const target = next as Exclude<TaskStatusValue, 'done'>;
+    // 완료는 결과물을 내야 얻는 상태라, 내릴 때는 한 번 더 확인해요
+    if (value === 'done') setPendingUndo(target);
+    else onValueChange(target);
+  };
+
+  const confirmUndo = () => {
+    if (pendingUndo) onValueChange(pendingUndo);
+    setPendingUndo(null);
   };
 
   return (
-    <DropdownMenu
-      trigger={trigger}
-      footer="‘완료’는 결과물을 제출해야 바뀌어요"
-      open={open}
-      onOpenChange={onOpenChange}
-    >
-      <MenuRadioGroup value={value} onValueChange={handleChange}>
-        {TASK_STATUSES.map((status) => (
-          <MenuRadioItem
-            key={status}
-            value={status}
-            label={STATUS_LABEL[status]}
-            showLabel={false}
-            leading={renderChip(status)}
-            meta={status === 'done' && value !== 'done' ? '결과물 제출로 이동' : undefined}
-          />
-        ))}
-      </MenuRadioGroup>
-    </DropdownMenu>
+    <>
+      <DropdownMenu
+        trigger={trigger}
+        footer="‘완료’는 결과물을 제출해야 바뀌어요"
+        open={open}
+        onOpenChange={onOpenChange}
+      >
+        <MenuRadioGroup value={value} onValueChange={handleChange}>
+          {TASK_STATUSES.map((status) => (
+            <MenuRadioItem
+              key={status}
+              value={status}
+              label={STATUS_LABEL[status]}
+              showLabel={false}
+              leading={renderChip(status)}
+              meta={
+                status === 'done' && value !== 'done' ? (
+                  <span className={styles.metaLink}>
+                    결과물 제출로 이동
+                    <Icon name="chevron-right" size={12} />
+                  </span>
+                ) : undefined
+              }
+            />
+          ))}
+        </MenuRadioGroup>
+      </DropdownMenu>
+      <Popup
+        open={pendingUndo !== null}
+        size="small"
+        onClose={() => setPendingUndo(null)}
+        title="완료를 취소할까요?"
+        actions={
+          <>
+            <Button variant="neutral-weak" onClick={() => setPendingUndo(null)}>
+              취소
+            </Button>
+            <Button onClick={confirmUndo}>완료 취소하기</Button>
+          </>
+        }
+      >
+        다시 완료하려면 결과물을 새로 제출해야 해요.
+      </Popup>
+    </>
   );
 }
 

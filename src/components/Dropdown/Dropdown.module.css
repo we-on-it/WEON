@@ -1,6 +1,6 @@
 /* Figma: Components / Drop down — Menu (node 867:18204), MenuItem (node 867:18203) */
 
-/* Menu: W 280 · padding 10 / 4 · gap 2 · radius 16
+/* Menu: W 280 · padding 10 / 10 · gap 2 · radius 16
  * 배경 background/floated · 테두리 border/weak 1px · 그림자 shadow-normal */
 .menu {
   box-sizing: border-box;
@@ -9,7 +9,7 @@
   gap: var(--gap-2);
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow-y: auto;
-  padding: var(--padding-10) var(--padding-4);
+  padding: var(--padding-10);
   border: 1px solid var(--border-weak);
   border-radius: var(--round-16);
   background: var(--background-floated);
@@ -43,7 +43,7 @@
   line-height: var(--line-height-text);
 }
 
-/* MenuItem: min-height 44 · padding 8 / 10 · gap 10 · radius 12 (= Menu 16 − 좌우 패딩 4) · Menu 안에서 Fill */
+/* MenuItem: min-height 44 · padding 8 / 10 · gap 10 · radius 10 · Menu 안에서 Fill */
 .item {
   box-sizing: border-box;
   display: flex;
@@ -51,7 +51,7 @@
   gap: var(--gap-10);
   min-height: 44px;
   padding: var(--padding-8) var(--padding-10);
-  border-radius: var(--round-12);
+  border-radius: var(--round-10);
   color: var(--foreground-primary);
   cursor: pointer;
   user-select: none;
@@ -60,8 +60,9 @@
 }
 
 /* state=hover · 키보드 포커스 */
+/* hover·키보드 이동: 선택과 같은 회색 계열(fill/neutral-weak). 선택된 항목은 ✓로 구분 */
 .item[data-highlighted] {
-  background: var(--fill-transparent-hover);
+  background: var(--fill-neutral-weak);
 }
 
 /* selected=true (MenuRadioItem은 data-state=checked, MenuItem은 data-selected) */

@@ -18,17 +18,17 @@
   --palette-gray-1000: #161B22;
 
   /* palette/black-alpha */
-  --palette-black-alpha-0: rgb(0 0 0 / 0);
-  --palette-black-alpha-100: rgb(0 0 0 / 0.03);
-  --palette-black-alpha-200: rgb(0 0 0 / 0.05);
-  --palette-black-alpha-300: rgb(0 0 0 / 0.07);
-  --palette-black-alpha-400: rgb(0 0 0 / 0.13);
-  --palette-black-alpha-500: rgb(0 0 0 / 0.17);
-  --palette-black-alpha-600: rgb(0 0 0 / 0.3);
-  --palette-black-alpha-700: rgb(0 0 0 / 0.45);
-  --palette-black-alpha-800: rgb(0 0 0 / 0.65);
-  --palette-black-alpha-900: rgb(0 0 0 / 0.8);
-  --palette-black-alpha-1000: rgb(0 0 0 / 0.89);
+  --palette-black-alpha-0: rgb(22 27 34 / 0);
+  --palette-black-alpha-100: rgb(22 27 34 / 0.03);
+  --palette-black-alpha-200: rgb(22 27 34 / 0.05);
+  --palette-black-alpha-300: rgb(22 27 34 / 0.07);
+  --palette-black-alpha-400: rgb(22 27 34 / 0.13);
+  --palette-black-alpha-500: rgb(22 27 34 / 0.17);
+  --palette-black-alpha-600: rgb(22 27 34 / 0.3);
+  --palette-black-alpha-700: rgb(22 27 34 / 0.45);
+  --palette-black-alpha-800: rgb(22 27 34 / 0.65);
+  --palette-black-alpha-900: rgb(22 27 34 / 0.8);
+  --palette-black-alpha-1000: rgb(22 27 34 / 0.89);
 
   /* palette/red */
   --palette-red-100: #FFE7E7;

@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px; /* Figma 20 (숫자 토큰 없음) */
-  width: 195px; /* Figma 195 (메뉴 폭 147 + padding 24×2) */
+  width: 248px; /* Figma: 메뉴 목록 200 + 좌우 패딩 24 × 2 */
   height: 100%;
   padding: var(--padding-24);
   border-radius: var(--round-32);
@@ -19,7 +19,7 @@
   flex-shrink: 0;
   width: 46px;
   height: 40px;
-  padding: 6px 0 0 6px;
+  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
   box-sizing: border-box;
   color: var(--foreground-primary);
 }
@@ -44,9 +44,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.menu {
-  gap: var(--gap-12);
 }
 
 .divider {
@@ -76,9 +73,9 @@
 .userName {
   overflow: hidden;
   color: var(--foreground-primary);
-  font-size: var(--font-size-heading4);
+  font-size: var(--font-size-title); /* Figma Title/Title 18 */
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-text);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -96,12 +93,19 @@
   background: var(--fill-transparent);
   color: var(--foreground-quaternary);
   cursor: pointer;
+  transition: transform 100ms ease;
 }
 .more:hover {
   background: var(--fill-transparent-hover);
 }
 .more:active {
   background: var(--fill-transparent-pressed);
+  transform: scale(0.97); /* press: 아이콘 버튼은 살짝 줄어요 */
+}
+@media (prefers-reduced-motion: reduce) {
+  .more:active {
+    transform: none;
+  }
 }
 
 /* ── Item (MenuItem · ProjectItem 공통) ─────────────────── */
@@ -115,10 +119,10 @@
   display: flex;
   align-items: center;
   gap: var(--gap-12);
-  width: fit-content; /* Figma: 항목은 글자 폭에 맞춤(hug) */
+  width: fit-content; /* Figma: 가로 Hug — 배경(hover·선택)은 글자 길이만큼만 */
   max-width: 100%;
   margin: 0;
-  padding: var(--padding-10) var(--padding-14);
+  padding: var(--padding-10) var(--padding-16) var(--padding-10) var(--padding-12);
   border: none;
   border-radius: var(--round-pill);
   background: var(--fill-transparent);
@@ -161,6 +165,35 @@
 }
 
 /* ── ProjectItem ───────────────────────────────────────── */
+/* 글자 위치는 그대로 두고, hover·press 배경은 글자 쪽에만 좌우 같은 여백(16)으로 깔리게
+ * chevron 자리(28)를 배경 밖(왼쪽)으로 빼요.
+ * 글자 위치 = 항목 왼쪽에서 12 + 28 + 12 = 52 → 들여쓰기 36 + 배경 안 여백 16 */
+.project {
+  --project-indent: calc(var(--padding-12) + 28px + var(--gap-12) - var(--padding-16));
+  position: relative;
+  max-width: calc(100% - var(--project-indent));
+  min-height: 48px; /* 화살표(28) 있을 때·없을 때 높이 같게 (Figma bg 최소 높이 48) */
+  margin-left: var(--project-indent);
+  padding-left: var(--padding-16);
+}
+.project .leading {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--padding-12) - var(--project-indent));
+  transform: translateY(-50%);
+}
+/* 선택됨: 화살표까지 배경 안에 넣어요. 화살표·글자 위치는 그대로(12 · 52)
+ * 왼쪽 6 + 안쪽 6 → 화살표 글리프(28 칸 안쪽 9.5)까지 약 16으로 오른쪽 여백과 맞춤 */
+.project.selected {
+  max-width: calc(100% - var(--padding-6));
+  margin-left: var(--padding-6);
+  padding-left: var(--padding-6);
+}
+.project.selected .leading {
+  position: static;
+  transform: none;
+}
+
 .leading {
   display: inline-flex;
   flex-shrink: 0;

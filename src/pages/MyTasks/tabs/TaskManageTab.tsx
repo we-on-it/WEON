@@ -186,7 +186,12 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         </div>
       </div>
 
-      {view === 'list' ? <TaskTable rows={sortRows(rows, sort)} actions={actions} /> : <TaskBoard rows={sortRows(rows, 'due')} actions={actions} />}
+      {view === 'list' ? (
+        // 목록은 기본으로 완료를 숨겨요. 상태 필터에서 '완료'를 고르면 보여요 (보드는 완료 열이 따로 있어요)
+        <TaskTable rows={sortRows(status === ALL ? rows.filter((r) => r.status !== 'done') : rows, sort)} actions={actions} />
+      ) : (
+        <TaskBoard rows={sortRows(rows, 'due')} actions={actions} />
+      )}
     </section>
   );
 }

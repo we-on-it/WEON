@@ -18,6 +18,7 @@ export function App() {
           userName={user.name}
           avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={(menu) => {
+            if (menu === 'home') window.location.href = '../';
             if (menu === 'team-project') window.location.href = '../team-project-home/';
           }}
         />

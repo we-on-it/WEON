@@ -97,14 +97,6 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
         </Button>
 
         <div className={styles.filters}>
-          <DropdownMenu trigger={<FilterButton>{projectLabel}</FilterButton>} align="end" width={200}>
-            <MenuRadioGroup value={project} onValueChange={setProject}>
-              <MenuRadioItem value="all" label="프로젝트 전체" />
-              {teams.map((t) => (
-                <MenuRadioItem key={t.id} value={t.id} label={t.name} />
-              ))}
-            </MenuRadioGroup>
-          </DropdownMenu>
           <label className={styles.checkbox}>
             <input
               type="checkbox"
@@ -115,6 +107,14 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
             <CheckboxIcon checked={showMilestones} size={20} className={styles.checkboxIcon} />
             마일스톤 표시
           </label>
+          <DropdownMenu trigger={<FilterButton>{projectLabel}</FilterButton>} align="end" width={200}>
+            <MenuRadioGroup value={project} onValueChange={setProject}>
+              <MenuRadioItem value="all" label="프로젝트 전체" />
+              {teams.map((t) => (
+                <MenuRadioItem key={t.id} value={t.id} label={t.name} />
+              ))}
+            </MenuRadioGroup>
+          </DropdownMenu>
         </div>
       </div>
 

@@ -111,7 +111,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   return (
     <div className={styles.page} data-home={tab === '홈'}>
       <aside className={styles.rail}>
-        <Sidebar data-compact={tab === '전체 일정' || undefined} className={styles.sidebar} activeMenu="team-project" projects={projects} activeProjectId={project?.id}
+        <Sidebar className={styles.sidebar} activeMenu="team-project" projects={projects} activeProjectId={project?.id}
           userName={profile.name} avatar={<Avatar initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
           onMenuSelect={selectMenu} onProjectSelect={selectProject} onUserMenuClick={() => show('계정 정보', profile.name)} />
       </aside>

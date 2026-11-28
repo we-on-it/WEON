@@ -5,7 +5,7 @@ import type { FillableIconName } from '../Icon/icons';
 import styles from './Sidebar.module.css';
 
 export const SIDEBAR_MENUS = ['home', 'my-tasks', 'team-project', 'notifications', 'settings'] as const;
-export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink'] as const;
+export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 
 export type SidebarMenu = (typeof SIDEBAR_MENUS)[number];
 export type ProjectColor = (typeof PROJECT_COLORS)[number];
@@ -73,7 +73,7 @@ export function SidebarMenuItem({ icon, label, selected = false, className, ...r
   const classes = [styles.item, selected && styles.selected, className].filter(Boolean).join(' ');
   return (
     <ItemElement className={classes} selected={selected} {...rest}>
-      <Icon name={icon} fill size={28} className={styles.icon} />
+      <Icon name={icon} fill size={24} className={styles.icon} />
       <span className={styles.label}>{label}</span>
     </ItemElement>
   );
@@ -84,7 +84,7 @@ export function SidebarMenuItem({ icon, label, selected = false, className, ...r
 export type SidebarProjectItemProps = ItemElementProps & {
   /** Figma `label`. 프로젝트 이름 */
   label: ReactNode;
-  /** Figma `color`. 프로젝트 색 (기본 teal) */
+  /** Figma `color`. 프로젝트 색 (기본 teal). black은 "전체"처럼 색이 없는 항목 */
   color?: ProjectColor;
   /** 선택된 프로젝트는 이름과 화살표를 프로젝트 색으로 표시합니다. */
   selected?: boolean;
@@ -170,7 +170,7 @@ export function Sidebar({
     />
   );
 
-  const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체' }, ...projects];
+  const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체', color: 'black' }, ...projects];
 
   return (
     <nav aria-label="사이드바" className={[styles.sidebar, className].filter(Boolean).join(' ')} {...rest}>

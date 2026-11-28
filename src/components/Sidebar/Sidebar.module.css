@@ -29,7 +29,6 @@
   justify-content: space-between;
   gap: var(--gap-12);
   min-height: 0;
-  padding-top: 56px;
 }
 
 .menu,
@@ -112,15 +111,15 @@
   gap: var(--gap-12);
   width: 100%;
   margin: 0;
-  padding: var(--padding-12) var(--padding-16);
+  padding: var(--padding-10) var(--padding-14);
   border: none;
   border-radius: var(--round-pill);
   background: var(--fill-transparent);
   color: var(--item-fg);
   font-family: inherit;
-  font-size: var(--font-size-heading4);
+  font-size: var(--font-size-title); /* Figma Title/Title 18 */
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-text);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -191,6 +190,12 @@
   --project-bg-pressed: var(--accent-background-pink-press);
   --project-fg: var(--accent-foreground-pink);
 }
+/* "전체"처럼 프로젝트 색이 없는 항목: 선택돼도 회색 hover·press, 글자는 primary */
+.black {
+  --project-bg-hover: var(--fill-transparent-hover);
+  --project-bg-pressed: var(--fill-transparent-pressed);
+  --project-fg: var(--foreground-primary);
+}
 
 /* 선택 안 됨: 회색 hover·press (MenuItem과 같음). 선택됨: 프로젝트 색 */
 .project.selected {
@@ -199,10 +204,3 @@
   --item-fg: var(--project-fg);
 }
 
-.sidebar[data-compact] .body { padding-top: 0; }
-.sidebar[data-compact] .item {
-  padding: var(--padding-10) var(--padding-14);
-  font-size: var(--font-size-title);
-  line-height: var(--line-height-text);
-}
-.sidebar[data-compact] .icon { width: 24px; height: 24px; }

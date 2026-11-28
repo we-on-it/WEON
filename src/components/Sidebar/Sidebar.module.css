@@ -163,6 +163,7 @@
   --project-indent: calc(var(--padding-12) + 28px + var(--gap-12) - var(--padding-16));
   position: relative;
   max-width: calc(100% - var(--project-indent));
+  min-height: 48px; /* 화살표(28) 있을 때·없을 때 높이 같게 (Figma bg 최소 높이 48) */
   margin-left: var(--project-indent);
   padding-left: var(--padding-16);
 }

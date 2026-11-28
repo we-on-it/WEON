@@ -106,7 +106,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** 모양별 비교 (모서리 999 · 4) */
+/** 모양별 비교 (모서리 999 · 10) */
 export const Shapes: Story = {
   parameters: { controls: { include: ['variant', 'size', 'selected'] } },
   render: ({ variant, size, selected }) => (

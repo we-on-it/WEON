@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button } from '../../components/Button/Button';
 import { TabItem, Tabs } from '../../components/Tab/Tab';
 import type { ID } from '../../mocks/types';
 import { getMyTasksOverview } from './myTasksOverview';
@@ -25,6 +26,8 @@ export type MyTasksProps = {
   onTaskSelect?: (taskId: ID) => void;
   /** 요청 줄을 눌렀을 때 (홈 탭) */
   onRequestSelect?: (notificationId: ID) => void;
+  /** + 새 태스크 버튼을 눌렀을 때 (나의 일정 탭) */
+  onCreateTask?: () => void;
   className?: string;
 };
 
@@ -32,7 +35,7 @@ export type MyTasksProps = {
  * 나의 태스크 화면 (Figma 454:18251). 헤더 + 탭, 선택된 탭 내용을 아래에 보여줘요.
  * 사이드바는 앱 레이아웃이 그리고, 이 화면은 본문만 담당해요.
  */
-export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, className }: MyTasksProps) {
+export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, onCreateTask, className }: MyTasksProps) {
   const [tab, setTab] = useState<MyTasksTab>(defaultTab);
   const overview = useMemo(() => getMyTasksOverview(), []);
   const overdueCount = overview.overdue.length;
@@ -46,13 +49,21 @@ export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, cl
         </p>
       </header>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as MyTasksTab)} aria-label="나의 태스크 메뉴">
-        {MY_TASKS_TABS.map((t) => (
-          <TabItem key={t} value={t} count={t === 'requests' ? overview.unreadRequests.length : undefined}>
-            {TAB_LABEL[t]}
-          </TabItem>
-        ))}
-      </Tabs>
+      <div className={styles.tabRow}>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as MyTasksTab)} aria-label="나의 태스크 메뉴">
+          {MY_TASKS_TABS.map((t) => (
+            <TabItem key={t} value={t} count={t === 'requests' ? overview.unreadRequests.length : undefined}>
+              {TAB_LABEL[t]}
+            </TabItem>
+          ))}
+        </Tabs>
+        {/* 시안: 나의 일정 탭에서만 오른쪽에 새 태스크 버튼 */}
+        {tab === 'schedule' && (
+          <Button className={styles.tabAction} onClick={onCreateTask}>
+            + 새 태스크
+          </Button>
+        )}
+      </div>
 
       <div role="tabpanel" aria-label={TAB_LABEL[tab]}>
         {tab === 'home' && (

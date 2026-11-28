@@ -12,7 +12,7 @@ const DAY_MS = 86_400_000;
 const KST_OFFSET_MS = 9 * 3_600_000;
 
 /** KST 기준 날짜 번호 (1970-01-01 = 0). 시각은 버리고 날짜만 비교할 때 써요 */
-const kstDay = (iso: string): number => Math.floor((Date.parse(iso) + KST_OFFSET_MS) / DAY_MS);
+export const kstDay = (iso: string): number => Math.floor((Date.parse(iso) + KST_OFFSET_MS) / DAY_MS);
 
 /** KST 기준 Date (getUTC*로 읽으면 한국 시각이 나와요) */
 const kstDate = (iso: string): Date => new Date(Date.parse(iso) + KST_OFFSET_MS);

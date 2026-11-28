@@ -56,9 +56,9 @@ export function getHomeProjects(): Project[] {
   return getMyTeams().map((team, index) => ({
     id: team.id, name: team.name, description: team.description, color: colors[index % colors.length],
     rules: [], templates: [],
-    ...(team.id === 't1' ? miduSettings : {}),
+    ...(team.name === 'MIDU' ? miduSettings : {}),
     schedule: [
-      ...(team.id === 't1' ? [
+      ...(team.name === 'MIDU' ? [
         { title: '리서치 · 사용자 인터뷰', kind: 'milestone' as const, startAt: '2026-11-04', endAt: '2026-11-11', color: 'pink' as const },
         { title: '문제정의', kind: 'milestone' as const, startAt: '2026-11-12', endAt: '2026-11-17', color: 'orange' as const },
       ] : []),

@@ -6,20 +6,26 @@
   display: flex;
   flex-direction: column;
   gap: 20px; /* Figma 20 (숫자 토큰 없음) */
-  width: 247px;
+  width: 195px; /* Figma 195 (메뉴 폭 147 + padding 24×2) */
   height: 100%;
   padding: var(--padding-24);
   border-radius: var(--round-32);
   background: var(--background-floated);
 }
 
+/* 로고 프레임 46×40, 마크 33.8px를 left·top 6에 */
 .logo {
   display: flex;
-  width: 70px;
-  height: 61px;
-  padding: 9px 0 0 9px;
+  flex-shrink: 0;
+  width: 46px;
+  height: 40px;
+  padding: 6px 0 0 6px;
   box-sizing: border-box;
   color: var(--foreground-primary);
+}
+.logo svg {
+  width: 33.8px;
+  height: 33.8px;
 }
 
 .body {
@@ -109,7 +115,8 @@
   display: flex;
   align-items: center;
   gap: var(--gap-12);
-  width: 100%;
+  width: fit-content; /* Figma: 항목은 글자 폭에 맞춤(hug) */
+  max-width: 100%;
   margin: 0;
   padding: var(--padding-10) var(--padding-14);
   border: none;

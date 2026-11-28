@@ -32,6 +32,16 @@ export function TabItem({ value, children, count, disabled, className }: TabItem
       value={value}
       disabled={disabled}
       className={[styles.item, className].filter(Boolean).join(' ')}
+      // Radix가 클릭 때도 :focus-visible을 켜서, 마우스로 누른 동안은 포커스 링을 숨겨요 (키보드로 옮기면 다시 보임)
+      onPointerDown={(e) => {
+        e.currentTarget.dataset.pointerFocus = '';
+      }}
+      onKeyDown={(e) => {
+        delete e.currentTarget.dataset.pointerFocus;
+      }}
+      onBlur={(e) => {
+        delete e.currentTarget.dataset.pointerFocus;
+      }}
     >
       {children}
       {showCount && (

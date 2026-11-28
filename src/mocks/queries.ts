@@ -82,6 +82,14 @@ export const getMyUnreadRequests = (): Notification[] =>
 
 export const getMilestone = (id: ID): Milestone | undefined => milestones.find((m) => m.id === id);
 
+/** 내 팀의 마일스톤 전체. 시작한 날 → 끝나는 날 순 */
+export const getMyMilestones = (): Milestone[] => {
+  const ids = myTeamIds();
+  return milestones
+    .filter((m) => ids.has(m.teamId))
+    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.endAt) - Date.parse(b.endAt));
+};
+
 /** 내 팀의 마일스톤 중 지금(MOCK_NOW) 기간 안에 있는 것. 끝나는 날 → 시작한 날 순 */
 export const getMyActiveMilestones = (): Milestone[] => {
   const ids = myTeamIds();

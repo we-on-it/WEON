@@ -11,11 +11,11 @@
   margin: 0;
 }
 
-/* 본문: 인사말 → (섹션들). Figma 인사말 ↔ 섹션 간격 38 (숫자 토큰에 없어 직접 씀) */
+/* 본문: 인사말 → (섹션들). 인사말 ↔ 섹션 간격 40 */
 .main {
   display: flex;
   flex-direction: column;
-  gap: 38px;
+  gap: var(--gap-40);
   min-width: 0;
 }
 
@@ -29,11 +29,11 @@
   color: var(--foreground-tertiary);
 }
 
-/* 섹션 사이 간격 28 (숫자 토큰에 28이 없어 직접 씀) */
+/* 섹션 사이 간격 24 */
 .sections {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--gap-24);
   min-width: 0;
 }
 
@@ -90,9 +90,9 @@
   padding: 0;
   list-style: none;
 }
-/* 요청 줄 간격 20 (gap 토큰에 20이 없어 직접 씀). 할 일·표 목록은 TodoRowList · TaskRowList가 칸과 간격을 정해요 */
+/* 요청 줄 간격 24. 할 일·표 목록은 TodoRowList · TaskRowList가 칸과 간격을 정해요 */
 .requestList {
-  gap: 20px;
+  gap: var(--gap-24);
 }
 
 .empty {

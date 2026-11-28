@@ -58,13 +58,13 @@
   gap: var(--gap-16);
 }
 
-/* ── panel: padding 24 · radius 24 · gap 16 ─────────────── */
+/* ── panel: padding 24 · radius 32 · gap 16 ─────────────── */
 .panel {
   display: flex;
   flex-direction: column;
   gap: var(--gap-16);
   padding: var(--padding-24);
-  border-radius: 24px; /* 숫자 토큰 없음 */
+  border-radius: var(--round-32);
   background: var(--background-floated);
 }
 
@@ -284,13 +284,13 @@
   gap: var(--gap-10);
 }
 
-/* 높이 6 · radius 3 */
+/* 높이 6 · radius 4 */
 .progress {
   flex: 1 1 0;
   min-width: 0;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--round-4);
   background: var(--fill-neutral-weak);
 }
 

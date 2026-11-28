@@ -18,14 +18,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--gap-4);
   min-height: var(--btn-height);
   margin: 0;
   padding: var(--btn-py) var(--btn-px);
   border: none;
   /* Figma의 inside stroke처럼 크기에 영향 없이 테두리를 그립니다 */
   box-shadow: inset 0 0 0 1px var(--btn-border);
-  border-radius: 10px;
+  border-radius: var(--round-10);
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-family: inherit;

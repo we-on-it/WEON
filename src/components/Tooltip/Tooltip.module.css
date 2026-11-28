@@ -1,0 +1,28 @@
+/* Figma: Components / Tooltip. padding 4 / 6 · radius 4 · Hug · 글자 Caption1/Medium 13 · 흰색 */
+
+.tooltip {
+  --tooltip-bg: var(--fill-neutral);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-8);
+  padding: var(--padding-4) var(--padding-6);
+  border-radius: var(--round-4);
+  background: var(--tooltip-bg);
+  color: var(--foreground-inverted);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  /* 한 줄로 짧게 */
+  white-space: nowrap;
+}
+
+/* ── Type ───────────────────────────────────────────── */
+.neutral {
+  --tooltip-bg: var(--fill-neutral);
+}
+.critical {
+  --tooltip-bg: var(--fill-critical);
+}

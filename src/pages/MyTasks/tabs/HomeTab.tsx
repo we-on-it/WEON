@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { Badge, type BadgeType } from '../../../components/Badge/Badge';
+import { DDay } from '../../../components/DDay/DDay';
 import { Icon } from '../../../components/Icon/Icon';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
 import { getTeam } from '../../../mocks/queries';
 import type { ID, Milestone, Notification, TeamAccent } from '../../../mocks/types';
 import {
-  formatDDay,
   formatMonthDay,
   formatRelativeTime,
   type MyTasksOverview,
@@ -88,9 +88,7 @@ function UpcomingGroup({
           return (
             <li key={t.id}>
               <Row className={styles.taskRow} onClick={onTaskSelect && (() => onTaskSelect(t.id))}>
-                <span className={[styles.dDay, t.days < 0 && styles.critical].filter(Boolean).join(' ')}>
-                  {formatDDay(t.days)}
-                </span>
+                <DDay days={t.days} className={styles.dDay} />
                 <TeamBadge teamId={t.teamId} />
                 <span className={styles.taskText}>
                   <span className={styles.taskTitle}>{t.title}</span>
@@ -113,10 +111,7 @@ function ImportantList({ tasks, onTaskSelect }: { tasks: TaskItem[]; onTaskSelec
       {tasks.map((t) => (
         <li key={t.id}>
           <Row className={styles.taskRow} onClick={onTaskSelect && (() => onTaskSelect(t.id))}>
-            {/* 마감 지남·D-1 이내는 빨강 */}
-            <span className={[styles.dDay, styles.dDayFixed, t.days <= 1 ? styles.critical : styles.muted].join(' ')}>
-              {formatDDay(t.days)}
-            </span>
+            <DDay days={t.days} className={[styles.dDay, styles.dDayFixed, styles.muted].join(' ')} />
             <TeamBadge teamId={t.teamId} />
             <span className={styles.taskTitleRow}>
               {t.siren && <Icon name="siren" size={16} className={styles.siren} title="사이렌" />}

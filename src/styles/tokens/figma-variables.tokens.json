@@ -635,7 +635,7 @@
       },
       "orange-hover": {
         "$type": "color",
-        "$value": "{palette.orange.200}",
+        "$value": "{palette.orange.100}",
         "$extensions": {
           "com.figma.variableId": "VariableID:893:26506",
           "com.figma.scopes": [
@@ -646,7 +646,7 @@
       },
       "teal-hover": {
         "$type": "color",
-        "$value": "{palette.teal.200}",
+        "$value": "{palette.teal.100}",
         "$extensions": {
           "com.figma.variableId": "VariableID:893:26507",
           "com.figma.scopes": [
@@ -657,7 +657,7 @@
       },
       "purple-hover": {
         "$type": "color",
-        "$value": "{palette.purple.200}",
+        "$value": "{palette.purple.100}",
         "$extensions": {
           "com.figma.variableId": "VariableID:893:26508",
           "com.figma.scopes": [
@@ -668,7 +668,7 @@
       },
       "pink-hover": {
         "$type": "color",
-        "$value": "{palette.pink.200}",
+        "$value": "{palette.pink.100}",
         "$extensions": {
           "com.figma.variableId": "VariableID:893:26509",
           "com.figma.scopes": [

@@ -177,10 +177,8 @@
   line-height: var(--line-height-text);
   white-space: nowrap;
 }
-.dDay.critical {
-  color: var(--foreground-critical);
-}
-.dDay.muted {
+/* 중요한 태스크: 빨강·노랑이 아닌 D-day만 회색 */
+.dDay.muted[data-tone='default'] {
   color: var(--foreground-tertiary);
 }
 .dDayFixed {

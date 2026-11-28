@@ -156,6 +156,21 @@
 }
 
 /* ── ProjectItem ───────────────────────────────────────── */
+/* 글자 위치는 그대로(chevron 자리 28 + gap 12만큼 들여씀) 두고, hover·press 배경은 글자 쪽에만 깔리게
+ * chevron 자리를 배경 밖(왼쪽)으로 빼요 */
+.project {
+  --project-indent: calc(28px + var(--gap-12));
+  position: relative;
+  max-width: calc(100% - var(--project-indent));
+  margin-left: var(--project-indent);
+}
+.project .leading {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--padding-12) - var(--project-indent));
+  transform: translateY(-50%);
+}
+
 .leading {
   display: inline-flex;
   flex-shrink: 0;

@@ -21,7 +21,7 @@ export function App() {
           }}
         />
       </div>
-      <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 45px' }}>
+      <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 97px' }}>
         <MyTasks />
       </div>
     </div>

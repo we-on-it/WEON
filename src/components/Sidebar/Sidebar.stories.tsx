@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type CSSProperties } from 'react';
+import { Avatar } from '../Avatar/Avatar';
 import {
   ALL_PROJECTS_ID,
   PROJECT_COLORS,
@@ -26,20 +27,7 @@ const meta = {
     activeProjectId: 'midu',
     projects: PROJECTS,
     userName: 'NAME',
-    // Avatar 컴포넌트가 생기기 전까지 쓰는 자리 표시용 원 (Figma Avatar small 22px)
-    avatar: (
-      <span
-        aria-hidden
-        style={{
-          width: 22,
-          height: 22,
-          flexShrink: 0,
-          borderRadius: 999,
-          background: 'var(--fill-neutral-weak)',
-          boxShadow: 'inset 0 0 0 1px var(--border-weak)',
-        }}
-      />
-    ),
+    avatar: <Avatar initial="N" />,
   },
   argTypes: {
     avatar: { control: false },

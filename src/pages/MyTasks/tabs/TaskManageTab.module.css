@@ -336,7 +336,7 @@
   white-space: nowrap;
 }
 
-/* 마감: gap 8 · Body1/Medium · 날짜 primary, 시각 secondary */
+/* 마감: gap 8 · Body1/Medium · 날짜·시각 모두 primary */
 .due {
   display: flex;
   align-items: center;
@@ -349,7 +349,7 @@
 }
 
 .dueTime {
-  color: var(--foreground-secondary);
+  color: var(--foreground-primary);
 }
 
 /* ── 보드 ────────────────────────────────────────────── */

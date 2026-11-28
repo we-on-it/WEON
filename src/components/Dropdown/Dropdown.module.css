@@ -15,7 +15,8 @@
   background: var(--background-floated);
   box-shadow: var(--shadow-normal);
   font-family: var(--font-sans);
-  z-index: 50;
+  /* 팝업(Popup dim 100) 안에서 연 메뉴도 팝업 위에 떠야 해요 */
+  z-index: 110;
   outline: none;
 }
 

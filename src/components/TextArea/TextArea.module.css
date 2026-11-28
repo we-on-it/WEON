@@ -12,7 +12,7 @@
   margin: 0;
   padding: var(--padding-16);
   border: 1px solid var(--border-weak);
-  border-radius: var(--round-16);
+  border-radius: var(--round-10);
   outline: 0;
   background: var(--fill-neutral-weak);
   /* has-value=true: secondary */

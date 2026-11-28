@@ -173,8 +173,8 @@ export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
                     data-from-prev={fromPrev || undefined}
                     data-to-next={toNext || undefined}
                   >
-                    {/* 깃발 = 마일스톤 표시. 마일스톤 막대에는 늘 붙어요 */}
-                    <Icon name="flag" fill size={12} className={styles.flag} />
+                    {/* 깃발 = 마일스톤 표시. 지난주에서 이어진 막대에는 다시 붙이지 않아요 (이름만) */}
+                    {!fromPrev && <Icon name="flag" fill size={12} className={styles.flag} />}
                     <span className={styles.barLabel}>{label}</span>
                   </div>
                 );

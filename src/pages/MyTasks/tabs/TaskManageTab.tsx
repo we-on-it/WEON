@@ -117,8 +117,8 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
           <input
             type="search"
             className={styles.searchInput}
-            placeholder="태스크·결과물 검색"
-            aria-label="태스크·결과물 검색"
+            placeholder="태스크 제목을 검색하세요."
+            aria-label="태스크 제목 검색"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

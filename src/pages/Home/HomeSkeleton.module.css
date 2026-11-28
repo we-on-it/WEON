@@ -16,7 +16,7 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--gap-24);
 }
 .row {
   display: flex;

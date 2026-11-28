@@ -27,7 +27,7 @@
   min-height: min(400px, 100%);
   max-height: min(960px, 100%);
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--round-32);
   background: var(--background-floated);
   box-shadow: var(--shadow-weak);
   color: var(--foreground-primary);
@@ -41,7 +41,7 @@
   align-items: center;
   gap: var(--gap-8);
   flex-shrink: 0;
-  padding: 32px var(--popup-px) 0;
+  padding: var(--padding-28) var(--popup-px) 0;
 }
 
 .title {
@@ -76,7 +76,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 32px var(--popup-px);
+  padding: var(--padding-28) var(--popup-px);
 }
 .hasActions .content {
   padding-bottom: var(--popup-action-height);
@@ -92,7 +92,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--gap-8);
-  padding: 32px;
+  padding: var(--padding-28);
   background: linear-gradient(180deg, transparent 0%, var(--background-floated) 31.733%);
   pointer-events: none;
 }

@@ -1,12 +1,12 @@
 /* Figma: MilestoneChip (node 461:11422)
- * Hug · gap 4 · padding 2/6 · radius 6 · Caption2/Medium (12px) */
+ * Hug · gap 4 · padding 4/8 · radius 4 · Caption2/Medium (12px) */
 .chip {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--gap-4);
-  padding: 2px var(--padding-6); /* 2: 숫자 토큰 없음 */
-  border-radius: 6px; /* 숫자 토큰 없음 */
+  padding: var(--padding-4) var(--padding-8);
+  border-radius: var(--round-4);
   background: var(--background-floated-subtle);
   color: var(--foreground-tertiary);
   font-size: var(--font-size-caption2);

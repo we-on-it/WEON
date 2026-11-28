@@ -1,12 +1,11 @@
 /* Figma: 공용 컴포넌트 / Segmented Control — SegmentedControl · SegmentedControlItem */
 
-/* 묶음: fill/neutral-weak · pill · padding 3 · gap 2 */
+/* 묶음: fill/neutral-weak · pill · padding 4 · gap 2 */
 .root {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-2);
-  /* Figma padding 3 (숫자 토큰에 3이 없어 직접 씀) */
-  padding: 3px;
+  padding: var(--padding-4);
   border-radius: var(--round-pill);
   background: var(--fill-neutral-weak);
 }

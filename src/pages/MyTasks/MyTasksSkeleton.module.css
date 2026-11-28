@@ -2,13 +2,13 @@
 
 /* 탭 이름 자리 (Tab 간격과 비슷하게) */
 .tabs {
-  gap: 32px; /* 숫자 토큰에 32가 없어 직접 씀 */
+  gap: var(--gap-40);
 }
 
 /* 요약 카드 숫자 자리 (Heading3 한 줄 높이) */
 .statValue {
   margin: 0;
-  padding-block: 2px;
+  padding-block: var(--padding-4);
 }
 
 .rows {

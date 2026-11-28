@@ -80,13 +80,13 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* 일정 목록 · 간격 10 · Figma 일정 왼쪽 12에 맞춰 칸 여백(10)보다 2 안쪽 (숫자 토큰에 2가 없어 직접 씀) */
+/* 일정 목록 · 간격 10 · 칸 여백(10)보다 4 안쪽 */
 .events {
   display: flex;
   flex-direction: column;
   gap: var(--gap-10);
   margin: 0;
-  padding: 0 2px;
+  padding: 0 var(--padding-4);
   list-style: none;
 }
 

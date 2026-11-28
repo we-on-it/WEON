@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 
 /** Figma 타이포 스케일. global.css의 `.typo-*` 클래스와 1:1 대응 */
 const STYLES = [
-  { figma: 'Heading/Heading1', className: 'typo-heading1', size: 34, weight: 600, lineHeight: '1.4 (47.5px)', letterSpacing: '-0.015em (-0.5px)' },
-  { figma: 'Heading/Heading2', className: 'typo-heading2', size: 28, weight: 600, lineHeight: '1.4 (39px)' },
-  { figma: 'Heading/Heading3', className: 'typo-heading3', size: 24, weight: 600, lineHeight: '1.4 (33.5px)' },
+  { figma: 'Heading/Heading1', className: 'typo-heading1', size: 28, weight: 600, lineHeight: '1.4 (39px)', letterSpacing: '-0.015em (-0.42px)' },
+  { figma: 'Heading/Heading2', className: 'typo-heading2', size: 24, weight: 600, lineHeight: '1.4 (33.5px)' },
+  { figma: 'Heading/Heading3', className: 'typo-heading3', size: 22, weight: 600, lineHeight: '1.4 (31px)' },
   { figma: 'Heading/Heading4', className: 'typo-heading4', size: 20, weight: 600, lineHeight: '1.4 (28px)' },
   { figma: 'Title/Title', className: 'typo-title', size: 18, weight: 600, lineHeight: '1.5 (27px)' },
   { figma: 'Body/Body1/Medium', className: 'typo-body1-medium', size: 16, weight: 500, lineHeight: '1.5 (24px)' },

@@ -34,3 +34,11 @@ export const MonthView: Story = {
 export const Evening: Story = {
   args: { now: '2026-11-11T19:30:00+09:00' },
 };
+
+/**
+ * 오늘이 금요일(11/13)이면 주간은 화(11/10) ~ 월(11/16), 오늘이 가운데(4번째) 칸이에요.
+ * 첫 칸이 일요일이 아니어도 요일 글자·색은 실제 날짜의 요일로 (일요일 빨강 · 토요일 파랑)
+ */
+export const TodayFriday: Story = {
+  args: { now: '2026-11-13T09:00:00+09:00' },
+};

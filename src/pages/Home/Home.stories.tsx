@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MOCK_NOW } from '../../mocks/queries';
 import { Home } from './Home';
 
 const meta = {
@@ -9,10 +10,12 @@ const meta = {
     docs: {
       description: {
         component:
-          '홈 화면. 왼쪽 Sidebar + 인사말 → 주간 캘린더 → [나에게 온 요청 | 나의 할 일] → 할 일 표. 데이터는 src/mocks (기준 시각 MOCK_NOW = 2026-11-11 09:00).',
+          '홈 화면. 왼쪽 Sidebar + 인사말 → 주간 캘린더 → [나에게 온 요청 | 나의 할 일] → 할 일 표. 데이터는 src/mocks. 실제 페이지는 진짜 오늘 날짜를 쓰고, 스토리는 스냅샷이 날마다 바뀌지 않게 "오늘"을 2026-11-11 09:00(MOCK_NOW)으로 고정해요.',
       },
     },
   },
+  // "오늘" 고정 (스토리마다 덮어쓸 수 있어요)
+  args: { now: MOCK_NOW },
 } satisfies Meta<typeof Home>;
 
 export default meta;

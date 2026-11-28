@@ -1,6 +1,6 @@
 /* Figma: Components / FilterButton (node 867:18332) */
 
-/* radius 16 · Hug · 배경 fill/neutral-weak. 높이·패딩·간격·글자는 size별 변수로 바꿔 끼웁니다 */
+/* radius 10 · Hug · 배경 fill/neutral-weak. 높이·패딩·간격·글자는 size별 변수로 바꿔 끼웁니다 */
 .button {
   /* size=medium 값 (기본) */
   --fb-height: 36px;
@@ -19,7 +19,7 @@
   margin: 0;
   padding: 0 var(--fb-pr) 0 var(--fb-pl);
   border: none;
-  border-radius: var(--round-16);
+  border-radius: var(--round-10);
   background: var(--fill-neutral-weak);
   color: var(--foreground-primary);
   font-family: inherit;

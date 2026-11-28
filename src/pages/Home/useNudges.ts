@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ID } from '../../mocks/types';
 
-/** 찌른 뒤 다시 찌를 수 있을 때까지 (24시간) */
-export const NUDGE_COOLDOWN_MS = 24 * 3_600_000;
+/** 찌른 뒤 다시 찌를 수 있을 때까지 (6시간) */
+export const NUDGE_COOLDOWN_MS = 6 * 3_600_000;
 
 const STORAGE_KEY = 'weon.home.nudges';
 
@@ -26,8 +26,8 @@ const save = (log: NudgeLog) => {
 };
 
 /**
- * 태스크별로 찌른 시각을 기억해요. 찌른 지 24시간이 안 지났으면 isNudged = true.
- * 새로고침해도 유지되고(브라우저 저장소), 화면을 켜 둔 채 24시간이 지나면 자동으로 다시 찌를 수 있게 돼요.
+ * 태스크별로 찌른 시각을 기억해요. 찌른 지 6시간이 안 지났으면 isNudged = true.
+ * 새로고침해도 유지되고(브라우저 저장소), 화면을 켜 둔 채 6시간이 지나면 자동으로 다시 찌를 수 있게 돼요.
  */
 export function useNudges() {
   const [log, setLog] = useState<NudgeLog>(load);

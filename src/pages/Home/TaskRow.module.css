@@ -67,7 +67,8 @@
   color: var(--foreground-tertiary);
 }
 
-/* status-slot 112 · action 96 (칩·버튼 너비가 달라도 열이 맞도록 고정) */
+/* status-slot 112 · action 96 (칩·버튼 너비가 달라도 열이 맞도록 고정).
+ * 버튼은 칸 오른쪽에 붙여 모든 줄의 버튼 오른쪽 끝을 맞춰요 */
 .statusSlot {
   display: flex;
   flex-shrink: 0;
@@ -78,6 +79,7 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
+  justify-content: flex-end;
   width: 96px;
 }
 

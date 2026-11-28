@@ -9,6 +9,7 @@
 | `migrations/20261129000003_team_required.sql` | 일정·태스크를 모두 팀 소속으로 (`team_id` not null, 개인 일정·태스크 삭제) |
 | `migrations/20261129000004_notification_request.sql` | 나에게 온 요청용 알림 정보 (보낸 사람 `actor_id` · 상세 `detail` · 종류 `deadline_extension` · `comment`) |
 | `migrations/20261129000005_demo_notification_read.sql` | ⚠️ 시연용: 로그인 없이 알림 `read` 칸만 고칠 수 있게 열기 (로그인 생기면 되돌리기) |
+| `migrations/20261129000006_team_slug.sql` | 팀 주소용 짧은 이름 `slug` (`?team=capstone`) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법

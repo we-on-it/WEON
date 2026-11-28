@@ -1,14 +1,22 @@
 import { AppLayout } from '../src/components/AppLayout/AppLayout';
 import { Avatar } from '../src/components/Avatar/Avatar';
-import { Sidebar } from '../src/components/Sidebar/Sidebar';
+import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
+import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
-import { MyTasks } from '../src/pages/MyTasks/MyTasks';
+import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/MyTasks';
 
 const user = getCurrentUser();
-const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const teams = getMyTeams();
+const projects = teams.map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const URL_KEYS = ['tab'] as const;
+const URL_DEFAULTS = { tab: 'home' };
 
 // 공통 틀(AppLayout) + 사이드바 + 나의 태스크 (Storybook Pages/MyTasks와 같은 배치)
+// 지금 탭을 주소(?tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
+  const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
+  const tab = (MY_TASKS_TABS as readonly string[]).includes(params.tab ?? '') ? (params.tab as MyTasksTab) : 'home';
+
   return (
     <AppLayout
       sidebar={
@@ -21,10 +29,15 @@ export function App() {
             if (menu === 'home') window.location.href = '../';
             if (menu === 'team-project') window.location.href = '../team-project-home/';
           }}
+          onProjectSelect={(id) => {
+            const slug = teams.find((t) => t.id === id)?.slug;
+            const query = id === ALL_PROJECTS_ID || !slug ? '' : `?team=${encodeURIComponent(slug)}`;
+            window.location.href = `../team-project-home/${query}`;
+          }}
         />
       }
     >
-      <MyTasks />
+      <MyTasks tab={tab} onTabChange={(next) => setParams({ tab: next })} />
     </AppLayout>
   );
 }

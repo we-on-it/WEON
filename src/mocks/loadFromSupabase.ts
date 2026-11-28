@@ -61,7 +61,9 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url, createdAt: kst(r.created_at),
     })));
     replace<Team>(teams, t.map((r) => ({
-      id: r.id, name: r.name, description: r.description, color: r.color, accent: r.accent, createdAt: kst(r.created_at),
+      // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요
+      id: r.id, slug: r.slug ?? r.id, name: r.name, description: r.description, color: r.color, accent: r.accent,
+      createdAt: kst(r.created_at),
     })));
     replace<TeamMember>(teamMembers, tm.map((r) => ({
       teamId: r.team_id, userId: r.user_id, role: r.role, joinedAt: kst(r.joined_at),

@@ -38,14 +38,12 @@ export function isSameMonth(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 }
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** DateField 표시용: "11/18(수)" */
+/** DateField 표시용: "11/11(수)" · "12/3(목)" (앞자리 0 없이, 띄어쓰기 없이) */
 export function formatShortDate(date: Date): string {
-  return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}(${WEEKDAY_LABELS[date.getDay()]})`;
+  return `${date.getMonth() + 1}/${date.getDate()}(${WEEKDAY_LABELS[date.getDay()]})`;
 }
 
-/** 스크린리더용: "2026년 11월 18일 수요일" */
+/** 스크린리더용: "2026년 11월 11일 수요일" */
 export function formatFullDate(date: Date): string {
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${WEEKDAY_LABELS[date.getDay()]}요일`;
 }

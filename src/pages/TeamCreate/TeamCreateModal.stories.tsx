@@ -10,7 +10,7 @@ const TODAY = new Date(2026, 10, 11);
 const FILLED = {
   name: 'UI프로젝트',
   course: 'UI프로젝트 (3-2)',
-  startDate: new Date(2026, 10, 18),
+  startDate: new Date(2026, 10, 11),
   endDate: new Date(2026, 11, 3),
   memberCount: 1,
   color: 'teal',
@@ -72,8 +72,8 @@ export const Filled: Story = {
 };
 
 /**
- * (리뷰용) 최종 마감일 달력이 열린 모습. 시작일(11/18) 이전은 고를 수 없어 회색.
- * 마감일(12/03)이 있는 12월로 열리므로, 회색 날이 보이게 11월로 한 달 넘겨 둬요
+ * (리뷰용) 최종 마감일 달력이 열린 모습. 시작일(11/11) 이전은 고를 수 없어 회색.
+ * 마감일(12/3)이 있는 12월로 열리므로, 회색 날이 보이게 11월로 한 달 넘겨 둬요
  */
 export const DatePickerOpen: Story = {
   args: { initialValues: FILLED, defaultEndDateOpen: true },
@@ -82,7 +82,7 @@ export const DatePickerOpen: Story = {
     const prev = await page.findByRole('button', { name: '이전 달' });
     await userEvent.click(prev);
     prev.blur(); // 리뷰 스냅샷에 화살표 포커스 링이 남지 않게
-    await expect(page.getByRole('button', { name: '2026년 11월 17일 화요일' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: '2026년 11월 10일 화요일' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -158,8 +158,8 @@ export const BackAndEdit: Story = {
     await expect(name).toHaveValue('MIDU');
     await expect(name).toHaveFocus();
     await expect(page.getByLabelText('수업/소속')).toHaveValue(FILLED.course);
-    await expect(page.getByRole('button', { name: '시작일' })).toHaveTextContent('11/18(수)');
-    await expect(page.getByRole('button', { name: '최종 마감일' })).toHaveTextContent('12/03(목)');
+    await expect(page.getByRole('button', { name: '시작일' })).toHaveTextContent('11/11(수)');
+    await expect(page.getByRole('button', { name: '최종 마감일' })).toHaveTextContent('12/3(목)');
     await expect(page.getByRole('radio', { name: '청록' })).toBeChecked();
 
     await userEvent.clear(name);

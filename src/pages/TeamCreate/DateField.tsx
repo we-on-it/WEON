@@ -31,7 +31,7 @@ export type DateFieldProps = {
 
 /**
  * 새 팀 프로젝트 모달의 날짜 선택칸. 글자 입력 없이 버튼을 누르면 작은 달력(DatePicker)이 열려요.
- * 값이 없으면 오늘 날짜를 회색(quaternary)으로, 있으면 primary로 "11/18(수)"처럼 보여줘요.
+ * 값이 없으면 오늘 날짜를 회색(quaternary)으로, 있으면 primary로 "11/11(수)"처럼 보여줘요.
  */
 export function DateField({
   label,

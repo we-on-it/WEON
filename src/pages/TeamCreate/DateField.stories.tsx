@@ -35,12 +35,17 @@ type Story = StoryObj<typeof meta>;
 /** 값 없음: 오늘 날짜(11/11(수))를 회색으로 */
 export const Default: Story = {};
 
-/** 값 있음: 11/18(수) primary */
+/** 값 있음 (시작일 선택됨): 11/11(수) primary */
 export const WithValue: Story = {
-  args: { value: new Date(2026, 10, 18) },
+  args: { value: new Date(2026, 10, 11) },
+};
+
+/** 값 있음 (최종 마감일 선택됨): 12/3(목). 달력을 열면 시작일 11/11 이전은 고를 수 없어요 */
+export const EndDateWithValue: Story = {
+  args: { label: '최종 마감일', value: new Date(2026, 11, 3), minDate: new Date(2026, 10, 11) },
 };
 
 /** 비활성 */
 export const Disabled: Story = {
-  args: { value: new Date(2026, 10, 18), disabled: true },
+  args: { value: new Date(2026, 10, 11), disabled: true },
 };

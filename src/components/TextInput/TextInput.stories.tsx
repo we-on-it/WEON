@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Icon } from '../Icon/Icon';
 import { TEXT_INPUT_STATES, TextInput } from './TextInput';
 
 const meta = {
@@ -67,9 +66,4 @@ export const Variants: Story = {
 
 export const WithSuffix: Story = {
   args: { showSuffix: true, defaultValue: '입력값' },
-};
-
-/** leading: 앞 아이콘 자리. 검색창은 search 아이콘(20)을 넣어요. 아이콘 쪽 패딩은 12 */
-export const WithLeading: Story = {
-  args: { leading: <Icon name="search" size={20} />, placeholder: '태스크 제목을 검색하세요.' },
 };

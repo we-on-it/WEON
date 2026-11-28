@@ -28,21 +28,23 @@ export function MonthCalendar({ weeks }: MonthCalendarProps) {
 
       <ol className={styles.grid}>
         {weeks.flat().map((d) => {
-          // 색은 다른 달 → disabled, 그 밖엔 실제 요일로 (오늘도 같은 규칙). 오늘은 SemiBold만 더해요
+          // 색: 다른 달 → disabled, 오늘 → brand, 그 밖엔 실제 요일로
           const tone = !d.inMonth
             ? styles.outside
-            : d.weekday === 0
-              ? styles.sunday
-              : d.weekday === 6
-                ? styles.saturday
-                : undefined;
+            : d.isToday
+              ? styles.todayDate
+              : d.weekday === 0
+                ? styles.sunday
+                : d.weekday === 6
+                  ? styles.saturday
+                  : undefined;
           return (
             <li
               key={d.day}
-              className={styles.day}
+              className={[styles.day, d.isToday && styles.today].filter(Boolean).join(' ')}
               aria-current={d.isToday ? 'date' : undefined}
             >
-              <p className={[styles.date, tone, d.isToday && styles.todayDate].filter(Boolean).join(' ')}>
+              <p className={[styles.date, tone].filter(Boolean).join(' ')}>
                 {d.isToday && <span aria-hidden>오늘</span>}
                 <span aria-hidden>{d.date}</span>
                 {/* 스크린리더용: "11월 11일 수요일, 오늘" */}

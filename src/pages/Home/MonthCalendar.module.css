@@ -52,7 +52,10 @@
   padding: var(--padding-8) var(--padding-10);
   background: var(--background-floated);
 }
-/* 오늘 칸은 배경을 따로 바꾸지 않고 다른 날과 같아요 (날짜 글자만 "오늘 N" + SemiBold) */
+/* 오늘 칸: 배경 background/floated-subtle */
+.today {
+  background: var(--background-floated-subtle);
+}
 
 /* 날짜: Body1 Medium · 기본 primary */
 .date {
@@ -75,9 +78,9 @@
 .outside {
   color: var(--foreground-disabled);
 }
-/* 오늘: "오늘 N" + SemiBold만 (색은 다른 날짜와 같은 규칙, 주간과 같음) */
+/* 오늘: "오늘 N" foreground/brand · Body1 Medium (요일 색보다 우선) */
 .todayDate {
-  font-weight: var(--font-weight-semibold);
+  color: var(--foreground-brand);
 }
 
 /* 일정 목록 · 간격 10 · Figma 일정 왼쪽 12에 맞춰 칸 여백(10)보다 2 안쪽 (숫자 토큰에 2가 없어 직접 씀) */

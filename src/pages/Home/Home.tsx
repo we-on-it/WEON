@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
@@ -65,7 +66,7 @@ function SectionHeader({ id, title, before, openLabel, onOpen }: {
 }
 
 /**
- * 홈 화면. 왼쪽 Sidebar + 오른쪽 본문:
+ * 홈 화면. 공통 틀(AppLayout) 안에 Sidebar + 본문:
  * 인사말 → 캘린더(주간/월간) → [나에게 온 요청 | 나의 할 일] → 할 일 표.
  * 데이터는 src/mocks를 읽어요.
  */
@@ -104,17 +105,18 @@ export function Home({
   );
 
   return (
-    <div className={styles.page}>
-      <div className={styles.rail}>
+    <AppLayout
+      className={styles.page}
+      sidebar={
         <Sidebar
-          className={styles.sidebar}
           activeMenu="home"
           projects={projects}
           userName={user.name}
           avatar={<Avatar initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={onMenuSelect}
         />
-      </div>
+      }
+    >
 
       <main className={styles.main}>
         <header className={styles.greeting}>
@@ -227,7 +229,7 @@ export function Home({
         message={toast.message}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
-    </div>
+    </AppLayout>
   );
 }
 

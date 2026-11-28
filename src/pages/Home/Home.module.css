@@ -1,17 +1,9 @@
 /* Figma: 홈 화면 (1502 기준 · 최소 1280, 좁으면 가로 스크롤)
- * 왼쪽 Sidebar(바깥 여백 20 + 195) + 오른쪽 본문(위 55 · 오른쪽 52 · 왼쪽 100).
- * 1502에서 본문이 Figma처럼 x 315 · 너비 1135 */
+ * 사이드바·본문 여백·배경은 다른 화면과 같은 공통 틀(AppLayout)과 global.css body가 맡아요 */
 
 .page {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  min-width: 1280px;
-  min-height: 100vh;
-  /* 그라디언트라 background-color가 아니라 background */
-  background: var(--background-default);
-  /* ToastBar를 사이드바를 뺀 본문 가운데에 띄우도록 사이드바 영역 너비(여백 20 + Sidebar 195)를 알려줘요 */
-  --toastbar-area-start: 215px;
+  /* ToastBar를 사이드바를 뺀 본문 가운데에 띄우도록 사이드바 영역 너비(여백 20 + Sidebar 248 + 20)를 알려줘요 */
+  --toastbar-area-start: 288px;
   color: var(--foreground-primary);
   font-family: var(--font-sans);
 }
@@ -19,30 +11,12 @@
   margin: 0;
 }
 
-/* 사이드바: 바깥 여백 20 (오른쪽은 본문 여백이 맡음), 스크롤해도 화면에 붙어 있음.
- * 창이 사이드바보다 낮으면(예: 600) 아래 메뉴·프로필이 잘리지 않게 사이드바 영역 안에서 스크롤돼요 */
-.rail {
-  position: sticky;
-  top: 0;
-  box-sizing: border-box;
-  max-height: 100vh;
-  overflow-y: auto;
-  padding: var(--padding-20) 0 var(--padding-20) var(--padding-20);
-}
-/* 창 높이를 채우되, 내용이 더 길면 내용만큼 늘어나요 (Sidebar 기본은 height 100%) */
-.rail .sidebar {
-  height: auto;
-  min-height: calc(100vh - 2 * var(--padding-20));
-}
-
-/* 본문: 인사말 → (섹션들). 1280보다 넓으면 늘어나요 */
+/* 본문: 인사말 → (섹션들). Figma 인사말 ↔ 섹션 간격 38 (숫자 토큰에 없어 직접 씀) */
 .main {
   display: flex;
   flex-direction: column;
-  /* Figma 인사말 ↔ 섹션 간격 38, 본문 여백 위 55 · 오른쪽 52 · 왼쪽 100 (숫자 토큰에 없어 직접 씀) */
   gap: 38px;
   min-width: 0;
-  padding: 55px 52px var(--gap-40) 100px;
 }
 
 /* ── 인사말 ───────────────────────────────────────── */

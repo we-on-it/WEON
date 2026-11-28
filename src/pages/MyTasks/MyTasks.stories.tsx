@@ -20,7 +20,7 @@ const meta = {
   decorators: [
     // 앱 레이아웃 흉내: 사이드바(바깥 여백 20) + 본문. 시안 1502px 기준 본문은 left 312 · top 53 · 오른쪽 31
     (Story) => (
-      <div style={{ display: 'flex', minWidth: 1280, minHeight: '100vh', background: 'var(--background-default)' }}>
+      <div style={{ display: 'flex', minWidth: 1280, minHeight: '100vh', background: 'var(--background-default) fixed' }}>
         <div style={{ position: 'sticky', top: 0, height: '100vh', padding: '20px 0 20px 20px', boxSizing: 'border-box', flexShrink: 0 }}>
           <Sidebar
             activeMenu="my-tasks"

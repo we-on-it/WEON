@@ -6,12 +6,13 @@
   min-width: 1280px;
   min-height: 100dvh;
   padding: 20px clamp(20px, 2.8vw, 42px) 20px 20px;
-  background: var(--background-default);
+  /* 그라디언트를 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정 */
+  background: var(--background-default) fixed;
   color: var(--foreground-primary);
   font: var(--font-weight-medium) var(--font-size-body1)/var(--line-height-text) var(--font-sans);
 }
 .page[data-home='true'] {
-  background: linear-gradient(180deg, var(--background-floated-subtle) 59.615%, var(--fill-brand-weak) 99.519%);
+  background: linear-gradient(180deg, var(--background-floated-subtle) 59.615%, var(--fill-brand-weak) 99.519%) fixed;
 }
 .page :where(h1,h2,h3,h4,p,ol,ul) { margin: 0; }
 .page :where(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }

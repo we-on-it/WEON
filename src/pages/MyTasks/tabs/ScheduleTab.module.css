@@ -100,9 +100,11 @@
   color: var(--foreground-brand);
 }
 
-/* ── month-grid: radius 12 ───────────────────────────── */
+/* ── month-grid: radius 12 · stroke 1 (center) ──────── */
+/* 칸끼리 맞닿는 선은 1px 하나로 겹쳐 그려요 (center stroke). 바깥 테두리는 grid가 그려요 */
 .grid {
   overflow: hidden;
+  border: 1px solid var(--fill-neutral-weak); /* gray-100: 같은 값의 border 토큰이 없어 fill 토큰 사용 */
   border-radius: var(--round-12);
 }
 
@@ -112,21 +114,28 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
-/* 칸마다 1px 테두리 (시안과 같이 칸끼리 겹치지 않음) */
+/* 안쪽 선: 칸마다 오른쪽·아래만 그리고, 마지막 열·마지막 주는 grid 테두리와 겹치니 빼요 */
 .cell {
   box-sizing: border-box;
   min-width: 0;
-  border: 1px solid var(--fill-neutral-weak); /* gray-100: 같은 값의 border 토큰이 없어 fill 토큰 사용 */
+  border-right: 1px solid var(--fill-neutral-weak);
+  border-bottom: 1px solid var(--fill-neutral-weak);
   background: var(--background-floated);
+}
+.cell:nth-child(7) {
+  border-right: 0;
+}
+.week:last-child .cell {
+  border-bottom: 0;
 }
 .cell[data-today] {
   background: var(--fill-neutral-weak);
 }
 
-/* Caption1/Medium · 테두리 안쪽 left 9 · top 7 */
+/* Caption1/Medium · left 9 · top 7 */
 .date {
   display: block;
-  padding: 7px 9px 0;
+  padding: 8px 10px 0; /* 선 바로 안쪽에서 top 8 · left 10 (요일 글자와 맞춤) */
   color: var(--foreground-primary);
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
@@ -139,10 +148,10 @@
 .cell[data-outside] .date {
   color: var(--foreground-disabled);
 }
-/* Caption1/SemiBold */
+/* 오늘: 검정 Bold (bold 토큰이 없어 숫자로 씀) */
 .cell[data-today] .date {
-  color: var(--foreground-brand);
-  font-weight: var(--font-weight-semibold);
+  color: var(--foreground-primary);
+  font-weight: 700;
 }
 
 /* ── 마일스톤 막대: H 20 · padding 2/8 · radius 6 · 칸 안쪽 4px ── */

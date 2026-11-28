@@ -10,9 +10,7 @@ import attachmentIcon from '../assets/attachment.svg';
 import commentIcon from '../assets/comment.svg';
 import moreIcon from '../assets/more.svg';
 import searchIcon from '../assets/search.svg';
-import viewBoardActive from '../assets/view-board-active.svg';
 import viewBoard from '../assets/view-board.svg';
-import viewListActive from '../assets/view-list-active.svg';
 import viewList from '../assets/view-list.svg';
 import {
   daysUntil,
@@ -113,7 +111,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
     <section className={styles.panel} aria-label="태스크 관리">
       <div className={styles.toolbar}>
         <label className={styles.search}>
-          <img src={searchIcon} width={20} height={20} alt="" className={styles.icon} />
+          <MaskIcon src={searchIcon} size={20} className={styles.searchIcon} />
           <input
             type="search"
             className={styles.searchInput}
@@ -177,10 +175,10 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         )}
 
         <div className={styles.viewToggle} role="radiogroup" aria-label="보기 방식">
-          <ViewToggleButton selected={view === 'list'} icon={view === 'list' ? viewListActive : viewList} onClick={() => setView('list')}>
+          <ViewToggleButton selected={view === 'list'} icon={viewList} onClick={() => setView('list')}>
             목록
           </ViewToggleButton>
-          <ViewToggleButton selected={view === 'board'} icon={view === 'board' ? viewBoardActive : viewBoard} onClick={() => setView('board')}>
+          <ViewToggleButton selected={view === 'board'} icon={viewBoard} onClick={() => setView('board')}>
             보드
           </ViewToggleButton>
         </div>
@@ -196,10 +194,24 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   );
 }
 
+/**
+ * 피그마에서 받은 SVG를 모양으로만 쓰고 색은 글자 색(currentColor)을 따라요.
+ * SVG 안에 박힌 회색 대신 토큰 색(foreground/*)이 적용돼요.
+ */
+function MaskIcon({ src, size, className }: { src: string; size: number; className?: string }) {
+  return (
+    <span
+      className={[styles.maskIcon, className].filter(Boolean).join(' ')}
+      style={{ '--icon-url': `url("${src}")`, '--icon-size': `${size}px` } as CSSProperties}
+      aria-hidden
+    />
+  );
+}
+
 function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: string; onClick: () => void; children: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} className={styles.viewButton} onClick={onClick}>
-      <img src={icon} width={20} height={20} alt="" className={styles.icon} />
+      <MaskIcon src={icon} size={20} />
       {children}
     </button>
   );
@@ -271,7 +283,7 @@ function Count({ icon, label, value }: { icon: string; label: string; value: num
   return (
     <span className={styles.count} aria-label={`${label} ${value ?? 0}개`}>
       {/* SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */}
-      <span className={styles.maskIcon} style={{ '--icon-url': `url("${icon}")` } as CSSProperties} aria-hidden />
+      <MaskIcon src={icon} size={14} />
       {value ?? 0}
     </span>
   );
@@ -349,7 +361,7 @@ function MoreMenu({ row, actions }: { row: Row; actions: RowActions }) {
       width={200}
       trigger={
         <button type="button" className={styles.iconButton} aria-label={`${row.title} 더보기`}>
-          <img src={moreIcon} width={24} height={24} alt="" className={styles.icon} />
+          <MaskIcon src={moreIcon} size={24} className={styles.moreIcon} />
         </button>
       }
     >

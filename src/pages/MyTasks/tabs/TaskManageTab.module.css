@@ -205,12 +205,12 @@
   white-space: nowrap;
 }
 
-/* 14px 아이콘을 글자 색(currentColor)으로 칠해요. SVG 모양만 mask로 씀 */
+/* 아이콘을 글자 색(currentColor)으로 칠해요. SVG 모양만 mask로 씀 */
 .maskIcon {
   display: block;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: var(--icon-size, 14px);
+  height: var(--icon-size, 14px);
   background-color: currentColor;
   -webkit-mask: var(--icon-url) center / contain no-repeat;
   mask: var(--icon-url) center / contain no-repeat;
@@ -522,4 +522,14 @@
   .viewButton:active {
     transform: none;
   }
+}
+
+/* 검색 아이콘: 안내 문구와 같은 foreground/tertiary */
+.searchIcon {
+  color: var(--foreground-tertiary);
+}
+
+/* 줄 끝 ⋯: foreground/tertiary */
+.moreIcon {
+  color: var(--foreground-tertiary);
 }

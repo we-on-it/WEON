@@ -28,7 +28,7 @@
   gap: var(--gap-8);
 }
 
-/* Search Field: W 320 · padding 10 / 14 · radius 12 · gap 8 · 배경 gray-50 */
+/* Search Field: W 320 · padding 10 / 14 · radius 12 · gap 8 · 배경 fill/neutral-weak (옆 필터 버튼과 같은 색) */
 .search {
   box-sizing: border-box;
   display: flex;
@@ -37,7 +37,7 @@
   width: 320px;
   padding: var(--padding-10) var(--padding-14);
   border-radius: var(--round-12);
-  background: var(--background-floated-subtle);
+  background: var(--fill-neutral-weak);
   cursor: text;
 }
 

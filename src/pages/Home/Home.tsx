@@ -1,0 +1,234 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
+import { Button } from '../../components/Button/Button';
+import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
+import { FilterButton } from '../../components/FilterButton/FilterButton';
+import { Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
+import type { TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
+import { ToastBar } from '../../components/ToastBar/ToastBar';
+import { MOCK_NOW, getCurrentUser, getMyTeams } from '../../mocks/queries';
+import type { ID } from '../../mocks/types';
+import {
+  ALL_TEAMS,
+  countTodayEvents,
+  getRequests,
+  getTeamFilters,
+  getTeamTaskRows,
+  getTodos,
+  greetingTime,
+  type CalendarView,
+} from './homeData';
+import { CalendarSection } from './CalendarSection';
+import { RequestRow } from './RequestRow';
+import { TaskRow, TaskRowItem, TaskRowList } from './TaskRow';
+import { TodoRow, TodoRowItem, TodoRowList } from './TodoRow';
+import { useNudges } from './useNudges';
+import styles from './Home.module.css';
+
+export type HomeProps = {
+  /** 기준 시각 (인사말·캘린더 오늘·D-day). 기본은 시연용 MOCK_NOW */
+  now?: string;
+  /** 캘린더 처음 보기 (기본 week) */
+  initialCalendarView?: CalendarView;
+  /** 사이드바 메뉴를 눌렀을 때 (화면 이동) */
+  onMenuSelect?: (menu: SidebarMenu) => void;
+  /** '나에게 온 요청' ↗ */
+  onOpenRequests?: () => void;
+  /** '나의 할 일' ↗ */
+  onOpenTodos?: () => void;
+  /** '할 일' 표 ↗ */
+  onOpenTasks?: () => void;
+  /**
+   * 할 일 표에서 완료된 태스크의 '확인하기'를 눌렀을 때.
+   * TODO(팀원 결과물 화면): 화면이 나오면 연결해 주세요. 없으면 "준비 중" 토스트를 띄워요
+   */
+  onConfirmTask?: (taskId: ID) => void;
+};
+
+/** 섹션 제목 줄: 제목(+ 앞에 붙는 것) · 오른쪽 ↗ 버튼 */
+function SectionHeader({ id, title, before, openLabel, onOpen }: {
+  id: string;
+  title: string;
+  before?: ReactNode;
+  openLabel: string;
+  onOpen?: () => void;
+}) {
+  return (
+    <div className={styles.sectionHeader}>
+      <h2 className={styles.sectionTitle} id={id}>
+        {before}
+        {title}
+      </h2>
+      <Button variant="neutral-ghost" size="medium" icon="arrow-up-right" aria-label={openLabel} onClick={onOpen} />
+    </div>
+  );
+}
+
+/**
+ * 홈 화면. 왼쪽 Sidebar + 오른쪽 본문:
+ * 인사말 → 캘린더(주간/월간) → [나에게 온 요청 | 나의 할 일] → 할 일 표.
+ * 데이터는 src/mocks를 읽어요.
+ */
+export function Home({
+  now = MOCK_NOW,
+  initialCalendarView,
+  onMenuSelect,
+  onOpenRequests,
+  onOpenTodos,
+  onOpenTasks,
+  onConfirmTask,
+}: HomeProps) {
+  const user = getCurrentUser();
+  const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
+
+  const requests = useMemo(() => getRequests(), []);
+
+  // 나의 할 일: 상태 칩 메뉴로 바꾼 값을 화면 안에서 기억 (백엔드 연결 전)
+  const [statusOverrides, setStatusOverrides] = useState<Record<ID, TaskStatusValue>>({});
+  const todos = useMemo(
+    () => getTodos(4, now).map((t) => ({ ...t, status: statusOverrides[t.id] ?? t.status })),
+    [statusOverrides, now],
+  );
+
+  const teamFilters = useMemo(() => getTeamFilters(), []);
+  const [teamFilter, setTeamFilter] = useState(ALL_TEAMS);
+  const taskRows = useMemo(() => getTeamTaskRows(teamFilter), [teamFilter]);
+
+  const { isNudged, nudge } = useNudges();
+
+  // ToastBar (홈은 되돌리기 없음). id가 바뀌면 같은 문구라도 3초를 새로 세요
+  const [toast, setToast] = useState<{ id: number; message: string; open: boolean }>({ id: 0, message: '', open: false });
+  const showToast = useCallback(
+    (message: string) => setToast((prev) => ({ id: prev.id + 1, message, open: true })),
+    [],
+  );
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.rail}>
+        <Sidebar
+          className={styles.sidebar}
+          activeMenu="home"
+          projects={projects}
+          userName={user.name}
+          avatar={<Avatar initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
+          onMenuSelect={onMenuSelect}
+        />
+      </div>
+
+      <main className={styles.main}>
+        <header className={styles.greeting}>
+          <h1 className="typo-heading1">
+            {user.name} 님! 좋은 {greetingTime(now)}입니다.
+          </h1>
+          <p className={['typo-heading4', styles.subtitle].join(' ')}>
+            오늘 {countTodayEvents(now)}개의 일정이 있으시네요.
+          </p>
+        </header>
+
+        <div className={styles.sections}>
+          <CalendarSection now={now} initialView={initialCalendarView} />
+
+          <div className={styles.pair}>
+            <section className={styles.section} aria-labelledby="home-requests">
+              <SectionHeader id="home-requests" title="나에게 온 요청" openLabel="나에게 온 요청 전체 보기" onOpen={onOpenRequests} />
+              <div className={styles.card}>
+                {requests.length === 0 ? (
+                  <p className={styles.empty}>새로 온 요청이 없어요</p>
+                ) : (
+                  <ul className={[styles.list, styles.requestList].join(' ')}>
+                    {requests.map((r) => (
+                      <li key={r.id}>
+                        <RequestRow request={r} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+
+            <section className={styles.section} aria-labelledby="home-todos">
+              <SectionHeader id="home-todos" title="나의 할 일" openLabel="나의 할 일 전체 보기" onOpen={onOpenTodos} />
+              <div className={styles.card}>
+                {todos.length === 0 ? (
+                  <p className={styles.empty}>이번 주 할 일이 없어요</p>
+                ) : (
+                  <TodoRowList>
+                    {todos.map((t) => (
+                      <TodoRowItem key={t.id}>
+                        <TodoRow
+                          task={t}
+                          now={now}
+                          onStatusChange={(status) => setStatusOverrides((prev) => ({ ...prev, [t.id]: status }))}
+                          onRequestDone={() => showToast('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
+                        />
+                      </TodoRowItem>
+                    ))}
+                  </TodoRowList>
+                )}
+              </div>
+            </section>
+          </div>
+
+          <section className={styles.section} aria-labelledby="home-tasks">
+            <SectionHeader
+              id="home-tasks"
+              title="할 일"
+              openLabel="할 일 전체 보기"
+              onOpen={onOpenTasks}
+              before={
+                <DropdownMenu
+                  trigger={
+                    <FilterButton size="large" aria-label={`팀 고르기: ${teamFilters.find((f) => f.id === teamFilter)?.name}`}>
+                      {teamFilters.find((f) => f.id === teamFilter)?.name ?? '전체'}
+                    </FilterButton>
+                  }
+                >
+                  <MenuRadioGroup value={teamFilter} onValueChange={setTeamFilter}>
+                    {teamFilters.map((f) => (
+                      <MenuRadioItem key={f.id} value={f.id} label={f.name} />
+                    ))}
+                  </MenuRadioGroup>
+                </DropdownMenu>
+              }
+            />
+            <div className={styles.card}>
+              {taskRows.length === 0 ? (
+                <p className={styles.empty}>팀원의 할 일이 없어요</p>
+              ) : (
+                <TaskRowList>
+                  {taskRows.map((t) => (
+                    <TaskRowItem key={t.id}>
+                      <TaskRow
+                        task={t}
+                        now={now}
+                        nudged={isNudged(t.id)}
+                        onNudge={() => {
+                          nudge(t.id);
+                          showToast(`${t.assignee?.name ?? '담당자'}님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요`);
+                        }}
+                        onConfirm={() =>
+                          // TODO(팀원 결과물 화면): onConfirmTask가 연결되면 이 임시 토스트는 지워 주세요
+                          onConfirmTask ? onConfirmTask(t.id) : showToast('결과물 확인 화면은 준비 중이에요')
+                        }
+                      />
+                    </TaskRowItem>
+                  ))}
+                </TaskRowList>
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <ToastBar
+        key={toast.id}
+        open={toast.open}
+        message={toast.message}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+      />
+    </div>
+  );
+}
+
+export default Home;

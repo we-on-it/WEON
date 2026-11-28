@@ -1,0 +1,52 @@
+/* Figma: Components / Toast. padding 16 24 · gap 16 · radius 24 · 배경 background/floated · shadow-weak
+ * 위치: 화면 아래에서 72, 사이드바를 뺀 오른쪽 본문 영역의 가운데.
+ * 쓰는 화면이 --toastbar-area-start(사이드바 영역 너비)를 정해 주세요. 없으면 화면 가운데 */
+
+.toastBar {
+  position: fixed;
+  /* 화면 아래에서 72 (숫자 토큰에 72가 없어 직접 씀) */
+  bottom: 72px;
+  left: calc(var(--toastbar-area-start, 0px) + (100vw - var(--toastbar-area-start, 0px)) / 2);
+  z-index: 1000;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-16);
+  max-width: calc(100vw - var(--toastbar-area-start, 0px) - 2 * var(--padding-24));
+  padding: var(--padding-16) var(--padding-24);
+  /* Figma radius 24 (숫자 토큰에 24가 없어 직접 씀) */
+  border-radius: 24px;
+  background: var(--background-floated);
+  box-shadow: var(--shadow-weak);
+  transform: translateX(-50%);
+}
+
+/* 문구: Body1 Medium · primary */
+.message {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 되돌리기: Body1 SemiBold · brand */
+.undo {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground-brand);
+  font-family: inherit;
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.undo:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--round-4);
+}

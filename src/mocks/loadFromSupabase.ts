@@ -56,6 +56,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     replace<TeamMember>(teamMembers, tm.map((r) => ({
       teamId: r.team_id, userId: r.user_id, role: r.role, joinedAt: kst(r.joined_at),
     })));
+    // 일정·할 일은 모두 팀 소속 (migrations/20261129000003에서 team_id not null)
     replace<ScheduleEvent>(events, e.map((r) => ({
       id: r.id, teamId: r.team_id, title: r.title, startAt: kst(r.start_at), endAt: kst(r.end_at),
       allDay: r.all_day, createdBy: r.created_by,

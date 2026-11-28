@@ -1,0 +1,129 @@
+/* Figma: 홈 화면 (1502 기준 · 최소 1280, 좁으면 가로 스크롤)
+ * 왼쪽 Sidebar(바깥 여백 20 + 195) + 오른쪽 본문(위 55 · 오른쪽 52 · 왼쪽 100).
+ * 1502에서 본문이 Figma처럼 x 315 · 너비 1135 */
+
+.page {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 1280px;
+  min-height: 100vh;
+  /* 그라디언트라 background-color가 아니라 background */
+  background: var(--background-default);
+  /* ToastBar를 사이드바를 뺀 본문 가운데에 띄우도록 사이드바 영역 너비(여백 20 + Sidebar 195)를 알려줘요 */
+  --toastbar-area-start: 215px;
+  color: var(--foreground-primary);
+  font-family: var(--font-sans);
+}
+.page :where(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+}
+
+/* 사이드바: 바깥 여백 20 (오른쪽은 본문 여백이 맡음), 스크롤해도 화면에 붙어 있음.
+ * 창이 사이드바보다 낮으면(예: 600) 아래 메뉴·프로필이 잘리지 않게 사이드바 영역 안에서 스크롤돼요 */
+.rail {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: var(--padding-20) 0 var(--padding-20) var(--padding-20);
+}
+/* 창 높이를 채우되, 내용이 더 길면 내용만큼 늘어나요 (Sidebar 기본은 height 100%) */
+.rail .sidebar {
+  height: auto;
+  min-height: calc(100vh - 2 * var(--padding-20));
+}
+
+/* 본문: 인사말 → (섹션들). 1280보다 넓으면 늘어나요 */
+.main {
+  display: flex;
+  flex-direction: column;
+  /* Figma 인사말 ↔ 섹션 간격 38, 본문 여백 위 55 · 오른쪽 52 · 왼쪽 100 (숫자 토큰에 없어 직접 씀) */
+  gap: 38px;
+  min-width: 0;
+  padding: 55px 52px var(--gap-40) 100px;
+}
+
+/* ── 인사말 ───────────────────────────────────────── */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+.subtitle {
+  color: var(--foreground-tertiary);
+}
+
+/* 섹션 사이 간격 28 (숫자 토큰에 28이 없어 직접 씀) */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* ── 섹션 공통: 제목 줄 + 카드 · 간격 16 ─────────────── */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  min-height: 40px;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* 카드: 배경 background/floated · radius 32 · padding 24 */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--padding-24);
+  border-radius: var(--round-32);
+  background: var(--background-floated);
+}
+
+/* ── [나에게 온 요청 431 | 나의 할 일 남는 너비] · 사이 24 ──
+ * 1502(본문 1135) 이상에서는 요청 431 고정. 그보다 좁으면 할 일 제목이 안 보일 만큼 좁아져서
+ * Figma 비율(431 : 680)로 함께 줄어요 */
+.pair {
+  display: grid;
+  grid-template-columns: min(431px, calc((100% - var(--gap-24)) * 431 / 1111)) minmax(0, 1fr);
+  gap: var(--gap-24);
+  align-items: stretch;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 요청 줄 간격 20 (gap 토큰에 20이 없어 직접 씀). 할 일·표 목록은 TodoRowList · TaskRowList가 칸과 간격을 정해요 */
+.requestList {
+  gap: 20px;
+}
+
+.empty {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

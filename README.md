@@ -119,7 +119,7 @@ npm run tokens   # JSON → colors.css, numbers.css 재생성
 
 | 주소 | 내용 |
 |---|---|
-| `/` | 안내 페이지 (루트 `index.html`) |
+| `/` | 홈 화면 (루트 `index.html` → `home/main.tsx`) |
 | `/my-tasks/`, `/team-project-home/` … | 화면별 페이지 |
 | `/storybook/` | Storybook 정적 빌드 |
 
@@ -127,7 +127,7 @@ npm run tokens   # JSON → colors.css, numbers.css 재생성
 
 1. 화면은 `src/pages/<이름>/`에 만들고, 루트에 `<경로>/index.html` + `<경로>/main.tsx` 진입점을 만든다 (`my-tasks/` 참고)
 2. `vite.config.ts`의 `input`에 `'<경로>/index.html'` 추가
-3. 루트 `index.html` 목록에 링크 추가
+3. 사이드바 메뉴에 해당하는 화면이면 각 진입점 `App.tsx`의 메뉴 이동에 경로 추가
 
 ```bash
 npm run build                     # dist/ 로 빌드

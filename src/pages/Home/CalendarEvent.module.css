@@ -1,0 +1,116 @@
+/* Figma: CalendarEvent. 주간·월간 캘린더 일정. 너비는 칸을 채움
+ * view=week: timed = 팀 배지 + 제목·시각, all-day = 팀 색 배경 + 팀 이름·제목
+ * view=month: 한 줄 (timed = 팀 색 점 + 제목 + 시각, all-day = 팀 색 배경 + 제목) */
+
+.event {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ── timed: 팀 배지 / 제목 + 시각 ──────────────────── */
+.timed {
+  gap: var(--gap-4);
+}
+
+.info {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: var(--padding-6);
+}
+
+/* title: Caption1 SemiBold */
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* time: Caption2 Medium · tertiary */
+.time {
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── all-day: 팀 색 배경 · padding 6 8 · gap 2 · radius 6 ── */
+.allDay {
+  gap: var(--gap-2);
+  padding: var(--padding-6) var(--padding-8);
+  /* Figma radius 6 (숫자 토큰에 6이 없어 직접 씀) */
+  border-radius: 6px;
+  background: var(--event-bg);
+}
+.allDay .title {
+  width: 100%;
+}
+
+/* team-label: Caption2 Medium · secondary */
+.teamLabel {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── month timed: 팀 색 점 8 + 제목·시각 · 간격 6 ── */
+.monthTimed {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-6);
+}
+.monthTimed .info {
+  flex: 1 1 auto;
+  padding-inline-start: 0;
+}
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--round-pill);
+  background: var(--event-dot);
+}
+
+/* 팀 accent별 하루 종일 배경 · 점 색 (일정은 모두 팀 소속) */
+.teal {
+  --event-bg: var(--accent-background-teal);
+  --event-dot: var(--accent-foreground-teal);
+}
+.orange {
+  --event-bg: var(--accent-background-orange);
+  --event-dot: var(--accent-foreground-orange);
+}
+.purple {
+  --event-bg: var(--accent-background-purple);
+  --event-dot: var(--accent-foreground-purple);
+}
+.pink {
+  --event-bg: var(--accent-background-pink);
+  --event-dot: var(--accent-foreground-pink);
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

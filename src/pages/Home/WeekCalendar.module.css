@@ -1,0 +1,73 @@
+/* Figma: 홈 주간 캘린더 (요일 칸 7개). 제목 줄·카드는 CalendarSection */
+
+/* 요일 칸 7개 · 간격 8 · 같은 줄은 같은 높이 (일정이 많은 날이 있으면 줄이 늘어나요) */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 요일 칸: 배경 fill/neutral-weak · radius 14 · padding 12 12 14 · gap 10 · 최소 높이 132 */
+.day {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  min-width: 0;
+  min-height: 132px;
+  padding: var(--padding-12) var(--padding-12) var(--padding-14);
+  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
+  border-radius: 14px;
+  background: var(--fill-neutral-weak);
+}
+/* 오늘: 칸 배경 background/floated-subtle (월간과 같음) */
+.day.today {
+  background: var(--background-floated-subtle);
+}
+
+/* 날짜: 요일 + 일 · 간격 6 · Caption2 Medium · 기본 tertiary */
+.date {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-6);
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+/* 일요일 빨강 · 토요일 파랑 */
+.sunday {
+  color: var(--foreground-critical);
+}
+.saturday {
+  color: var(--foreground-brand);
+}
+/* 오늘: "오늘 N" · brand · SemiBold */
+.todayDate {
+  color: var(--foreground-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 일정 목록 · 간격 10 */
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

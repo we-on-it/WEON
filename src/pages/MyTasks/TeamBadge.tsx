@@ -3,7 +3,7 @@ import { getTeam } from '../../mocks/queries';
 import type { ID, TeamAccent } from '../../mocks/types';
 
 /** 팀 accent → Badge 팀 타입. Badge에 purple 팀 타입이 없어서 purple은 회색으로 보여요 */
-const TEAM_BADGE: Record<TeamAccent, BadgeType> = {
+export const TEAM_BADGE: Record<TeamAccent, BadgeType> = {
   pink: 'team1',
   orange: 'team2',
   teal: 'team3',

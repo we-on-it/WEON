@@ -68,9 +68,11 @@ export type TeamProjectHomeProps = {
   initialView?: 'board' | 'list';
   /** 사이드바 '나의 태스크'를 눌렀을 때 화면 이동. 없으면 태스크 목록 팝업을 보여줘요 (Storybook) */
   onOpenMyTasks?: () => void;
+  /** 사이드바 '홈'을 누르면 호출. 없으면 이 화면의 홈 탭으로 바꿔요 */
+  onOpenHome?: () => void;
 };
 
-export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks }: TeamProjectHomeProps) {
+export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome }: TeamProjectHomeProps) {
   const [projectId, setProjectId] = useState(projects[0]?.id);
   const [tab, setTab] = useState('홈');
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
@@ -95,7 +97,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
 
   function selectMenu(menu: SidebarMenu) {
     switch (menu) {
-      case 'home': setTab('홈'); break;
+      case 'home': if (onOpenHome) { onOpenHome(); break; } setTab('홈'); break;
       case 'team-project': selectProject(ALL_PROJECTS_ID); break;
       case 'my-tasks': if (onOpenMyTasks) { onOpenMyTasks(); break; } show('나의 태스크', <ul>{getMyTasks().map((task) => <li key={task.id}>{task.title}</li>)}</ul>); break;
       case 'notifications': show('알림', <ul>{getMyNotifications().map((item) => <li key={item.id}>{item.message}</li>)}</ul>); break;

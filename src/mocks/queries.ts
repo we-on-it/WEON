@@ -38,13 +38,13 @@ export const getTeamMembers = (teamId: ID): (User & { role: TeamRole })[] =>
 
 const myTeamIds = () => new Set(getMyTeams().map((t) => t.id));
 
-/** 내가 볼 수 있는 일정 = 내 팀 일정 + 내 개인 일정. [from, to) 범위, 시작 시각 순 */
+/** 내가 볼 수 있는 일정 = 내 팀 일정 (일정은 모두 팀 소속). [from, to) 범위, 시작 시각 순 */
 export const getMyEvents = (from: string, to: string): ScheduleEvent[] => {
   const ids = myTeamIds();
   const start = Date.parse(from);
   const end = Date.parse(to);
   return events
-    .filter((e) => (e.teamId ? ids.has(e.teamId) : e.createdBy === CURRENT_USER_ID))
+    .filter((e) => ids.has(e.teamId))
     .filter((e) => {
       const t = Date.parse(e.startAt);
       return t >= start && t < end;
@@ -52,9 +52,9 @@ export const getMyEvents = (from: string, to: string): ScheduleEvent[] => {
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 };
 
-/** 캘린더 표시용 이름: "MIDU 회의", 개인 일정은 제목만 */
+/** 캘린더 표시용 이름: "MIDU 회의" */
 export const eventLabel = (e: ScheduleEvent): string => {
-  const team = e.teamId ? getTeam(e.teamId) : undefined;
+  const team = getTeam(e.teamId);
   return team ? `${team.name} ${e.title}` : e.title;
 };
 

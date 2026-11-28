@@ -1,0 +1,75 @@
+/* Figma: TaskRow. 팀 할 일 표 한 줄 · 높이 32
+ * 모든 줄이 같은 칸 위치를 쓰도록 목록(.list)에서 칸을 한 번 정하고, 줄(.item · .row)은 subgrid로 물려받아요.
+ * D-day 62 | 팀 뱃지(가장 넓은 배지) | 제목(남는 너비) | 담당자 64 | 날짜 44 | 시각 44 | 상태 112 | 버튼 96(오른쪽 정렬)
+ * 칸 사이 간격은 Figma 값 20 · 34 · 44 · 10을 빈 칸으로 넣었어요 (gap 토큰에 없는 값이라 직접 씀) */
+
+.list {
+  display: grid;
+  grid-template-columns:
+    [dday] 62px 20px [team] max-content 20px [title] minmax(0, 1fr) 34px
+    [assignee] 64px 44px [date] 44px 10px [time] 44px 34px
+    [status] 112px 34px [action] 96px;
+  row-gap: var(--gap-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.row {
+  min-height: 32px;
+}
+
+/* 글자 칸 공통: Body1 Medium · primary · 왼쪽 정렬 · 한 줄 */
+.text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 숫자는 자리 폭을 같게 (줄마다 글자 폭이 달라 흔들리지 않게) */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.dDay {
+  grid-column: dday;
+}
+.team {
+  grid-column: team;
+  display: flex;
+}
+.title {
+  grid-column: title;
+}
+.assignee {
+  grid-column: assignee;
+}
+.date {
+  grid-column: date;
+}
+.time {
+  grid-column: time;
+  color: var(--foreground-tertiary);
+}
+.status {
+  grid-column: status;
+  display: flex;
+}
+/* 버튼은 칸 오른쪽에 붙여 모든 줄의 버튼 오른쪽 끝을 맞춰요 */
+.action {
+  grid-column: action;
+  display: flex;
+  justify-content: flex-end;
+}

@@ -7,7 +7,12 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <style>body { margin: 0; }</style>
+  <style>
+    /* 데이터를 받아 첫 화면을 그리기 전(~0.5초)에도 흰 바탕 대신 앱 배경이 보이게 미리 깔아요.
+     * 값은 src/styles/colors.css의 --background-floated-subtle · --background-default와 같아요 (바꾸면 같이 바꿔 주세요) */
+    html { background: #F6F7F8; }
+    body { margin: 0; background: linear-gradient(180deg, #F6F7F8 60%, #E7F5FF 100%) fixed; }
+  </style>
 </head>
 <body>
   <div id="root"></div>

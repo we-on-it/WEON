@@ -31,6 +31,12 @@
       -moz-osx-font-smoothing: grayscale;
     }
   </style>
+  <style>
+    /* 데이터를 받아 첫 화면을 그리기 전(~0.5초)에도 흰 바탕 대신 앱 배경이 보이게 미리 깔아요.
+     * 값은 src/styles/colors.css의 --background-floated-subtle · --background-default와 같아요 (바꾸면 같이 바꿔 주세요) */
+    html { background: #F6F7F8; }
+    body { margin: 0; background: linear-gradient(180deg, #F6F7F8 60%, #E7F5FF 100%) fixed; }
+  </style>
 </head>
 <body>
   <!-- weonit.kr 첫 화면 = 홈. 화면 코드는 home/ (나의 태스크 등 다른 화면은 /my-tasks/ 처럼 각자 경로) -->

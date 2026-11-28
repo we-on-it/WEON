@@ -10,7 +10,7 @@
   list-style: none;
 }
 
-/* 요일 칸: 배경 fill/neutral-weak · radius 14 · padding 12 12 14 · gap 10 · 최소 높이 132 */
+/* 요일 칸: 배경 fill/neutral-weak · radius 16 · padding 12 12 14 · gap 10 · 최소 높이 132 */
 .day {
   box-sizing: border-box;
   display: flex;
@@ -19,8 +19,7 @@
   min-width: 0;
   min-height: 132px;
   padding: var(--padding-12) var(--padding-12) var(--padding-14);
-  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
-  border-radius: 14px;
+  border-radius: var(--round-16);
   background: var(--fill-neutral-weak);
 }
 /* 오늘 칸은 배경을 따로 바꾸지 않고 다른 날과 같아요 (날짜 글자만 "오늘 N" primary SemiBold) */

@@ -5,7 +5,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 20px; /* Figma 20 (숫자 토큰 없음) */
+  gap: var(--gap-24);
   width: 248px; /* Figma: 메뉴 목록 200 + 좌우 패딩 24 × 2 */
   height: 100%;
   padding: var(--padding-24);
@@ -19,7 +19,7 @@
   flex-shrink: 0;
   width: 46px;
   height: 40px;
-  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
+  padding: var(--padding-6) 0 0 var(--padding-6); /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
   box-sizing: border-box;
   color: var(--foreground-primary);
 }

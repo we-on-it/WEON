@@ -26,7 +26,9 @@ export type MyTasksProps = {
   onTaskSelect?: (taskId: ID) => void;
   /** 요청 줄을 눌렀을 때 (홈 탭) */
   onRequestSelect?: (notificationId: ID) => void;
-  /** + 새 태스크 버튼을 눌렀을 때 (나의 일정 탭) */
+  /** 태스크를 ‘완료’로 바꾸려 할 때 — 결과물 제출 화면으로 (태스크 관리 탭) */
+  onRequestSubmit?: (taskId: ID) => void;
+  /** + 새 태스크 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 탭) */
   onCreateTask?: () => void;
   className?: string;
 };
@@ -35,7 +37,14 @@ export type MyTasksProps = {
  * 나의 태스크 화면 (Figma 454:18251). 헤더 + 탭, 선택된 탭 내용을 아래에 보여줘요.
  * 사이드바는 앱 레이아웃이 그리고, 이 화면은 본문만 담당해요.
  */
-export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, onCreateTask, className }: MyTasksProps) {
+export function MyTasks({
+  defaultTab = 'home',
+  onTaskSelect,
+  onRequestSelect,
+  onRequestSubmit,
+  onCreateTask,
+  className,
+}: MyTasksProps) {
   const [tab, setTab] = useState<MyTasksTab>(defaultTab);
   const overview = useMemo(() => getMyTasksOverview(), []);
   const overdueCount = overview.overdue.length;
@@ -57,8 +66,8 @@ export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, on
             </TabItem>
           ))}
         </Tabs>
-        {/* 시안: 나의 일정 탭에서만 오른쪽에 새 태스크 버튼 */}
-        {tab === 'schedule' && (
+        {/* 시안: 나의 일정 · 태스크 관리 탭에서 오른쪽에 새 태스크 버튼 */}
+        {(tab === 'schedule' || tab === 'manage') && (
           <Button className={styles.tabAction} onClick={onCreateTask}>
             + 새 태스크
           </Button>
@@ -70,7 +79,7 @@ export function MyTasks({ defaultTab = 'home', onTaskSelect, onRequestSelect, on
           <HomeTab overview={overview} onTaskSelect={onTaskSelect} onRequestSelect={onRequestSelect} />
         )}
         {tab === 'schedule' && <ScheduleTab />}
-        {tab === 'manage' && <TaskManageTab />}
+        {tab === 'manage' && <TaskManageTab onTaskSelect={onTaskSelect} onRequestSubmit={onRequestSubmit} />}
         {tab === 'requests' && <RequestsTab />}
       </div>
     </main>

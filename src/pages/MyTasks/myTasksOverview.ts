@@ -93,3 +93,47 @@ export function getMyTasksOverview(now: string = MOCK_NOW): MyTasksOverview {
     activeMilestones: getMyActiveMilestones(),
   };
 }
+
+/* ── 태스크 관리 탭 ─────────────────────────────────────── */
+
+/** '18:00' */
+export const formatTime = (iso: string): string => {
+  const d = kstDate(iso);
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+};
+
+/** 최근 업데이트: '방금' · '3시간 전' · '어제' · '2일 전'. 없으면 null */
+export const formatUpdatedAgo = (iso: string | undefined, now: string = MOCK_NOW): string | null => {
+  if (!iso) return null;
+  const hours = Math.floor((Date.parse(now) - Date.parse(iso)) / 3_600_000);
+  if (hours < 1) return '방금';
+  if (hours < 24) return `${hours}시간 전`;
+  const days = kstDay(now) - kstDay(iso);
+  return days <= 1 ? '어제' : `${days}일 전`;
+};
+
+/** 우선순위 4단계 (PriorityMenu의 PriorityLevel과 같은 값) */
+export type Priority = 'highest' | 'high' | 'medium' | 'low';
+const PRIORITY_ORDER: Priority[] = ['highest', 'high', 'medium', 'low'];
+
+/**
+ * 우선순위 자동 산정 (Figma Priority 설명).
+ * 마감 지남·D-1 이내 = 최상, D-2~3 = 높음, D-4~7 = 보통, D-8 이후 = 낮음.
+ * 마일스톤 마감이 태스크 마감보다 먼저면 한 단계 올려요. 마감이 없으면 낮음.
+ */
+export function autoPriority(task: Pick<Task, 'dueAt'>, milestone: Milestone | undefined, now: string = MOCK_NOW): Priority {
+  if (!task.dueAt) return 'low';
+  const days = daysUntil(task.dueAt, now);
+  let index = days <= 1 ? 0 : days <= 3 ? 1 : days <= 7 ? 2 : 3;
+  if (milestone && Date.parse(milestone.endAt) < Date.parse(task.dueAt)) index = Math.max(0, index - 1);
+  return PRIORITY_ORDER[index];
+}
+
+/** 우선순위 정렬용 순서 (최상 = 0) */
+export const priorityRank = (p: Priority): number => PRIORITY_ORDER.indexOf(p);
+
+/** 세부 태스크가 있으면 완료 비율, 없으면 태스크 진행률 */
+export const taskProgress = (task: Pick<Task, 'progress' | 'subtasks'>): number =>
+  task.subtasks && task.subtasks.total > 0
+    ? Math.round((task.subtasks.done / task.subtasks.total) * 100)
+    : task.progress;

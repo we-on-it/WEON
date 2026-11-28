@@ -1,0 +1,507 @@
+/* Figma: 나의 태스크 > 03 태스크 관리 – 목록 (node 454:18124) · 04 – 보드 (node 454:18189)
+ * 시안의 palette 색은 가장 가까운 semantic 토큰으로 바꿔 씀 (README 컬러 규칙) */
+
+/* content: padding 28 / 24 · radius 24 · gap 20 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* 숫자 토큰 없음 */
+  padding: 28px var(--padding-24);
+  border-radius: 24px; /* 숫자 토큰 없음 (HomeTab 패널과 같음) */
+  background: var(--background-floated);
+}
+
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ── toolbar: gap 8 ──────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+/* Search Field: W 320 · padding 10 / 14 · radius 12 · gap 8 · 배경 gray-50 */
+.search {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  width: 320px;
+  padding: var(--padding-10) var(--padding-14);
+  border-radius: var(--round-12);
+  background: var(--background-floated-subtle);
+  cursor: text;
+}
+
+.search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--border-default);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--foreground-primary);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.searchInput::placeholder {
+  color: var(--foreground-tertiary);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* view-toggle: padding 3 · gap 2 · pill · 배경 gray-100. 선택된 쪽만 흰 배경 */
+.viewToggle {
+  display: flex;
+  gap: var(--gap-2);
+  padding: 3px;
+  border-radius: var(--round-pill);
+  background: var(--fill-neutral-weak);
+}
+
+.viewButton {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+  margin: 0;
+  padding: var(--padding-6) var(--padding-12) var(--padding-6) var(--padding-10);
+  border: none;
+  border-radius: var(--round-pill);
+  background: transparent;
+  color: var(--foreground-tertiary);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.viewButton[aria-checked='true'] {
+  background: var(--background-floated);
+  color: var(--foreground-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.viewButton:focus-visible,
+.iconButton:focus-visible,
+.chipButton:focus-visible,
+.titleButton:focus-visible,
+.moreDone:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── 공통 버튼 ───────────────────────────────────────── */
+
+/* 우선순위·더보기 아이콘 버튼. 줄·카드 전체를 덮는 제목 버튼보다 위에 둬요 */
+.iconButton,
+.chipButton {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--round-4);
+  background: transparent;
+  cursor: pointer;
+}
+
+.chipButton {
+  border-radius: var(--round-pill);
+}
+
+.chipButton:hover {
+  filter: brightness(0.97);
+}
+
+/* 제목 버튼: ::after로 줄·카드 전체를 덮어요 */
+.titleButton {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.titleButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.titleButton:focus-visible {
+  outline: none;
+}
+
+.titleButton:focus-visible::after {
+  border-radius: inherit;
+  outline: 2px solid var(--border-focus);
+}
+
+.dDay,
+.cardDDay {
+  color: var(--foreground-primary);
+}
+
+.dDay[data-overdue],
+.cardDDay[data-overdue] {
+  color: var(--foreground-critical);
+}
+
+/* 진행률 막대: 64 × 6 (카드는 늘어남) · radius 3 · 진행 중 brand, 완료 success */
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+.progress {
+  flex-shrink: 0;
+  width: 64px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--fill-neutral-weak);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--fill-brand);
+}
+
+.progress[data-done] .progressFill {
+  background: var(--fill-success);
+}
+
+/* Caption1/Medium */
+.progressValue {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* 댓글·첨부 수: gap 3 · Caption1/Medium */
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--padding-24) 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-align: center;
+}
+
+/* ── 목록 (table) ────────────────────────────────────── */
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 열: 우선순위 56 · 남은 일수 56 · 프로젝트 72 · 태스크 fill · 마감 100 · 진행도 140 · 상태 92 · 더보기 24, gap 16 */
+.tableRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+  padding: 0 var(--padding-4);
+}
+
+.colPriority,
+.colDDay {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+}
+.colProject {
+  flex: 0 0 72px;
+  display: flex;
+  align-items: center;
+}
+.colTitle {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.colDue {
+  flex: 0 0 100px;
+}
+.colProgress {
+  flex: 0 0 140px;
+}
+.colStatus {
+  flex: 0 0 92px;
+  display: flex;
+  align-items: center;
+}
+.colMore {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+}
+
+/* col-header: padding-bottom 10 · Caption1/Medium */
+.tableHead {
+  align-items: flex-start;
+  padding-bottom: var(--padding-10);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* TaskRow v2: padding 14 / 4 · 아래 줄 gray-50 */
+.taskRow {
+  position: relative;
+  padding-top: var(--padding-14);
+  padding-bottom: var(--padding-14);
+  border-bottom: 1px solid var(--background-floated-subtle);
+}
+
+.taskRow[data-clickable]:hover {
+  background: var(--background-floated-subtle);
+}
+
+/* Body1/Medium */
+.dDay {
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* 제목 + meta, gap 6 */
+.titleCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-6);
+}
+
+/* Title (18 SemiBold) */
+.rowTitle {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* meta: gap 8 · Caption1/Medium */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* 마감: gap 8 · Body1/Medium · 날짜 primary, 시각 secondary */
+.due {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.dueTime {
+  color: var(--foreground-secondary);
+}
+
+/* ── 보드 ────────────────────────────────────────────── */
+
+/* board: 같은 폭 3열 · gap 16 */
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-16);
+}
+
+/* column: padding 16 · radius 20 · gap 12 · 배경 gray-50 */
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  padding: var(--padding-16);
+  border-radius: 20px; /* 숫자 토큰 없음 */
+  background: var(--background-floated-subtle);
+}
+
+/* head: gap 8 · 개수 Body2/Medium */
+.columnHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.columnCount {
+  white-space: nowrap;
+}
+
+.columnEmpty {
+  margin: 0;
+  padding: var(--padding-12) var(--padding-4);
+  color: var(--foreground-quaternary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* KanbanCard v2: padding 18 · radius 16 · gap 10 · 테두리 gray-100 */
+.card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-10);
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--fill-neutral-weak);
+  border-radius: var(--round-16);
+  background: var(--background-floated);
+}
+
+.card[data-clickable]:hover {
+  border-color: var(--border-weak);
+}
+
+/* top: 세로 gap 8 */
+.cardTop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-8);
+}
+
+/* Priority + D-day: gap 8 · Body2/Medium */
+.cardPriority {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+.cardDDay {
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* Title (18 SemiBold), 줄바꿈 */
+.cardTitle {
+  width: 100%;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 마감 / 제출: Body2/Medium · secondary */
+.cardDate {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.card .progressRow {
+  width: 100%;
+}
+
+.card .progress {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* footer: gap 12 */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  width: 100%;
+}
+
+/* Caption2/Medium */
+.cardUpdated {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* more-done: padding 4 0 0 4 · Body2/Medium · brand */
+.moreDone {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--padding-4) 0 0 var(--padding-4);
+  border: none;
+  background: none;
+  color: var(--foreground-brand);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+
+.moreDone:hover {
+  text-decoration: underline;
+}

@@ -28,7 +28,7 @@ export type MyTasksProps = {
   onRequestSelect?: (notificationId: ID) => void;
   /** 태스크를 ‘완료’로 바꾸려 할 때 — 결과물 제출 화면으로 (태스크 관리 탭) */
   onRequestSubmit?: (taskId: ID) => void;
-  /** + 새 태스크 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 탭) */
+  /** 새 태스크(+) 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 탭) */
   onCreateTask?: () => void;
   className?: string;
 };
@@ -68,8 +68,8 @@ export function MyTasks({
         </Tabs>
         {/* 시안: 나의 일정 · 태스크 관리 탭에서 오른쪽에 새 태스크 버튼 */}
         {(tab === 'schedule' || tab === 'manage') && (
-          <Button className={styles.tabAction} onClick={onCreateTask}>
-            + 새 태스크
+          <Button className={styles.tabAction} icon="plus" onClick={onCreateTask}>
+            새 태스크
           </Button>
         )}
       </div>

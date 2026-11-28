@@ -31,3 +31,13 @@
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-text);
 }
+
+/* tab-row: 탭 + (spacer) + 오른쪽 버튼. 시안에서 버튼은 나의 일정 탭에만 있어요 */
+.tabRow {
+  display: flex;
+  align-items: center;
+}
+
+.tabAction {
+  margin-left: auto;
+}

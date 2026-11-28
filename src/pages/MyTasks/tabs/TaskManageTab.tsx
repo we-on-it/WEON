@@ -2,14 +2,15 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatDDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
+import { Icon } from '../../../components/Icon/Icon';
 import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusMenu, TASK_STATUSES, TempStatusChip } from '../../../components/StatusMenu/StatusMenu';
+import { TextInput } from '../../../components/TextInput/TextInput';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import attachmentIcon from '../assets/attachment.svg';
 import commentIcon from '../assets/comment.svg';
 import moreIcon from '../assets/more.svg';
-import searchIcon from '../assets/search.svg';
 import viewBoard from '../assets/view-board.svg';
 import viewList from '../assets/view-list.svg';
 import {
@@ -110,17 +111,15 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   return (
     <section className={styles.panel} aria-label="태스크 관리">
       <div className={styles.toolbar}>
-        <label className={styles.search}>
-          <MaskIcon src={searchIcon} size={20} className={styles.searchIcon} />
-          <input
-            type="search"
-            className={styles.searchInput}
-            placeholder="태스크 제목을 검색하세요."
-            aria-label="태스크 제목 검색"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <TextInput
+          type="search"
+          className={styles.search}
+          leading={<Icon name="search" size={20} />}
+          placeholder="태스크 제목을 검색하세요."
+          aria-label="태스크 제목 검색"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
 
         <DropdownMenu trigger={<FilterButton type="neutral-ghost" applied={project !== ALL}>{projectLabel}</FilterButton>} width={200}>
           <MenuRadioGroup value={project} onValueChange={selectProject}>

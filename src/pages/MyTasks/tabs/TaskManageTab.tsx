@@ -284,7 +284,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
         <span role="columnheader" className={styles.colProject}>프로젝트</span>
         <span role="columnheader" className={styles.colTitle}>태스크</span>
         <span role="columnheader" className={styles.colDue}>마감</span>
-        <span role="columnheader" className={styles.colProgress}>진행도 (세부 태스크)</span>
+        <span role="columnheader" className={styles.colProgress}>진행도</span>
         <span role="columnheader" className={styles.colStatus}>상태</span>
         <span role="columnheader" className={styles.colMore} aria-label="더보기" />
       </div>

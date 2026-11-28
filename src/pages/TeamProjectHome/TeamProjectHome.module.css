@@ -22,7 +22,7 @@
 [role="menu"].projectMenu {
   padding: var(--padding-4) var(--padding-8);
   background: var(--fill-white);
-  box-shadow: 0 6px 20px rgb(22 27 34 / 15%);
+  box-shadow: var(--shadow-normal);
 }
 .projectMenu [role="menuitem"] {
   min-height: 39px;
@@ -51,7 +51,7 @@
 .settingsGrid[hidden] { display: none; }
 .settingsGrid article { min-width: 0; padding: 18px var(--padding-24) var(--padding-24); border-radius: 22px; }
 .sectionLink, .row, .templates a, .boardHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); }
-.sectionLink { width: 100%; font-size: var(--font-size-title); font-weight: 700; margin-bottom: 14px; }
+.sectionLink { width: 100%; font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); margin-bottom: 14px; }
 .rules, .templates { display: grid; gap: var(--gap-8); padding: 0; list-style: none; }
 .rules li, .templates a { display: flex; align-items: center; min-height: 28px; }
 .rules li { gap: var(--gap-6); }
@@ -68,7 +68,7 @@
 .milestone li[aria-current]::before { background: var(--fill-brand); }
 .board { border-radius: var(--round-32); padding: var(--padding-28) var(--padding-24); min-width: 0; }
 .boardHeader { height: 39px; margin-bottom: var(--gap-24); }
-.boardTitle { gap: var(--gap-6); font-size: 26px; font-weight: 700; line-height: var(--line-height-text); }
+.boardTitle { gap: var(--gap-6); font-size: 26px; font-weight: var(--font-weight-semibold); line-height: var(--line-height-text); }
 .boardActions { gap: var(--gap-12); }
 .columns { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-24); }
 .column { display: grid; min-width: 0; gap: var(--gap-12); padding: var(--padding-16); border-radius: var(--round-32); background: var(--background-floated-subtle); }
@@ -105,15 +105,15 @@
 .important { display: inline-flex; gap: var(--gap-8); align-items: center; margin-top: var(--gap-16); cursor: pointer; }
 .important input { width: 16px; height: 16px; accent-color: var(--fill-brand); }
 .taskTable { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
-.taskTable th, .taskTable td { padding: 0 12px 0 4px; border-bottom: 1px solid var(--border-weak); text-align: start; }
-.taskTable th { padding-bottom: 10px; color: var(--foreground-tertiary); font-size: var(--font-size-caption1); font-weight: var(--font-weight-medium); }
+.taskTable th, .taskTable td { padding: 0 var(--padding-12) 0 var(--padding-4); border-bottom: 1px solid var(--border-weak); text-align: start; }
+.taskTable th { padding-bottom: var(--padding-10); color: var(--foreground-tertiary); font-size: var(--font-size-caption1); font-weight: var(--font-weight-medium); }
 .taskTable th:nth-child(1) { width: 64px; }
 .taskTable th:nth-child(2) { width: 72px; }
 .taskTable th:nth-child(3) { width: 110px; }
 .taskTable th:nth-child(5) { width: 130px; }
 .taskTable th:nth-child(6) { width: 100px; }
 .taskTable th:last-child { width: 24px; }
-.taskTable th:last-child, .taskTable td:last-child { padding-right: 4px; }
+.taskTable th:last-child, .taskTable td:last-child { padding-right: var(--padding-4); }
 .taskTable td { height: 77px; }
 .taskTable td > strong { display: block; overflow-wrap: anywhere; font-weight: var(--font-weight-semibold); }
 .taskTable [data-done=true], .time, .rowMeta { color: var(--foreground-tertiary); }

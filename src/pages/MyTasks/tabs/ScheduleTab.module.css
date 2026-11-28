@@ -91,7 +91,7 @@
   line-height: var(--line-height-text);
 }
 .weekdays span {
-  padding-left: 10px;
+  padding-left: var(--padding-10);
 }
 .weekdays [data-weekday='0'] {
   color: var(--foreground-critical);
@@ -135,7 +135,7 @@
 /* Caption1/Medium · left 9 · top 7 */
 .date {
   display: block;
-  padding: 8px 10px 0; /* 선 바로 안쪽에서 top 8 · left 10 (요일 글자와 맞춤) */
+  padding: var(--padding-8) var(--padding-10) 0; /* 선 바로 안쪽에서 top 8 · left 10 (요일 글자와 맞춤) */
   color: var(--foreground-primary);
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
@@ -164,7 +164,7 @@
   align-items: center;
   gap: var(--gap-4);
   height: 20px;
-  padding: 2px 8px;
+  padding: 2px var(--padding-8);
   overflow: hidden;
   border-radius: 6px; /* 숫자 토큰 없음 */
   font-size: var(--font-size-caption2);

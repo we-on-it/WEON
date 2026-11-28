@@ -19,7 +19,7 @@
   flex-shrink: 0;
   width: 46px;
   height: 40px;
-  padding: 6px 0 0 6px; /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
+  padding: var(--padding-6) 0 0 var(--padding-6); /* Figma 로고 46 × 40 안에 심볼 약 34 (왼쪽·위 약 6) */
   box-sizing: border-box;
   color: var(--foreground-primary);
 }

@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px; /* 숫자 토큰 없음 */
-  padding: 28px var(--padding-24);
+  padding: var(--padding-28) var(--padding-24);
   border-radius: 24px; /* 숫자 토큰 없음 (HomeTab 패널과 같음) */
   background: var(--background-floated);
 }

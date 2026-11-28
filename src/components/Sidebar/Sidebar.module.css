@@ -156,19 +156,32 @@
 }
 
 /* ── ProjectItem ───────────────────────────────────────── */
-/* 글자 위치는 그대로(chevron 자리 28 + gap 12만큼 들여씀) 두고, hover·press 배경은 글자 쪽에만 깔리게
- * chevron 자리를 배경 밖(왼쪽)으로 빼요 */
+/* 글자 위치는 그대로 두고, hover·press 배경은 글자 쪽에만 좌우 같은 여백(16)으로 깔리게
+ * chevron 자리(28)를 배경 밖(왼쪽)으로 빼요.
+ * 글자 위치 = 항목 왼쪽에서 12 + 28 + 12 = 52 → 들여쓰기 36 + 배경 안 여백 16 */
 .project {
-  --project-indent: calc(28px + var(--gap-12));
+  --project-indent: calc(var(--padding-12) + 28px + var(--gap-12) - var(--padding-16));
   position: relative;
   max-width: calc(100% - var(--project-indent));
   margin-left: var(--project-indent);
+  padding-left: var(--padding-16);
 }
 .project .leading {
   position: absolute;
   top: 50%;
   left: calc(var(--padding-12) - var(--project-indent));
   transform: translateY(-50%);
+}
+/* 선택됨: 화살표까지 배경 안에 넣어요. 화살표·글자 위치는 그대로(12 · 52)
+ * 왼쪽 6 + 안쪽 6 → 화살표 글리프(28 칸 안쪽 9.5)까지 약 16으로 오른쪽 여백과 맞춤 */
+.project.selected {
+  max-width: calc(100% - var(--padding-6));
+  margin-left: var(--padding-6);
+  padding-left: var(--padding-6);
+}
+.project.selected .leading {
+  position: static;
+  transform: none;
 }
 
 .leading {

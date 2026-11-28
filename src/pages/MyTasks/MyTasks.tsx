@@ -28,7 +28,9 @@ export type MyTasksProps = {
   onRequestSelect?: (notificationId: ID) => void;
   /** 태스크를 ‘완료’로 바꾸려 할 때 — 결과물 제출 화면으로 (태스크 관리 탭) */
   onRequestSubmit?: (taskId: ID) => void;
-  /** 새 태스크(+) 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 탭) */
+  /** 진행 보고 버튼을 눌렀을 때 — 보고 요청 · 찌르기 (나에게 온 요청 탭) */
+  onReportProgress?: (taskId: ID) => void;
+  /** 새 태스크(+) 버튼을 눌렀을 때 (나의 일정 · 태스크 관리 · 나에게 온 요청 탭) */
   onCreateTask?: () => void;
   className?: string;
 };
@@ -42,11 +44,19 @@ export function MyTasks({
   onTaskSelect,
   onRequestSelect,
   onRequestSubmit,
+  onReportProgress,
   onCreateTask,
   className,
 }: MyTasksProps) {
   const [tab, setTab] = useState<MyTasksTab>(defaultTab);
-  const overview = useMemo(() => getMyTasksOverview(), []);
+  const baseOverview = useMemo(() => getMyTasksOverview(), []);
+  // 화면에서 읽음 처리한 요청. 시연 모드는 DB에 쓸 수 없어서 화면 상태로만 들고 있어요
+  const [readIds, setReadIds] = useState<ReadonlySet<ID>>(() => new Set());
+  const markRead = (ids: ID[]) => setReadIds((prev) => new Set([...prev, ...ids]));
+  const overview = useMemo(
+    () => ({ ...baseOverview, unreadRequests: baseOverview.unreadRequests.filter((n) => !readIds.has(n.id)) }),
+    [baseOverview, readIds],
+  );
   const overdueCount = overview.overdue.length;
 
   return (
@@ -66,8 +76,8 @@ export function MyTasks({
             </TabItem>
           ))}
         </Tabs>
-        {/* 시안: 나의 일정 · 태스크 관리 탭에서 오른쪽에 새 태스크 버튼 */}
-        {(tab === 'schedule' || tab === 'manage') && (
+        {/* 시안: 홈을 뺀 탭에서 오른쪽에 새 태스크 버튼 */}
+        {tab !== 'home' && (
           <Button className={styles.tabAction} icon="plus" onClick={onCreateTask}>
             새 태스크
           </Button>
@@ -80,7 +90,15 @@ export function MyTasks({
         )}
         {tab === 'schedule' && <ScheduleTab />}
         {tab === 'manage' && <TaskManageTab onTaskSelect={onTaskSelect} onRequestSubmit={onRequestSubmit} />}
-        {tab === 'requests' && <RequestsTab />}
+        {tab === 'requests' && (
+          <RequestsTab
+            readIds={readIds}
+            onMarkRead={markRead}
+            onTaskSelect={onTaskSelect}
+            onRequestSubmit={onRequestSubmit}
+            onReportProgress={onReportProgress}
+          />
+        )}
       </div>
     </main>
   );

@@ -70,7 +70,9 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
 
   const teams = useMemo(() => getMyTeams(), []);
   const milestones = useMemo(() => getMyMilestones(), []);
-  const milestoneOptions = milestones.filter((m) => project === ALL || m.teamId === project);
+  const milestoneOptions = milestones.filter((m) => m.teamId === project);
+  /** 마일스톤 필터는 팀 프로젝트를 골랐고, 그 팀에 마일스톤이 있을 때만 보여요 */
+  const showMilestoneFilter = milestoneOptions.length > 0;
 
   const rows = useMemo<Row[]>(() => {
     const keyword = query.trim().toLowerCase();
@@ -93,8 +95,8 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
 
   const selectProject = (value: string) => {
     setProject(value);
-    // 다른 프로젝트의 마일스톤이 골라져 있으면 풀어요
-    if (value !== ALL && milestones.find((m) => m.id === milestoneId)?.teamId !== value) setMilestoneId(ALL);
+    // 마일스톤은 고른 프로젝트 안에서만 고를 수 있어요. 프로젝트가 바뀌면 풀어요
+    if (milestones.find((m) => m.id === milestoneId)?.teamId !== value) setMilestoneId(ALL);
   };
 
   const actions: RowActions = {
@@ -144,20 +146,22 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
           </MenuRadioGroup>
         </DropdownMenu>
 
-        <DropdownMenu trigger={<FilterButton applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
-          <MenuRadioGroup value={milestoneId} onValueChange={setMilestoneId}>
-            <MenuRadioItem value={ALL} label="마일스톤 전체" />
-            {milestoneOptions.map((m) => (
-              <MenuRadioItem
-                key={m.id}
-                value={m.id}
-                label={m.name}
-                description={MILESTONE_TYPE_LABEL[m.type]}
-                meta={teams.find((t) => t.id === m.teamId)?.name}
-              />
-            ))}
-          </MenuRadioGroup>
-        </DropdownMenu>
+        {showMilestoneFilter && (
+          <DropdownMenu trigger={<FilterButton applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
+            <MenuRadioGroup value={milestoneId} onValueChange={setMilestoneId}>
+              <MenuRadioItem value={ALL} label="마일스톤 전체" />
+              {milestoneOptions.map((m) => (
+                <MenuRadioItem
+                  key={m.id}
+                  value={m.id}
+                  label={m.name}
+                  description={MILESTONE_TYPE_LABEL[m.type]}
+                  meta={teams.find((t) => t.id === m.teamId)?.name}
+                />
+              ))}
+            </MenuRadioGroup>
+          </DropdownMenu>
+        )}
 
         <div className={styles.spacer} />
 

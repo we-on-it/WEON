@@ -1,4 +1,4 @@
-/* 앱 공통 틀: 사이드바 + 본문. 시안(1502px) 기준 사이드바 바깥 여백 20, 본문 위 53 · 최대 폭 1159 */
+/* 앱 공통 틀: 사이드바 + 본문. 사이드바 바깥 여백 20, 본문은 사이드바에서 56 · 위 53 · 최대 폭 1440 */
 
 .layout {
   box-sizing: border-box;
@@ -20,18 +20,16 @@
   padding: 20px; /* 숫자 토큰 없음 */
 }
 
-/* 본문 영역: 좌우 최소 32, 남는 공간 가운데에 본문을 놓아요 */
+/* 본문 영역: 사이드바에서 56, 오른쪽은 최소 32. 본문은 왼쪽(사이드바 쪽)에 붙어요 */
 .content {
   box-sizing: border-box;
-  display: flex;
-  justify-content: center;
   flex: 1 1 0;
   min-width: 0;
-  padding: 53px 32px 40px; /* 숫자 토큰 없음 */
+  padding: 53px 32px 40px 56px; /* 숫자 토큰 없음 */
 }
 
 .inner {
   width: 100%;
-  max-width: 1159px; /* 시안 본문 폭 */
+  max-width: 1440px; /* 넓은 화면에서도 이 이상 늘어나지 않아요 */
   min-width: 0;
 }

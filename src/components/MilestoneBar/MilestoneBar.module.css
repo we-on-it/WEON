@@ -78,12 +78,56 @@
   color: var(--foreground-quaternary);
 }
 
-/* editing: 이름 뒤 커서 1.5 × 18 */
-.caret {
-  flex-shrink: 0;
-  width: 1.5px;
-  height: 18px;
-  background: var(--border-focus);
+/* onRenameStart가 있으면 이름이 버튼 (모양은 label 그대로) */
+.labelButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: text;
+}
+.labelButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--round-4);
+}
+
+/* editing: 이름 자리 입력칸. 보이지 않는 복사본(mirror)과 같은 칸에 겹쳐 글자 수만큼 너비가 늘어나요 */
+.editWrap {
+  display: inline-grid;
+  min-width: 0;
+}
+.mirror,
+.input {
+  grid-area: 1 / 1;
+}
+.mirror {
+  visibility: hidden;
+  overflow: hidden;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: pre;
+  /* 커서 자리 */
+  padding-inline-end: 2px;
+}
+.input {
+  width: 100%;
+  min-width: 1ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: inherit;
+  /* Figma 커서: border/focus */
+  caret-color: var(--border-focus);
+}
+.input::placeholder {
+  color: var(--foreground-quaternary);
+  opacity: 1;
 }
 
 .status {

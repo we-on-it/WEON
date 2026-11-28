@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { TASK_STATUSES } from '../StatusMenu/StatusMenu';
 import { TOOLTIP_TYPES } from '../Tooltip/Tooltip';
 import { MILESTONE_BAR_STATES, MilestoneBar, type MilestoneBarProps } from './MilestoneBar';
@@ -122,4 +122,38 @@ export const TooltipTypes: Story = {
       ))}
     </div>
   ),
+};
+
+/**
+ * 이름 수정 예시: 이름을 누르면 editing이 되어 입력칸으로 바뀌어요.
+ * Enter·바깥 클릭 = onRename(새 이름), Esc = onRenameCancel(취소). 한글 조합 중 Enter는 확정하지 않아요
+ */
+export const Rename: Story = {
+  parameters: { controls: { disable: true } },
+  render: function Render() {
+    const [name, setName] = useState('중간 발표 자료 준비');
+    const [editing, setEditing] = useState(false);
+    const [log, setLog] = useState('이름을 눌러 수정해 보세요');
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <MilestoneBar
+          label={name}
+          status="in_progress"
+          state={editing ? 'editing' : 'default'}
+          tooltip={{ text: PERIOD }}
+          onRenameStart={() => setEditing(true)}
+          onRename={(next) => {
+            setName(next);
+            setEditing(false);
+            setLog(`onRename("${next}")`);
+          }}
+          onRenameCancel={() => {
+            setEditing(false);
+            setLog('onRenameCancel() · 이름은 그대로');
+          }}
+        />
+        <output style={label}>{log}</output>
+      </div>
+    );
+  },
 };

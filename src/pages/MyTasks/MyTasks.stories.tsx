@@ -18,7 +18,7 @@ const meta = {
     onRequestSelect: { action: 'requestSelect' },
   },
   decorators: [
-    // 앱 레이아웃 흉내: 사이드바(바깥 여백 20) + 본문. 시안 1502px 기준 본문은 left 312 · top 53 · 오른쪽 31
+    // 앱 레이아웃 흉내: 사이드바(바깥 여백 20) + 본문. 시안 1502px 기준 본문은 left 312(= 20 + 사이드바 195 + 97) · top 53 · 오른쪽 31
     (Story) => (
       <div style={{ display: 'flex', minWidth: 1280, minHeight: '100vh' }}>
         <div style={{ position: 'sticky', top: 0, height: '100vh', padding: '20px 0 20px 20px', boxSizing: 'border-box', flexShrink: 0 }}>
@@ -29,7 +29,7 @@ const meta = {
             avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           />
         </div>
-        <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 45px' }}>
+        <div style={{ flex: 1, minWidth: 0, padding: '53px 31px 40px 97px' }}>
           <Story />
         </div>
       </div>

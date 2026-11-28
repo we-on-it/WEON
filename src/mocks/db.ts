@@ -98,7 +98,6 @@ export const events: ScheduleEvent[] = [
   // 11월 3주차 이후
   { id: 'e9', teamId: 't2', title: '중간 점검', startAt: '2026-11-18T15:00:00+09:00', endAt: '2026-11-18T16:00:00+09:00', allDay: false, createdBy: 'u1' },
   { id: 'e10', teamId: 't3', title: '포스터 시안 마감', startAt: '2026-11-20T23:59:00+09:00', endAt: null, allDay: false, createdBy: 'u7' },
-  { id: 'e11', teamId: null, title: '토익 시험', startAt: '2026-11-22T09:30:00+09:00', endAt: '2026-11-22T12:00:00+09:00', allDay: false, createdBy: 'u1' },
   { id: 'e12', teamId: 't2', title: '최종 발표', startAt: '2026-12-09T00:00:00+09:00', endAt: null, allDay: true, createdBy: 'u1' },
 ];
 
@@ -135,8 +134,6 @@ export const tasks: Task[] = [
   { id: 'k11', teamId: 't3', milestoneId: null, title: '전시장 대관 견적 받기', status: 'in_progress', progress: 50, siren: false, assigneeId: 'u8', dueAt: '2026-11-14T18:00:00+09:00', createdBy: 'u7', createdAt: '2026-11-09T23:45:00+09:00' },
   { id: 'k12', teamId: 't3', milestoneId: null, title: '참여 학생 명단 확정', status: 'done', progress: 100, siren: false, assigneeId: 'u3', dueAt: '2026-11-08T23:59:00+09:00', createdBy: 'u7', createdAt: '2026-11-02T20:00:00+09:00' },
 
-  // 개인 태스크
-  { id: 'k13', teamId: null, milestoneId: null, title: '토익 모의고사 1회분 풀기', status: 'todo', progress: 0, siren: false, assigneeId: 'u1', dueAt: '2026-11-15T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-08T22:00:00+09:00' },
 ];
 
 // ── 알림 ──────────────────────────────────────────────

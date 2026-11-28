@@ -34,10 +34,10 @@ export interface TeamMember {
   joinedAt: string;
 }
 
-/** 캘린더 일정. teamId가 null이면 개인 일정 */
+/** 캘린더 일정. 일정은 모두 팀 소속 (개인 일정 없음) */
 export interface ScheduleEvent {
   id: ID;
-  teamId: ID | null;
+  teamId: ID;
   title: string;
   startAt: string;
   endAt: string | null; // null이면 시각만 있는 일정(마감 등)
@@ -61,11 +61,11 @@ export interface Milestone {
 
 export type TaskStatus = 'todo' | 'in_progress' | 'done';
 
-/** 할 일. teamId가 null이면 개인 태스크 */
+/** 할 일. 할 일은 모두 팀 소속 (개인 태스크 없음) */
 export interface Task {
   id: ID;
-  teamId: ID | null;
-  milestoneId: ID | null; // 개인 태스크·마일스톤 밖 태스크는 null
+  teamId: ID;
+  milestoneId: ID | null; // 마일스톤 밖 태스크는 null
   title: string;
   status: TaskStatus;
   progress: number; // 0~100

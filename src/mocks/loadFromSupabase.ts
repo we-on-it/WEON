@@ -56,7 +56,9 @@ export async function loadFromSupabase(): Promise<boolean> {
     replace<TeamMember>(teamMembers, tm.map((r) => ({
       teamId: r.team_id, userId: r.user_id, role: r.role, joinedAt: kst(r.joined_at),
     })));
-    replace<ScheduleEvent>(events, e.map((r) => ({
+    // 일정·할 일은 모두 팀 소속이라(types.ts) 팀이 없는 줄은 건너뛰어요.
+    // TODO(DB): events·tasks의 team_id를 not null로 바꾸면 이 filter는 지워도 돼요
+    replace<ScheduleEvent>(events, e.filter((r) => r.team_id !== null).map((r) => ({
       id: r.id, teamId: r.team_id, title: r.title, startAt: kst(r.start_at), endAt: kst(r.end_at),
       allDay: r.all_day, createdBy: r.created_by,
     })));
@@ -64,7 +66,7 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, teamId: r.team_id, type: r.type, name: r.name, startAt: kst(r.start_at), endAt: kst(r.end_at),
       progress: r.progress,
     })));
-    replace<Task>(tasks, k.map((r) => ({
+    replace<Task>(tasks, k.filter((r) => r.team_id !== null).map((r) => ({
       id: r.id, teamId: r.team_id, milestoneId: r.milestone_id, title: r.title, status: r.status,
       progress: r.progress, siren: r.siren, assigneeId: r.assignee_id, dueAt: kst(r.due_at),
       createdBy: r.created_by, createdAt: kst(r.created_at),

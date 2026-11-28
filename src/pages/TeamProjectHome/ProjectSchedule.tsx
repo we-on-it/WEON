@@ -3,6 +3,7 @@ import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
+import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { TaskEditor } from './TaskBoard';
 import type { BoardTask, ProjectEvent } from './projectData';
 import styles from './ProjectSchedule.module.css';
@@ -105,9 +106,10 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
       {calendar && <Button size="small" variant="neutral-weak" onClick={() => setAnchor(current)}>오늘</Button>}
       <div className={styles.filters}><label><input type="checkbox" checked={milestones} onChange={e => setMilestones(e.target.checked)} />마일스톤</label>
         <label><input type="checkbox" checked={appointments} onChange={e => setAppointments(e.target.checked)} />일정</label></div>
-      <div className={styles.toggle} role="group" aria-label="일정 보기">{(['calendar', 'timeline'] as const).map(mode =>
-        <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
-          <Icon name={mode === 'calendar' ? 'calendar' : 'list-rectangle'} size={22} />{mode === 'calendar' ? '캘린더' : '타임라인'}</button>)}</div>
+      <SegmentedControl variant="icon-first" aria-label="일정 보기" value={view} onValueChange={setView} options={[
+        { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
+        { value: 'timeline', label: '타임라인', icon: <Icon name="list-rectangle" /> },
+      ]} />
     </div>
     {calendar ? <Calendar month={month} today={current} events={visible} /> :
       <Timeline first={anchor - 5} today={current} events={visible} onJump={setAnchor} onCreate={() => setEditor('event')} />}

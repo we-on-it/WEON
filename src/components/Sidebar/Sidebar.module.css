@@ -245,3 +245,11 @@
   --item-fg: var(--project-fg);
 }
 
+
+/* ── loading: 프로젝트 이름 자리. 글자와 같은 위치(왼쪽 52) · 같은 높이(48) ── */
+.skeletonItem {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-left: calc(var(--padding-12) + 28px + var(--gap-12));
+}

@@ -1,0 +1,33 @@
+/* "시작하기" 팝업 · 단계 칩 (가로 gap 24) */
+.steps {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 칩: 높이 28 · 폭 120 · pill · Caption2 Medium · 가운데. 비활성: fill/neutral-weak + tertiary */
+.chip {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 28px;
+  border-radius: var(--round-pill);
+  background: var(--fill-neutral-weak);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* 지금 단계: fill/brand-weak + brand */
+.current {
+  background: var(--fill-brand-weak);
+  color: var(--foreground-brand);
+}

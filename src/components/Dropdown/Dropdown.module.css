@@ -60,8 +60,9 @@
 }
 
 /* state=hover · 키보드 포커스 */
+/* hover·키보드 이동: 선택과 같은 회색 계열(fill/neutral-weak). 선택된 항목은 ✓로 구분 */
 .item[data-highlighted] {
-  background: var(--fill-transparent-hover);
+  background: var(--fill-neutral-weak);
 }
 
 /* selected=true (MenuRadioItem은 data-state=checked, MenuItem은 data-selected) */

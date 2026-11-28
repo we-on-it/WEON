@@ -50,11 +50,10 @@ const miduSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
-const colors: ProjectColor[] = ['teal', 'orange', 'purple', 'pink'];
-
 export function getHomeProjects(): Project[] {
-  return getMyTeams().map((team, index) => ({
-    id: team.id, name: team.name, description: team.description, color: colors[index % colors.length],
+  return getMyTeams().map((team) => ({
+    // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
+    id: team.id, name: team.name, description: team.description, color: team.accent,
     rules: [], templates: [],
     ...(team.id === 't1' ? miduSettings : {}),
     schedule: [

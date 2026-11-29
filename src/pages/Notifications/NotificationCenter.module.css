@@ -32,9 +32,9 @@
 .subtitle {
   margin: 0;
   color: var(--foreground-tertiary);
-  font-size: var(--font-size-heading4);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-text);
 }
 
 /* 툴바: 탭 · (여백) · 프로젝트 필터 · 안 읽은 알람만 (gap 8) */

@@ -83,7 +83,10 @@ function TaskCard({ task, today, onEdit, onDelete, onDrag }: { onDelete: () => v
         <TaskMoreMenu title={task.title} onEdit={onEdit} onDelete={onDelete} />
       </div>
       <div>
-        <h4 className="typo-title">{task.title}</h4>
+        {/* 제목을 누르면 태스크 상세로 가요 (팀 프로젝트에서 들어왔다고 남겨서 사이드바가 이 팀을 켜요) */}
+        <h4 className="typo-title">
+          <a className={styles.titleLink} href={`../task/?id=${encodeURIComponent(task.id)}&from=team`} draggable={false}>{task.title}</a>
+        </h4>
         <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>{task.assignee || '미지정'}</strong></div>
       </div>
       <TaskProgress task={task} />

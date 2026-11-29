@@ -14,6 +14,11 @@ const projects = teams.map((t) => ({ id: t.id, name: t.name }));
 const URL_KEYS = ['tab'] as const;
 const URL_DEFAULTS = { tab: 'home' };
 
+/** 태스크 상세로 이동 (나의 태스크에서 들어왔다고 남겨서 사이드바가 나의 태스크를 켜요) */
+const openTask = (id: string, extra = '') => {
+  window.location.href = `../task/?id=${encodeURIComponent(id)}&from=my-tasks${extra}`;
+};
+
 // 공통 틀(AppLayout) + 사이드바 + 나의 태스크 (Storybook Pages/MyTasks와 같은 배치)
 // 지금 탭을 주소(?tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
@@ -53,6 +58,9 @@ export function App() {
         tab={tab}
         onTabChange={(next) => setParams({ tab: next })}
         onCreateTask={() => setCreating(true)}
+        onTaskSelect={(id) => openTask(id)}
+        onRequestSubmit={(id) => openTask(id, '&submit=1')}
+        onReportProgress={(id) => openTask(id, '#report')}
       />
       {creating && (
         <TaskCreatePopup open onClose={() => setCreating(false)} onCreated={() => setVersion((v) => v + 1)} />

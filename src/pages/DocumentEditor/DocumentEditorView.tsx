@@ -156,48 +156,50 @@ export function DocumentEditorView({
 
   return (
     <div className={[styles.view, className].filter(Boolean).join(' ')}>
-      <header className={styles.bar}>
-        <nav className={styles.path} aria-label="문서 위치">
-          {onBack && (
-            <button type="button" className={styles.backIcon} onClick={onBack} aria-label={`${projectName}(으)로 돌아가기`}>
-              <Icon name="chevron-left" size={20} />
-            </button>
+
+      {/* 경로 · 저장 버튼 줄은 툴바와 함께 화면 위에 고정돼요 */}
+      <DocumentEditor content={initial} onChange={handleChange} className={styles.editor} header={
+        <header className={styles.bar}>
+          <nav className={styles.path} aria-label="문서 위치">
+            {onBack && (
+              <button type="button" className={styles.backIcon} onClick={onBack} aria-label={`${projectName}(으)로 돌아가기`}>
+                <Icon name="chevron-left" size={20} />
+              </button>
+            )}
+            <ol>
+              <li>
+                {onBack ? <button type="button" onClick={onBack}>{projectName}</button> : <span>{projectName}</span>}
+              </li>
+              <li>
+                <Icon name="chevron-right" size={16} className={styles.sep} />
+                {onOpenLibrary ? <button type="button" onClick={onOpenLibrary}>자료실</button> : <span>자료실</span>}
+              </li>
+              <li aria-current="page">
+                <Icon name="chevron-right" size={16} className={styles.sep} />
+                <strong>{templateName || title}</strong>
+              </li>
+            </ol>
+          </nav>
+
+          {autosave && save.status !== 'idle' && (
+            <p className={styles.status} role="status" data-status={save.status}>
+              <span className={styles.dot} aria-hidden />
+              {save.status === 'saving'
+                ? '저장 중…'
+                : save.status === 'error'
+                  ? '저장하지 못했어요'
+                  : `자동 저장됨 · ${savedLabel(save.at, now)}`}
+            </p>
           )}
-          <ol>
-            <li>
-              {onBack ? <button type="button" onClick={onBack}>{projectName}</button> : <span>{projectName}</span>}
-            </li>
-            <li>
-              <Icon name="chevron-right" size={16} className={styles.sep} />
-              {onOpenLibrary ? <button type="button" onClick={onOpenLibrary}>자료실</button> : <span>자료실</span>}
-            </li>
-            <li aria-current="page">
-              <Icon name="chevron-right" size={16} className={styles.sep} />
-              <strong>{templateName || title}</strong>
-            </li>
-          </ol>
-        </nav>
 
-        {autosave && save.status !== 'idle' && (
-          <p className={styles.status} role="status" data-status={save.status}>
-            <span className={styles.dot} aria-hidden />
-            {save.status === 'saving'
-              ? '저장 중…'
-              : save.status === 'error'
-                ? '저장하지 못했어요'
-                : `자동 저장됨 · ${savedLabel(save.at, now)}`}
-          </p>
-        )}
-
-        <Button variant="neutral-outlined" size="xsmall" icon="document" onClick={() => setDialog('template')}>
-          양식으로 저장하기
-        </Button>
-        <Button variant="neutral-solid" size="xsmall" icon="folder" onClick={() => setDialog('library')}>
-          자료실에 저장하기
-        </Button>
-      </header>
-
-      <DocumentEditor content={initial} onChange={handleChange} className={styles.editor} />
+          <Button variant="neutral-outlined" size="xsmall" icon="document" onClick={() => setDialog('template')}>
+            양식으로 저장하기
+          </Button>
+          <Button variant="neutral-solid" size="xsmall" icon="folder" onClick={() => setDialog('library')}>
+            자료실에 저장하기
+          </Button>
+        </header>
+      } />
 
       <footer className={styles.foot}>
         <span>글자 수 {stats.characters.toLocaleString('ko-KR')}</span>

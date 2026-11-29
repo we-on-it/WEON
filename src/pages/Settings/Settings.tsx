@@ -31,6 +31,8 @@ export type SettingsProps = {
   onOpenProject?: (id: string) => void;
   /** 프로젝트 나가기. 목록에서 바로 빠지고, 토스트의 되돌리기로 취소할 수 있어요 (되돌리기 시간이 지나면 불려요) */
   onLeaveProject?: (id: string) => void;
+  /** 참여 프로젝트 ⋯ > 설정 */
+  onOpenProjectSettings?: (id: string) => void;
   onCreateProject?: () => void;
   onSaveNotifications?: (next: NotificationPrefs) => void;
   onLogout?: () => void;
@@ -55,6 +57,7 @@ export function Settings({
   onChangePassword,
   onOpenProject,
   onLeaveProject,
+  onOpenProjectSettings,
   onCreateProject,
   onSaveNotifications,
   onLogout,
@@ -114,7 +117,7 @@ export function Settings({
         />
       )}
       {tab === 'projects' && (
-        <ProjectsTab projects={projects} onOpenProject={onOpenProject} onLeaveProject={leave} onCreateProject={onCreateProject} />
+        <ProjectsTab projects={projects} onOpenProject={onOpenProject} onLeaveProject={leave} onCreateProject={onCreateProject} onOpenProjectSettings={onOpenProjectSettings} />
       )}
       {tab === 'notifications' && (
         <NotificationsTab

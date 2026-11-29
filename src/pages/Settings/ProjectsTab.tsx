@@ -10,6 +10,8 @@ export type ProjectsTabProps = {
   onOpenProject?: (id: string) => void;
   /** ⋯ > 프로젝트 나가기 */
   onLeaveProject?: (id: string) => void;
+  /** ⋯ > 설정: 그 프로젝트의 프로젝트 설정 팝업 열기 */
+  onOpenProjectSettings?: (id: string) => void;
   /** 빈 화면의 [프로젝트 생성] */
   onCreateProject?: () => void;
 };
@@ -19,7 +21,7 @@ function meta(p: SettingsProject) {
   return `팀원 ${p.memberCount}명${period}`;
 }
 
-function ProjectRow({ project, onOpen, onLeave }: { project: SettingsProject; onOpen?: () => void; onLeave?: () => void }) {
+function ProjectRow({ project, onOpen, onLeave, onSettings }: { project: SettingsProject; onOpen?: () => void; onLeave?: () => void; onSettings?: () => void }) {
   return (
     <li className={styles.row}>
       <div className={styles.rowText}>
@@ -39,7 +41,8 @@ function ProjectRow({ project, onOpen, onLeave }: { project: SettingsProject; on
             </button>
           }
         >
-          <MenuItem label="프로젝트 나가기" className={styles.menuCritical} onSelect={onLeave} />
+          <MenuItem label="설정" onSelect={onSettings} />
+          <MenuItem label="나가기" className={styles.menuCritical} onSelect={onLeave} />
         </DropdownMenu>
       )}
     </li>
@@ -47,7 +50,7 @@ function ProjectRow({ project, onOpen, onLeave }: { project: SettingsProject; on
 }
 
 /** Figma `설정 - 참여 프로젝트` (node 895:18665) · 빈 화면 (node 895:19186) */
-export function ProjectsTab({ projects, onOpenProject, onLeaveProject, onCreateProject }: ProjectsTabProps) {
+export function ProjectsTab({ projects, onOpenProject, onLeaveProject, onCreateProject, onOpenProjectSettings }: ProjectsTabProps) {
   const active = projects.filter((p) => !p.ended);
   const ended = projects.filter((p) => p.ended);
 
@@ -71,7 +74,7 @@ export function ProjectsTab({ projects, onOpenProject, onLeaveProject, onCreateP
       {items.map((p, i) => (
         <Fragment key={p.id}>
           {i > 0 && <li className={styles.divider} aria-hidden />}
-          <ProjectRow project={p} onOpen={() => onOpenProject?.(p.id)} onLeave={() => onLeaveProject?.(p.id)} />
+          <ProjectRow project={p} onOpen={() => onOpenProject?.(p.id)} onLeave={() => onLeaveProject?.(p.id)} onSettings={() => onOpenProjectSettings?.(p.id)} />
         </Fragment>
       ))}
     </ul>

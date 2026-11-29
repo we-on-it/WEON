@@ -23,6 +23,8 @@ type Props = {
   management?: boolean;
   homeList?: boolean;
   initialView?: 'board' | 'list';
+  /** 팀 태스크 관리에서 처음부터 이 팀원 태스크만 보기 (프로젝트 설정 > 팀원 관리에서 프로필을 누를 때) */
+  initialAssigneeId?: string;
   onSave: (task: BoardTask) => void;
   onDelete: (task: BoardTask) => void;
   /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
@@ -147,11 +149,11 @@ export function TaskEditor({ task, onSave, onClose, projects, members }: { membe
   );
 }
 
-export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', onSave, onDelete, onCreate }: Props) {
+export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', initialAssigneeId, onSave, onDelete, onCreate }: Props) {
   const [view, setView] = useState(initialView);
   const [deleting, setDeleting] = useState<BoardTask | null>(null);
   const [editing, setEditing] = useState<BoardTask | null>(null);
-  const [assigneeId, setAssigneeId] = useState<string>();
+  const [assigneeId, setAssigneeId] = useState<string | undefined>(initialAssigneeId);
   const [dragging, setDragging] = useState<string>();
   const members = projects[0]?.members ?? [];
   const selectedMember = members.find(member => member.id === assigneeId);

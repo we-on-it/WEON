@@ -1,0 +1,341 @@
+/* Figma: 팀 설정 popup (1139:30918 · 1139:30994 · 1139:32231) — 1200 × 880, 왼쪽 메뉴 261 */
+
+.popup {
+  width: 1200px;
+  height: min(880px, 100%);
+}
+/* 제목: Heading H3 24 (Popup 기본 제목보다 큼) */
+.title {
+  font-size: var(--font-size-heading2);
+  line-height: var(--line-height-heading);
+}
+
+/* Popup 기본 안쪽 여백(위 28 · 좌우 32)을 걷어내고 메뉴 | 내용을 가장자리까지 붙여요. 제목 아래 24 + 구분선 */
+.body {
+  display: grid;
+  grid-template-columns: 261px minmax(0, 1fr);
+  min-height: calc(100% + var(--padding-28) - 4px);
+  margin: -4px calc(-1 * 32px) calc(-1 * var(--padding-28));
+  border-top: 1px solid var(--border-weak);
+}
+
+/* 왼쪽 메뉴: 위 24 · 좌우 16 · 항목 사이 12 · 오른쪽 구분선 */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  padding: var(--padding-24) var(--gap-16);
+  border-right: 1px solid var(--border-weak);
+}
+/* Sidebar/MenuItem 모양: pill · 10/14 · Title SemiBold · 안 고름 quaternary */
+.navItem {
+  margin: 0;
+  padding: var(--padding-10) var(--padding-14);
+  border: 0;
+  border-radius: var(--round-pill);
+  background: var(--fill-transparent);
+  color: var(--foreground-quaternary);
+  font: inherit;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  text-align: left;
+  cursor: pointer;
+}
+.navItem:hover {
+  background: var(--fill-transparent-hover);
+}
+.navItem[aria-current='page'] {
+  color: var(--foreground-primary);
+}
+.navItem:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.slot {
+  min-width: 0;
+  overflow-y: auto;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: var(--padding-28);
+}
+/* 내용 제목: Heading3 22 + 설명 Body2 secondary (gap 4) · 아래 32 */
+.paneHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  margin-bottom: 32px;
+}
+.paneHead h3 {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.paneHead p,
+.rowText p,
+.blockDesc {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  padding-bottom: var(--padding-28);
+}
+/* 위 구분선 + 위 28 */
+.blockLine {
+  padding-top: var(--padding-28);
+  border-top: 1px solid var(--border-weak);
+}
+.blockTitle {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+}
+.rowText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-width: 0;
+}
+
+/* inline alert: neutral-weak 배경 · round 12 · 14/18 */
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: var(--round-12);
+  background: var(--fill-neutral-weak);
+  line-height: var(--line-height-text);
+}
+.alert strong {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+}
+.alert span {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+.alertBrand {
+  background: var(--fill-brand-weak);
+}
+
+/* 아래 오른쪽 취소 · 변경 저장 */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-8);
+  margin-top: auto;
+  padding-top: var(--padding-24);
+}
+
+/* ── 팀원 ── */
+.members {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.member {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  padding: var(--padding-6) 0;
+  border-bottom: 1px solid var(--border-weak);
+}
+.member:last-child {
+  border-bottom: 0;
+}
+.memberMain {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--gap-16);
+  min-width: 0;
+  margin: 0;
+  padding: var(--padding-8);
+  border: 0;
+  border-radius: var(--round-12);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.memberMain:hover {
+  background: var(--fill-transparent-hover);
+}
+.memberMain:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+.memberText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--line-height-text);
+}
+.memberText strong {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+}
+.memberText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memberText span {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+/* 이름 옆 '나 · 팀장' / '팀원' */
+.memberText .memberRole {
+  margin-left: var(--gap-8);
+  color: var(--foreground-quaternary);
+}
+/* '태스크 보기 ›'는 마우스를 올리거나 포커스가 왔을 때만 진하게 */
+.memberLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--foreground-quaternary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+.memberMain:hover .memberLink,
+.memberMain:focus-visible .memberLink {
+  color: var(--foreground-secondary);
+}
+.more {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-8, 8px);
+  background: none;
+  color: var(--foreground-primary);
+  cursor: pointer;
+}
+.more:hover,
+.more[data-state='open'] {
+  background: var(--fill-transparent-hover);
+}
+.critical,
+.critical span {
+  color: var(--foreground-critical);
+}
+
+.inviteRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+.inviteInput {
+  flex: 1 1 0;
+}
+
+/* ── 그라운드 룰 ── */
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ruleRow {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+}
+.ruleInput {
+  flex: 1 1 0;
+  height: 48px;
+}
+.addRule {
+  width: 100%;
+}
+.emptyRules {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── 확인 팝업 (팀 나가기 1139:30401 등) ── */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+.confirmDesc {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: var(--round-16);
+  background: var(--background-floated-subtle);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  list-style: none;
+}
+.notes li::before {
+  content: '• ';
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}

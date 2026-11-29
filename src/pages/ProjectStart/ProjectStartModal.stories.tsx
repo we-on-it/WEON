@@ -146,6 +146,30 @@ export const ResultLongPeriod: Story = {
 };
 
 /**
+ * 기간 조절 확인용: 막대 양 끝을 끌어 보세요. 왼쪽 끝 = 시작일, 오른쪽 끝 = 마감일 (하루 단위 · 최소 1일 · 프로젝트 기간 안).
+ * 가운데를 끌면 막대 전체가 옮겨져요. 키보드는 막대에 포커스하고 ← → = 옮기기, Shift+← → = 마감일 하루씩
+ */
+export const ResultResize: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '막대 양 끝을 끌어 보세요. 왼쪽 끝 = 시작일, 오른쪽 끝 = 마감일 (하루 단위 · 최소 1일 · 프로젝트 기간 안). 가운데를 끌면 막대 전체가 옮겨져요. 키보드: ← → = 옮기기, Shift+← → = 마감일 하루씩',
+      },
+    },
+  },
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+  },
+};
+
+/**
  * "+ 새로 만들기"를 누른 직후: 마지막 단계 다음 날부터 3일(최종 마감일을 넘으면 마감일까지) 막대가 이름 입력 상태로 추가돼요.
  * Enter로 확정, Esc로 취소(이름 없이 끝내면 막대를 지워요). 이 예시는 마지막 단계가 12/3에 끝나 12/3 하루짜리예요
  */

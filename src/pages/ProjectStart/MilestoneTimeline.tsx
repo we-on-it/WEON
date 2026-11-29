@@ -36,24 +36,41 @@ export type MilestoneTimelineProps = {
   minBarsHeight?: number;
 };
 
+/** 막대 전체 옮기기 · 왼쪽 끝(시작일) · 오른쪽 끝(마감일) 조절 */
+type DragMode = 'move' | 'start' | 'end';
+
 type Drag = {
   id: string;
   pointerId: number;
+  mode: DragMode;
   startX: number;
+  /** 끌기 시작할 때의 시작 · 끝 칸 */
   origStart: number;
+  origEnd: number;
   /** 끌기 시작 전(작은 움직임)엔 false */
   active: boolean;
-  /** 지금 옮긴 날짜 수 (범위 안으로 자른 값) */
-  delta: number;
-  /** 범위 밖으로 끌려고 하면 그 방향 */
+  /** 지금 보여줄 시작 · 끝 칸 (범위 안으로 자른 값) */
+  start: number;
+  end: number;
+  /** 프로젝트 기간 밖으로 끌려고 하면 그 방향 */
   blocked: 'start' | 'end' | null;
 };
+
+/** 보이는 폭에 따라 막대 안에 보여줄 것: 전부(버튼 · 깃발 · 이름) / ← → 버튼만 / 없음 */
+type BarContent = 'full' | 'arrows' | 'none';
+
+/** MilestoneBar 안쪽 여백(12 × 2) + 테두리(1 × 2) */
+const BAR_INSET = 26;
+/** ← / → 버튼 32, 버튼 · 내용 사이 4, 깃발 24 + 4, 이름이 보일 최소 폭 24 */
+const ARROW = 32;
+const FULL_EXTRA = 4 + 24 + 4 + 24;
 
 /**
  * "시작하기" 01 마일스톤 설정 · AI 생성 결과의 마일스톤 영역.
  * 월 · 날짜 줄(시작일~최종 마감일) + 오늘 표시 + 단계 막대(MilestoneBar, 계단식) + "+ 새로 만들기".
  * 하루 칸이 44보다 좁아지면 44로 고정하고 이 영역 안에서만 가로 스크롤해요 (날짜 줄과 막대가 같이).
- * 막대는 끌어서 옮기고(프로젝트 기간 안으로 제한), 더블클릭(또는 Enter)으로 이름을 바꿔요.
+ * 막대는 끌어서 옮기고, 양 끝을 끌어 시작일 · 마감일을 바꿔요 (하루 단위 · 최소 1일 · 프로젝트 기간 안으로 제한).
+ * 더블클릭(또는 Enter)으로 이름을 바꿔요.
  * "+ 새로 만들기"는 마지막 단계 다음 날부터 3일짜리 막대를 이름 입력 상태로 추가해요 (이름 없이 끝내면 지워요).
  */
 export function MilestoneTimeline({
@@ -82,56 +99,85 @@ export function MilestoneTimeline({
     return { start, length: dayNumber(m.endDate) - dayNumber(m.startDate) + 1 };
   };
 
-  /** 원래 시작 칸에서 delta만큼 옮긴 결과 (기간 밖이면 잘라요) */
-  const clampMove = (origStart: number, length: number, delta: number) => {
-    const wanted = origStart + delta;
-    const max = dayCount - length;
-    if (wanted < 0) return { delta: -origStart, blocked: 'start' as const };
-    if (wanted > max) return { delta: max - origStart, blocked: 'end' as const };
-    return { delta, blocked: null };
+  /**
+   * 원래 시작 · 끝 칸에서 delta일만큼 옮기거나(move) 한쪽 끝을 조절한(start · end) 결과.
+   * 프로젝트 기간 밖으로는 못 나가고(그 방향을 blocked로), 기간은 최소 1일이에요
+   */
+  const applyDelta = (mode: DragMode, origStart: number, origEnd: number, delta: number) => {
+    const last = dayCount - 1;
+    if (mode === 'move') {
+      const length = origEnd - origStart;
+      const wanted = origStart + delta;
+      if (wanted < 0) return { start: 0, end: length, blocked: 'start' as const };
+      if (wanted + length > last) return { start: last - length, end: last, blocked: 'end' as const };
+      return { start: wanted, end: wanted + length, blocked: null };
+    }
+    if (mode === 'start') {
+      const wanted = origStart + delta;
+      if (wanted < 0) return { start: 0, end: origEnd, blocked: 'start' as const };
+      return { start: Math.min(wanted, origEnd), end: origEnd, blocked: null };
+    }
+    const wanted = origEnd + delta;
+    if (wanted > last) return { start: origStart, end: last, blocked: 'end' as const };
+    return { start: origStart, end: Math.max(wanted, origStart), blocked: null };
   };
 
-  const moveBy = (id: string, delta: number) =>
-    onChange((prev) =>
-      delta === 0
-        ? prev
-        : prev.map((x) =>
-            x.id === id ? { ...x, startDate: addDays(x.startDate, delta), endDate: addDays(x.endDate, delta) } : x,
-          ),
-    );
+  /** 시작 · 끝 칸으로 날짜를 바꿔요 */
+  const setSpan = (id: string, start: number, end: number) =>
+    onChange((prev) => prev.map((x) => (x.id === id ? { ...x, startDate: days[start], endDate: days[end] } : x)));
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>, m: GeneratedMilestone) => {
+  const beginDrag = (e: PointerEvent<HTMLElement>, m: GeneratedMilestone, mode: DragMode) => {
     if (e.button !== 0 || editingId) return;
-    // 버튼(← → · 이름) · 입력칸에서 시작한 건 끌기가 아니에요
-    if ((e.target as HTMLElement).closest('button, input')) return;
+    e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
+    const { start, length } = span(m);
+    const end = start + length - 1;
     setDrag({
       id: m.id,
       pointerId: e.pointerId,
+      mode,
       startX: e.clientX,
-      origStart: span(m).start,
+      origStart: start,
+      origEnd: end,
       active: false,
-      delta: 0,
+      start,
+      end,
       blocked: null,
     });
   };
 
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>, m: GeneratedMilestone) => {
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>, m: GeneratedMilestone) => {
+    // 버튼(← →) · 입력칸에서 시작한 건 끌기가 아니에요
+    if ((e.target as HTMLElement).closest('button, input')) return;
+    beginDrag(e, m, 'move');
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLElement>, m: GeneratedMilestone) => {
     if (!drag || drag.id !== m.id || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startX;
     if (!drag.active && Math.abs(dx) < DRAG_THRESHOLD) return;
-    const next = clampMove(drag.origStart, span(m).length, Math.round(dx / dayWidth));
+    const next = applyDelta(drag.mode, drag.origStart, drag.origEnd, Math.round(dx / dayWidth));
     setDrag({ ...drag, active: true, ...next });
   };
 
-  const endDrag = (e: PointerEvent<HTMLDivElement>, m: GeneratedMilestone, commit: boolean) => {
+  const endDrag = (e: PointerEvent<HTMLElement>, m: GeneratedMilestone, commit: boolean) => {
     if (!drag || drag.id !== m.id || drag.pointerId !== e.pointerId) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     setDrag(null);
-    if (commit && drag.active) moveBy(m.id, drag.delta);
+    if (commit && drag.active && (drag.start !== drag.origStart || drag.end !== drag.origEnd)) {
+      setSpan(m.id, drag.start, drag.end);
+    }
   };
 
-  /** 키보드: 막대에 포커스하고 ← → 로 하루씩 옮기고, Enter · F2로 이름 수정 */
+  /** 양 끝 잡는 영역(기간 조절)에 붙일 이벤트 */
+  const handleProps = (m: GeneratedMilestone, mode: 'start' | 'end') => ({
+    onPointerDown: (e: PointerEvent<HTMLElement>) => beginDrag(e, m, mode),
+    onPointerMove: (e: PointerEvent<HTMLElement>) => onPointerMove(e, m),
+    onPointerUp: (e: PointerEvent<HTMLElement>) => endDrag(e, m, true),
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => endDrag(e, m, false),
+  });
+
+  /** 키보드: 막대에 포커스하고 ← → 로 하루씩 옮기고, Shift+← → 로 마감일 하루씩, Enter · F2로 이름 수정 */
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>, m: GeneratedMilestone) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter' || e.key === 'F2') {
@@ -143,7 +189,8 @@ export function MilestoneTimeline({
     if (!step) return;
     e.preventDefault();
     const { start, length } = span(m);
-    moveBy(m.id, clampMove(start, length, step).delta);
+    const next = applyDelta(e.shiftKey ? 'end' : 'move', start, start + length - 1, step);
+    setSpan(m.id, next.start, next.end);
   };
 
   /* ── 이름 수정 끝: 빈 이름이면 막대를 지워요. 방금 추가한 막대를 Esc로 취소해도 지워요 ── */
@@ -209,17 +256,19 @@ export function MilestoneTimeline({
 
             <ol className={styles.barList} aria-label="프로젝트 단계">
               {milestones.map((m, i) => {
-                const { start, length } = span(m);
                 const isDragging = drag?.id === m.id && drag.active;
-                const offset = isDragging ? drag.delta : 0;
+                const base = span(m);
+                // 끄는 중엔 끌고 있는 시작 · 끝 칸으로 보여줘요
+                const startIdx = isDragging ? drag.start : base.start;
+                const endIdx = isDragging ? drag.end : base.start + base.length - 1;
                 const editing = editingId === m.id;
-                const periodLeft = (start + offset) * dayWidth;
-                const periodWidth = length * dayWidth;
+                const periodLeft = startIdx * dayWidth;
+                const periodWidth = (endIdx - startIdx + 1) * dayWidth;
                 // 이름 입력 중엔 최소 240으로 넓혀 보여줘요 (트랙 끝을 넘으면 왼쪽으로 당김). 확정하면 기간 너비로
                 const width = editing ? Math.max(periodWidth, EDIT_MIN_WIDTH) : periodWidth;
                 const left = editing ? Math.max(0, Math.min(periodLeft, trackWidth - width)) : periodLeft;
-                const shownStart = addDays(m.startDate, offset);
-                const shownEnd = addDays(m.endDate, offset);
+                const shownStart = days[startIdx] ?? m.startDate;
+                const shownEnd = days[endIdx] ?? m.endDate;
                 const blocked = isDragging ? drag.blocked : null;
                 const state: MilestoneBarState = editing
                   ? 'editing'
@@ -243,6 +292,18 @@ export function MilestoneTimeline({
                 const overflowEnd = inView && left + width > visibleRight + 1;
                 const shownLeft = overflowStart ? visibleLeft : left;
                 const shownWidth = (overflowEnd ? visibleRight : left + width) - shownLeft;
+                // 보이는 폭에 따라 안의 내용: 버튼 · 깃발 · 이름이 다 들어가면 full(이름은 말줄임),
+                // ← / → 버튼만 들어가면 arrows, 그것도 안 되면 none (막대만)
+                const inner = shownWidth - BAR_INSET;
+                const arrows =
+                  (overflowStart ? ARROW : 0) + (overflowEnd ? ARROW : 0) + (overflowStart && overflowEnd ? 8 : 0);
+                const content: BarContent = editing
+                  ? 'full'
+                  : inner < Math.max(arrows, 24)
+                    ? 'none'
+                    : arrows && inner < arrows + FULL_EXTRA
+                      ? 'arrows'
+                      : 'full';
                 return (
                   <li
                     key={m.id}
@@ -252,6 +313,8 @@ export function MilestoneTimeline({
                     data-left={left}
                     data-width={width}
                     data-dragging={isDragging || undefined}
+                    data-resizing={(isDragging && drag.mode !== 'move') || undefined}
+                    data-content={content}
                   >
                     <MilestoneBar
                       label={m.title}
@@ -259,7 +322,7 @@ export function MilestoneTimeline({
                       state={state}
                       tooltip={tooltip}
                       tabIndex={0}
-                      aria-label={`${m.title || '이름 없음'}, ${formatPeriod(shownStart, shownEnd)}. 좌우 화살표로 하루씩 옮기고, Enter로 이름을 바꿔요`}
+                      aria-label={`${m.title || '이름 없음'}, ${formatPeriod(shownStart, shownEnd)}. 좌우 화살표로 하루씩 옮기고, Shift+좌우 화살표로 마감일을 바꾸고, Enter로 이름을 바꿔요`}
                       overflowStart={overflowStart}
                       overflowEnd={overflowEnd}
                       onOverflowStartClick={() => scrollTo(left - 8)}
@@ -274,6 +337,17 @@ export function MilestoneTimeline({
                       onPointerCancel={(e) => endDrag(e, m, false)}
                       onKeyDown={(e) => onKeyDown(e, m)}
                     />
+                    {/* 기간 조절: 양 끝 안쪽 8px. 보이는 범위 밖으로 잘린 쪽 · 이름 입력 중엔 없어요 */}
+                    {!editing && !overflowStart && (
+                      <span
+                        className={`${styles.handle} ${styles.handleStart}`}
+                        aria-hidden
+                        {...handleProps(m, 'start')}
+                      />
+                    )}
+                    {!editing && !overflowEnd && (
+                      <span className={`${styles.handle} ${styles.handleEnd}`} aria-hidden {...handleProps(m, 'end')} />
+                    )}
                   </li>
                 );
               })}

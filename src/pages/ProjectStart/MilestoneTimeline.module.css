@@ -66,6 +66,46 @@
   z-index: 2;
   cursor: grabbing;
 }
+.barSlot[data-resizing] {
+  cursor: ew-resize;
+}
+
+/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대 안쪽 여백 12보다 좁아 ← → 버튼과 안 겹쳐요) */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.handleStart {
+  left: 0;
+}
+.handleEnd {
+  right: 0;
+}
+
+/*
+ * 막대가 보이는 범위 경계에서 잘릴 때 안의 내용(← → 버튼 · 깃발 · 이름)이 테두리 밖으로 나오지 않게,
+ * MilestoneBar 안쪽 줄(row)만 잘라요. 막대 바깥 틀은 자르지 않아요 (위쪽 툴팁이 잘리지 않게).
+ * MilestoneBar 구조: 바깥 틀([data-state]) > [툴팁 span] · 줄 div > (시작 쪽 div > [← button] · 내용 div) · [→ button]
+ */
+.barSlot > [data-state] > div {
+  min-width: 0;
+  overflow: clip;
+  /* 버튼 포커스 링은 보이게 */
+  overflow-clip-margin: 4px;
+}
+/* arrows: ← / → 버튼만 (깃발 · 이름 숨김) */
+.barSlot[data-content='arrows'] > [data-state] > div > div > div {
+  display: none;
+}
+/* none: 막대만 (내용 숨김) */
+.barSlot[data-content='none'] > [data-state] > div {
+  visibility: hidden;
+}
 .barSlot > [tabindex]:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;

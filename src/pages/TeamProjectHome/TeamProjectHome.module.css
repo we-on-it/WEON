@@ -11,7 +11,7 @@
 .page :where(h1,h2,h3,h4,p,ol,ul) { margin: 0; }
 .page :where(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .main { display: grid; align-content: start; min-width: 0; gap: var(--gap-40); padding-bottom: var(--padding-4); }
-.header { display: grid; gap: var(--gap-24); margin: 0 0 -15px -5px; }
+.header { display: grid; gap: var(--gap-24); margin: 0 0 -15px; }
 .heading, .fold, .inline, .boardActions, .boardTitle, .taskFooter, .taskFooter span, .column h3 {
   display: flex; align-items: center;
 }

@@ -21,13 +21,13 @@
   line-height: var(--line-height-heading);
   letter-spacing: var(--letter-spacing-heading1);
 }
-/* Heading4 SemiBold · tertiary */
+/* Title SemiBold · tertiary (다른 화면 헤더 설명과 같은 크기) */
 .subtitle {
   margin: 0;
   color: var(--foreground-tertiary);
-  font-size: var(--font-size-heading4);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-text);
 }
 
 /* ── 설정 카드: 흰 바탕 · round 32 · 위아래 40 · 좌우 48 ───────────── */

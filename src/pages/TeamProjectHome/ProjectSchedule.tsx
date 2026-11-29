@@ -117,7 +117,7 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange }
             return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
               className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
           }
-          return <div className={styles.track} key={i}><MilestoneBar style={columns} label={eventLabel(event)}
+          return <div className={styles.track} key={i}><MilestoneBar style={columns} label={eventLabel(event)} title={eventLabel(event)} size={start === end ? 'sm' : 'md'}
             status={milestonePhase(event, isoDate(today))}
             overflowStart={start < viewFirst && end >= viewFirst} overflowEnd={end > viewLast && start <= viewLast}
             onOverflowStartClick={() => onJump(start)} onOverflowEndClick={() => onJump(end)} /></div>;

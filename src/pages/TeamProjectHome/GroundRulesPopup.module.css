@@ -1,0 +1,8 @@
+.popup { --popup-px: var(--padding-28); }
+.description {
+  margin: 0 0 var(--gap-24);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

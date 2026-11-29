@@ -121,3 +121,29 @@ export const ManyGroundRules: Story = { args: { ...Figma.args, projects: [{
 export const ProjectSettings: Story = { args: { ...Figma.args, initialSettingsOpen: true } };
 /** 내가 팀장인 팀(캡스톤): 팀 이름 변경 · 팀원 ⋯(팀장 넘기기 · 내보내기) · 팀 삭제를 쓸 수 있어요 */
 export const ProjectSettingsLeader: Story = { args: { ...Capstone.args, initialSettingsOpen: true } };
+
+const ruleExamples = [
+  '마감일을 못 지킬 것 같으면 마감 요청하기를 필수로 눌러요',
+  '회의 전까지 안건을 공유해요',
+  '태스크를 마치면 진행 상태를 업데이트해요',
+  '피드백은 다음 회의 전에 확인해요',
+  '변경된 일정은 팀원에게 알려요',
+];
+export const GroundRulesLeader: Story = {
+  args: { projects: [{ ...projects.find(p => p.myRole === 'leader')!, id: 'rules-leader-preview', rules: ruleExamples }] },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: '그라운드 룰 전체 보기' }));
+  },
+};
+export const GroundRulesSelected: Story = {
+  args: { projects: [{ ...GroundRulesLeader.args!.projects![0], id: 'rules-selected-preview' }] },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: '그라운드 룰 전체 보기' }));
+    const dialog = await within(document.body).findByRole('dialog', { name: '그라운드 룰' });
+    for (const box of within(dialog).queryAllByRole('checkbox').slice(0, 2)) await userEvent.click(box);
+  },
+};
+export const GroundRulesMember: Story = {
+  args: { projects: [{ ...projects.find(p => p.myRole === 'member')!, rules: ruleExamples }] },
+  play: GroundRulesLeader.play,
+};

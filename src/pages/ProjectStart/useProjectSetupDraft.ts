@@ -59,14 +59,23 @@ function readDraft(teamId: string): ProjectSetupDraft | null {
   }
 }
 
-/** 시작하기를 마친 결과 중 아직 서버가 없는 그라운드 룰만 여기 둬요. 마일스톤은 DB(milestones)에 저장해요 */
-type CompletedSetup = { groundRules: string[] };
+type CompletedSetup = { groundRules: string[]; milestones?: StoredMilestone[] };
+const rulesKey = (teamId: string) => `weon:project-ground-rules:${teamId}`;
+function readRules(teamId: string): string[] | null {
+  try {
+    const rules = JSON.parse(localStorage.getItem(rulesKey(teamId)) ?? 'null');
+    return Array.isArray(rules) && rules.every(rule => typeof rule === 'string') ? rules : null;
+  } catch {
+    return null;
+  }
+}
+
 function readDone(teamId: string): CompletedSetup | true | null {
   try {
     const raw = localStorage.getItem(doneKey(teamId));
     if (raw === '1') return true;
     const data = raw && JSON.parse(raw);
-    return data && Array.isArray(data.groundRules) ? { groundRules: data.groundRules } : null;
+    return data && Array.isArray(data.groundRules) ? { groundRules: data.groundRules, milestones: Array.isArray(data.milestones) ? data.milestones : undefined } : null;
   } catch {
     return null;
   }
@@ -93,6 +102,7 @@ function write(fn: () => void) {
  */
 export function useProjectSetupDraft(teamId: string | undefined) {
   const [draft, setDraft] = useState<ProjectSetupDraft | null>(() => (teamId ? readDraft(teamId) : null));
+  const [editedRules, setEditedRules] = useState(() => teamId ? readRules(teamId) : null);
   const [done, setDone] = useState(() => (teamId ? readDone(teamId) : null));
 
   useEffect(() => {
@@ -100,6 +110,7 @@ export function useProjectSetupDraft(teamId: string | undefined) {
     const sync = () => {
       setDraft(readDraft(teamId));
       setDone(readDone(teamId));
+      setEditedRules(readRules(teamId));
     };
     sync();
     window.addEventListener(CHANGE_EVENT, sync);
@@ -134,7 +145,8 @@ export function useProjectSetupDraft(teamId: string | undefined) {
     if (!teamId) return;
     write(() => {
       localStorage.removeItem(draftKey(teamId));
-      localStorage.setItem(doneKey(teamId), JSON.stringify({ groundRules: result.groundRules } satisfies CompletedSetup));
+      localStorage.removeItem(rulesKey(teamId));
+      localStorage.setItem(doneKey(teamId), JSON.stringify({ groundRules: result.groundRules }));
     });
   }, [teamId]);
 
@@ -146,5 +158,17 @@ export function useProjectSetupDraft(teamId: string | undefined) {
         ? 'draft-ground-rule'
         : 'draft-milestone';
 
-  return { draft, save, clear, complete, status, result: done === true ? null : done };
+  function saveRules(remaining: string[]) {
+    if (!teamId) return false;
+    const completed = readDone(teamId);
+    return write(() => {
+      if (completed && completed !== true) {
+        localStorage.setItem(doneKey(teamId), JSON.stringify({ ...completed, groundRules: remaining }));
+      } else {
+        localStorage.setItem(rulesKey(teamId), JSON.stringify(remaining));
+      }
+    });
+  }
+
+  return { draft, save, clear, complete, status, editedRules, saveRules, result: done === true ? null : done };
 }

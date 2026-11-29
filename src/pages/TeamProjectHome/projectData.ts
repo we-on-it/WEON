@@ -1,6 +1,6 @@
 import { libraryFiles, type LibraryFile } from './libraryData';
 import { getCurrentUser, getMilestone, getMyMilestones, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, kstDateString, NOW } from '../../mocks/queries';
-import type { ActivityKind, Milestone, Task, User } from '../../mocks/types';
+import type { ActivityKind, Milestone, Task, TeamRole, User } from '../../mocks/types';
 
 export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 /** 팀·일정 색 (colors.css accent 색 + 색 없음 black) */
@@ -51,6 +51,7 @@ export type ProjectActivity = {
 
 export type ProjectTemplate = { name: string; url: string; filename: string; addedBy?: string; addedOn?: string };
 export type Project = {
+  myRole?: TeamRole;
   id: string;
   name: string;
   color: ProjectColor;
@@ -128,7 +129,7 @@ export function getHomeProjects(): Project[] {
     const phases = milestones.filter(item => item.teamId === team.id);
     return {
       // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
-      id: team.id, name: team.name, description: team.description, color: team.accent,
+      id: team.id, myRole: team.myRole, name: team.name, description: team.description, color: team.accent,
       rules: [], templates: [],
       ...teamSettings[slug],
       // 마일스톤은 모두 DB milestones에서 (홈 탭 단계 목록 · 전체 일정이 같은 데이터)

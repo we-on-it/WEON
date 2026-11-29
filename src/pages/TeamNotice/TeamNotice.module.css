@@ -1,0 +1,147 @@
+/* Figma: 팀 공지 · 공지 화면 (node 895:18011) 콘텐츠 영역. 사이드바·배경은 바깥 화면이 그려요 */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  min-width: 0;
+  color: var(--foreground-primary);
+}
+
+/* ‹ 홈으로 돌아가기 (Heading2 24, gap 12) */
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--gap-12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground-primary);
+  font: inherit;
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  cursor: pointer;
+}
+.back:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 제목 줄 → 타임라인 (gap 20) */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 전체 공지 · 개수 · + 공지 쓰기 (gap 6) */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 39px;
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  white-space: nowrap;
+}
+.spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 타임라인: 왼쪽 날짜 줄(88) + 카드 (gap 20) */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+}
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-8);
+  width: 88px;
+  padding-top: 22px;
+}
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background-floated-subtle);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--fill-neutral);
+}
+.date {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.line {
+  flex: 1 1 0;
+  width: 2px;
+  min-height: 1px;
+  background: var(--border-weak);
+}
+/* 맨 위(가장 최근) 항목: 점·날짜 brand */
+.item[data-latest] .dot {
+  background: var(--fill-brand);
+}
+.item[data-latest] .date {
+  color: var(--foreground-brand);
+}
+.cardSlot {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-bottom: 14px;
+}
+
+/* 빈 상태 카드 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-8);
+  min-height: 288px;
+  padding: var(--padding-24) 32px;
+  border-radius: var(--round-32);
+  background: var(--background-floated);
+  text-align: center;
+}
+.empty > svg {
+  margin-bottom: var(--gap-8);
+  color: var(--foreground-primary);
+}
+.emptyTitle {
+  margin: 0;
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.emptyText {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

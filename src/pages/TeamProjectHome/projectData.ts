@@ -1,5 +1,5 @@
 import { libraryFiles, type LibraryFile } from './libraryData';
-import { getCurrentUser, getMilestone, getMyMilestones, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, NOW } from '../../mocks/queries';
+import { getCurrentUser, getMilestone, getMyMilestones, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, kstDateString, NOW } from '../../mocks/queries';
 import type { ActivityKind, Milestone, Task, User } from '../../mocks/types';
 
 export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
@@ -21,13 +21,24 @@ export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
 };
 
 export type ProjectEvent = {
+  id?: string;
   title: string;
+  /** 마일스톤은 한국 날짜 'YYYY-MM-DD' (끝나는 날 포함) */
   startAt: string;
   endAt?: string | null;
   allDay?: boolean;
   kind?: 'milestone' | 'event';
+  /** 마일스톤 유형 (kind=milestone일 때). 표기 "유형 / 이름"에 써요 */
+  milestoneType?: Milestone['type'];
+  /** 팀 accent 색. 없으면 중립 색으로 그려요 */
   color?: ProjectColor;
 };
+
+/** DB 마일스톤 → 일정 한 줄. 날짜는 한국 날짜로 바꿔요 (DB는 UTC 시각으로 줘요) */
+export function milestoneEvent(m: Milestone, color: ProjectColor): ProjectEvent {
+  return { id: m.id, title: m.name, kind: 'milestone', milestoneType: m.type,
+    startAt: kstDateString(m.startAt), endAt: kstDateString(m.endAt), allDay: true, color };
+}
 
 export type ProjectActivity = {
   id: string;
@@ -52,7 +63,6 @@ export type Project = {
   rules: string[];
   templates: ProjectTemplate[];
   files?: LibraryFile[];
-  milestone?: { title: string; steps: string[]; current: number };
 };
 
 function template(name: string, sections: string[], addedBy = '김민지'): ProjectTemplate {
@@ -68,7 +78,6 @@ const referenceHomeSettings = {
     template('자료조사 보고 자료양식', ['조사 주제', '조사 결과', '출처']),
     template('중간 보고서 양식', ['진행 현황', '피드백', '다음 단계']),
   ],
-  milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
 /** DB 태스크 → 보드 카드 한 장 */
@@ -117,20 +126,14 @@ export function getHomeProjects(): Project[] {
     const legacySlugs: Record<string, string> = { MIDU: 'midu', '캡스톤': 'capstone', '졸준위': 'grad-show' };
     const slug = team.slug === team.id ? legacySlugs[team.name] ?? team.slug : team.slug;
     const phases = milestones.filter(item => item.teamId === team.id);
-    const next = phases.findIndex(item => item.progress < 100);
     return {
       // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
       id: team.id, name: team.name, description: team.description, color: team.accent,
       rules: [], templates: [],
-      milestone: phases.length ? { title: team.description || '프로젝트 마일스톤', steps: phases.map(item => item.name),
-        current: next < 0 ? phases.length : next } : undefined,
       ...teamSettings[slug],
+      // 마일스톤은 모두 DB milestones에서 (홈 탭 단계 목록 · 전체 일정이 같은 데이터)
       schedule: [
-        ...(slug === 'midu' ? [
-          { title: '리서치 · 사용자 인터뷰', kind: 'milestone' as const, startAt: '2026-11-04', endAt: '2026-11-11', color: 'pink' as const },
-          { title: '문제정의', kind: 'milestone' as const, startAt: '2026-11-12', endAt: '2026-11-17', color: 'orange' as const },
-        ] : phases.map(item => ({ title: item.name, kind: 'milestone' as const,
-          startAt: item.startAt, endAt: item.endAt, allDay: true, color: team.accent }))),
+        ...phases.map(item => milestoneEvent(item, team.accent)),
         ...getTeamEvents(team.id).map(event => ({ ...event, color: team.accent })),
       ],
       // DB activities 테이블 (로컬 더미면 db.ts의 activities)

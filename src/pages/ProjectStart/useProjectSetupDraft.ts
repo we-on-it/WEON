@@ -59,13 +59,14 @@ function readDraft(teamId: string): ProjectSetupDraft | null {
   }
 }
 
-type CompletedSetup = { groundRules: string[]; milestones: StoredMilestone[] };
+/** 시작하기를 마친 결과 중 아직 서버가 없는 그라운드 룰만 여기 둬요. 마일스톤은 DB(milestones)에 저장해요 */
+type CompletedSetup = { groundRules: string[] };
 function readDone(teamId: string): CompletedSetup | true | null {
   try {
     const raw = localStorage.getItem(doneKey(teamId));
     if (raw === '1') return true;
     const data = raw && JSON.parse(raw);
-    return data && Array.isArray(data.groundRules) && Array.isArray(data.milestones) ? data : null;
+    return data && Array.isArray(data.groundRules) ? { groundRules: data.groundRules } : null;
   } catch {
     return null;
   }
@@ -87,7 +88,7 @@ function write(fn: () => void) {
  * 같은 화면의 다른 훅(팀 홈 배너 · 시작하기 팝업)과 다른 탭에도 바로 반영돼요.
  * - save(draft): 저장. 아무것도 입력하지 않았으면 저장하지 않고(있던 것도 지워요) false
  * - clear(): 임시 저장 지우기
- * - complete(): 시작하기를 끝까지 마쳤을 때 (임시 저장 지우고 status = done)
+ * - complete(): 시작하기를 끝까지 마쳤을 때 (임시 저장 지우고 status = done). 마일스톤은 부르는 쪽이 DB에 저장해요
  * - status: 팀 홈 배너 상태로 바로 쓸 수 있어요
  */
 export function useProjectSetupDraft(teamId: string | undefined) {
@@ -129,13 +130,11 @@ export function useProjectSetupDraft(teamId: string | undefined) {
     [teamId, clear],
   );
 
-  const complete = useCallback((result: { groundRules: string[]; milestones: GeneratedMilestone[] }) => {
+  const complete = useCallback((result: { groundRules: string[] }) => {
     if (!teamId) return;
     write(() => {
       localStorage.removeItem(draftKey(teamId));
-      localStorage.setItem(doneKey(teamId), JSON.stringify({ ...result, milestones: result.milestones.map(m => ({
-        ...m, startDate: toDay(m.startDate), endDate: toDay(m.endDate),
-      })) }));
+      localStorage.setItem(doneKey(teamId), JSON.stringify({ groundRules: result.groundRules } satisfies CompletedSetup));
     });
   }, [teamId]);
 

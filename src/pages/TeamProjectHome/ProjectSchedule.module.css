@@ -30,17 +30,21 @@ html:has(.schedule) { overflow-y: scroll; }
 .bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-6, 6px); font-size: var(--font-size-caption2); }
 .bar svg { flex: none; }
 .bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; }
-.days, .track { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); }
+.timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; gap: var(--gap-16); }
+/* 가로 스크롤: 한 화면에 10일, 칸 너비 --day는 Timeline이 재서 넣어요 */
+.scroller { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: var(--padding-8); }
+.canvas { position: relative; width: calc(var(--days) * var(--day)); min-height: 420px; }
+.days, .track { display: grid; grid-template-columns: repeat(var(--days), var(--day)); }
 .days { margin-bottom: 22px; }
-.days time { justify-self: center; display: grid; place-items: center; width: 32px; height: 32px; }
-.days time[aria-current=date] { border-radius: 50%; background: var(--fill-critical); color: var(--foreground-inverted); }
+.days time { justify-self: center; display: grid; place-items: center; min-width: 32px; height: 32px; }
+.days time[aria-current=date] { padding: 0 var(--padding-6); box-sizing: border-box; border-radius: var(--round-pill); background: var(--fill-critical); color: var(--foreground-inverted); }
 .marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--fill-critical); }
 .marker::before { content: ''; position: absolute; left: -5px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--fill-critical); }
 .tracks { position: relative; display: grid; gap: var(--gap-4); }
 .event { overflow: hidden; }
 .event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timeline > button { margin-top: auto; align-self: flex-start; }
+.formError { margin: 0; color: var(--foreground-critical); font-size: var(--font-size-body2); }
 .form, .form label { display: grid; gap: var(--gap-8); }
 .form { gap: var(--gap-16); }
 .form input, .form select { padding: var(--padding-10); font: inherit; border: 1px solid var(--border-weak); border-radius: var(--round-10); }

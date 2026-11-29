@@ -7,8 +7,11 @@ import type { FillableIconName } from '../Icon/icons';
 import styles from './Sidebar.module.css';
 
 export const SIDEBAR_MENUS = ['home', 'my-tasks', 'team-project', 'notifications', 'settings'] as const;
+/** 프로젝트 색 = 팀 accent (colors.css --accent-*-{색}). black은 "전체"처럼 색이 없는 항목 */
+export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 
 export type SidebarMenu = (typeof SIDEBAR_MENUS)[number];
+export type SidebarProjectColor = (typeof PROJECT_COLORS)[number];
 
 /** 메뉴별 아이콘·라벨 (Figma Sidebar 기준) */
 const MENU: Record<SidebarMenu, { icon: FillableIconName; label: string }> = {
@@ -115,22 +118,25 @@ export function SidebarMenuItem({
 export type SidebarProjectItemProps = ItemElementProps & {
   /** Figma `label`. 프로젝트 이름 */
   label: ReactNode;
-  /** Figma `selected`. 선택된 프로젝트는 화살표가 보이고 글자가 진해져요 (aria-current="page") */
+  /** Figma `color`. 팀 accent 색 (기본 black = 색 없음). 선택됐을 때 이름 · 화살표가 이 색이에요 */
+  color?: SidebarProjectColor;
+  /** Figma `selected`. 선택된 프로젝트는 화살표가 보이고 글자가 팀 색으로 진해져요 (aria-current="page") */
   selected?: boolean;
 };
 
 /**
  * Figma `Sidebar/ProjectItem` (node 910:1797).
- * 색 구분 없음. 선택 안 된 항목은 회색 글자에 회색 hover·press,
- * 선택된 항목은 primary 글자에 흰색 계열 배경(white · white-hover · white-pressed)이에요.
+ * 선택 안 된 항목은 회색 글자에 회색 hover·press,
+ * 선택된 항목은 팀 색 글자(색 없으면 primary)에 흰색 계열 배경(white · white-hover · white-pressed)이에요.
  */
 export function SidebarProjectItem({
   label,
+  color = 'black',
   selected = false,
   className,
   ...rest
 }: SidebarProjectItemProps) {
-  const classes = [styles.item, styles.project, selected && styles.selected, className]
+  const classes = [styles.item, styles.project, styles[color], selected && styles.selected, className]
     .filter(Boolean)
     .join(' ');
   return (
@@ -148,6 +154,8 @@ export function SidebarProjectItem({
 export type SidebarProject = {
   id: string;
   name: string;
+  /** 팀 accent 색 (없으면 색 없음) */
+  color?: SidebarProjectColor;
 };
 
 export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
@@ -230,6 +238,7 @@ export function Sidebar({
                     <li key={p.id}>
                       <SidebarProjectItem
                         label={p.name}
+                        color={p.color}
                         selected={activeProjectId === p.id}
                         onClick={() => onProjectSelect?.(p.id)}
                       />

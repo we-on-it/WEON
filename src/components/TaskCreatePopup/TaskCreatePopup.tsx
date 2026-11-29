@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { parseSubtaskLines, streamAiTask, type AiTaskKind } from '../../lib/aiTask';
-import { createTask, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, NOW } from '../../mocks/queries';
+import { createTask, getCurrentTeamMilestone, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, kstDateString, NOW } from '../../mocks/queries';
 import { getSubtasks, updateTask } from '../../mocks/taskDetailQueries';
 import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
@@ -8,7 +8,7 @@ import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { FieldFooter, FieldHeader, type FieldAction } from '../Field/Field';
 import { Icon } from '../Icon/Icon';
-import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
+import { milestoneLabel } from '../MilestoneChip/MilestoneChip';
 import { Popup } from '../Popup/Popup';
 import { Select, SelectItem } from '../Select/Select';
 import { Skeleton, SkeletonGroup } from '../Skeleton/Skeleton';
@@ -51,14 +51,14 @@ function formatDate(date: string) {
   return `${m}/${d} (${weekday})`;
 }
 
-/** KST 문자열 → '11/9' */
-const monthDay = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+/** 시각 → 한국 날짜 '11/9' (DB가 UTC 시각으로 줘도 한국 날짜로) */
+const monthDay = (iso: string) => {
+  const day = kstDateString(iso);
+  return `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+};
 
-/** 지금(NOW) 기간 안에 있는 마일스톤. 없으면 비워 둬요 */
-function currentMilestoneId(teamId: ID) {
-  const now = Date.parse(NOW);
-  return getTeamMilestones(teamId).find((m) => Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))?.id ?? '';
-}
+/** 지금 진행 중인 마일스톤 (모든 화면 공통 기준). 없으면 비워 둬요 */
+const currentMilestoneId = (teamId: ID) => getCurrentTeamMilestone(teamId)?.id ?? '';
 
 const newSubtask = (): SubtaskDraft => ({ key: crypto.randomUUID(), title: '', detail: '' });
 
@@ -176,9 +176,9 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
             setDescription(text.trimStart());
             return;
           }
-          const names = parseSubtaskLines(text);
-          while (keys.length < names.length) keys.push(crypto.randomUUID());
-          setSubtasks(names.map((name, i) => ({ key: keys[i], title: name, detail: '' })));
+          const items = parseSubtaskLines(text);
+          while (keys.length < items.length) keys.push(crypto.randomUUID());
+          setSubtasks(items.map((item, i) => ({ key: keys[i], title: item.title, detail: item.detail })));
         },
         controller.signal,
       );
@@ -379,7 +379,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
                 leading={<Icon name="flag" size={16} fill />}
                 description={`${monthDay(m.startAt)} – ${monthDay(m.endAt)}`}
               >
-                {`${MILESTONE_TYPE_LABEL[m.type]} · ${m.name}`}
+                {milestoneLabel(m)}
               </SelectItem>
             ))}
           </Select>

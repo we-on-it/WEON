@@ -1,6 +1,6 @@
 /* Figma: CalendarEvent. 주간·월간 캘린더 일정. 너비는 칸을 채움
  * view=week: timed = 팀 배지 + 제목·시각, all-day = 팀 색 배경 + 팀 이름·제목
- * view=month: 한 줄 (timed = 팀 색 점 + 제목 + 시각, all-day = 팀 색 배경 + 제목) */
+ * view=month: timed · all-day 구분 없이 팀 색 칩 한 줄 "팀이름 / 할 일" (나의 태스크 > 일정 탭 막대와 같은 모양) */
 
 .event {
   box-sizing: border-box;
@@ -68,48 +68,45 @@
   line-height: var(--line-height-text);
 }
 
-/* ── month timed: 팀 색 점 8 + 제목·시각 · 간격 6 ── */
-.monthTimed {
-  flex-direction: row;
+/* ── month: 팀 색 칩 한 줄. ScheduleTab .bar와 같은 높이 20 · padding 4 8 · radius 4 · Caption2 Medium ──
+ * 여러 날로 늘리지 않고 그 날짜 칸 너비만 채워요. 넘치면 말줄임 */
+.monthChip {
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
-  gap: var(--gap-6);
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  padding: var(--padding-4) var(--padding-8);
+  overflow: hidden;
+  border-radius: var(--round-4);
+  background: var(--event-bg);
+  color: var(--event-fg);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
 }
-.monthTimed .info {
-  flex: 1 1 auto;
-  padding-inline-start: 0;
-}
-.dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--round-pill);
-  background: var(--event-dot);
+.chipLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 팀 accent별 하루 종일 배경 · 점 색 (일정은 모두 팀 소속) */
+/* 팀 accent별 배경 · 글자 색 (일정은 모두 팀 소속) */
 .teal {
   --event-bg: var(--accent-background-teal);
-  --event-dot: var(--accent-foreground-teal);
+  --event-fg: var(--accent-foreground-teal);
 }
 .orange {
   --event-bg: var(--accent-background-orange);
-  --event-dot: var(--accent-foreground-orange);
+  --event-fg: var(--accent-foreground-orange);
 }
 .purple {
   --event-bg: var(--accent-background-purple);
-  --event-dot: var(--accent-foreground-purple);
+  --event-fg: var(--accent-foreground-purple);
 }
 .pink {
   --event-bg: var(--accent-background-pink);
-  --event-dot: var(--accent-foreground-pink);
-}
-
-/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  --event-fg: var(--accent-foreground-pink);
 }

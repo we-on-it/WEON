@@ -28,7 +28,7 @@ export function MonthCalendar({ weeks }: MonthCalendarProps) {
 
       <ol className={styles.grid}>
         {weeks.flat().map((d) => {
-          // 색: 다른 달 → disabled, 오늘 → brand, 그 밖엔 실제 요일로
+          // 색: 다른 달 → disabled, 오늘 → primary SemiBold (일 · 토요일이어도), 그 밖엔 실제 요일로
           const tone = !d.inMonth
             ? styles.outside
             : d.isToday

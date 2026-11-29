@@ -55,11 +55,23 @@ export async function streamAiTask(
   return text;
 }
 
-/** AI가 한 줄에 하나씩 쓴 세부 태스크 → 이름 목록 (최대 6개). 앞에 붙은 번호·기호는 떼요 */
-export function parseSubtaskLines(text: string): string[] {
+export type AiSubtask = { title: string; detail: string };
+
+/**
+ * AI가 한 줄에 하나씩 쓴 세부 태스크 → 이름·설명 목록 (최대 6개). 앞에 붙은 번호·기호는 떼요.
+ * 한 줄은 '이름 | 설명' 모양이에요. '|'가 없으면(예전 함수) 설명은 비워요.
+ * 글자가 오는 중이라 설명이 덜 왔으면 온 만큼만 보여요
+ */
+export function parseSubtaskLines(text: string): AiSubtask[] {
   return text
     .split('\n')
     .map((line) => line.replace(/^\s*(?:[-*•·]|\d+[.)])\s*/, '').trim())
     .filter(Boolean)
-    .slice(0, 6);
+    .slice(0, 6)
+    .map((line) => {
+      const bar = line.indexOf('|');
+      if (bar < 0) return { title: line, detail: '' };
+      return { title: line.slice(0, bar).trim(), detail: line.slice(bar + 1).trim() };
+    })
+    .filter((s) => s.title);
 }

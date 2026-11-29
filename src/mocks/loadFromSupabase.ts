@@ -188,6 +188,22 @@ export async function saveTaskDelete(taskId: string): Promise<SaveResult> {
   return 'saved';
 }
 
+/**
+ * 새 마일스톤을 DB에 저장한다 (시작하기 결과 · 전체 일정 '새로 만들기').
+ * 로컬 더미 데이터로 보고 있으면 아무것도 안 한다. 실패하면 에러를 던져 화면이 알 수 있게 해요.
+ */
+export async function saveNewMilestones(items: Milestone[]): Promise<void> {
+  if (!loadedFromSupabase || items.length === 0) return;
+  const { error } = await supabase.from('milestones').insert(items.map((m) => ({
+    id: m.id, team_id: m.teamId, type: m.type, name: m.name,
+    start_at: m.startAt, end_at: m.endAt, progress: m.progress,
+  })));
+  if (error) {
+    console.error('[WEON] 마일스톤을 저장하지 못했어요.', error);
+    throw new Error(`마일스톤을 저장하지 못했어요: ${error.message}`);
+  }
+}
+
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
 export type DocumentSave = {
   /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */

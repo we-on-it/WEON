@@ -3,6 +3,8 @@ import { Button } from '../../../components/Button/Button';
 import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
+import { milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
+import { accentStyle } from '../../../lib/accentColor';
 import { NOW, getMyMilestones, getMyTeams } from '../../../mocks/queries';
 import type { Milestone, Team } from '../../../mocks/types';
 import { kstDay } from '../myTasksOverview';
@@ -156,20 +158,20 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
               })}
               {segments.map(({ bar, col, span, lane, fromPrev, toNext }) => {
                 const { milestone, team } = bar;
-                const label = `${team.name} / ${milestone.name}`;
+                // 표기는 모든 화면 공통 "유형 / 이름". 팀은 막대 색(팀 accent)과 툴팁으로 구분해요
+                const label = milestoneLabel(milestone);
                 const style = {
                   '--col': col,
                   '--span': span,
                   top: BAR_TOP + lane * BAR_STEP,
-                  color: `var(--accent-foreground-${team.accent})`,
-                  background: `var(--accent-background-${team.accent})`,
+                  ...accentStyle(team.accent),
                 } as CSSProperties;
                 return (
                   <div
                     key={milestone.id}
                     className={styles.bar}
                     style={style}
-                    title={label}
+                    title={`${team.name} · ${label}`}
                     data-from-prev={fromPrev || undefined}
                     data-to-next={toNext || undefined}
                   >

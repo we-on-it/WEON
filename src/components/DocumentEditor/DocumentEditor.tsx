@@ -53,6 +53,11 @@ export type DocumentEditorProps = {
   editable?: boolean;
   /** 빈 줄에 보이는 안내 문구 */
   placeholder?: string;
+  /**
+   * 툴바 위에 같이 붙여 둘 내용 (예: 문서 경로 · 저장 버튼 줄).
+   * 넘기면 이 내용과 툴바가 한 덩어리로 화면 위에 고정돼요
+   */
+  header?: ReactNode;
   className?: string;
 };
 
@@ -65,6 +70,7 @@ export function DocumentEditor({
   onChange,
   editable = true,
   placeholder = '내용을 입력하세요',
+  header,
   className,
 }: DocumentEditorProps) {
   // onChange가 매 렌더마다 바뀌어도 에디터를 다시 만들지 않도록 ref에 보관
@@ -101,7 +107,14 @@ export function DocumentEditor({
 
   return (
     <div className={[styles.root, className].filter(Boolean).join(' ')}>
-      {editor && editable && <Toolbar editor={editor} />}
+      {header !== undefined ? (
+        <div className={styles.top}>
+          {header}
+          {editor && editable && <Toolbar editor={editor} />}
+        </div>
+      ) : (
+        editor && editable && <Toolbar editor={editor} />
+      )}
       <div className={styles.paper}>
         <EditorContent editor={editor} className={styles.content} />
       </div>

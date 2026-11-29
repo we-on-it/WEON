@@ -14,6 +14,7 @@
 | `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
 | `migrations/20261129000010_activities.sql` | 히스토리 탭 활동 기록 `activities` 테이블. 태스크 추가·수정·상태 변경, 일정·마일스톤 추가는 트리거가 자동 기록 (⚠️ 시연용 로그인 없이 읽기 포함) |
 | `migrations/20261129000011_documents.sql` | 문서 편집기용 자료실 문서 `documents` · 팀 양식 `doc_templates` 테이블. 자료실에 처음 저장하면 히스토리에 '문서 등록' 자동 기록 (⚠️ 시연용 로그인 없이 읽기·추가·수정 포함) |
+| `migrations/20261129000012_team_create.sql` | 새 팀 프로젝트 모달용 팀 칸 (수업/소속 `course` · 기간 `start_date`·`end_date` · 인원 수 `member_count` · 초대 코드 `invite_code`) (⚠️ 시연용 로그인 없이 팀 추가·수정 포함) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -28,7 +29,7 @@
 | 테이블 | mocks 타입 | 비고 |
 |---|---|---|
 | `profiles` | `User` | 로그인 계정(`auth.users`)과 `auth_user_id`로 연결. 시드 유저와 같은 이메일로 가입하면 자동 연결 |
-| `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨 |
+| `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨. 초대 링크는 `weon.kr/invite/<invite_code>` |
 | `team_members` | `TeamMember` | |
 | `events` | `ScheduleEvent` | 모두 팀 소속 (`team_id` 필수) |
 | `milestones` | `Milestone` | |

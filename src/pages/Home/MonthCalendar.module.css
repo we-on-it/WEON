@@ -53,9 +53,9 @@
   padding: var(--padding-8) var(--padding-10);
   background: var(--background-floated);
 }
-/* 오늘 칸: 배경 background/floated-subtle */
+/* 오늘 칸: 배경 fill/neutral-weak (나의 태스크 > 일정 탭과 같음) */
 .today {
-  background: var(--background-floated-subtle);
+  background: var(--fill-neutral-weak);
 }
 
 /* 날짜: Body1 Medium · 기본 primary */
@@ -79,9 +79,11 @@
 .outside {
   color: var(--foreground-disabled);
 }
-/* 오늘: "오늘 N" foreground/brand · Body1 Medium (요일 색보다 우선) */
+/* 오늘: "오늘 N" foreground/primary · Body1 SemiBold (나의 태스크 > 일정 탭과 같음).
+ * 일 · 토요일이 오늘이어도 빨강 · 파랑 대신 primary (요일 색보다 우선) */
 .todayDate {
-  color: var(--foreground-brand);
+  color: var(--foreground-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* 일정 목록 · 칩 20 + 간격 4 = 24 간격 · 칩은 칸 좌우 가장자리에서 4 안쪽 (나의 태스크 > 일정 탭 막대와 같음).

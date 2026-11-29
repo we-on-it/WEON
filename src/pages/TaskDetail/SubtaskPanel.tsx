@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
+import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { CheckboxIcon } from '../../components/Dropdown/Dropdown';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
@@ -212,7 +213,7 @@ export function SubtaskPanel({ subtasks, progress, done, onToggle, onAdd, aiInpu
       {suggestions && (
         <div className={styles.aiBox} aria-busy={!!ai || undefined} aria-label="AI 추천 세부 태스크" role="group">
           <p className={styles.aiBoxHead}>
-            <span className={styles.aiLabel}>AI 추천</span>
+            <Badge type="ai" size="small">AI 추천</Badge>
             <span>{ai ? '세부 태스크를 나누고 있어요…' : '추가할 세부 태스크를 골라 주세요'}</span>
           </p>
           {ai === 'waiting' ? (

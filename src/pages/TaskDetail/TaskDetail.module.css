@@ -775,8 +775,9 @@
   flex-direction: column;
   gap: var(--gap-8);
   padding: var(--padding-16);
+  border: 1px solid var(--border-weak);
   border-radius: var(--round-12);
-  background: var(--fill-ai-gradient);
+  background: var(--background-floated);
 }
 
 .aiBoxHead {
@@ -788,10 +789,6 @@
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
-}
-
-.aiBoxHead .aiLabel {
-  font-size: var(--font-size-body2);
 }
 
 .aiSkeleton {
@@ -822,6 +819,10 @@
 }
 
 /* 추천 목록의 체크는 '고름'이라 완료처럼 흐리게 하지 않아요 */
+.aiBox .listItem:last-child {
+  border-bottom: none;
+}
+
 .aiBox .checkRow[aria-checked='true'] .subtaskTitle {
   color: var(--foreground-primary);
 }

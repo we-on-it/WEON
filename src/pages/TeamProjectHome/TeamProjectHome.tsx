@@ -82,7 +82,16 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   const steps = [...milestones].sort((a, b) => a.startAt.localeCompare(b.startAt) || (a.endAt ?? '').localeCompare(b.endAt ?? ''));
   const current = currentMilestoneIndex(steps, today);
   const groundRules = setup.result?.groundRules ?? project.rules;
-  const rules = groundRules.length ? <ul className={styles.rules}>{groundRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
+  const ruleList = (list: string[]) => <ul className={styles.rules}>{list.map((rule) => <li key={rule}>{rule}</li>)}</ul>;
+  // 홈 카드에는 3개까지만, 전체는 팝업(제목 줄 › 또는 'N개 더 보기')에서 봐요
+  const RULE_PREVIEW = 3;
+  const hiddenRules = Math.max(0, groundRules.length - RULE_PREVIEW);
+  const allRules = groundRules.length ? ruleList(groundRules) : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
+  const previewRules = groundRules.length ? <>
+    {ruleList(groundRules.slice(0, RULE_PREVIEW))}
+    {hiddenRules > 0 && <button className={styles.moreRules} onClick={() => show('그라운드 룰', allRules)}>
+      {hiddenRules}개 더 보기<Icon name="chevron-right" size={16} /></button>}
+  </> : allRules;
   return <>
     {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
@@ -95,8 +104,8 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
       </button></h2>
       <div className={styles.settingsGrid} id={settingsId} hidden={!expanded}>
         <article>
-          <button className={styles.sectionLink} onClick={() => show('그라운드 룰', rules)}>그라운드 룰<Icon name="chevron-right" /></button>
-          {rules}
+          <button className={styles.sectionLink} onClick={() => show('그라운드 룰', allRules)}>그라운드 룰<Icon name="chevron-right" /></button>
+          {previewRules}
         </article>
         <article>
           <button className={styles.sectionLink} onClick={onFiles}>팀 프로젝트 양식<Icon name="chevron-right" /></button>

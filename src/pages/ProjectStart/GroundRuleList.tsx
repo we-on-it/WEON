@@ -99,7 +99,7 @@ export function GroundRuleList({
                   onChange={() => toggle(rule.id)}
                   aria-label={ruleSentence(rule)}
                 />
-                <CheckboxIcon checked={rule.checked} size={16} className={styles.box} />
+                <CheckboxIcon checked={rule.checked} size={24} className={styles.box} />
                 <span className={styles.sentence}>
                   {rule.kind === 'custom' || !base?.options ? (
                     ruleSentence(rule)

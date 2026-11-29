@@ -78,7 +78,7 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* 체크 16: 체크 안 됨 border/weak 빈 상자 · 체크됨 brand 채움 */
+/* 체크 24 (직접 추가한 룰도 같음): 체크 안 됨 border/weak 빈 상자 · 체크됨 brand 채움 */
 .box {
   flex-shrink: 0;
   border-radius: var(--round-4);

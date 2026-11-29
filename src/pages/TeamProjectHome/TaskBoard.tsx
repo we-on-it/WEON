@@ -53,7 +53,7 @@ function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit, onDe
         <td>{day} <span className={styles.time}>{time}</span></td>
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
           <div className={styles.rowMeta}>
-            {(homeList || allProjects) && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
+            {(homeList || allProjects) && task.milestone && <MilestoneChip type={task.milestone.type} name={task.milestone.name} />}
             <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>

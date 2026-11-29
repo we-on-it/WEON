@@ -3,8 +3,8 @@ html:has(.schedule) { overflow-y: scroll; }
 .schedule { grid-template-columns: minmax(0, 1fr); min-width: 0; margin-left: -5px; display: grid; gap: var(--gap-24); align-content: start; }
 .heading { display: flex; align-items: center; }
 .heading { justify-content: space-between; gap: var(--gap-16); }
-.heading h2 { margin: 0; font-size: var(--font-size-heading3); }
-.heading p { margin: var(--gap-4) 0 0; color: var(--foreground-secondary); }
+.heading h2 { margin: 0; font-size: var(--font-size-heading2); line-height: var(--line-height-heading); }
+.heading p { margin: var(--gap-4) 0 0; font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
 .timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; gap: var(--gap-16); }
 /* 가로 스크롤: 한 화면에 10일, 칸 너비 --day는 Timeline이 재서 넣어요 */
 .scroller { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: var(--padding-8); }

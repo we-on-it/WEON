@@ -9,6 +9,7 @@ import {
   type GeneratedMilestone,
 } from './generateMilestones';
 import { MilestoneLoading } from './MilestoneLoading';
+import { MilestoneErrorBox, MilestoneTimeline } from './MilestoneTimeline';
 import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
 import { StepChips } from './StepChips';
 import styles from './ProjectStartModal.module.css';
@@ -43,12 +44,22 @@ export type ProjectStartModalProps = {
   initialValues?: Partial<ProjectStartInfo>;
   /** AI 마일스톤 생성 (기본 mock). 스토리는 로딩에 멈춰 두려고 바꿔 끼워요 */
   generateMilestones?: GenerateMilestones;
-  /** 처음 화면 (리뷰용, 기본 input). loading이면 열자마자 initialValues로 생성을 시작해요 */
-  initialView?: MilestoneView;
+  /**
+   * 처음 화면 (리뷰용, 기본 input). loading이면 열자마자 initialValues로 생성을 시작해요
+   * (생성 함수가 바로 끝나면 결과 · 실패 화면으로 이어져요)
+   */
+  initialView?: 'input' | 'loading';
+  /** 오늘 (날짜 줄의 오늘 표시). 스토리 고정용, 기본 진짜 오늘 */
+  today?: Date;
+  /**
+   * 결과 화면 [다음]. 02 그라운드 룰 설정으로 넘어가며 (사용자가 고친) 단계 목록을 넘겨요.
+   * TODO: 02 그라운드 룰 설정 화면이 생기면 이 팝업 안에서 이어가기
+   */
+  onNext?: (milestones: GeneratedMilestone[]) => void;
 };
 
-/** 01 마일스톤 설정 단계 안의 화면: 입력 · AI 생성 중 · 결과 확인 */
-export type MilestoneView = 'input' | 'loading' | 'result';
+/** 01 마일스톤 설정 단계 안의 화면: 입력 · AI 생성 중 · 결과 확인 · 생성 실패 */
+export type MilestoneView = 'input' | 'loading' | 'result' | 'error';
 
 const OVERVIEW_PLACEHOLDER =
   '어떤 수업의 어떤 과제인지, 무엇을 만드는지, 중간 발표가 있는지 적어 주세요.\n' +
@@ -57,7 +68,8 @@ const OVERVIEW_PLACEHOLDER =
 /**
  * "시작하기" 팝업 01 마일스톤 설정.
  * 입력 화면에서 최종 결과물 · 개요를 받고 [다음]을 누르면 AI 생성 중(로딩) 화면으로 넘어가요.
- * 로딩 중 [취소]는 요청을 멈추고 입력 화면으로(입력값 유지). 결과 확인 화면은 다음 작업이에요.
+ * 로딩 · 결과 · 실패 화면의 [취소]는 (요청을 멈추고) 입력 화면으로 돌아가요 (입력값 유지).
+ * 결과 화면에서 단계를 끌어 옮기거나 이름을 바꾸고 [다음]으로 넘겨요.
  */
 export function ProjectStartModal({ open, ...rest }: ProjectStartModalProps) {
   // 닫혔다 다시 열면 처음 값부터 (안쪽을 새로 마운트)
@@ -70,7 +82,10 @@ function ProjectStartForm({
   initialValues,
   generateMilestones = defaultGenerateMilestones,
   initialView = 'input',
+  today: todayProp,
+  onNext,
 }: Omit<ProjectStartModalProps, 'open'>) {
+  const [today] = useState(() => todayProp ?? new Date());
   const [deliverable, setDeliverable] = useState(initialValues?.deliverable ?? '');
   const [overview, setOverview] = useState(initialValues?.overview ?? '');
   const [view, setView] = useState<MilestoneView>(() =>
@@ -78,8 +93,7 @@ function ProjectStartForm({
       ? 'loading'
       : 'input',
   );
-  // TODO: 결과 확인 화면에서 보여주기
-  const [, setMilestones] = useState<GeneratedMilestone[]>([]);
+  const [milestones, setMilestones] = useState<GeneratedMilestone[]>([]);
 
   const overviewLength = Array.from(overview).length;
   const overLimit = overviewLength > OVERVIEW_MAX_LENGTH;
@@ -106,8 +120,8 @@ function ProjectStartForm({
         setView('result');
       })
       .catch(() => {
-        // 중단(AbortError)은 이미 화면을 바꿨으니 무시. 실패 처리는 결과 화면과 함께 (TODO)
-        if (!controller.signal.aborted) setView('input');
+        // 중단(취소 · 닫기)은 이미 화면을 바꿨으니 무시
+        if (!controller.signal.aborted) setView('error');
       })
       .finally(() => {
         if (abortRef.current === controller) abortRef.current = null;
@@ -143,8 +157,7 @@ function ProjectStartForm({
             <Button variant="neutral-weak" onClick={cancelGenerating}>
               취소
             </Button>
-            {/* TODO: 결과 확인 화면에서 [다음] 켜기 */}
-            <Button variant="neutral-solid" disabled>
+            <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => onNext?.(milestones)}>
               다음
             </Button>
           </>
@@ -157,8 +170,30 @@ function ProjectStartForm({
             <p className={styles.subheading}>추천 틀에서 시작해 우리 팀 상황에 맞게 단계와 기간을 조정해 보세요.</p>
           </div>
           <ProjectSummaryBar items={summary} />
-          {/* TODO: view === 'result'면 AI가 나눈 단계(결과 확인 화면) */}
           {view === 'loading' && <MilestoneLoading startDate={team.startDate} />}
+          {(view === 'result' || view === 'error') && (
+            <MilestoneTimeline
+              startDate={team.startDate}
+              endDate={team.endDate}
+              today={today}
+              milestones={view === 'result' ? milestones : []}
+              onChange={setMilestones}
+              // TODO: "+ 새로 만들기"(onAdd) 동작은 다음 작업
+              // 실패 안내는 로딩 안내 박스와 같은 자리에 오도록 로딩 막대 영역 높이(72 × 3 + 53)를 둬요
+              minBarsHeight={view === 'error' ? 72 * 3 + 53 : 0}
+              overlay={
+                view === 'error' && info ? (
+                  <MilestoneErrorBox
+                    onRetry={() => startGenerating(info)}
+                    onManual={() => {
+                      setMilestones([]);
+                      setView('result');
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+          )}
         </div>
       </Popup>
     );

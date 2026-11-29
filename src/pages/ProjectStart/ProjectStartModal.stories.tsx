@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import type { GenerateMilestones } from './generateMilestones';
+import { mockMilestones, type GenerateMilestones } from './generateMilestones';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
 /** 스토리 "오늘" 2026-11-11 기준 팀 (11/11(수) 시작 · 12/3(목) 마감) */
@@ -16,6 +16,17 @@ const OVERVIEW = 'UXUI 디자인 수업 기말 과제예요. 앱 리디자인을
 /** 스토리용 AI 생성: 끝나지 않아 로딩 화면에 계속 멈춰 있어요 (취소하면 중단) */
 const pendingGenerate: GenerateMilestones = (_input, { signal }) =>
   new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+
+/** 스토리용 AI 생성: 바로 mock 4단계로 끝나요 (결과 화면) */
+const instantGenerate: GenerateMilestones = async (input) => mockMilestones(input);
+
+/** 스토리용 AI 생성: 바로 실패해요 (실패 화면) */
+const failingGenerate: GenerateMilestones = async () => {
+  throw new Error('생성 실패 (스토리)');
+};
+
+/** 스토리 "오늘" 고정 */
+const TODAY = new Date(2026, 10, 11);
 
 const meta = {
   title: 'ProjectStart/ProjectStartModal',
@@ -35,6 +46,8 @@ const meta = {
     team: TEAM,
     onClose: fn(),
     generateMilestones: fn(pendingGenerate),
+    onNext: fn(),
+    today: TODAY,
   },
 } satisfies Meta<typeof ProjectStartModal>;
 
@@ -98,5 +111,52 @@ export const Loading: Story = {
         expect.anything(),
       ),
     );
+  },
+};
+
+/**
+ * AI 생성 결과. 11/11(수) ~ 12/3(목) · 최종 결과물 "중간 발표" · 오늘 11/11.
+ * 4단계 막대를 끌어 옮기거나(프로젝트 기간 안으로 제한) 이름을 눌러 바꿀 수 있고, [다음]은 고친 단계 목록을 넘겨요
+ */
+export const Result: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
+  },
+};
+
+/** 기간이 긴 결과 (최종 마감일 2027-01-31). 하루 칸이 32보다 좁아져 마일스톤 영역 안에서 가로 스크롤 · 월이 바뀌는 칸에 "12월" · "2027년 1월" */
+export const ResultLongPeriod: Story = {
+  args: {
+    team: { ...TEAM, endDate: new Date(2027, 0, 31) },
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+  },
+};
+
+/** 생성 실패: 막대 영역 가운데 "단계를 만들지 못했어요" + [다시 시도] / [직접 만들기], [다음] 비활성 */
+export const GenerateError: Story = {
+  // 내보내는 이름이 Error면 전역 Error를 가려서 이름만 Error로 보여요
+  name: 'Error',
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(failingGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('alert')).toHaveTextContent('단계를 만들지 못했어요');
+    await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
   },
 };

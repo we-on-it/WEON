@@ -1,0 +1,158 @@
+/* "시작하기" 01 마일스톤 설정 · AI 생성 결과 (틀 · 월 · 날짜 글자는 로딩 화면과 같아요) */
+
+.area {
+  composes: area from './MilestoneLoading.module.css';
+}
+
+/* 가로 스크롤은 이 안에서만 (트랙패드 · Shift+휠 · 스크롤바). 날짜 줄과 막대가 같이 움직여요 */
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+/* 월(24) · 8 · 날짜(32) · 24 · 막대 영역 · 새로 만들기 */
+.track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+}
+
+/* ── 월: 첫 칸 "2026년 11월", 월이 바뀌는 칸 "12월" ── */
+.months {
+  position: relative;
+  height: 24px;
+  margin-bottom: var(--gap-8);
+}
+.month {
+  composes: month from './MilestoneLoading.module.css';
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+/* ── 날짜 줄: 하루 칸 너비 = 영역 너비 / 일수 (최소 32), 숫자는 칸 가운데 32×32 ── */
+.days {
+  display: flex;
+  margin: 0 0 var(--gap-24);
+  padding: 0;
+  list-style: none;
+}
+.dayCell {
+  display: flex;
+  flex: 0 0 var(--day-width);
+  justify-content: center;
+}
+.day {
+  composes: day from './MilestoneLoading.module.css';
+  border-radius: var(--round-pill);
+}
+/* 오늘: 빨간 원 32 · 흰 숫자 */
+.today {
+  background: var(--fill-critical);
+  color: var(--foreground-inverted);
+}
+
+/* ── 막대 영역 ── */
+.bars {
+  position: relative;
+}
+
+/* 오늘 세로선: 오늘 칸 가운데, 위 지름 12 원(날짜 원 아래쪽에 겹침) + 2px 선, 막대 영역 끝까지 (막대 뒤) */
+.todayLine {
+  position: absolute;
+  top: -36px;
+  bottom: 0;
+  width: 12px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.todayLine::before,
+.todayLine::after {
+  position: absolute;
+  left: 50%;
+  content: '';
+  background: var(--fill-critical);
+  transform: translateX(-50%);
+}
+.todayLine::before {
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--round-pill);
+}
+.todayLine::after {
+  top: 6px;
+  bottom: 0;
+  width: 2px;
+}
+
+.barList {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 막대 자리: 가로 위치 · 너비는 기간, 세로는 72 간격 계단식. 끌기 중엔 맨 위로 */
+.barSlot {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.barSlot[data-dragging] {
+  z-index: 2;
+  cursor: grabbing;
+}
+.barSlot > [tabindex]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 막대 영역 가운데 겹쳐 띄우는 내용 (생성 실패 안내). 가로는 지금 보이는 범위의 가운데 */
+.overlay {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* ── "+ 새로 만들기": 마지막 막대 바로 아래 (1440×900에서 팝업 세로 스크롤이 생기지 않게 사이 간격 없이) ── */
+.addRow {
+  display: flex;
+}
+
+/* ── 생성 실패 안내: 로딩 안내 박스와 같은 자리 · 크기(568×62 · radius 14), AI 그라데이션 없이 기본 색 ── */
+.errorBox {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+  width: 568px;
+  max-width: 100%;
+  height: 62px;
+  padding: 0 var(--padding-24);
+  border: 1px solid var(--border-weak);
+  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
+  border-radius: 14px;
+  background: var(--background-floated);
+  box-shadow: var(--shadow-weak);
+}
+.errorText {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.errorActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gap-8);
+}

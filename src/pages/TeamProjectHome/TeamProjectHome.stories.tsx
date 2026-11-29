@@ -62,3 +62,14 @@ export const ScheduleCalendar: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '캘린더' }));
   },
 };
+
+export const History: Story = {
+  args: { tab: '히스토리', today: '2026-11-18', projects: [{ ...projects[0],
+    history: Array.from({ length: 7 }, (_, i) => ({
+      id: 'status-' + i, kind: '상태 변경', author: i < 5 ? '김민지' : '문가영',
+      time: Date.parse('2026-11-18T08:50:00+09:00') - Math.floor(i / 2) * 86400000 - (i % 2) * 600000,
+      title: '전시용 썸네일 제작하기', detail: '시작 전 → 진행 중',
+    })),
+  }] },
+};
+export const HistoryEmpty: Story = { args: { tab: '히스토리', projects: [{ ...projects[0], history: [] }] } };

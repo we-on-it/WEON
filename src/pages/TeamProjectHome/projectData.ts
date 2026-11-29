@@ -22,6 +22,15 @@ export type ProjectEvent = {
   color?: ProjectColor;
 };
 
+export type ProjectActivity = {
+  id: string;
+  kind: '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가';
+  title: string;
+  author: string;
+  time: number;
+  detail?: string;
+};
+
 export type ProjectTemplate = { name: string; url: string; filename: string };
 export type Project = {
   id: string;
@@ -29,6 +38,7 @@ export type Project = {
   color: ProjectColor;
   description: string;
   tasks: BoardTask[];
+  history?: ProjectActivity[];
   schedule: ProjectEvent[];
   notice?: string;
   rules: string[];
@@ -65,6 +75,10 @@ export function getHomeProjects(): Project[] {
       ] : []),
       ...getTeamEvents(team.id),
     ],
+    history: getTeamTasks(team.id).map(task => ({
+      id: 'created-' + task.id, kind: '태스크 추가', title: task.title,
+      author: getUser(task.createdBy)?.name ?? '팀원', time: Date.parse(task.createdAt),
+    })),
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',
       comments: 0, files: 0,

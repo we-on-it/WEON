@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../Icon/Icon';
+import { ToastBar } from '../ToastBar/ToastBar';
 import styles from './Popup.module.css';
 
 export type PopupProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
@@ -12,8 +13,13 @@ export type PopupProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   title?: ReactNode;
   /** Figma `actionArea`. 하단 우측에 고정되는 버튼들 (보통 neutral-weak + neutral-solid) */
   actions?: ReactNode;
-  /** dim을 눌러 닫을지 여부 (기본 true). 입력 중 실수로 닫히면 안 되는 팝업은 false */
+  /**
+   * dim을 눌러 닫을지 여부 (기본 true). 입력 중 실수로 닫히면 안 되는 팝업은 false.
+   * false면 dim을 눌렀을 때 닫히는 대신 팝업이 흔들리고 dimClickMessage 토스트가 떠요
+   */
   closeOnDimClick?: boolean;
+  /** closeOnDimClick이 false일 때 dim을 누르면 뜨는 토스트 문구 */
+  dimClickMessage?: string;
   /**
    * 크기. default는 Figma Popup(폭 920 · 최소 720×400),
    * small은 확인용 짧은 팝업(폭 400 · 내용만큼 높이, 버튼은 내용 아래에 붙음) (기본 default)
@@ -41,6 +47,7 @@ export function Popup({
   title,
   actions,
   closeOnDimClick = true,
+  dimClickMessage = '작성 중인 내용이 사라질 수 있어요. 닫으려면 X를 눌러 주세요',
   size = 'default',
   closeLabel = '닫기',
   className,
@@ -54,6 +61,31 @@ export function Popup({
   // open이 false가 돼도 닫힘 애니메이션이 끝날 때까지는 화면에 남겨 둡니다
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
+  // dim을 눌렀는데 닫지 않는 팝업: 팝업을 좌우로 흔들고 경고 토스트를 띄워요
+  const [dimWarning, setDimWarning] = useState(false);
+  // 누를 때마다 토스트를 새로 띄워 3초를 다시 세요
+  const [dimWarningKey, setDimWarningKey] = useState(0);
+  if (!open && dimWarning) setDimWarning(false);
+
+  const warnDimClick = () => {
+    setDimWarning(true);
+    setDimWarningKey((k) => k + 1);
+    const panel = panelRef.current;
+    if (!panel?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // CSS 클래스로 하면 떼는 순간 열림 애니메이션이 다시 돌아서, 따로 한 번만 재생해요
+    panel.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(-2px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 360, easing: 'ease-out' },
+    );
+  };
 
   useEffect(() => {
     if (open || !mounted) return;
@@ -111,7 +143,9 @@ export function Popup({
     <div
       className={[styles.dim, !open && styles.closing].filter(Boolean).join(' ')}
       onMouseDown={(e) => {
-        if (open && closeOnDimClick && e.target === e.currentTarget) onClose();
+        if (!open || e.target !== e.currentTarget) return;
+        if (closeOnDimClick) onClose();
+        else warnDimClick();
       }}
     >
       <div
@@ -138,6 +172,14 @@ export function Popup({
         <div className={styles.content}>{children}</div>
         {actions && <div className={styles.actions}>{actions}</div>}
       </div>
+      {!closeOnDimClick && (
+        <ToastBar
+          key={dimWarningKey}
+          open={dimWarning}
+          message={dimClickMessage}
+          onClose={() => setDimWarning(false)}
+        />
+      )}
     </div>,
     document.body,
   );

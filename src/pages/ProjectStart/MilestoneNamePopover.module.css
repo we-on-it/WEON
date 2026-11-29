@@ -1,0 +1,63 @@
+/* "시작하기" 결과 화면 · 단계 이름 편집 팝오버 (Figma modal) */
+
+/*
+ * 너비 454 · padding 28 · 세로 gap 8 · 흰 배경 · radius 16 · shadow-normal.
+ * 시작하기 팝업 패널 안에 붙고(위치는 JS), 하단 버튼 영역(z-index 없음)보다 위에 그려요
+ */
+.popover {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  width: 454px;
+  max-width: calc(100% - 2 * var(--padding-16));
+  padding: var(--padding-28);
+  border-radius: var(--round-16);
+  background: var(--background-floated);
+  box-shadow: var(--shadow-normal);
+}
+
+/* 이름 칸 · 24 · 구분선 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 1px border/weak */
+.divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border-weak);
+}
+
+/* 하단 줄: 단계 삭제 ↔ 완료 (양 끝, gap 12) */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-12);
+}
+
+/* 단계 삭제: 텍스트 버튼 · Body2 Medium · critical · padding 16/0 · radius 12 */
+.delete {
+  margin: 0;
+  padding: var(--padding-16) 0;
+  border: 0;
+  border-radius: var(--round-12);
+  background: none;
+  color: var(--foreground-critical);
+  font: var(--font-weight-medium) var(--font-size-body2) / var(--line-height-text) var(--font-sans);
+  cursor: pointer;
+}
+.delete:hover {
+  text-decoration-line: underline;
+}
+.delete:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

@@ -14,6 +14,7 @@ import { milestonePhase } from '../../mocks/queries';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
+import { Select, SelectItem } from '../../components/Select/Select';
 import type { ProjectEvent } from './projectData';
 import styles from './ProjectSchedule.module.css';
 
@@ -149,13 +150,14 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   /** 타임라인 화면 가운데 날 (위쪽 'YYYY년 M월' 표시용) */
   const [visibleDay, setVisibleDay] = useState(current);
   const [newKind, setNewKind] = useState<'event' | 'milestone'>('event');
+  const [newType, setNewType] = useState<MilestoneTypeValue>('production');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   /** 새로 만들기 시작일 · 종료일 (DateField) */
   const [newStart, setNewStart] = useState<Date | null>(null);
   const [newEnd, setNewEnd] = useState<Date | null>(null);
   const openEditor = () => {
-    setNewKind('event'); setSaveError('');
+    setNewKind('event'); setNewType('production'); setSaveError('');
     setNewStart(parseIsoDate(isoDate(anchor))); setNewEnd(parseIsoDate(isoDate(anchor)));
     setEditor('event');
   };
@@ -201,7 +203,7 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
         setSaving(true); setSaveError('');
         try {
           await onAdd({ title, kind: newKind, startAt: start, endAt: end, allDay: true,
-            milestoneType: milestone ? String(data.get('type')) as MilestoneTypeValue : undefined });
+            milestoneType: milestone ? newType : undefined });
         } catch {
           setSaveError('저장하지 못했어요. 다시 시도해 주세요.');
           return;
@@ -210,10 +212,14 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
         }
         setAnchor(dayNumber(start)); focusDay(dayNumber(start)); setEditor(null);
       }}>
-        <label>종류<select name="kind" value={newKind} onChange={e => setNewKind(e.target.value === 'milestone' ? 'milestone' : 'event')}>
-          <option value="event">일정</option><option value="milestone">마일스톤</option></select></label>
-        {newKind === 'milestone' && <label>유형<select name="type" defaultValue="production">
-          {MILESTONE_TYPES.map(type => <option key={type} value={type}>{MILESTONE_TYPE_LABEL[type]}</option>)}</select></label>}
+        <div className={styles.selectField}><span id="schedule-new-kind">종류</span>
+          <Select className={styles.select} aria-labelledby="schedule-new-kind" value={newKind} onValueChange={v => setNewKind(v === 'milestone' ? 'milestone' : 'event')}>
+            <SelectItem value="event">일정</SelectItem><SelectItem value="milestone">마일스톤</SelectItem>
+          </Select></div>
+        {newKind === 'milestone' && <div className={styles.selectField}><span id="schedule-new-type">유형</span>
+          <Select className={styles.select} aria-labelledby="schedule-new-type" value={newType} onValueChange={v => setNewType(v as MilestoneTypeValue)}>
+            {MILESTONE_TYPES.map(type => <SelectItem key={type} value={type}>{MILESTONE_TYPE_LABEL[type]}</SelectItem>)}
+          </Select></div>}
         <label>이름<input name="title" required pattern=".*\S.*" /></label>
         <DateField label="시작일" value={newStart} today={parseIsoDate(today) ?? undefined} onChange={d => {
           setNewStart(d);

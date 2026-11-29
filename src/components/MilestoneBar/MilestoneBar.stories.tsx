@@ -197,5 +197,5 @@ export const SmCritical: Story = {
 /** size=sm · disabled: opacity 40% */
 export const SmDisabled: Story = { args: { size: 'sm', disabled: true } };
 
-/** size=sm · ←/→ 버튼 24×24 (padding 4 · radius round-10 · 아이콘 16) */
+/** size=sm · ←/→ 버튼 24×24 (padding 4 · radius round-4 · 아이콘 16) */
 export const SmOverflow: Story = { args: { size: 'sm', overflowStart: true, overflowEnd: true } };

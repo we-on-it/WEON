@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
@@ -10,7 +10,6 @@ import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
-import attachmentIcon from '../assets/attachment.svg';
 import {
   daysUntil,
   formatMonthDay,
@@ -189,20 +188,6 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   );
 }
 
-/**
- * 피그마에서 받은 SVG를 모양으로만 쓰고 색은 글자 색(currentColor)을 따라요.
- * SVG 안에 박힌 회색 대신 토큰 색(foreground/*)이 적용돼요.
- */
-function MaskIcon({ src, size, className }: { src: string; size: number; className?: string }) {
-  return (
-    <span
-      className={[styles.maskIcon, className].filter(Boolean).join(' ')}
-      style={{ '--icon-url': `url("${src}")`, '--icon-size': `${size}px` } as CSSProperties}
-      aria-hidden
-    />
-  );
-}
-
 function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: IconName; onClick: () => void; children: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} className={styles.viewButton} onClick={onClick}>
@@ -281,11 +266,6 @@ function Count({ icon, label, value }: { icon: ReactNode; label: string; value: 
       {value ?? 0}
     </span>
   );
-}
-
-/** SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */
-function CountMaskIcon({ src }: { src: string }) {
-  return <MaskIcon src={src} size={14} />;
 }
 
 /* ── 목록 보기 (Figma 454:18164) ────────────────────────── */
@@ -420,7 +400,7 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
       </div>
       <div className={styles.cardFooter}>
         <Count icon={<Icon name="chat-text" size={16} />} label="댓글" value={row.commentCount} />
-        <Count icon={<CountMaskIcon src={attachmentIcon} />} label="첨부 파일" value={row.fileCount} />
+        <Count icon={<Icon name="link" size={16} />} label="첨부 파일" value={row.fileCount} />
         <span className={styles.spacer} />
         <span className={styles.cardUpdated}>{updated ? `${updated} 업데이트` : '업데이트 없음'}</span>
       </div>

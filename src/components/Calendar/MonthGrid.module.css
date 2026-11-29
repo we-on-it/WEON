@@ -1,0 +1,149 @@
+/* Figma: 나의 태스크 > 02 나의 일정 (454:18407) month-grid · 모든 월간 캘린더 공통
+ * 시안의 palette 색은 가장 가까운 semantic 토큰으로 바꿔 씀 (README 컬러 규칙) */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+
+/* ── 요일: Caption1 Medium · tertiary · 칸마다 left 10 · 일 빨강 · 토 파랑 ── */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.weekdays span {
+  padding-left: var(--padding-10);
+}
+.weekdays [data-weekday='0'] {
+  color: var(--foreground-critical);
+}
+.weekdays [data-weekday='6'] {
+  color: var(--foreground-brand);
+}
+
+/* ── 격자: radius 12 · 선 1px. 칸끼리 맞닿는 선은 하나로, 바깥 테두리는 grid가 그려요 ── */
+.grid {
+  overflow: hidden;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-12);
+}
+
+.week {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* 안쪽 선: 칸마다 오른쪽·아래만, 마지막 열·마지막 주는 빼요 */
+.cell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--border-weak);
+  border-bottom: 1px solid var(--border-weak);
+  background: var(--background-floated);
+}
+.cell:nth-child(7) {
+  border-right: 0;
+}
+.week:last-child .cell {
+  border-bottom: 0;
+}
+.cell[data-today] {
+  background: var(--fill-neutral-weak);
+}
+
+/* 날짜: Caption1 Medium · 위 8 · 왼쪽 10 (요일 글자와 맞춤) · 줄 높이 34 (막대·내용은 그 아래부터) */
+.date {
+  box-sizing: border-box;
+  display: block;
+  height: 34px;
+  padding: var(--padding-8) var(--padding-10) 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.cell[data-sunday] .date {
+  color: var(--foreground-critical);
+}
+.cell[data-outside] .date {
+  color: var(--foreground-disabled);
+}
+/* 오늘: primary SemiBold (요일 색보다 우선) */
+.cell[data-today] .date {
+  color: var(--foreground-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 날짜 아래 내용 (홈 일정 칩): 칸 안쪽 4 · 간격 4 · 아래 8 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-width: 0;
+  padding: 0 var(--padding-4) var(--padding-8);
+}
+
+/* ── 막대: H 20 · padding 4/8 · radius 4 · Caption2 Medium · 칸 안쪽 4px ── */
+.bar {
+  position: absolute;
+  left: calc(100% / 7 * var(--col) + 4px);
+  width: calc(100% / 7 * var(--span) - 8px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+  height: 20px;
+  padding: var(--padding-4) var(--padding-8);
+  overflow: hidden;
+  border-radius: var(--round-4);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 여러 주에 걸친 막대: 이어지는 쪽은 칸 끝까지 붙이고 모서리를 각지게 해서 한 막대로 보이게 */
+.bar[data-from-prev] {
+  left: calc(100% / 7 * var(--col));
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.bar[data-to-next] {
+  width: calc(100% / 7 * var(--span) - 4px);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.bar[data-from-prev][data-to-next] {
+  width: calc(100% / 7 * var(--span));
+}
+
+.flag {
+  flex-shrink: 0;
+}
+
+.barLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

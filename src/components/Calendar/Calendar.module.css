@@ -1,0 +1,11 @@
+/* Figma: 나의 태스크 > 02 나의 일정 (454:18407) content 패널 · padding 24 · radius 32 · gap 16 */
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+  padding: var(--padding-24);
+  border-radius: var(--round-32);
+  background: var(--background-floated);
+}

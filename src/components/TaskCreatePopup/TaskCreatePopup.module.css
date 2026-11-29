@@ -131,19 +131,6 @@
   color: var(--foreground-quaternary);
 }
 
-/* 달력은 브라우저 기본 날짜 선택기를 써요. 입력칸 자체는 날짜 버튼 밑에 숨겨 둬요 */
-.hiddenDate {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .time {
   flex: 0 0 auto;
   width: 120px;

@@ -28,25 +28,7 @@
   height: 36px;
 }
 
-/* 32×32 원형 · chevron 16 (fill/neutral) */
-.arrow {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--round-pill);
-  background: none;
-  color: var(--foreground-primary);
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-.arrow:hover {
-  background: var(--fill-transparent-hover);
-}
+/* ‹ ›: Button neutral-ghost xsmall (공통 CalendarToolbar와 같음) */
 
 /* Body1 Medium · primary · 가운데 */
 .month {
@@ -81,15 +63,22 @@
   gap: 1px;
 }
 
-/* 요일 줄: 칸 32×18 · Caption2 Medium · secondary */
+/* 요일 줄: 칸 32×18 · Caption2 Medium · tertiary · 일 빨강 · 토 파랑 (공통 캘린더 규칙) */
 .weekday {
   display: grid;
   place-items: center;
   height: 18px;
-  color: var(--foreground-secondary);
+  color: var(--foreground-tertiary);
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
+}
+
+.weekday[data-weekday='0'] {
+  color: var(--foreground-critical);
+}
+.weekday[data-weekday='6'] {
+  color: var(--foreground-brand);
 }
 
 /* 날짜 칸: 32×32 · Caption1 Medium · primary */
@@ -115,10 +104,18 @@
 .dayButton:not(.selected, .disabled):hover {
   background: var(--fill-transparent-hover);
 }
-.dayButton:focus-visible,
-.arrow:focus-visible {
+.dayButton:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: -2px;
+}
+
+/* 일요일 빨강 · 오늘은 fill/neutral-weak 원 + SemiBold (공통 캘린더 규칙) */
+.sunday {
+  color: var(--foreground-critical);
+}
+.today {
+  background: var(--fill-neutral-weak);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* 선택된 날: 32 원 · fill/neutral · inverted 글자 */

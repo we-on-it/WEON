@@ -1,35 +1,10 @@
 html:has(.schedule) { overflow-y: scroll; }
+.panel { width: 100%; }
 .schedule { grid-template-columns: minmax(0, 1fr); min-width: 0; margin-left: -5px; display: grid; gap: var(--gap-24); align-content: start; }
-.heading, .tools, .filters, .navigation { display: flex; align-items: center; }
+.heading { display: flex; align-items: center; }
 .heading { justify-content: space-between; gap: var(--gap-16); }
 .heading h2 { margin: 0; font-size: var(--font-size-heading3); }
 .heading p { margin: var(--gap-4) 0 0; color: var(--foreground-secondary); }
-.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: var(--round-32); background: var(--background-floated); }
-.tools { min-height: 46px; gap: var(--gap-8); margin-bottom: var(--gap-24); }
-.tools strong { font-size: var(--font-size-heading4); }
-.navigation button { border: 0; font: inherit; cursor: pointer; color: inherit; background: transparent; }
-.navigation button { display: grid; place-items: center; padding: var(--padding-4); }
-.filters { margin-left: auto; gap: var(--gap-12); padding-right: var(--padding-8); }
-.weekdays, .dates, .bars { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
-.weekdays { height: 40px; color: var(--foreground-secondary); font-size: var(--font-size-body2); }
-.weekdays span { padding-left: var(--padding-10); }
-.weekdays span:first-child, .dates time:first-child { color: var(--foreground-critical); }
-.weekdays span:last-child { color: var(--foreground-brand); }
-.week { position: relative; min-height: 128px; box-sizing: border-box; border-top: 1px solid var(--border-weak); }
-.week:last-child { border-bottom: 1px solid var(--border-weak); }
-.dates { position: absolute; inset: 0; border-right: 1px solid var(--border-weak); }
-.dates time { border-left: 1px solid var(--border-weak); padding: var(--padding-8) var(--padding-10); font-size: var(--font-size-body2); }
-.dates time[data-outside=true] { color: var(--foreground-quaternary); }
-.dates time[aria-current=date] {
-  background: var(--fill-neutral-weak);
-  color: var(--foreground-brand);
-  font-size: var(--font-size-caption1);
-  font-weight: var(--font-weight-semibold);
-}
-.bars { position: relative; padding: var(--padding-28) 0 var(--padding-4); grid-auto-flow: row dense; gap: var(--gap-2) 0; pointer-events: none; }
-.bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-4); font-size: var(--font-size-caption2); }
-.bar svg { flex: none; }
-.bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; gap: var(--gap-16); }
 /* 가로 스크롤: 한 화면에 10일, 칸 너비 --day는 Timeline이 재서 넣어요 */
 .scroller { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: var(--padding-8); }

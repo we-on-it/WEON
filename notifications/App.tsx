@@ -9,7 +9,7 @@ import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
 
 const user = getCurrentUser();
 const teams = getMyTeams();
-const projects = teams.map((t) => ({ id: t.id, name: t.name }));
+const projects = teams.map((t) => ({ id: t.id, name: t.name, color: t.accent }));
 const URL_KEYS = ['tab'] as const;
 const URL_DEFAULTS = { tab: 'all' };
 

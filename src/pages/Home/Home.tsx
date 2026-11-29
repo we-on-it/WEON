@@ -89,7 +89,7 @@ export function Home({
   const teamCreate = useTeamCreate();
   const now = nowProp ?? NOW;
   const user = getCurrentUser();
-  const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name })), []);
+  const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
 
   const requests = useMemo(() => getRequests(), []);
 

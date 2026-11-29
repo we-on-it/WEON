@@ -1,6 +1,9 @@
 import { useState, type CSSProperties } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
+import { FilterButton } from '../../components/FilterButton/FilterButton';
+import { MilestoneBar } from '../../components/MilestoneBar/MilestoneBar';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
@@ -28,9 +31,9 @@ function inPeriod(events: ProjectEvent[], first: number, length: number) {
 
 function eventStyle(event: ProjectEvent): CSSProperties {
   const color = event.color ?? 'purple';
-  return event.kind === 'milestone' ? {
-    color: 'var(--accent-foreground-' + color + ')', background: 'var(--accent-background-' + color + ')',
-  } : {};
+  return {
+    color: 'var(--accent-border-' + color + ')', background: 'var(--accent-background-' + color + ')',
+  };
 }
 
 function Calendar({ month, today, events }: { month: number; today: number; events: ProjectEvent[] }) {
@@ -47,7 +50,9 @@ function Calendar({ month, today, events }: { month: number; today: number; even
             aria-current={day === today ? 'date' : undefined}>{day === today && '오늘 '}{date(day).getUTCDate()}</time>;
         })}</div>
         <div className={styles.bars}>{inPeriod(events, start, 7).map(({ event, columns }, i) =>
-          <span className={styles.bar} key={i} title={event.title} style={{ ...columns, ...eventStyle(event) }}>{event.title}</span>)}</div>
+          <span className={styles.bar} key={i} title={event.title} style={{ ...columns, ...eventStyle(event) }}>
+            {event.kind === 'milestone' && <Icon name="flag" size={14} />}
+            <span>{event.title}</span></span>)}</div>
       </div>;
     })}
   </div>;
@@ -64,13 +69,10 @@ function Timeline({ first, today, events, onCreate, onJump }: { first: number; t
         return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
           className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
       }
-      return <div className={styles.track} key={i}><div className={styles.milestone} style={columns} title={event.title}>
-        {start < first && <button className={styles.edge} aria-label={event.title + ' 시작일로 이동'} onClick={() => onJump(start)}><Icon name="arrow-left" size={16} /></button>}
-        <Icon name="flag" fill size={18} />
-        <span>{event.title}</span>
-        <small>● {today < start ? '시작 전' : today > end ? '완료' : '진행 중'}</small>
-        {end >= first + 10 && <button className={styles.edge} aria-label={event.title + ' 종료일로 이동'} onClick={() => onJump(end)}><Icon name="chevron-right" size={16} /></button>}
-      </div></div>;
+      return <div className={styles.track} key={i}><MilestoneBar style={columns} label={event.title}
+        status={today < start ? 'todo' : today > end ? 'done' : 'in_progress'}
+        overflowStart={start < first} overflowEnd={end >= first + 10}
+        onOverflowStartClick={() => onJump(start)} onOverflowEndClick={() => onJump(end)} /></div>;
     })}</div>
     <Button size="large" variant="neutral-ghost" icon="plus" onClick={onCreate}>새로 만들기</Button>
   </div>;
@@ -88,24 +90,28 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const current = dayNumber(today);
   const [view, setView] = useState(initialView);
   const [anchor, setAnchor] = useState(current);
-  const [milestones, setMilestones] = useState(true);
-  const [appointments, setAppointments] = useState(true);
+  const [type, setType] = useState('모든 유형');
   const [editor, setEditor] = useState<'event' | 'task' | null>(null);
   const month = monthStart(anchor);
   const calendar = view === 'calendar';
-  const visible = events.filter(event => event.kind === 'milestone' ? milestones : appointments);
-  const shift = (step: number) => setAnchor(calendar ? monthStart(anchor, step) : anchor + step * 10);
+  const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
+  const shift = (step: number) => setAnchor(monthStart(anchor, step));
   return <section className={styles.schedule} aria-label="전체 일정">
     <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
       <Button size="small" icon="plus" onClick={() => setEditor('task')}>새 태스크</Button></header>
     <div className={styles.panel}><div className={styles.tools}>
       <strong>{date(anchor).getUTCFullYear()}년 {date(anchor).getUTCMonth() + 1}월</strong>
-      <div className={styles.navigation}>{([-1, 1] as const).map(step => <button key={step}
-        aria-label={(step < 0 ? '이전 ' : '다음 ') + (calendar ? '달' : '10일')} onClick={() => shift(step)}>
-        <Icon size={16} name={step < 0 ? 'chevron-left' : 'chevron-right'} /></button>)}</div>
+      {calendar && <div className={styles.navigation}>{([-1, 1] as const).map(step => <button key={step}
+        aria-label={(step < 0 ? '이전 ' : '다음 ') + '달'} onClick={() => shift(step)}>
+        <Icon size={16} name={step < 0 ? 'chevron-left' : 'chevron-right'} /></button>)}</div>}
       {calendar && <Button size="small" variant="neutral-weak" onClick={() => setAnchor(current)}>오늘</Button>}
-      <div className={styles.filters}><label><input type="checkbox" checked={milestones} onChange={e => setMilestones(e.target.checked)} />마일스톤</label>
-        <label><input type="checkbox" checked={appointments} onChange={e => setAppointments(e.target.checked)} />일정</label></div>
+      <div className={styles.filters}>
+        <DropdownMenu trigger={<FilterButton applied={type !== '모든 유형'}>{type}</FilterButton>}>
+          <MenuRadioGroup value={type} onValueChange={setType}>
+            {['모든 유형', '일정', '마일스톤'].map(option => <MenuRadioItem key={option} value={option} label={option} />)}
+          </MenuRadioGroup>
+        </DropdownMenu>
+      </div>
       <SegmentedControl variant="icon-first" aria-label="일정 보기" value={view} onValueChange={setView} options={[
         { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
         { value: 'timeline', label: '타임라인', icon: <Icon name="list-rectangle" /> },

@@ -63,7 +63,7 @@ export function getHomeProjects(): Project[] {
         { title: '리서치 · 사용자 인터뷰', kind: 'milestone' as const, startAt: '2026-11-04', endAt: '2026-11-11', color: 'pink' as const },
         { title: '문제정의', kind: 'milestone' as const, startAt: '2026-11-12', endAt: '2026-11-17', color: 'orange' as const },
       ] : []),
-      ...getTeamEvents(team.id),
+      ...getTeamEvents(team.id).map(event => ({ ...event, color: team.accent })),
     ],
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',

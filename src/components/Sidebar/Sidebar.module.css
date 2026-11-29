@@ -80,8 +80,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.more,
-.add {
+.more {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -97,40 +96,33 @@
   cursor: pointer;
   transition: transform 100ms ease;
 }
-.more:hover,
-.add:hover {
+.more:hover {
   background: var(--fill-transparent-hover);
 }
-.more:active,
-.add:active {
+.more:active {
   background: var(--fill-transparent-pressed);
   transform: scale(0.97); /* press: 아이콘 버튼은 살짝 줄어요 */
 }
 @media (prefers-reduced-motion: reduce) {
-  .more:active,
-  .add:active {
+  .more:active {
     transform: none;
   }
 }
 
-/* ── 팀 프로젝트 메뉴 + 버튼 ──────────────────────────────── */
-/* 메뉴 줄에 마우스를 올리거나 키보드로 들어오면 오른쪽 + 버튼이 보여요 */
+/* ── 팀 프로젝트 줄 + 버튼 (Figma `projectCreate`, 기존 Button neutral-ghost · xsmall · icon-only) ── */
+/* 줄에 마우스를 올리거나 키보드로 들어오면 보여요. 안 보일 때도 자리는 그대로 둬요 */
 .menuRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-8);
 }
-.add {
+.projectCreate {
   opacity: 0;
 }
-.menuRow:hover .add,
-.menuRow:focus-within .add {
+.menuRow:hover .projectCreate,
+.menuRow:focus-within .projectCreate {
   opacity: 1;
-}
-.add:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 
 /* ── Item (MenuItem · ProjectItem 공통) ─────────────────── */

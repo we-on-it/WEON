@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
+import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Skeleton } from '../Skeleton/Skeleton';
 import type { FillableIconName } from '../Icon/icons';
@@ -132,7 +133,7 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   projects?: SidebarProject[];
   /** 선택된 프로젝트 id. "전체"는 ALL_PROJECTS_ID */
   activeProjectId?: string | null;
-  /** 하단 프로필 이름 (Figma `name`) */
+  /** 하단 프로필 이름 (Figma `userName`) */
   userName: string;
   /**
    * 하단 프로필 이미지 자리. Figma에서는 `Avatar` (size=small) 인스턴스예요.
@@ -141,7 +142,10 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   avatar?: ReactNode;
   onMenuSelect?: (menu: SidebarMenu) => void;
   onProjectSelect?: (projectId: string) => void;
-  /** 팀 프로젝트 메뉴에 마우스를 올리면 오른쪽에 나오는 + 버튼 (새 팀 만들기). 안 주면 버튼이 없어요 */
+  /**
+   * Figma `projectCreate`. 팀 프로젝트 줄 오른쪽 + 버튼(새 팀 만들기)을 눌렀을 때.
+   * 주면 버튼이 생기고, 그 줄에 마우스를 올리거나 키보드로 들어왔을 때만 보여요. 안 주면 버튼이 없어요
+   */
   onProjectCreate?: () => void;
   /** 프로필 옆 더보기(⋯) 버튼 */
   onUserMenuClick?: () => void;
@@ -191,9 +195,14 @@ export function Sidebar({
             {onProjectCreate ? (
               <div className={styles.menuRow}>
                 {menuItem('team-project')}
-                <button type="button" className={styles.add} aria-label="새 팀 프로젝트 만들기" onClick={onProjectCreate}>
-                  <Icon name="plus" size={24} />
-                </button>
+                <Button
+                  variant="neutral-ghost"
+                  size="xsmall"
+                  icon="plus"
+                  aria-label="새 팀 프로젝트 만들기"
+                  className={styles.projectCreate}
+                  onClick={onProjectCreate}
+                />
               </div>
             ) : (
               menuItem('team-project')

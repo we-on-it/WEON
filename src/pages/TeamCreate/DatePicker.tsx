@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from '../../components/Icon/Icon';
+import { Button } from '../../components/Button/Button';
 import {
   WEEKDAY_LABELS,
   addDays,
@@ -195,21 +195,17 @@ export function DatePicker({
       onKeyDown={onKeyDown}
     >
       <div className={styles.header}>
-        <button type="button" className={styles.arrow} aria-label="이전 달" onClick={() => changeMonth(-1)}>
-          <Icon name="chevron-left" size={16} />
-        </button>
+        <Button variant="neutral-ghost" size="xsmall" icon="chevron-left" aria-label="이전 달" onClick={() => changeMonth(-1)} />
         <p className={styles.month} aria-live="polite">
           {formatYearMonth(month)}
         </p>
-        <button type="button" className={styles.arrow} aria-label="다음 달" onClick={() => changeMonth(1)}>
-          <Icon name="chevron-right" size={16} />
-        </button>
+        <Button variant="neutral-ghost" size="xsmall" icon="chevron-right" aria-label="다음 달" onClick={() => changeMonth(1)} />
       </div>
 
       <div ref={gridRef} className={styles.table} role="grid" aria-label={formatYearMonth(month)}>
         <div className={styles.row} role="row">
-          {WEEKDAY_LABELS.map((w) => (
-            <span key={w} className={styles.weekday} role="columnheader" aria-label={`${w}요일`}>
+          {WEEKDAY_LABELS.map((w, i) => (
+            <span key={w} className={styles.weekday} data-weekday={i} role="columnheader" aria-label={`${w}요일`}>
               {w}
             </span>
           ))}
@@ -237,6 +233,8 @@ export function DatePicker({
                       className={[
                         styles.day,
                         styles.dayButton,
+                        d.getDay() === 0 && styles.sunday,
+                        isSameDay(d, today) && styles.today,
                         selected && styles.selected,
                         disabled && styles.disabled,
                       ]

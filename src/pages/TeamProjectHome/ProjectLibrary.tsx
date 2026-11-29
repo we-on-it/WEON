@@ -4,7 +4,6 @@ import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Icon } from '../../components/Icon/Icon';
-import { Popup } from '../../components/Popup/Popup';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
 import { recommendations } from './libraryData';
@@ -26,7 +25,7 @@ function Filter({ value, options, change }: { value: string; options: string[]; 
 }
 
 /**
- * onUse: 추천 양식 [사용하기] · onEdit: 팀 양식 ⋯ > 수정하기. 둘 다 그 양식으로 문서 편집기를 열어요.
+ * onUse: 추천 양식 [사용하기] · onEdit: 팀 양식 [양식 열기] · ⋯ > 수정하기. 모두 그 양식으로 문서 편집기를 열어요.
  * removed · onRemove · onRestore: 팀 양식 ⋯ > 삭제하기. 바로 빠지고 토스트 [되돌리기]로 살려요 (탭을 옮겨도 유지되게 바깥이 들고 있어요)
  */
 export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove, onRestore }: {
@@ -42,7 +41,6 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
   const [sort, setSort] = useState('최신 순');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(6);
-  const [opened, setOpened] = useState<{ name: string; downloads: { name: string; url: string }[] } | null>(null);
   const [toast, setToast] = useState<{ name: string; key: number } | null>(null);
   const files = project.files ?? [];
   const results = files.filter(file => (type === '모든 유형' || file.type.toUpperCase() === type)
@@ -76,7 +74,7 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
           <p>{item.source}</p></div></header>
         <footer><div className={styles.attribution}><span>{item.by}</span>
           {item.date && <time dateTime={item.date}>{addedDate.format(new Date(item.date))} 추가</time>}</div>
-          <Button size="small" onClick={() => setOpened(item)}>양식 열기</Button></footer>
+          <Button size="small" onClick={() => onEdit?.(item.name)}>양식 열기</Button></footer>
       </article>)}</div>{!teamTemplates.length && <p>사용 중인 팀 양식이 없습니다.</p>}</Shelf>
     <section><h2>파일 <span>{files.length}</span></h2><div className={styles.panel}>
       <div className={styles.tools}><Filter value={type} options={['모든 유형', 'DOCX', 'PDF']} change={v => { setType(v); setLimit(6); }} />
@@ -94,9 +92,5 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
     </div></section>
     <ToastBar key={toast?.key} open={toast !== null} message={toast ? `‘${toast.name}’ 양식을 삭제했어요` : ''} undo
       onUndo={() => { if (toast) onRestore?.(toast.name); }} onClose={() => setToast(null)} />
-    {opened && <Popup open size="small" title={opened.name} onClose={() => setOpened(null)}>
-      <div className={styles.downloads}>{opened.downloads.map(file =>
-        <a key={file.name} href={file.url} download={file.name}>{file.name}<Icon name="download" size={18} /></a>)}</div>
-    </Popup>}
   </section>;
 }

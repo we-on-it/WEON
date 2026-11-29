@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
+import type { GenerateMilestones } from './generateMilestones';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
 /** 스토리 "오늘" 2026-11-11 기준 팀 (11/2(월) 시작 · 12/3(목) 마감) */
@@ -11,6 +12,10 @@ const TEAM = {
 
 const DELIVERABLE = '중간 발표';
 const OVERVIEW = 'UXUI 디자인 수업 기말 과제예요. 앱 리디자인을 피그마 프로토타입까지 만들고 12/4에 발표해요.';
+
+/** 스토리용 AI 생성: 끝나지 않아 로딩 화면에 계속 멈춰 있어요 (취소하면 중단) */
+const pendingGenerate: GenerateMilestones = (_input, { signal }) =>
+  new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 
 const meta = {
   title: 'ProjectStart/ProjectStartModal',
@@ -29,7 +34,7 @@ const meta = {
     open: true,
     team: TEAM,
     onClose: fn(),
-    onNext: fn(),
+    generateMilestones: fn(pendingGenerate),
   },
 } satisfies Meta<typeof ProjectStartModal>;
 
@@ -47,15 +52,12 @@ export const Empty: Story = {
   },
 };
 
-/** 다 채운 모습. [다음]을 누르면 onNext로 값이 넘어가요 */
+/** 다 채운 모습. [다음] 활성 (누르면 AI 생성 중 화면으로) */
 export const Filled: Story = {
   args: { initialValues: { deliverable: DELIVERABLE, overview: OVERVIEW } },
-  play: async ({ args }) => {
+  play: async () => {
     const page = within(document.body);
-    const next = page.getByRole('button', { name: '다음' });
-    await expect(next).toBeEnabled();
-    await userEvent.click(next);
-    await expect(args.onNext).toHaveBeenCalledWith({ deliverable: DELIVERABLE, overview: OVERVIEW });
+    await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
   },
 };
 
@@ -72,5 +74,30 @@ export const OverLimit: Story = {
     await expect(page.getByText(`${OVERVIEW_MAX_LENGTH + 12} / ${OVERVIEW_MAX_LENGTH}자`)).toBeVisible();
     await expect(page.getByText(`${OVERVIEW_MAX_LENGTH}자까지 쓸 수 있어요`)).toBeVisible();
     await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
+  },
+};
+
+/**
+ * AI 생성 중(로딩). 시작일 11/11 · 마감일 12/3 · 최종 결과물 "중간 발표".
+ * 끝나지 않는 생성 함수를 넣어 로딩에 계속 멈춰 있어요 ([취소]를 누르면 입력 화면으로, 입력값 유지)
+ */
+export const Loading: Story = {
+  args: {
+    team: { name: 'MIDU', startDate: new Date(2026, 10, 11), endDate: new Date(2026, 11, 3) },
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+  },
+  play: async ({ args }) => {
+    const page = within(document.body);
+    await expect(page.getByRole('heading', { name: '프로젝트 단계를 나눠 주세요' })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveTextContent('프로젝트 설명을 보고 단계를 나누고 있어요');
+    await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
+    // 생성 요청은 화면이 그려진 뒤(effect) 시작돼요
+    await waitFor(() =>
+      expect(args.generateMilestones).toHaveBeenCalledWith(
+        expect.objectContaining({ deliverable: '중간 발표', overview: OVERVIEW }),
+        expect.anything(),
+      ),
+    );
   },
 };

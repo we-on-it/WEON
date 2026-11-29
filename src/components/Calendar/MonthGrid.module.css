@@ -85,6 +85,46 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* ── 일정 추가 (onAddDay): 칸에 마우스를 올리거나 키보드로 오면 날짜 줄 오른쪽에 '+' 24 ── */
+.cell[data-addable] {
+  position: relative;
+}
+.cell[data-addable]:hover {
+  background: linear-gradient(var(--fill-transparent-hover), var(--fill-transparent-hover)), var(--background-floated);
+}
+.cell[data-addable][data-today]:hover {
+  background: linear-gradient(var(--fill-transparent-hover), var(--fill-transparent-hover)), var(--fill-neutral-weak);
+}
+.add {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-4);
+  background: var(--fill-neutral-weak);
+  color: var(--foreground-secondary);
+  cursor: pointer;
+  opacity: 0;
+}
+.cell:hover .add,
+.add:focus-visible {
+  opacity: 1;
+}
+.add:hover {
+  background: var(--fill-neutral-hover);
+  color: var(--foreground-primary);
+}
+.add:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
 /* 날짜 아래 내용 (홈 일정 칩): 칸 안쪽 4 · 간격 4 · 아래 8 */
 .content {
   display: flex;

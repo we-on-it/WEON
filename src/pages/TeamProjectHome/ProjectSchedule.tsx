@@ -1,21 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
-import { DateField } from '../../components/DateField/DateField';
-import { parseIsoDate, toIsoDate } from '../../components/DateField/dateUtils';
 import { Calendar, MonthGrid, type MonthGridBar } from '../../components/Calendar/Calendar';
 import { formatYearMonth } from '../../components/Calendar/calendarDay';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { MilestoneBar } from '../../components/MilestoneBar/MilestoneBar';
-import { MILESTONE_TYPES, MILESTONE_TYPE_LABEL, milestoneLabel, type MilestoneTypeValue } from '../../components/MilestoneChip/MilestoneChip';
+import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../lib/accentColor';
 import { milestonePhase } from '../../mocks/queries';
 import { Icon } from '../../components/Icon/Icon';
-import { Popup } from '../../components/Popup/Popup';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
-import { Select, SelectItem } from '../../components/Select/Select';
 import type { ProjectEvent } from './projectData';
+import { ScheduleCreatePopup } from './ScheduleCreatePopup';
 import styles from './ProjectSchedule.module.css';
 
 const DAY = 86400000;
@@ -41,11 +38,11 @@ const eventLabel = (event: ProjectEvent) =>
   event.kind === 'milestone' && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
 
 /** 월간 보기: 일정 · 마일스톤을 공통 MonthGrid 막대로 (나의 태스크 > 나의 일정과 같은 모양) */
-function MonthView({ month, today, events }: { month: number; today: number; events: ProjectEvent[] }) {
+function MonthView({ month, today, events, onAddDay }: { month: number; today: number; events: ProjectEvent[]; onAddDay: (day: number) => void }) {
   const bars: MonthGridBar[] = inPeriod(events, month - 7, 50).map(({ event, start, end }, i) => ({
     id: String(i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
   }));
-  return <MonthGrid month={month} today={today} bars={bars} />;
+  return <MonthGrid month={month} today={today} bars={bars} onAddDay={onAddDay} />;
 }
 
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (시작하기 마일스톤 설정과 같음) */
@@ -218,24 +215,14 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const [view, setView] = useState(initialView);
   const [anchor, setAnchor] = useState(current);
   const [type, setType] = useState('모든 유형');
-  const [editor, setEditor] = useState<'event' | null>(null);
+  /** 새로 만들기 팝업. day = 시작일 처음 값 (캘린더에서 고른 날 · 타임라인은 지금 보는 날). key는 열 때마다 새로 */
+  const [editor, setEditor] = useState<{ day: number; key: number } | null>(null);
   /** 타임라인이 가운데로 스크롤할 날 (key가 바뀔 때마다) */
   const [focus, setFocus] = useState({ day: current, key: 0 });
   const focusDay = (day: number) => setFocus(previous => ({ day, key: previous.key + 1 }));
   /** 타임라인 화면 가운데 날 (위쪽 'YYYY년 M월' 표시용) */
   const [visibleDay, setVisibleDay] = useState(current);
-  const [newKind, setNewKind] = useState<'event' | 'milestone'>('event');
-  const [newType, setNewType] = useState<MilestoneTypeValue>('production');
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  /** 새로 만들기 시작일 · 종료일 (DateField) */
-  const [newStart, setNewStart] = useState<Date | null>(null);
-  const [newEnd, setNewEnd] = useState<Date | null>(null);
-  const openEditor = () => {
-    setNewKind('event'); setNewType('production'); setSaveError('');
-    setNewStart(parseIsoDate(isoDate(anchor))); setNewEnd(parseIsoDate(isoDate(anchor)));
-    setEditor('event');
-  };
+  const openEditor = (day: number = anchor) => setEditor({ day, key: Date.now() });
   const month = monthStart(anchor);
   const calendar = view === 'calendar';
   const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
@@ -262,48 +249,15 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
         ]} />
       </>}
     >
-      {calendar ? <MonthView month={month} today={current} events={visible} /> :
-        <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={openEditor}
+      {calendar ? <MonthView month={month} today={current} events={visible} onAddDay={openEditor} /> :
+        <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={() => openEditor()}
           onMoveMilestone={onMoveMilestone} />}
     </Calendar>
-    {editor === 'event' && <Popup open title="새로 만들기" onClose={() => setEditor(null)}>
-      <form className={styles.form} onSubmit={async e => {
-        e.preventDefault();
-        if (saving) return;
-        const data = new FormData(e.currentTarget);
-        if (!newStart || !newEnd) return;
-        const start = toIsoDate(newStart), end = toIsoDate(newEnd);
-        const title = String(data.get('title')).trim();
-        if (!title || end < start) return;
-        const milestone = newKind === 'milestone';
-        setSaving(true); setSaveError('');
-        try {
-          await onAdd({ title, kind: newKind, startAt: start, endAt: end, allDay: true,
-            milestoneType: milestone ? newType : undefined });
-        } catch {
-          setSaveError('저장하지 못했어요. 다시 시도해 주세요.');
-          return;
-        } finally {
-          setSaving(false);
-        }
-        setAnchor(dayNumber(start)); focusDay(dayNumber(start)); setEditor(null);
-      }}>
-        <div className={styles.selectField}><span id="schedule-new-kind">종류</span>
-          <Select className={styles.select} aria-labelledby="schedule-new-kind" value={newKind} onValueChange={v => setNewKind(v === 'milestone' ? 'milestone' : 'event')}>
-            <SelectItem value="event">일정</SelectItem><SelectItem value="milestone">마일스톤</SelectItem>
-          </Select></div>
-        {newKind === 'milestone' && <div className={styles.selectField}><span id="schedule-new-type">유형</span>
-          <Select className={styles.select} aria-labelledby="schedule-new-type" value={newType} onValueChange={v => setNewType(v as MilestoneTypeValue)}>
-            {MILESTONE_TYPES.map(type => <SelectItem key={type} value={type}>{MILESTONE_TYPE_LABEL[type]}</SelectItem>)}
-          </Select></div>}
-        <label>이름<input name="title" required pattern=".*\S.*" /></label>
-        <DateField label="시작일" value={newStart} today={parseIsoDate(today) ?? undefined} onChange={d => {
-          setNewStart(d);
-          if (newEnd && newEnd < d) setNewEnd(d);
-        }} />
-        <DateField label="종료일" value={newEnd} minDate={newStart} today={parseIsoDate(today) ?? undefined} onChange={setNewEnd} />
-        {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
-        <Button type="submit" disabled={saving}>저장</Button>
-      </form></Popup>}
+    {editor && <ScheduleCreatePopup key={editor.key} today={today} initialDate={isoDate(editor.day)} onClose={() => setEditor(null)}
+      onSave={async event => {
+        await onAdd(event);
+        const day = dayNumber(event.startAt);
+        setAnchor(day); focusDay(day);
+      }} />}
   </section>;
 }

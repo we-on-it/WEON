@@ -176,6 +176,24 @@ export const createMilestones = async (teamId: ID, items: NewMilestoneInput[]): 
 };
 
 /**
+ * 일정을 만든다 (나의 일정 · 새로 만들기). 날짜는 한국 날짜 'YYYY-MM-DD' (하루 종일).
+ * 일정 테이블은 로그인한 사람만 쓸 수 있어서(RLS) 지금은 화면에만 넣어요. 새로고침하면 사라져요
+ */
+export const createLocalEvent = (teamId: ID, input: { title: string; startDate: string; endDate: string }): ScheduleEvent => {
+  const event: ScheduleEvent = {
+    id: crypto.randomUUID(),
+    teamId,
+    title: input.title,
+    startAt: `${input.startDate}T00:00:00+09:00`,
+    endAt: `${input.endDate}T23:59:00+09:00`,
+    allDay: true,
+    createdBy: CURRENT_USER_ID,
+  };
+  events.push(event);
+  return event;
+};
+
+/**
  * 마일스톤 기간을 바꾼다 (한국 날짜 'YYYY-MM-DD', 시작일 0시 ~ 끝나는 날 23:59).
  * 가짜 DB에 바로 반영하고 DB에도 저장해요. 저장에 실패하면 되돌리고 에러를 던져요
  */

@@ -31,6 +31,8 @@ export type MonthGridProps = {
   bars?: MonthGridBar[];
   /** 날짜 아래 그날 내용 (홈 일정 칩). bars와 같이 쓰지 않아요 */
   renderDay?: (day: number) => ReactNode;
+  /** 넘기면 칸에 마우스를 올렸을 때 날짜 옆에 '+'가 떠요. 누르면 그날 날짜 번호를 줘요 (일정 추가 · 시작일로) */
+  onAddDay?: (day: number) => void;
   'aria-label'?: string;
   className?: string;
 };
@@ -69,7 +71,7 @@ function layoutWeek(bars: MonthGridBar[], first: number): { segments: Segment[];
  * 요일 줄(일 빨강 · 토 파랑) + 주 단위 7칸. 일요일 날짜 빨강 · 다른 달 disabled ·
  * 오늘은 칸 배경 fill/neutral-weak + "N 오늘" SemiBold. 칸 최소 높이 128, 넘치면 그 주만 늘어나요.
  */
-export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label': ariaLabel, className }: MonthGridProps) {
+export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, 'aria-label': ariaLabel, className }: MonthGridProps) {
   const month = monthStart(monthDay);
   const first = month - weekdayOf(month);
   const weekCount = Math.ceil((monthStart(month, 1) - first) / 7);
@@ -105,6 +107,7 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label
                     data-today={isToday || undefined}
                     data-outside={monthStart(day) !== month || undefined}
                     data-sunday={col === 0 || undefined}
+                    data-addable={onAddDay ? true : undefined}
                   >
                     <time dateTime={dayToIso(day)} className={styles.date} aria-current={isToday ? 'date' : undefined}>
                       <span aria-hidden>
@@ -115,6 +118,16 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label
                         {d.getUTCMonth() + 1}월 {d.getUTCDate()}일 {w}요일{isToday && ', 오늘'}
                       </span>
                     </time>
+                    {onAddDay && (
+                      <button
+                        type="button"
+                        className={styles.add}
+                        onClick={() => onAddDay(day)}
+                        aria-label={`${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일에 일정 추가`}
+                      >
+                        <Icon name="plus" size={16} />
+                      </button>
+                    )}
                     {content && <div className={styles.content}>{content}</div>}
                   </div>
                 );

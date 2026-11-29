@@ -1,4 +1,4 @@
-// 새 태스크 팝업의 AI 생성 (설명 · 세부 태스크).
+// 새 태스크 팝업의 AI 생성 (설명 · 세부 태스크)과 태스크 상세 댓글의 말투 다듬기 (comment).
 // 브라우저 → 이 함수 → Claude Haiku 5.5. 생성한 글자를 오는 대로 흘려보내요 (text/plain 스트림).
 //
 // 필요한 비밀값: ANTHROPIC_API_KEY (대시보드 → Edge Functions → Secrets)
@@ -42,6 +42,17 @@ const SYSTEM = {
     '와이어프레임 작성',
     '팀 피드백 반영',
   ].join('\n'),
+  comment: [
+    '대학생 팀 프로젝트 관리 서비스에서 팀원에게 남길 태스크 댓글의 말투를 다듬습니다.',
+    '사용자가 태스크 제목과 댓글 원문을 줍니다. 원문의 뜻과 요청 내용은 그대로 두고, 상대가 기분 상하지 않으면서 무엇을 하면 되는지 분명하게 고쳐 씁니다.',
+    '"-요"로 끝나는 부드러운 존댓말로 씁니다. 원문보다 크게 길어지지 않게 1~3문장으로 씁니다.',
+    '원문에 없는 내용·날짜·칭찬은 지어내지 않습니다. 원문이 이미 충분히 부드러우면 거의 그대로 둡니다.',
+    '따옴표, 머리말, 마크다운 없이 고친 댓글만 씁니다.',
+    '',
+    '예시)',
+    '원문: 버튼 위치 IA랑 다름 고쳐',
+    '고친 댓글: 버튼 위치가 IA 문서와 달라요. IA에 맞춰 수정해 주세요.',
+  ].join('\n'),
 } as const;
 type Kind = keyof typeof SYSTEM;
 
@@ -66,13 +77,18 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const kind = body.kind as Kind;
   const title = field(body.title, 100);
+  const text = field(body.text, 1000);
   if (!(kind in SYSTEM) || !title) return new Response('태스크 제목이 필요해요', { status: 400, headers: cors });
+  if (kind === 'comment' && !text) return new Response('댓글 내용이 필요해요', { status: 400, headers: cors });
 
   const { data: allowed, error } = await db.rpc('ai_usage_take', { max_per_day: DAILY_LIMIT });
   if (error) return new Response('호출 횟수를 확인하지 못했어요', { status: 500, headers: cors });
   if (!allowed) return new Response('오늘 AI 생성 횟수를 모두 썼어요', { status: 429, headers: cors });
 
-  const prompt = [
+  const prompt = kind === 'comment' ? [
+    `태스크 제목: ${title}`,
+    `댓글 원문: ${text}`,
+  ].join('\n') : [
     `태스크 제목: ${title}`,
     `팀: ${field(body.team, 50) || '(없음)'}`,
     `담당자: ${field(body.assignee, 50) || '(없음)'}`,

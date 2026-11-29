@@ -12,6 +12,7 @@
 | `migrations/20261129000006_team_slug.sql` | 팀 주소용 짧은 이름 `slug` (`?team=capstone`) |
 | `migrations/20261129000007_task_create.sql` | 새 태스크 팝업용: 마일스톤 필수 · 같은 팀 마일스톤만 · 마감일 필수 · 설명 `description` · 세부 태스크 `subtasks` 테이블 (개수 칸 `subtask_done`·`subtask_total`은 삭제) · 담당자는 팀원만 |
 | `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
+| `migrations/20261129000010_activities.sql` | 히스토리 탭 활동 기록 `activities` 테이블. 태스크 추가·수정·상태 변경, 일정·마일스톤 추가는 트리거가 자동 기록 (⚠️ 시연용 로그인 없이 읽기 포함) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -33,6 +34,7 @@
 | `tasks` | `Task` | 모두 팀 소속 (`team_id` 필수). 마일스톤·마감일 필수, 마일스톤은 같은 팀 것만. 핵심 태스크 `is_core`는 팀 공통, 사이렌 `siren`은 본인 표시 |
 | `notifications` | `Notification` | |
 | `subtasks` | `Subtask` | 세부 태스크 한 줄. 태스크의 `2/5` 같은 개수는 여기서 셈 |
+| `activities` | `Activity` | 히스토리 탭 활동 한 줄. 트리거가 남기고 앱은 읽기만 함. 고치거나 지우지 않음 |
 
 컬럼 이름은 snake_case입니다 (`startAt` → `start_at`).
 
@@ -46,3 +48,4 @@
 - 세부 태스크는 그 태스크의 팀원 누구나 수정
 - 태스크가 남아 있는 마일스톤은 지울 수 없음 (태스크를 옮긴 뒤 삭제)
 - 알림은 받은 사람만 보고, 같은 팀 사람에게만 보낼 수 있음
+- 활동 기록은 팀원만 봄. 직접 넣을 때는 '내가 한 일'만 (트리거 기록은 권한과 상관없이 남음)

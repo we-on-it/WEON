@@ -1,0 +1,126 @@
+/* 시작하기 02 그라운드 룰 목록 (세로 gap 12) */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+}
+
+/* ── 머리줄: "추천 규칙" (+ 경고) ↔ "N개 선택" ── */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+}
+.headLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  min-width: 0;
+}
+/* Caption2 SemiBold · brand */
+.title {
+  color: var(--foreground-brand);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+/* Caption2 Medium · tertiary */
+.count {
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+/* 선택 0개: alert-triangle 16 + 문구 · Caption2 Medium · critical · gap 4 */
+.alert {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+  color: var(--foreground-critical);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── 룰 항목 ── */
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 흰 배경 · 1px border/weak · radius 10 · padding 12 · gap 20 · 최소 높이 62 (문장이 길면 줄바꿈되고 늘어나요) */
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-20, 20px);
+  min-height: 62px;
+  padding: var(--padding-12);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-10);
+  background: var(--fill-white);
+  cursor: pointer;
+}
+
+/* 진짜 체크박스는 보이지 않게 (키보드 · 스크린리더용), 모양은 옆 아이콘 */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* 체크 16: 체크 안 됨 border/weak 빈 상자 · 체크됨 brand 채움 */
+.box {
+  flex-shrink: 0;
+  border-radius: var(--round-4);
+  color: var(--border-weak);
+}
+.checked .box {
+  color: var(--fill-brand);
+}
+.input:focus-visible + .box {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 문장: Body2 Medium · 체크됨 primary / 체크 안 됨 tertiary */
+.sentence {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: 36px;
+}
+.checked .sentence {
+  color: var(--foreground-primary);
+}
+/* 문장 중간 선택값 (FilterButton neutral-ghost) */
+.choice {
+  vertical-align: middle;
+}
+
+/* 드롭다운 메뉴는 시작하기 팝업(dim z-index 100) 위로 */
+.menu[role='menu'] {
+  z-index: 110;
+}
+
+/* ── 직접 추가 ── */
+/* "+ 직접 추가": 가로 꽉 · 높이 32 · fill/neutral-weak (공용 Button xsmall · neutral-weak) */
+.addButton {
+  width: 100%;
+}
+/* 입력칸: 룰 항목과 같은 높이 62 (공용 TextInput 틀 높이 40을 이 화면에서만 바꿔요) */
+.addInput.addInput {
+  height: 62px;
+  background: var(--fill-white);
+}

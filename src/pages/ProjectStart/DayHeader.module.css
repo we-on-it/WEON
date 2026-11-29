@@ -1,0 +1,62 @@
+/* 마일스톤 영역 위쪽 월 · 날짜 줄 (로딩 · 결과 같이 씀) */
+
+/* ── 월: 왼쪽 위 고정 "2026년 11월"(화면 왼쪽 끝 날짜의 월) + 월이 바뀌는 칸 "12월" ── */
+.months {
+  position: relative;
+  display: flex;
+  height: 24px;
+  margin-bottom: var(--gap-8);
+}
+
+/* Body1 SemiBold · primary */
+.month,
+.stickyMonth {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.month {
+  position: absolute;
+  top: 0;
+}
+/* 가로 스크롤해도 영역 왼쪽에 붙어 있어요 */
+.stickyMonth {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+/* ── 날짜 줄: 하루 칸 너비 = 영역 너비 / 일수 (최소 44), 숫자는 칸 가운데 32×32 ── */
+.days {
+  display: flex;
+  margin: 0 0 var(--gap-24);
+  padding: 0;
+  list-style: none;
+}
+.dayCell {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+/* 16 Medium · letter-spacing -0.011em · secondary */
+.day {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--round-pill);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  letter-spacing: -0.011em;
+}
+/* 오늘: 빨간 원 32 · 흰 숫자 */
+.today {
+  background: var(--fill-critical);
+  color: var(--foreground-inverted);
+}

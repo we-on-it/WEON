@@ -1,0 +1,94 @@
+/* "시작하기" 01 마일스톤 설정 · AI 생성 중 */
+
+/* 마일스톤 영역 틀 · 월 · 날짜 줄은 결과 화면과 같아요 (MilestoneArea · DayHeader) */
+.area {
+  composes: area from './MilestoneArea.module.css';
+}
+.scroller {
+  composes: scroller from './MilestoneArea.module.css';
+}
+.track {
+  composes: track from './MilestoneArea.module.css';
+}
+
+/*
+ * 스켈레톤 막대 · AI 안내 박스는 가로 스크롤과 상관없이 지금 보이는 범위에 그대로 있어요 (날짜 줄만 스크롤).
+ * 너비는 보이는 범위(--viewport-width)를 따라요
+ */
+.stage {
+  position: sticky;
+  left: 0;
+  width: var(--viewport-width, 100%);
+}
+
+/* 막대 영역: 마지막 막대 아래까지 (top 64 × 3 + 막대 49 = 241). AI 박스 기준점 */
+.bars {
+  --bar-step: 64px;
+  --bar-height: 49px;
+
+  position: relative;
+  height: calc(var(--bar-step) * 3 + var(--bar-height));
+}
+
+/* 막대 틀: 결과 화면 MilestoneBar size=sm과 같은 크기 (흰 배경 · 1px border/weak · radius 10 · padding 12/10 · 높이 49). 깃발 자리 16 + 제목 자리 (gap 4) */
+.bar {
+  position: absolute;
+  top: calc(var(--bar-index) * var(--bar-step));
+  left: calc(var(--bar-index) * 14%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+  width: 58%;
+  height: var(--bar-height);
+  padding: var(--padding-12) var(--padding-10);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-10);
+  background: var(--fill-white);
+}
+
+/* AI 안내 박스: 막대 영역 정중앙 · 568×62 · padding 16/32 · radius 14 · background/ai · shadow-weak */
+.notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-8);
+  width: 568px;
+  max-width: 100%;
+  height: 62px;
+  /* Figma padding 16/32 (숫자 토큰에 32가 없어 직접 씀) */
+  padding: var(--padding-16) 32px;
+  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
+  border-radius: 14px;
+  background: var(--fill-ai-gradient);
+  box-shadow: var(--shadow-weak);
+  transform: translate(-50%, -50%);
+}
+
+/* 반짝이 아이콘 24: Icon "ai" 모양을 마스크로 쓰고 foreground/ai 그라데이션으로 칠해요 */
+.noticeIcon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--foreground-ai-gradient);
+  -webkit-mask: var(--ai-icon) center / contain no-repeat;
+  mask: var(--ai-icon) center / contain no-repeat;
+}
+
+/* 20 Medium · 가운데 · foreground/ai 그라데이션 글자 */
+.noticeText {
+  background: var(--foreground-ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-fill-color: transparent;
+}

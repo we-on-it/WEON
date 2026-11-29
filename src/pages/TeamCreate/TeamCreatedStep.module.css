@@ -1,0 +1,115 @@
+/* 새 팀 프로젝트 모달 2단계 · 팀 생성 완료 */
+
+/* 세로 gap 24 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 가운데 정렬 묶음 · gap 32 */
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-32);
+}
+
+/* 팀 프로필 원: 100×100 · radius 999 · 가운데 첫 글자 Heading2 (24 SemiBold) */
+.profile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: var(--round-pill);
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.orange {
+  background: var(--accent-background-orange);
+  color: var(--accent-foreground-orange);
+}
+.teal {
+  background: var(--accent-background-teal);
+  color: var(--accent-foreground-teal);
+}
+.purple {
+  background: var(--accent-background-purple);
+  color: var(--accent-foreground-purple);
+}
+.pink {
+  background: var(--accent-background-pink);
+  color: var(--accent-foreground-pink);
+}
+
+/* 글 묶음 · gap 4 · 가운데 정렬 */
+.texts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-4);
+  text-align: center;
+}
+
+/* Title (18 SemiBold) · primary */
+.heading {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  word-break: break-word;
+}
+
+/* Body2 Medium (15) · tertiary */
+.text {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── 초대링크: TextInputField + 오른쪽 안쪽에 겹친 "복사하기" ── */
+.invite {
+  position: relative;
+}
+
+/* suffix 자리를 버튼과 같은 폭으로 비워 두는 안 보이는 글자 (버튼과 같은 글자 스타일) */
+.copySpacer {
+  visibility: hidden;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+}
+
+/*
+ * Body2 Medium · 밑줄 · tertiary. 입력칸(높이 40) 오른쪽 안쪽에 세로 가운데로 겹쳐요.
+ * 포커스 링이 입력칸 안에 들어오게 글자 둘레에 padding 2/4만 두고,
+ * 그만큼 오른쪽 위치를 당겨 글자가 suffix 자리(padding 16 + 테두리 1)에 딱 맞게 놓여요
+ */
+.copy {
+  position: absolute;
+  right: calc(var(--padding-16) + 1px - var(--padding-4));
+  bottom: 20px;
+  margin: 0;
+  padding: 2px var(--padding-4);
+  border: 0;
+  border-radius: var(--round-4);
+  background: none;
+  color: var(--foreground-tertiary);
+  font: var(--font-weight-medium) var(--font-size-body2) / var(--line-height-text) var(--font-sans);
+  text-decoration-line: underline;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(50%);
+  transition: color 120ms ease;
+}
+.copy:hover {
+  color: var(--foreground-secondary);
+}
+.copy:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 0;
+}

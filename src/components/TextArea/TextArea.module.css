@@ -14,7 +14,7 @@
   border: 1px solid var(--border-weak);
   border-radius: var(--round-16);
   outline: 0;
-  background: var(--fill-neutral-weak);
+  background: var(--fill-white);
   /* has-value=true: secondary */
   color: var(--foreground-secondary);
   caret-color: var(--foreground-brand);

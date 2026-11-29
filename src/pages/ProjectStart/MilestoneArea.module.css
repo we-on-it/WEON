@@ -1,0 +1,29 @@
+/* "시작하기" 01 마일스톤 설정 · 마일스톤 영역 틀 (로딩 · 결과가 composes로 같이 써요) */
+
+/*
+ * 흰 배경 · padding 24 · radius 24.
+ * isolation으로 안쪽(막대 · 오늘 선 · 툴팁 · 안내 박스)의 쌓임 순서를 이 영역 안에 가둬요.
+ * 그래야 Popup 제목 · 하단 버튼 영역이 늘 내용 위에 와요
+ */
+.area {
+  isolation: isolate;
+  padding: var(--padding-24);
+  /* Figma radius 24 (숫자 토큰에 24가 없어 직접 씀) */
+  border-radius: 24px;
+  background: var(--fill-white);
+}
+
+/* 가로 스크롤은 이 안에서만 (트랙패드 · Shift+휠 · 스크롤바). 날짜 줄과 막대가 같이 움직여요 */
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+/* 월(24) · 8 · 날짜(32) · 24 · 막대 영역 */
+.track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+}

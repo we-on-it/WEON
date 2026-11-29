@@ -10,6 +10,7 @@
   justify-content: center;
   padding: var(--padding-24);
   background: var(--background-dim);
+  animation: dim-in 200ms ease-out both;
 }
 
 .popup {
@@ -31,6 +32,7 @@
   background: var(--background-floated);
   box-shadow: var(--shadow-weak);
   color: var(--foreground-primary);
+  animation: popup-in 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 .popup:focus {
   outline: none;
@@ -119,4 +121,43 @@
   position: static;
   padding: var(--padding-24) var(--popup-px) var(--popup-px);
   background: none;
+}
+
+/* 열림·닫힘 전환: dim은 페이드, 팝업은 살짝 아래에서 커지며 떠오릅니다 */
+@keyframes dim-in {
+  from { opacity: 0; }
+}
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes dim-out {
+  to { opacity: 0; }
+}
+@keyframes popup-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* 닫히는 중(Popup.tsx의 EXIT_MS와 같은 160ms). 그동안은 클릭을 막아요 */
+.closing {
+  pointer-events: none;
+  animation: dim-out 160ms ease-in both;
+}
+.closing .popup {
+  animation: popup-out 160ms ease-in both;
+}
+
+/* 움직임 줄이기 설정이면 위치 변화 없이 페이드만 합니다 */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes popup-in {
+    from { opacity: 0; }
+  }
+  @keyframes popup-out {
+    to { opacity: 0; }
+  }
 }

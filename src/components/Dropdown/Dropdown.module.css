@@ -17,6 +17,42 @@
   font-family: var(--font-sans);
   z-index: 50;
   outline: none;
+  /* 트리거 쪽에서 펼쳐지도록 기준점을 맞춰요 (DropdownMenu · Select 공통) */
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin));
+}
+
+/* 열림·닫힘 전환: 트리거 쪽에서 살짝 밀려 나오며 나타나고, 닫힐 땐 빠르게 사라져요.
+ * Radix가 닫힘 애니메이션이 끝날 때까지 메뉴를 남겨 둬요 */
+.menu[data-state='open'] {
+  animation: menu-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.menu[data-state='closed'] {
+  animation: menu-out 120ms ease-in both;
+}
+.menu[data-side='bottom'] { --menu-shift: -4px; }
+.menu[data-side='top'] { --menu-shift: 4px; }
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--menu-shift, 0)) scale(0.98);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* 움직임 줄이기 설정이면 페이드만 */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes menu-in {
+    from { opacity: 0; }
+  }
+  @keyframes menu-out {
+    to { opacity: 0; }
+  }
 }
 
 /* RadioGroup이 gap을 끊지 않도록 */

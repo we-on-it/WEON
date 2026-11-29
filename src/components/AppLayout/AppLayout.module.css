@@ -5,7 +5,7 @@
   display: flex;
   min-width: 1280px; /* README 최소 지원 폭 */
   min-height: 100dvh;
-  /* 배경은 global.css의 body(background/default, 화면 고정)가 깔아요. 화면별로 다르면 className으로 덮어써요 */
+  /* 배경은 global.css의 body(background/default, 화면 고정)만 깔아요. 화면마다 따로 덮어쓰지 않아요 */
 }
 
 /* 사이드바: 바깥 여백 20, 화면 높이에 고정.

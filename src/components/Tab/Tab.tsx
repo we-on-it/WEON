@@ -2,6 +2,7 @@ import * as RadixTabs from '@radix-ui/react-tabs';
 import type { ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import styles from './Tab.module.css';
+import { track } from '../../lib/analytics';
 
 /** count 표시용. 99를 넘으면 '99+' */
 export const formatCount = (n: number): string => (n > 99 ? '99+' : String(n));
@@ -72,7 +73,15 @@ export type TabsProps = {
  */
 export function Tabs({ value, onValueChange, children, className, 'aria-label': ariaLabel }: TabsProps) {
   return (
-    <RadixTabs.Root value={value} onValueChange={onValueChange} activationMode="automatic">
+    <RadixTabs.Root
+      value={value}
+      onValueChange={(next) => {
+        // GA: 어느 화면의 어느 탭을 보는지 (aria-label · 탭 값은 코드에 정해진 값이라 보내도 괜찮아요)
+        track('tab_view', { menu: ariaLabel, tab: next });
+        onValueChange(next);
+      }}
+      activationMode="automatic"
+    >
       <RadixTabs.List className={[styles.list, className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
         {children}
       </RadixTabs.List>

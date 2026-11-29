@@ -1,0 +1,209 @@
+/* Figma: 알림센터 (node 895:18176) — 사이드바 오른쪽 '메인' 영역 (gap 24) */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  min-width: 0;
+}
+
+/* 타이틀: 글자 + 오른쪽 버튼 2개 (아래 맞춤 · gap 8) */
+.header {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-8);
+}
+.headerText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-width: 0;
+}
+/* 제목 크기는 다른 화면(나의 태스크)과 같은 Heading1 토큰 */
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading1);
+}
+.subtitle {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* 툴바: 탭 · (여백) · 프로젝트 필터 · 안 읽은 알람만 (gap 8) */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  min-height: 40px;
+}
+.tabs {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 알림 목록: 흰 카드 · round 32 · 안쪽 20 · 줄 사이 8 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  padding: 20px;
+  border-radius: var(--round-32);
+  background: var(--fill-white);
+}
+.group,
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 날짜: 위 12 · 아래 6 · 좌우 12 · Body1 SemiBold tertiary */
+.day {
+  margin: 0;
+  padding: 12px 12px 6px;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Notification / Item: 안 읽음 = 연회색 배경 + 빨간 점 + SemiBold, 읽음 = 배경·점 없음 + Medium */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px 16px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--background-floated-subtle);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.item[data-read] {
+  background: transparent;
+}
+.item:hover {
+  background: var(--fill-neutral-weak);
+}
+.item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.itemBody {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.metaChevron {
+  color: var(--foreground-primary);
+}
+.message {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+.item[data-read] .message {
+  font-weight: var(--font-weight-medium);
+}
+.time {
+  flex: none;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+/* 안 읽음 점 8 */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fill-critical);
+}
+/* 읽음은 점 자리 없이 시간이 오른쪽 끝까지 (Figma) */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 지난 7일 이전 알림 보기: 위 14 · 아래 6 · Body2 Medium tertiary */
+.older {
+  align-self: center;
+  margin: 0;
+  padding: 14px 8px 6px;
+  border: 0;
+  background: none;
+  color: var(--foreground-tertiary);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+.older:hover {
+  color: var(--foreground-secondary);
+  text-decoration: underline;
+}
+.older:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+}
+
+/* 빈 화면: H 288 · 위아래 여백 20 (카드 안쪽 20 + 20 = Figma 40) */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 288px;
+  margin: 20px 0;
+  color: var(--fill-neutral);
+  text-align: center;
+}
+.empty h2 {
+  margin: var(--gap-16) 0 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.empty p {
+  margin: var(--gap-8) 0 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

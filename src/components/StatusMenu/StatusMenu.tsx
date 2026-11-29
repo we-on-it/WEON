@@ -5,6 +5,7 @@ import { Icon } from '../Icon/Icon';
 import { Popup } from '../Popup/Popup';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
 import styles from './StatusMenu.module.css';
+import { track } from '../../lib/analytics';
 
 // 상태 값·라벨은 StatusChip에 있어요. 기존 import 경로가 깨지지 않게 다시 내보내요
 export { STATUS_LABEL, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
@@ -47,17 +48,25 @@ export function StatusMenu({
   const handleChange = (next: string) => {
     if (next === value) return;
     if (next === 'done') {
+      // 완료는 결과물 제출로 가야 바뀌어요. 제출하러 가려는 시도를 세요
+      track('task_done_request', { from: value });
       onRequestDone();
       return;
     }
     const target = next as Exclude<TaskStatusValue, 'done'>;
     // 완료는 결과물을 내야 얻는 상태라, 내릴 때는 한 번 더 확인해요
     if (value === 'done') setPendingUndo(target);
-    else onValueChange(target);
+    else {
+      track('task_status_change', { from: value, to: target });
+      onValueChange(target);
+    }
   };
 
   const confirmUndo = () => {
-    if (pendingUndo) onValueChange(pendingUndo);
+    if (pendingUndo) {
+      track('task_status_change', { from: 'done', to: pendingUndo });
+      onValueChange(pendingUndo);
+    }
     setPendingUndo(null);
   };
 

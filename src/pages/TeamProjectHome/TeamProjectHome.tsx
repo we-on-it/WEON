@@ -9,9 +9,11 @@ import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { ALL_PROJECTS_ID, Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import { TabItem, Tabs } from '../../components/Tab/Tab';
+import { ProjectHistory } from './ProjectHistory';
+import { STATUS_LABEL } from '../../components/StatusChip/StatusChip';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
-import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, type ProjectEvent } from './projectData';
+import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
@@ -95,7 +97,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const tab = tabProp ?? tabState;
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
-  const [changes, setChanges] = useState<Record<string, string[]>>({});
+  const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
@@ -129,12 +131,24 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
     }
   }
 
+  const [openedAt] = useState(Date.now);
+  const historyNow = Date.parse(today + 'T09:00:00+09:00') + (Date.now() - openedAt);
+  function recordActivity(kind: ProjectActivity['kind'], title: string, detail?: string) {
+    if (!project) return;
+    const activity = { id: crypto.randomUUID(), kind, title, detail, author: profile.name, time: historyNow };
+    setChanges(previous => ({ ...previous, [project.id]: [activity, ...(previous[project.id] ?? [])] }));
+  }
+
   function saveTask(task: BoardTask) {
     if (!project) return;
-    const exists = tasks.some((item) => item.id === task.id);
-    const next = exists ? tasks.map((item) => item.id === task.id ? task : item) : [...tasks, task];
+    const existing = tasks.find((item) => item.id === task.id);
+    const next = existing ? tasks.map((item) => item.id === task.id ? task : item) : [...tasks, task];
     setChangedTasks((previous) => ({ ...previous, [project.id]: next }));
-    setChanges((previous) => ({ ...previous, [project.id]: [task.title + (exists ? ' · 수정' : ' · 추가'), ...(previous[project.id] ?? [])] }));
+    if (existing && existing.status !== task.status) {
+      recordActivity('상태 변경', task.title, STATUS_LABEL[existing.status] + ' → ' + STATUS_LABEL[task.status]);
+    } else {
+      recordActivity(existing ? '태스크 수정' : '태스크 추가', task.title);
+    }
   }
 
   return (
@@ -167,12 +181,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           initialView={initialView} onSave={saveTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onSaveTask={saveTask}
-          onAdd={(event) => setAddedEvents(previous => ({
-            ...previous, [project.id]: [...(previous[project.id] ?? []), event],
-          }))} />}
-        {tab === '히스토리' && <section className={styles.panel}><h2>히스토리</h2>
-          {changes[project.id]?.length ? <ul>{changes[project.id].map((label, i) => <li key={i}>{label}</li>)}</ul> : <p>이번 세션의 태스크 변경 내역이 없습니다.</p>}
-        </section>}
+          onAdd={event => {
+            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), event] }));
+            recordActivity(event.kind === 'milestone' ? '마일스톤 추가' : '일정 추가', event.title);
+          }} />}
+        {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
+          activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}
         {tab === '첨부파일' && <section className={styles.panel}><h2>팀 프로젝트 양식</h2>
           {project.templates.length ? <Templates project={project} /> : <p>등록된 양식이 없습니다.</p>}
         </section>}

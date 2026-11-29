@@ -143,3 +143,29 @@ export interface Notification {
   read: boolean;
   createdAt: string;
 }
+
+/** 팀 히스토리 활동 종류 (DB activity_kind) */
+export type ActivityKind =
+  | 'task_created' // 태스크 추가
+  | 'task_updated' // 태스크 수정
+  | 'task_status_changed' // 상태 변경
+  | 'event_created' // 일정 추가
+  | 'milestone_created' // 마일스톤 추가
+  | 'role_change_accepted' // 역할 변경 수락
+  | 'document_uploaded'; // 문서 등록
+
+/** 팀 프로젝트 홈 > 히스토리 탭의 활동 한 줄. DB 트리거가 남기고, 앱은 읽기만 해요 */
+export interface Activity {
+  id: ID;
+  teamId: ID;
+  /** 한 사람. 모르면 null ('팀원'으로 표시) */
+  actorId: ID | null;
+  /** 태스크 활동이면 그 태스크 */
+  taskId: ID | null;
+  kind: ActivityKind;
+  /** 대상 이름 (태스크 제목, 일정 이름, 파일 이름 …) */
+  title: string;
+  /** 두 번째 줄 (예: '시작 전 → 진행 중'). 없으면 null */
+  detail: string | null;
+  createdAt: string;
+}

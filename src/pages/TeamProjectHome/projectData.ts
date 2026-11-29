@@ -1,5 +1,5 @@
-import { getCurrentUser, getMyTeams, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
-import type { Task } from '../../mocks/types';
+import { getCurrentUser, getMyTeams, getTeamActivities, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
+import type { ActivityKind, Task } from '../../mocks/types';
 
 export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 /** 팀·일정 색 (colors.css accent 색 + 색 없음 black) */
@@ -25,6 +25,15 @@ export type ProjectEvent = {
   color?: ProjectColor;
 };
 
+export type ProjectActivity = {
+  id: string;
+  kind: '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
+  title: string;
+  author: string;
+  time: number;
+  detail?: string;
+};
+
 export type ProjectTemplate = { name: string; url: string; filename: string };
 export type Project = {
   id: string;
@@ -32,6 +41,7 @@ export type Project = {
   color: ProjectColor;
   description: string;
   tasks: BoardTask[];
+  history?: ProjectActivity[];
   schedule: ProjectEvent[];
   notice?: string;
   rules: string[];
@@ -55,6 +65,31 @@ const miduSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
+const ACTIVITY_LABEL: Record<ActivityKind, ProjectActivity['kind']> = {
+  task_created: '태스크 추가',
+  task_updated: '태스크 수정',
+  task_status_changed: '상태 변경',
+  event_created: '일정 추가',
+  milestone_created: '마일스톤 추가',
+  role_change_accepted: '역할 변경 수락',
+  document_uploaded: '문서 등록',
+};
+
+// Storybook 히스토리 시안(Figma)용 활동. 페이지는 DB의 activities를 써요
+export function miduHistory(today: string): ProjectActivity[] {
+  const time = Date.parse(today + 'T08:50:00+09:00');
+  const status = {
+    kind: '상태 변경', author: '김민지', title: '전시용 썸네일 제작하기', detail: '시작 전 → 진행 중',
+  } as const;
+  return [
+    { ...status, id: 'thumbnail-start', time },
+    { id: 'role-accepted', kind: '역할 변경 수락', author: '김민지', title: '이지은 역할 변경', detail: '개발 → 디자인', time },
+    { id: 'interview-document', kind: '문서 등록', author: '김민지', title: '사용자 인터뷰 정리.docx', detail: '사용자 리서치 · 첨부파일 1개 추가', time: time - 86400000 },
+    { ...status, id: 'poster-start', title: '전시 포스터 제작하기', time: time - 172800000 },
+    { ...status, id: 'interview-complete', title: '인터뷰 질문지 작성하기', detail: '진행 중 → 완료', time: time - 172860000 },
+  ];
+}
+
 export function getHomeProjects(): Project[] {
   return getMyTeams().map((team) => ({
     // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
@@ -68,6 +103,12 @@ export function getHomeProjects(): Project[] {
       ] : []),
       ...getTeamEvents(team.id),
     ],
+    // DB activities 테이블 (로컬 더미면 db.ts의 activities)
+    history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({
+      id: activity.id, kind: ACTIVITY_LABEL[activity.kind], title: activity.title,
+      author: (activity.actorId && getUser(activity.actorId)?.name) || '팀원',
+      time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
+    })),
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',
       comments: 0, files: 0,

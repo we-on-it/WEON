@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
 
-const START = formatSummaryDate(new Date(2026, 10, 2));
+const START = formatSummaryDate(new Date(2026, 10, 11));
 const END = formatSummaryDate(new Date(2026, 11, 3));
 
 const meta = {

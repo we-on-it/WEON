@@ -3,10 +3,10 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 import type { GenerateMilestones } from './generateMilestones';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
-/** 스토리 "오늘" 2026-11-11 기준 팀 (11/2(월) 시작 · 12/3(목) 마감) */
+/** 스토리 "오늘" 2026-11-11 기준 팀 (11/11(수) 시작 · 12/3(목) 마감) */
 const TEAM = {
   name: 'MIDU',
-  startDate: new Date(2026, 10, 2),
+  startDate: new Date(2026, 10, 11),
   endDate: new Date(2026, 11, 3),
 };
 
@@ -47,7 +47,7 @@ export const Empty: Story = {
     const page = within(document.body);
     await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
     await expect(page.getByText(`0 / ${OVERVIEW_MAX_LENGTH}자`)).toBeVisible();
-    await expect(page.getByText('11/2(월)')).toBeVisible();
+    await expect(page.getByText('11/11(수)')).toBeVisible();
     await expect(page.getByText('12/3(목)')).toBeVisible();
   },
 };
@@ -83,7 +83,6 @@ export const OverLimit: Story = {
  */
 export const Loading: Story = {
   args: {
-    team: { name: 'MIDU', startDate: new Date(2026, 10, 11), endDate: new Date(2026, 11, 3) },
     initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
     initialView: 'loading',
   },

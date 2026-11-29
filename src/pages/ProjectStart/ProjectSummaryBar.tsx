@@ -4,7 +4,7 @@ import styles from './ProjectSummaryBar.module.css';
 export type ProjectSummaryItem = {
   /** 라벨 (예: "프로젝트 시작일") */
   label: string;
-  /** 값 (예: "11/2(월)") */
+  /** 값 (예: "11/11(수)") */
   value: ReactNode;
 };
 
@@ -30,7 +30,7 @@ export function ProjectSummaryBar({ items, className }: ProjectSummaryBarProps) 
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
 
-/** 요약 바 날짜: "11/2(월)" (앞자리 0 없이, 띄어쓰기 없이) */
+/** 요약 바 날짜: "11/11(수)" · "12/3(목)" (앞자리 0 없이, 띄어쓰기 없이) */
 export function formatSummaryDate(date: Date): string {
   return `${date.getMonth() + 1}/${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
 }

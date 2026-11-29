@@ -55,6 +55,9 @@
 /* 막대 자리: 가로 위치 · 너비는 기간, 세로는 72 간격 계단식. 끌기 중엔 맨 위로 */
 .barSlot {
   position: absolute;
+  /* 새 막대로 스크롤할 때 Popup 하단 버튼 영역 · 제목 아래 흰 띠에 가리지 않게 (Popup의 --popup-action-height 106) */
+  scroll-margin-top: var(--padding-28);
+  scroll-margin-bottom: var(--popup-action-height, 106px);
   cursor: grab;
   touch-action: none;
   user-select: none;

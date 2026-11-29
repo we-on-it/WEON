@@ -180,7 +180,6 @@ function ProjectStartForm({
               today={today}
               milestones={view === 'result' ? milestones : []}
               onChange={setMilestones}
-              // TODO: "+ 새로 만들기"(onAdd) 동작은 다음 작업
               // 실패 안내는 로딩 안내 박스와 같은 자리에 오도록 로딩 막대 영역 높이(72 × 3 + 53)를 둬요
               minBarsHeight={view === 'error' ? 72 * 3 + 53 : 0}
               overlay={

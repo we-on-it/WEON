@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { mockMilestones, type GenerateMilestones } from './generateMilestones';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
@@ -142,6 +142,24 @@ export const ResultLongPeriod: Story = {
   play: async () => {
     const page = within(document.body);
     await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+  },
+};
+
+/**
+ * "+ 새로 만들기"를 누른 직후: 마지막 단계 다음 날부터 3일(최종 마감일을 넘으면 마감일까지) 막대가 이름 입력 상태로 추가돼요.
+ * Enter로 확정, Esc로 취소(이름 없이 끝내면 막대를 지워요). 이 예시는 마지막 단계가 12/3에 끝나 12/3 하루짜리예요
+ */
+export const ResultAddMilestone: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole('button', { name: '새로 만들기' }));
+    const input = await page.findByRole('textbox', { name: '마일스톤 이름' });
+    await waitFor(() => expect(input).toHaveFocus());
   },
 };
 

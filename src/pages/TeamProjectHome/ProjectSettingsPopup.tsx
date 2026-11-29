@@ -15,7 +15,7 @@ export const PROJECT_SETTINGS_TABS = ['team', 'members', 'rules'] as const;
 export type ProjectSettingsTab = (typeof PROJECT_SETTINGS_TABS)[number];
 const TAB_LABEL: Record<ProjectSettingsTab, string> = { team: '팀 관리', members: '팀원 관리', rules: '그라운드 룰 변경' };
 
-export type SettingsMember = { id: string; name: string; avatarUrl?: string | null; role: 'leader' | 'member' };
+export type SettingsMember = { id: string; name: string; email?: string; avatarUrl?: string | null; role: 'leader' | 'member' };
 
 export type ProjectSettingsPopupProps = {
   open: boolean;
@@ -123,8 +123,8 @@ function MembersTab({ members, currentUserId, onShowTasks, onTransfer, onRemove,
                 <button type="button" className={styles.memberMain} onClick={() => onShowTasks?.(m.id)} aria-label={`${m.name}의 태스크 보기`}>
                   <Avatar size="medium" initial={m.name[0]} src={m.avatarUrl ?? undefined} />
                   <span className={styles.memberText}>
-                    <strong>{m.name}</strong>
-                    <span>{[me && '나', m.role === 'leader' ? '팀장' : '팀원'].filter(Boolean).join(' · ')}</span>
+                    <strong>{m.name}<span className={styles.memberRole}>{[me && '나', m.role === 'leader' ? '팀장' : '팀원'].filter(Boolean).join(' · ')}</span></strong>
+                    {m.email && <span>{m.email}</span>}
                   </span>
                   <span className={styles.memberLink}>태스크 보기<Icon name="chevron-right" size={16} /></span>
                 </button>

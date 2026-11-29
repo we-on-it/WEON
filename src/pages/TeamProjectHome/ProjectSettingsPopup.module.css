@@ -204,10 +204,20 @@
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-medium);
 }
+.memberText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .memberText span {
   color: var(--foreground-tertiary);
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
+}
+/* 이름 옆 '나 · 팀장' / '팀원' */
+.memberText .memberRole {
+  margin-left: var(--gap-8);
+  color: var(--foreground-quaternary);
 }
 /* '태스크 보기 ›'는 마우스를 올리거나 포커스가 왔을 때만 진하게 */
 .memberLink {

@@ -206,7 +206,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const effectiveRules = override.rules ?? setup.result?.groundRules ?? project?.rules ?? [];
   const settingsMembers: SettingsMember[] = project ? getTeamMembers(project.id)
     .filter(m => !override.removed?.includes(m.id))
-    .map(m => ({ id: m.id, name: m.name, avatarUrl: m.avatarUrl,
+    .map(m => ({ id: m.id, name: m.name, email: m.email, avatarUrl: m.avatarUrl,
       role: override.leaderId ? (m.id === override.leaderId ? 'leader' : 'member') : m.role })) : [];
   const patch = (id: string, next: Partial<ProjectOverride>) => setOverrides(previous => ({ ...previous, [id]: { ...previous[id], ...next } }));
   const openSettings = (tab: ProjectSettingsTab = 'team') => { setSettingsTab(tab); setSettingsOpen(true); };

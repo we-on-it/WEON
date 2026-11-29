@@ -71,6 +71,11 @@ const referenceHomeSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
+/** DB 태스크 → 보드 카드 한 장 */
+export function toBoardTask(task: Task): BoardTask {
+  return { ...task, milestone: getMilestone(task.milestoneId), assignee: getUser(task.assigneeId)?.name ?? '', comments: task.commentCount ?? 0, files: task.fileCount ?? 0 };
+}
+
 const teamSettings: Partial<Record<string, typeof referenceHomeSettings & { files?: LibraryFile[] }>> = {
   midu: { ...referenceHomeSettings, files: libraryFiles },
   capstone: referenceHomeSettings,
@@ -132,10 +137,7 @@ export function getHomeProjects(): Project[] {
         time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
       })),
       members: getTeamMembers(team.id),
-      tasks: getTeamTasks(team.id).map((task) => ({
-        ...task, milestone: getMilestone(task.milestoneId), assignee: getUser(task.assigneeId)?.name ?? '',
-        comments: task.commentCount ?? 0, files: task.fileCount ?? 0,
-      })),
+      tasks: getTeamTasks(team.id).map(toBoardTask),
     };
   });
 }

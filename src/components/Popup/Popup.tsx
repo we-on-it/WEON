@@ -70,6 +70,8 @@ export function Popup({
     panel?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // 팝업 안에서 연 Select·메뉴는 body로 따로 렌더링돼요. 거기서 누른 Esc는 메뉴만 닫게 둬요
+      if (panel && e.target instanceof Node && !panel.contains(e.target)) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onCloseRef.current();

@@ -39,25 +39,25 @@ export function MilestoneLoading({ startDate }: MilestoneLoadingProps) {
           ))}
         </ol>
 
-        {/* 막대 자리: 너비 58% · left 0/14/28/42% · top 115 간격 (오른쪽 밖으로 넘치지 않게) */}
-        <div className={styles.bars} aria-hidden>
+        {/* 막대 자리: 너비 58% · left 0/14/28/42% · top 72 간격 (오른쪽 밖으로 넘치지 않게) */}
+        <div className={styles.bars}>
           {Array.from({ length: BAR_COUNT }, (_, i) => (
-            <div key={i} className={styles.bar} style={{ '--bar-index': i } as CSSProperties}>
+            <div key={i} className={styles.bar} style={{ '--bar-index': i } as CSSProperties} aria-hidden>
               <Skeleton width={24} height={24} radius={6} />
               <Skeleton width={160} height={18} radius="pill" />
             </div>
           ))}
-        </div>
-      </div>
 
-      {/* AI 안내 박스: 마일스톤 영역 정중앙 */}
-      <div className={styles.notice} role="status" aria-live="polite">
-        <span
-          className={styles.noticeIcon}
-          style={{ '--ai-icon': `url("${aiIconUrl}")` } as CSSProperties}
-          aria-hidden
-        />
-        <span className={styles.noticeText}>프로젝트 설명을 보고 단계를 나누고 있어요</span>
+          {/* AI 안내 박스: 막대 영역 정중앙 */}
+          <div className={styles.notice} role="status" aria-live="polite">
+            <span
+              className={styles.noticeIcon}
+              style={{ '--ai-icon': `url("${aiIconUrl}")` } as CSSProperties}
+              aria-hidden
+            />
+            <span className={styles.noticeText}>프로젝트 설명을 보고 단계를 나누고 있어요</span>
+          </div>
+        </div>
       </div>
     </div>
   );

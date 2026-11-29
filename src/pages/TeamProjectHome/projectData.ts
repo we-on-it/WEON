@@ -60,28 +60,21 @@ function template(name: string, sections: string[], addedBy = '김민지'): Proj
   return { name, addedBy, addedOn: '2026-11-18', filename: name + '.md', url: 'data:text/markdown;charset=utf-8,' + encodeURIComponent(markdown) };
 }
 
-const teamSettings: Partial<Record<string, Pick<Project, 'notice' | 'rules' | 'templates' | 'milestone' | 'files'>>> = {
-  capstone: {
-    notice: '중간 점검 전에 프로토타입 진행 상황을 공유해주세요',
-    rules: ['작업을 시작할 때 태스크 상태 변경하기', '중간 점검 전에 팀원 리뷰 받기'],
-    templates: [template('중간 점검 보고서', ['구현 범위', '테스트 결과', '다음 작업'], '캡스톤')],
-  },
-  'grad-show': {
-    notice: '포스터 시안과 전시장 준비 현황을 확인해주세요',
-    rules: ['전시 준비 일정 변경 시 팀에 공유하기', '홍보물은 배포 전에 함께 검토하기'],
-    templates: [template('전시 준비 체크리스트', ['홍보물', '전시장', '참여 학생'], '졸준위')],
-  },
-  midu: {
-    files: libraryFiles,
-    notice: '11/30 중간 발표 이후 피드백 정리한 거 꼭 확인해주세요',
-    rules: ['회의 1시간 이상 지각 금지', '태스크에 피드백 달기', '마감기한 및 진행상황은 24시간 내로 공유'],
-    templates: [
-      template('최종 발표 자료', ['프로젝트 개요', '최종 결과', '회고']),
-      template('자료조사 보고 자료양식', ['조사 주제', '조사 결과', '출처']),
-      template('중간 보고서 양식', ['진행 현황', '피드백', '다음 단계']),
-    ],
-    milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
-  },
+const referenceHomeSettings = {
+  notice: '11/30 중간 발표 이후 피드백 정리한 거 꼭 확인해주세요',
+  rules: ['회의 1시간 이상 지각 금지', '태스크에 피드백 달기', '마감기한 및 진행상황은 24시간 내로 공유'],
+  templates: [
+    template('최종 발표 자료', ['프로젝트 개요', '최종 결과', '회고']),
+    template('자료조사 보고 자료양식', ['조사 주제', '조사 결과', '출처']),
+    template('중간 보고서 양식', ['진행 현황', '피드백', '다음 단계']),
+  ],
+  milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
+};
+
+const teamSettings: Partial<Record<string, typeof referenceHomeSettings & { files?: LibraryFile[] }>> = {
+  midu: { ...referenceHomeSettings, files: libraryFiles },
+  capstone: referenceHomeSettings,
+  'grad-show': referenceHomeSettings,
 };
 
 const ACTIVITY_LABEL: Record<ActivityKind, ProjectActivity['kind']> = {

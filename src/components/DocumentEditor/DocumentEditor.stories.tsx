@@ -32,7 +32,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: 840, margin: '0 auto' }}>
+      <div style={{ maxWidth: 1000, margin: '0 auto', padding: 24, background: 'var(--background-default)' }}>
         <Story />
       </div>
     ),

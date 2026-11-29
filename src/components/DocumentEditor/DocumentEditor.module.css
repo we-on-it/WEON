@@ -1,42 +1,43 @@
-/* 문서 편집기. 색은 semantic 변수만 사용 */
+/* Figma: [웹] 문서 02 · 양식 문서 작성 (node 595:15186). 서식 툴바 + A4 용지 */
 
+/* 툴바(가로 가득) → 24 → 용지(794, 가운데) */
 .root {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border-weak);
-  border-radius: 12px;
-  background: var(--fill-white);
+  align-items: center;
+  gap: var(--gap-24);
+  min-width: 0;
   color: var(--foreground-primary);
 }
 
-/* ── 툴바 ───────────────────────────────────────────── */
+/* ── 서식 툴바: 흰 배경 · padding 8/12 · round 12 · gap 2 ── */
 .toolbar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-self: stretch;
   gap: 2px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border-weak);
-  border-radius: 12px 12px 0 0;
+  padding: var(--padding-8) var(--padding-12);
+  border-radius: var(--round-12);
   background: var(--fill-white);
 }
 
+/* 툴 버튼 34 · round 8 · 아이콘 18. 켜진 상태는 fill/neutral-weak */
 .tool {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: none;
   border-radius: 8px;
   background: var(--fill-transparent);
-  color: var(--foreground-secondary);
-  font-size: var(--font-size-body2);
-  line-height: 1;
+  color: var(--foreground-primary);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
@@ -47,42 +48,31 @@
   background: var(--fill-transparent-pressed);
 }
 .tool[data-active] {
-  background: var(--fill-brand-weak);
-  color: var(--foreground-brand);
+  background: var(--fill-neutral-weak);
 }
 .tool:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 .tool:focus-visible,
-.select:focus-visible,
 .swatch:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 1px;
 }
 
-.select {
-  height: 32px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 8px;
-  background: var(--fill-transparent);
-  color: var(--foreground-primary);
-  font-size: var(--font-size-body2);
-  cursor: pointer;
-}
-.select:hover {
-  background: var(--fill-transparent-hover);
-}
-
+/* 구분: 좌우 8 + 1×20 선 */
 .divider {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--padding-8);
+}
+.divider > span {
   width: 1px;
   height: 20px;
-  margin: 0 4px;
   background: var(--border-weak);
 }
 
-/* ── 팝오버 (색상·링크) ─────────────────────────────── */
+/* ── 팝오버 (색상·링크) ── */
 .anchor {
   position: relative;
 }
@@ -91,16 +81,15 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: 10;
-  padding: 8px;
+  padding: var(--padding-8);
   border-radius: 10px;
-  background: var(--background-floated, var(--fill-white));
+  background: var(--background-floated);
   box-shadow: var(--shadow-normal);
 }
-
 .swatches {
   display: grid;
   grid-template-columns: repeat(8, 28px);
-  gap: 4px;
+  gap: var(--gap-4);
 }
 .swatch {
   display: inline-flex;
@@ -121,7 +110,6 @@
 .swatch[data-selected] {
   box-shadow: inset 0 0 0 2px var(--border-focus);
 }
-
 .linkForm {
   display: flex;
   gap: 6px;
@@ -154,59 +142,80 @@
   cursor: pointer;
 }
 .applyButton {
-  background: var(--fill-brand);
+  background: var(--fill-neutral);
   color: var(--foreground-inverted);
-}
-.applyButton:hover {
-  background: var(--fill-brand-hover);
 }
 .removeButton {
   background: var(--fill-critical-weak);
   color: var(--foreground-critical);
 }
 
-/* ── 본문 영역 (글이 써지는 곳) ─────────────────────── */
-.content {
-  flex: 1;
+/* ── A4 용지: 794 · 최소 1123 · padding 96 · 테두리 gray-100 · round 4 ── */
+.paper {
+  box-sizing: border-box;
+  width: 794px;
+  max-width: 100%;
+  min-height: 1123px;
+  border: 1px solid var(--fill-neutral-weak);
+  border-radius: var(--round-4);
+  background: var(--fill-white);
 }
 .content :global(.tiptap) {
-  min-height: 320px;
-  padding: 24px 28px;
+  box-sizing: border-box;
+  min-height: 1121px;
+  padding: 96px;
   outline: none;
+  color: var(--foreground-secondary);
   font-size: var(--font-size-body1);
-  line-height: 1.7;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* 문단 사이 14 */
 .content :global(.tiptap > * + *) {
-  margin-top: 0.6em;
+  margin-top: 14px;
 }
 .content :global(.tiptap p) {
   margin: 0;
 }
+.content :global(.tiptap ::selection) {
+  background: var(--fill-brand-weak);
+}
+/* 제목 1: Heading1 28 · 제목 2: Title 18 · 제목 3: Body1 SemiBold 16 (모두 gray-900) */
 .content :global(.tiptap h1),
 .content :global(.tiptap h2),
 .content :global(.tiptap h3) {
-  margin: 1.2em 0 0.4em;
+  margin: 0;
+  color: var(--fill-neutral);
   font-weight: var(--font-weight-semibold);
+}
+.content :global(.tiptap h1) {
+  font-size: var(--font-size-heading1);
   line-height: var(--line-height-heading);
+}
+.content :global(.tiptap h2) {
+  padding-top: 14px;
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-text);
+}
+.content :global(.tiptap h3) {
+  font-size: var(--font-size-body1);
+  line-height: var(--line-height-text);
 }
 .content :global(.tiptap > :first-child) {
   margin-top: 0;
+  padding-top: 0;
 }
-.content :global(.tiptap h1) {
-  font-size: var(--font-size-heading2);
+.content :global(.tiptap strong) {
+  color: var(--fill-neutral);
+  font-weight: var(--font-weight-semibold);
 }
-.content :global(.tiptap h2) {
-  font-size: var(--font-size-heading3);
-}
-.content :global(.tiptap h3) {
-  font-size: var(--font-size-heading4);
-}
+/* 목록: 왼쪽 8 + 기호 gray-500 + 10 */
 .content :global(.tiptap ul),
 .content :global(.tiptap ol) {
-  margin: 0.4em 0;
-  padding-left: 1.5em;
+  margin: 0;
+  padding-left: 32px;
 }
 .content :global(.tiptap ul) {
   list-style: disc;
@@ -214,17 +223,26 @@
 .content :global(.tiptap ol) {
   list-style: decimal;
 }
+.content :global(.tiptap li) {
+  padding-left: 2px;
+}
+.content :global(.tiptap li + li) {
+  margin-top: 6px;
+}
+.content :global(.tiptap li::marker) {
+  color: var(--palette-gray-500);
+}
 .content :global(.tiptap li p) {
   margin: 0;
 }
 .content :global(.tiptap blockquote) {
-  margin: 0.6em 0;
+  margin: 0;
   padding-left: 1em;
   border-left: 3px solid var(--border-weak);
-  color: var(--foreground-secondary);
 }
+/* 구분선 gray-200 */
 .content :global(.tiptap hr) {
-  margin: 1.2em 0;
+  margin: 14px 0 0;
   border: none;
   border-top: 1px solid var(--border-weak);
 }
@@ -235,14 +253,28 @@
 }
 .content :global(.tiptap mark) {
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: 2px;
   color: inherit;
 }
-/* 빈 문서 안내 문구 */
-.content :global(.tiptap p.is-editor-empty:first-child::before) {
+.content :global(.tiptap img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--round-4);
+}
+.content :global(.tiptap img.ProseMirror-selectednode) {
+  outline: 2px solid var(--border-focus);
+}
+/* 빈 줄 안내 문구 gray-300 */
+.content :global(.tiptap .is-empty::before) {
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: var(--foreground-quaternary);
+  color: var(--palette-gray-300);
   pointer-events: none;
+}
+.content :global(.tiptap li .is-empty::before),
+.content :global(.tiptap h1.is-empty::before),
+.content :global(.tiptap h2.is-empty::before) {
+  content: none;
 }

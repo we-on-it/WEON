@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
 import { Button } from '../Button/Button';
+import { DropdownMenu, MenuItem } from '../Dropdown/Dropdown';
 import { Icon } from '../Icon/Icon';
 import { Skeleton } from '../Skeleton/Skeleton';
 import type { FillableIconName } from '../Icon/icons';
@@ -180,8 +181,13 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
    * 주면 버튼이 생기고, 그 메뉴에 마우스를 올리거나 키보드로 들어왔을 때만 보여요. 안 주면 버튼이 없어요
    */
   onProjectCreate?: () => void;
-  /** 프로필 옆 더보기(⋯) 버튼 */
+  /** 프로필 옆 더보기(⋯) 버튼. 주면 메뉴 대신 이 함수만 불려요 (예전 방식) */
   onUserMenuClick?: () => void;
+  /**
+   * ⋯ 메뉴의 '내 정보'를 눌렀을 때. 생략하면 설정 › 내 정보(/settings/?tab=profile)로 이동해요.
+   * weonit.kr은 사이트 맨 앞(/)에 올라가 있어서 어느 화면에서든 같은 주소를 써요
+   */
+  onOpenProfile?: () => void;
   /** 데이터를 불러오는 중. 프로젝트 목록과 하단 프로필을 스켈레톤으로 그려요 (메뉴는 그대로) */
   loading?: boolean;
 };
@@ -200,6 +206,7 @@ export function Sidebar({
   onProjectSelect,
   onProjectCreate,
   onUserMenuClick,
+  onOpenProfile = () => window.location.assign('/settings/?tab=profile'),
   loading = false,
   className,
   ...rest
@@ -265,9 +272,23 @@ export function Sidebar({
               </>
             )}
           </div>
-          <button type="button" className={styles.more} aria-label="계정 메뉴" onClick={onUserMenuClick}>
-            <Icon name="more" size={24} />
-          </button>
+          {onUserMenuClick ? (
+            <button type="button" className={styles.more} aria-label="계정 메뉴" onClick={onUserMenuClick}>
+              <Icon name="more" size={24} />
+            </button>
+          ) : (
+            <DropdownMenu
+              align="end"
+              width={180}
+              trigger={
+                <button type="button" className={styles.more} aria-label="계정 메뉴">
+                  <Icon name="more" size={24} />
+                </button>
+              }
+            >
+              <MenuItem label="내 정보" onSelect={() => onOpenProfile()} />
+            </DropdownMenu>
+          )}
         </div>
       </div>
     </nav>

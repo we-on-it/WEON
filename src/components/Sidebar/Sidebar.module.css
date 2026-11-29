@@ -96,7 +96,8 @@
   cursor: pointer;
   transition: transform 100ms ease;
 }
-.more:hover {
+.more:hover,
+.more[data-state='open'] {
   background: var(--fill-transparent-hover);
 }
 .more:active {

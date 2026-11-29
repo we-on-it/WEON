@@ -116,3 +116,8 @@ export const ManyGroundRules: Story = { args: { ...Figma.args, projects: [{
   ...referenceProjects[0],
   rules: [...referenceProjects[0].rules, '회의록은 회의 끝나고 당일 공유', '결석하면 미리 단톡방에 알리기'],
 }, ...referenceProjects.slice(1)] } };
+
+/** 프로젝트 이름 옆 ⋯ > 프로젝트 설정 (Figma 팀 설정 popup 1139:30918). MIDU에서 나는 팀원이라 팀장 전용 기능은 꺼져 있어요 */
+export const ProjectSettings: Story = { args: { ...Figma.args, initialSettingsOpen: true } };
+/** 내가 팀장인 팀(캡스톤): 팀 이름 변경 · 팀원 ⋯(팀장 넘기기 · 내보내기) · 팀 삭제를 쓸 수 있어요 */
+export const ProjectSettingsLeader: Story = { args: { ...Capstone.args, initialSettingsOpen: true } };

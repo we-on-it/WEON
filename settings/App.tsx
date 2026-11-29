@@ -49,6 +49,10 @@ export function App() {
         tab={tab}
         onTabChange={(next) => setParams({ tab: next })}
         onOpenProject={openTeam}
+        onOpenProjectSettings={(id) => {
+          const slug = teams.find((t) => t.id === id)?.slug;
+          window.location.href = `../team-project-home/?${slug ? `team=${encodeURIComponent(slug)}&` : ''}settings=open`;
+        }}
         onCreateProject={teamCreate.open}
       />
       {teamCreate.modal}

@@ -16,6 +16,18 @@ const URL_KEYS = ['team', 'tab'] as const;
 const URL_DEFAULTS = { team: slugById.get(projects[0]?.id), tab: TEAM_PROJECT_TAB_SLUG['홈'] };
 
 // 지금 보는 팀·탭을 주소(?team=…&tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
+// 설정 > 참여 프로젝트 ⋯ > 설정으로 들어오면 (?settings=open) 프로젝트 설정 팝업을 열어 둬요.
+// 새로고침해도 다시 열리지 않게 주소에서는 바로 지워요
+function readSettingsOnLoad() {
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('settings') !== 'open') return false;
+  query.delete('settings');
+  const rest = query.toString();
+  window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? '?' + rest : ''));
+  return true;
+}
+const settingsOnLoad = readSettingsOnLoad();
+
 export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
   const allProjects = /\/team-project-all(?:\/|$)/.test(window.location.pathname);
@@ -33,6 +45,7 @@ export function App() {
       onOpenMyTasks={() => window.location.assign('../my-tasks/')}
       onOpenNotifications={() => window.location.assign('../notifications/')}
       onOpenSettings={() => window.location.assign('../settings/')}
+      initialSettingsOpen={settingsOnLoad}
     />
   );
 }

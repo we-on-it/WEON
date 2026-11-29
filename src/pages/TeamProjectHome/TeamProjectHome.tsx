@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from 'react';
-import { NOW, createMilestones, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { NOW, createMilestones, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
@@ -31,6 +31,8 @@ import type { Notice } from '../TeamNotice/noticeData';
 import { DocumentEditorView } from '../DocumentEditor/DocumentEditorView';
 import { headlineOf, initialNoticesFor, noticeMembersFor } from './projectNotices';
 import { templateDoc } from './templateDocs';
+import { ProjectSettingsPopup, type ProjectSettingsTab, type SettingsMember } from './ProjectSettingsPopup';
+import { ToastBar } from '../../components/ToastBar/ToastBar';
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
@@ -56,9 +58,11 @@ function Templates({ project }: { project: Project }) {
 /** 로컬 날짜(Date) → 'YYYY-MM-DD' (시작하기 결과의 날짜는 그날 0시예요) */
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete }: {
+function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride }: {
   today: string;
   project: Project;
+  /** 프로젝트 설정 > 그라운드 룰 변경에서 저장한 룰. 있으면 시작하기 결과보다 먼저 써요 */
+  rulesOverride?: string[];
   /** 이 팀 마일스톤 (전체 일정 탭과 같은 데이터) */
   milestones: ProjectEvent[];
   /** 공지 바에 보여줄 한 줄 (고정 → 최신 공지) */
@@ -81,7 +85,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   // 단계는 시작일 순, 지금 단계는 모든 화면과 같은 기준(날짜)으로
   const steps = [...milestones].sort((a, b) => a.startAt.localeCompare(b.startAt) || (a.endAt ?? '').localeCompare(b.endAt ?? ''));
   const current = currentMilestoneIndex(steps, today);
-  const groundRules = setup.result?.groundRules ?? project.rules;
+  const groundRules = rulesOverride ?? setup.result?.groundRules ?? project.rules;
   const ruleList = (list: string[]) => <ul className={styles.rules}>{list.map((rule) => <li key={rule}>{rule}</li>)}</ul>;
   // 홈 카드에는 3개까지만, 전체는 팝업(제목 줄 › 또는 'N개 더 보기')에서 봐요
   const RULE_PREVIEW = 3;
@@ -141,11 +145,24 @@ export type TeamProjectHomeProps = {
   tab?: TeamProjectTab;
   /** 프로젝트나 탭을 바꿨을 때 (프로젝트를 바꾸면 탭은 홈으로 돌아가요) */
   onNavigate?: (next: { projectId: string; tab: TeamProjectTab }) => void;
+  /** 처음부터 프로젝트 설정 팝업을 열어 둘지 (설정 > 참여 프로젝트 ⋯ > 설정에서 들어올 때) */
+  initialSettingsOpen?: boolean;
 };
 
-export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
-  projectId: projectIdProp, tab: tabProp, onNavigate }: TeamProjectHomeProps) {
-  const [projectIdState, setProjectIdState] = useState(projects[0]?.id);
+/** 프로젝트 설정에서 바꾼 것. DB 연결 전이라 이 화면 안에서만 유지돼요 */
+type ProjectOverride = { name?: string; rules?: string[]; leaderId?: string; removed?: string[] };
+
+export function TeamProjectHome({ projects: projectsProp = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
+  projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false }: TeamProjectHomeProps) {
+  const [overrides, setOverrides] = useState<Record<string, ProjectOverride>>({});
+  const [goneProjects, setGoneProjects] = useState<string[]>([]);
+  // 설정에서 바꾼 이름 · 내보낸 팀원 · 나간/삭제한 팀을 반영한 목록
+  const projects = useMemo(() => projectsProp.filter(p => !goneProjects.includes(p.id)).map(p => {
+    const o = overrides[p.id];
+    if (!o) return p;
+    return { ...p, name: o.name ?? p.name, members: p.members?.filter(m => !o.removed?.includes(m.id)) };
+  }), [projectsProp, overrides, goneProjects]);
+  const [projectIdState, setProjectIdState] = useState(projectsProp[0]?.id);
   const [tabState, setTabState] = useState<TeamProjectTab>('홈');
   const projectId = projectIdProp ?? projectIdState;
   const tab = tabProp ?? tabState;
@@ -160,6 +177,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
   const [creating, setCreating] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(initialSettingsOpen);
+  const [settingsTab, setSettingsTab] = useState<ProjectSettingsTab>('team');
+  // 팀원 관리에서 프로필을 누르면 팀 태스크 관리에서 그 사람 태스크만 보여요
+  const [memberFilter, setMemberFilter] = useState<{ projectId: string; memberId: string } | null>(null);
+  const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
+  const notify = (message: string) => setToast({ message, key: Date.now() });
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
   const tasks = project ? changedTasks[project.id] ?? project.tasks : [];
   const show = (title: string, content: ReactNode) => setDialog({ title, content });
@@ -168,12 +191,30 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const editing = project && tab === '자료실' && editor?.projectId === project.id ? editor : null;
   function navigate(nextProjectId: string, nextTab: TeamProjectTab) {
     setNoticeOpenFor(null);
+    setMemberFilter(null);
     setEditor(null);
     setProjectIdState(nextProjectId);
     setTabState(nextTab);
     onNavigate?.({ projectId: nextProjectId, tab: nextTab });
   }
   const setTab = (next: TeamProjectTab) => { if (project) navigate(project.id, next); };
+
+  /* ── 프로젝트 설정 팝업 ── */
+  const me = getCurrentUser().id;
+  const setup = useProjectSetupDraft(project?.id);
+  const override = project ? overrides[project.id] ?? {} : {};
+  const effectiveRules = override.rules ?? setup.result?.groundRules ?? project?.rules ?? [];
+  const settingsMembers: SettingsMember[] = project ? getTeamMembers(project.id)
+    .filter(m => !override.removed?.includes(m.id))
+    .map(m => ({ id: m.id, name: m.name, avatarUrl: m.avatarUrl,
+      role: override.leaderId ? (m.id === override.leaderId ? 'leader' : 'member') : m.role })) : [];
+  const patch = (id: string, next: Partial<ProjectOverride>) => setOverrides(previous => ({ ...previous, [id]: { ...previous[id], ...next } }));
+  const openSettings = (tab: ProjectSettingsTab = 'team') => { setSettingsTab(tab); setSettingsOpen(true); };
+  function leaveProject(id: string, message: string) {
+    setGoneProjects(previous => [...previous, id]);
+    navigate(ALL_PROJECTS_ID, '홈');
+    notify(message);
+  }
 
   function selectProject(id: string) {
     navigate(id, '홈');
@@ -265,8 +306,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             <MoreMenu label={project.name}>
               <MenuItem label="초대 링크 생성"
                 onSelect={() => show('초대 링크 생성', '데모에서는 초대 링크를 발급할 수 없습니다.')} />
-              <MenuItem label="프로젝트 설정"
-                onSelect={() => show('프로젝트 설정', <><strong>{project.name}</strong><p>{project.description}</p></>)} />
+              <MenuItem label="프로젝트 설정" onSelect={() => openSettings('team')} />
             </MoreMenu>
           </div>
           {project.description && <p className={styles.subtitle}>{project.description}</p>}
@@ -280,10 +320,11 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         {noticeOpen && <TeamNotice key={'notice-' + project.id} notices={projectNotices} members={noticeMembersFor(project)}
           onNoticesChange={(next) => setNotices(previous => ({ ...previous, [project.id]: next }))}
           onBack={() => setNoticeOpenFor(null)} />}
-        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show}
+        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} rulesOverride={override.rules}
           notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')}
           milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)} />}
-        {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
+        {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id + (memberFilter?.memberId ?? '')} management={tab === '팀 태스크 관리'}
+          initialAssigneeId={tab === '팀 태스크 관리' && memberFilter?.projectId === project.id ? memberFilter.memberId : undefined} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={schedule} onCreateTask={() => setCreating(true)}
@@ -314,6 +355,22 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
       {creating && <TaskCreatePopup open defaultTeamId={projectId === ALL_PROJECTS_ID ? undefined : project?.id}
         onClose={() => setCreating(false)} onCreated={addCreatedTask} />}
       {teamCreate.modal}
+      {project && <ProjectSettingsPopup key={'settings-' + project.id} open={settingsOpen} onClose={() => setSettingsOpen(false)} initialTab={settingsTab}
+        projectName={project.name} rules={effectiveRules} members={settingsMembers} currentUserId={me}
+        onRename={name => { patch(project.id, { name }); notify('팀 이름을 바꿨어요'); }}
+        onSaveRules={rules => { patch(project.id, { rules }); notify('그라운드 룰을 저장했어요'); }}
+        onShowTasks={memberId => { navigate(project.id, '팀 태스크 관리'); setMemberFilter({ projectId: project.id, memberId }); }}
+        onTransferLeader={memberId => { patch(project.id, { leaderId: memberId }); notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님이 팀장이 됐어요'); }}
+        onRemoveMember={memberId => {
+          patch(project.id, { removed: [...(override.removed ?? []), memberId] });
+          // 내보낸 팀원이 맡던 태스크는 담당자 없음으로
+          setChangedTasks(previous => ({ ...previous, [project.id]: (previous[project.id] ?? project.tasks).map(task =>
+            task.assigneeId === memberId ? { ...task, assigneeId: undefined, assignee: '' } : task) }));
+          notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님을 내보냈어요');
+        }}
+        onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); leaveProject(project.id, project.name + '에서 나갔어요'); }}
+        onDeleteTeam={() => leaveProject(project.id, project.name + ' 팀을 삭제했어요')} />}
+      <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </AppLayout>
   );
 }

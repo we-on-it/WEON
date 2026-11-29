@@ -131,6 +131,8 @@
 /* 프로젝트 홈 (587:11347). 제목·탭 위치는 다른 탭과 같게 두어 탭을 바꿔도 헤더가 움직이지 않게 한다. */
 .page[data-home='true'] .header { margin-bottom: -20px; }
 .page[data-home='true'] .notice { margin-bottom: -14px; }
+/* 프로젝트 준비 배너 → 공지 줄: .main gap 40 대신 24 */
+.setupBanner { margin-bottom: calc(var(--gap-24) - var(--gap-40)); }
 .notice > span, .page[data-home='true'] .boardTitle > span { min-width: 26px; padding: var(--padding-4) var(--padding-6); }
 .settingsGrid .sectionLink { margin-bottom: var(--gap-16); font-size: var(--font-size-heading4); line-height: var(--line-height-heading); }
 .settingsGrid .rules li, .settingsGrid .templates a { box-sizing: border-box; padding-block: var(--padding-4); }

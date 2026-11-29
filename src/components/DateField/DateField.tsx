@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { FieldFooter, FieldHeader, useFieldA11y } from '../../components/Field/Field';
-import { Icon } from '../../components/Icon/Icon';
-import type { IndicatorType } from '../../components/Indicator/Indicator';
+import { FieldFooter, FieldHeader, useFieldA11y } from '../Field/Field';
+import { Icon } from '../Icon/Icon';
+import type { IndicatorType } from '../Indicator/Indicator';
 import { DatePicker } from './DatePicker';
 import { formatFullDate, formatShortDate, startOfDay } from './dateUtils';
 import styles from './DateField.module.css';

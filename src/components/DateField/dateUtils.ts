@@ -65,3 +65,15 @@ export function getMonthWeeks(month: Date): Date[][] {
     Array.from({ length: 7 }, (_, d) => addDays(gridStart, w * 7 + d)),
   );
 }
+
+/** 'YYYY-MM-DD' → 그날 0시 Date (없으면 null) */
+export function parseIsoDate(iso: string | null | undefined): Date | null {
+  if (!iso) return null;
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Date → 'YYYY-MM-DD' (로컬 날짜 기준) */
+export function toIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}

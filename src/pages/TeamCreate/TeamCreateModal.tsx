@@ -4,8 +4,8 @@ import { Popup } from '../../components/Popup/Popup';
 import { Stepper } from '../../components/Stepper/Stepper';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
-import { DateField } from './DateField';
-import { isBeforeDay } from './dateUtils';
+import { DateField } from '../../components/DateField/DateField';
+import { isBeforeDay } from '../../components/DateField/dateUtils';
 import {
   createMockTeam,
   updateMockTeam,

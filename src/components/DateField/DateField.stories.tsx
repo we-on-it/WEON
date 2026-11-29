@@ -5,7 +5,7 @@ import { DateField, type DateFieldProps } from './DateField';
 const TODAY = new Date(2026, 10, 11);
 
 const meta = {
-  title: 'TeamCreate/DateField',
+  title: 'Components/DateField',
   component: DateField,
   parameters: { layout: 'padded' },
   args: {

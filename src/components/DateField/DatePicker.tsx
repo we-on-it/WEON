@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '../../components/Button/Button';
+import { Button } from '../Button/Button';
 import {
   WEEKDAY_LABELS,
   addDays,

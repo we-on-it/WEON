@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
+import { Icon } from '../../../components/Icon/Icon';
 import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
@@ -9,7 +10,6 @@ import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import attachmentIcon from '../assets/attachment.svg';
-import commentIcon from '../assets/comment.svg';
 import moreIcon from '../assets/more.svg';
 import viewBoard from '../assets/view-board.svg';
 import viewList from '../assets/view-list.svg';
@@ -276,14 +276,18 @@ function Progress({ row, label }: { row: Row; label: ReactNode }) {
   );
 }
 
-function Count({ icon, label, value }: { icon: string; label: string; value: number | undefined }) {
+function Count({ icon, label, value }: { icon: ReactNode; label: string; value: number | undefined }) {
   return (
     <span className={styles.count} aria-label={`${label} ${value ?? 0}개`}>
-      {/* SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */}
-      <MaskIcon src={icon} size={14} />
+      {icon}
       {value ?? 0}
     </span>
   );
+}
+
+/** SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */
+function CountMaskIcon({ src }: { src: string }) {
+  return <MaskIcon src={src} size={14} />;
 }
 
 /* ── 목록 보기 (Figma 454:18164) ────────────────────────── */
@@ -315,7 +319,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
               <Title row={row} actions={actions} className={styles.rowTitle} />
               <span className={styles.meta}>
                 {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
-                <Count icon={commentIcon} label="댓글" value={row.commentCount} />
+                <Count icon={<Icon name="chat-text" size={16} />} label="댓글" value={row.commentCount} />
                 <span>{updated ? `최근 업데이트 ${updated}` : '업데이트 없음'}</span>
               </span>
             </span>
@@ -417,8 +421,8 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
         <Progress row={row} label={`${row.percent}%`} />
       </div>
       <div className={styles.cardFooter}>
-        <Count icon={commentIcon} label="댓글" value={row.commentCount} />
-        <Count icon={attachmentIcon} label="첨부 파일" value={row.fileCount} />
+        <Count icon={<Icon name="chat-text" size={16} />} label="댓글" value={row.commentCount} />
+        <Count icon={<CountMaskIcon src={attachmentIcon} />} label="첨부 파일" value={row.fileCount} />
         <span className={styles.spacer} />
         <span className={styles.cardUpdated}>{updated ? `${updated} 업데이트` : '업데이트 없음'}</span>
       </div>

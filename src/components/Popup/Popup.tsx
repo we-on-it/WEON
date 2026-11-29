@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../Icon/Icon';
 import styles from './Popup.module.css';
@@ -24,6 +24,9 @@ export type PopupProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   children?: ReactNode;
 };
 
+/** 닫힘 애니메이션 길이(ms). Popup.module.css의 닫힘 시간과 맞춥니다 */
+const EXIT_MS = 160;
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -48,6 +51,15 @@ export function Popup({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const titleId = useId();
+  // open이 false가 돼도 닫힘 애니메이션이 끝날 때까지는 화면에 남겨 둡니다
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (open || !mounted) return;
+    const timer = window.setTimeout(() => setMounted(false), EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -89,15 +101,15 @@ export function Popup({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   const hasTitle = title !== undefined && title !== null && title !== false;
 
   return createPortal(
     <div
-      className={styles.dim}
+      className={[styles.dim, !open && styles.closing].filter(Boolean).join(' ')}
       onMouseDown={(e) => {
-        if (closeOnDimClick && e.target === e.currentTarget) onClose();
+        if (open && closeOnDimClick && e.target === e.currentTarget) onClose();
       }}
     >
       <div

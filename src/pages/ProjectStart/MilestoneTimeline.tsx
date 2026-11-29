@@ -169,8 +169,12 @@ export function MilestoneTimeline({
   const scrollTo = (left: number) => scrollRef.current?.scrollTo({ left, behavior: 'smooth' });
 
   const barsHeight = Math.max(minBarsHeight, milestones.length ? (milestones.length - 1) * BAR_STEP + BAR_HEIGHT : 0);
-  const last = milestones[milestones.length - 1];
-  const lastLeft = last ? span(last).start * dayWidth : 0;
+
+  /* ── 왼쪽 위 월 표시(고정): 지금 화면 왼쪽 끝에 보이는 날짜의 월 ── */
+  const leftIndex = Math.min(dayCount - 1, Math.max(0, Math.floor(viewport.scrollLeft / dayWidth + 0.001)));
+  const leftDay = days[leftIndex];
+  const stickyMonthRef = useRef<HTMLSpanElement>(null);
+  const stickyMonthWidth = stickyMonthRef.current?.offsetWidth ?? 0;
 
   return (
     <div className={styles.area}>
@@ -184,14 +188,21 @@ export function MilestoneTimeline({
         }}
       >
         <div className={styles.track} style={{ width: trackWidth, '--day-width': `${dayWidth}px` } as CSSProperties}>
-          {/* 월: 첫 칸 "2026년 11월", 월이 바뀌는 칸 "12월" (해가 바뀌면 "2027년 1월") */}
+          {/*
+            월: 왼쪽 위 "2026년 11월"은 가로 스크롤해도 고정되고, 화면 왼쪽 끝 날짜의 월로 바뀌어요.
+            월이 바뀌는 칸 위에는 작은 "12월" (해가 바뀌면 "2027년 1월"). 고정 표시와 겹치는 건 숨겨요
+          */}
           <div className={styles.months} aria-hidden>
+            <span ref={stickyMonthRef} className={styles.stickyMonth}>
+              {leftDay.getFullYear()}년 {leftDay.getMonth() + 1}월
+            </span>
             {days.map((d, i) => {
-              if (i !== 0 && d.getDate() !== 1) return null;
-              const withYear = i === 0 || d.getMonth() === 0;
+              if (i === 0 || d.getDate() !== 1) return null;
+              const left = i * dayWidth;
+              if (left < viewport.scrollLeft + stickyMonthWidth + 8) return null;
               return (
-                <span key={i} className={styles.month} style={{ left: i * dayWidth }}>
-                  {withYear ? `${d.getFullYear()}년 ` : ''}
+                <span key={i} className={styles.month} style={{ left }}>
+                  {d.getMonth() === 0 ? `${d.getFullYear()}년 ` : ''}
                   {d.getMonth() + 1}월
                 </span>
               );
@@ -285,12 +296,14 @@ export function MilestoneTimeline({
             )}
           </div>
 
-          {/* "+ 새로 만들기": 마지막 막대 바로 아래 (TODO: 누르는 동작은 다음 작업) */}
+          {/* "+ 새로 만들기": 마지막 막대 바로 아래, 가로 스크롤과 상관없이 왼쪽에 고정 (TODO: 누르는 동작은 다음 작업) */}
           {!overlay && (
-            <div className={styles.addRow} style={{ paddingLeft: lastLeft }}>
-              <Button variant="neutral-ghost" size="large" icon="plus" onClick={onAdd}>
-                새로 만들기
-              </Button>
+            <div className={styles.addRow}>
+              <span className={styles.addSticky}>
+                <Button variant="neutral-ghost" size="large" icon="plus" onClick={onAdd}>
+                  새로 만들기
+                </Button>
+              </span>
             </div>
           )}
         </div>

@@ -19,9 +19,10 @@
   min-width: 100%;
 }
 
-/* ── 월: 첫 칸 "2026년 11월", 월이 바뀌는 칸 "12월" ── */
+/* ── 월: 왼쪽 위 고정 "2026년 11월"(화면 왼쪽 끝 날짜의 월) + 월이 바뀌는 칸 "12월" ── */
 .months {
   position: relative;
+  display: flex;
   height: 24px;
   margin-bottom: var(--gap-8);
 }
@@ -29,6 +30,14 @@
   composes: month from './MilestoneLoading.module.css';
   position: absolute;
   top: 0;
+  white-space: nowrap;
+}
+/* 가로 스크롤해도 영역 왼쪽에 붙어 있어요 */
+.stickyMonth {
+  composes: month from './MilestoneLoading.module.css';
+  position: sticky;
+  left: 0;
+  z-index: 1;
   white-space: nowrap;
 }
 
@@ -123,6 +132,12 @@
 
 /* ── "+ 새로 만들기": 마지막 막대 바로 아래 (1440×900에서 팝업 세로 스크롤이 생기지 않게 사이 간격 없이) ── */
 .addRow {
+  display: flex;
+}
+/* 가로 스크롤과 상관없이 영역 왼쪽에 고정 */
+.addSticky {
+  position: sticky;
+  left: 0;
   display: flex;
 }
 

@@ -111,3 +111,8 @@ export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: 
 
 export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects } };
 export const TeamTaskManagementList: Story = { args: { ...TeamTaskManagementBoard.args, initialView: 'list' } };
+/** 그라운드 룰이 3개보다 많으면 홈 카드에는 3개만 보이고, 'N개 더 보기'로 전체를 팝업에서 봐요 */
+export const ManyGroundRules: Story = { args: { ...Figma.args, projects: [{
+  ...referenceProjects[0],
+  rules: [...referenceProjects[0].rules, '회의록은 회의 끝나고 당일 공유', '결석하면 미리 단톡방에 알리기'],
+}, ...referenceProjects.slice(1)] } };

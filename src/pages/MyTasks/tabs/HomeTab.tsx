@@ -60,14 +60,14 @@ function UpcomingGroup({
   return (
     <div className={styles.group}>
       <h3 className={[styles.groupLabel, critical && styles.critical].filter(Boolean).join(' ')}>{label}</h3>
-      <ul className={styles.list}>
+      <ul className={styles.taskList}>
         {tasks.map((t) => {
           const meta = [
             t.milestone && milestoneLabel(t.milestone),
             `${t.progress}%`,
           ].filter(Boolean);
           return (
-            <li key={t.id}>
+            <li key={t.id} className={styles.taskItem}>
               <Row className={styles.taskRow} onClick={onTaskSelect && (() => onTaskSelect(t.id))}>
                 <DDay days={t.days} className={styles.dDay} />
                 <TeamBadge teamId={t.teamId} />
@@ -88,11 +88,11 @@ function UpcomingGroup({
 
 function ImportantList({ tasks, onTaskSelect }: { tasks: TaskItem[]; onTaskSelect?: (taskId: ID) => void }) {
   return (
-    <ul className={styles.list}>
+    <ul className={[styles.taskTable, styles.taskList].join(' ')}>
       {tasks.map((t) => (
-        <li key={t.id}>
+        <li key={t.id} className={styles.taskItem}>
           <Row className={styles.taskRow} onClick={onTaskSelect && (() => onTaskSelect(t.id))}>
-            <DDay days={t.days} className={[styles.dDay, styles.dDayFixed, styles.muted].join(' ')} />
+            <DDay days={t.days} className={[styles.dDay, styles.muted].join(' ')} />
             <TeamBadge teamId={t.teamId} />
             <span className={styles.taskTitleRow}>
               {t.siren && <Icon name="siren" size={16} className={styles.siren} title="사이렌" />}
@@ -201,11 +201,11 @@ export function HomeTab({ overview, onTaskSelect, onRequestSelect }: HomeTabProp
         <div className={styles.column}>
           <Panel title="마감일이 다가오는 태스크">
             {hasUpcoming ? (
-              <>
+              <div className={[styles.taskTable, styles.upcoming].join(' ')}>
                 <UpcomingGroup label="마감 지남" tasks={overdue} critical onTaskSelect={onTaskSelect} />
                 <UpcomingGroup label="오늘" tasks={dueToday} onTaskSelect={onTaskSelect} />
                 <UpcomingGroup label="이번 주" tasks={dueLaterThisWeek} onTaskSelect={onTaskSelect} />
-              </>
+              </div>
             ) : (
               <Empty>이번 주에 마감되는 태스크가 없어요.</Empty>
             )}

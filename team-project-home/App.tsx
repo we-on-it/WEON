@@ -1,3 +1,4 @@
+import { ALL_PROJECTS_ID } from '../src/components/Sidebar/Sidebar';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getMyTeams } from '../src/mocks/queries';
 import { getHomeProjects } from '../src/pages/TeamProjectHome/projectData';
@@ -17,7 +18,8 @@ const URL_DEFAULTS = { team: slugById.get(projects[0]?.id), tab: TEAM_PROJECT_TA
 // 지금 보는 팀·탭을 주소(?team=…&tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
-  const projectId = (params.team && idBySlug.get(params.team)) || projects[0]?.id;
+  const allProjects = /\/team-project-all(?:\/|$)/.test(window.location.pathname);
+  const projectId = allProjects ? ALL_PROJECTS_ID : (params.team && idBySlug.get(params.team)) || projects[0]?.id;
   const tab = (params.tab && TAB_BY_SLUG[params.tab]) || '홈';
 
   return (
@@ -25,7 +27,8 @@ export function App() {
       projects={projects}
       projectId={projectId}
       tab={tab}
-      onNavigate={(next) => setParams({ team: slugById.get(next.projectId), tab: TEAM_PROJECT_TAB_SLUG[next.tab] })}
+      onNavigate={(next) => setParams({ team: slugById.get(next.projectId), tab: TEAM_PROJECT_TAB_SLUG[next.tab] },
+        next.projectId === ALL_PROJECTS_ID ? '../team-project-all/' : '../team-project-home/')}
       onOpenHome={() => window.location.assign('../')}
       onOpenMyTasks={() => window.location.assign('../my-tasks/')}
     />

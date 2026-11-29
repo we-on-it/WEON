@@ -85,3 +85,5 @@ export const HistoryMixed: Story = {
   },
 };
 export const HistoryEmpty: Story = { args: { tab: '히스토리', projects: [{ ...projects[0], history: [] }] } };
+export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
+export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };

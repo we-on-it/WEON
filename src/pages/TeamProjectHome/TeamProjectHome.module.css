@@ -7,6 +7,7 @@
 .page[data-home='true'] {
   background: linear-gradient(180deg, var(--background-floated-subtle) 59.615%, var(--fill-brand-weak) 99.519%) fixed;
 }
+.page[data-all='true'] { background: linear-gradient(180deg, var(--background-floated-subtle), var(--fill-brand-weak) 71.635%) fixed; }
 .page :where(h1,h2,h3,h4,p,ol,ul) { margin: 0; }
 .page :where(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .main { display: grid; align-content: start; min-width: 0; gap: var(--gap-40); padding-bottom: var(--padding-4); }
@@ -101,7 +102,7 @@
 .taskFooter { gap: var(--gap-12); color: var(--foreground-tertiary); }
 .panel h2 { margin-bottom: 16px; }
 .muted { color: var(--foreground-tertiary); font-size: var(--font-size-body2); }
-.projectPicker { display: flex; flex-wrap: wrap; gap: var(--gap-8); }
+.boardActions[data-all="true"] { width: 100%; justify-content: space-between; }
 
 .important { display: inline-flex; gap: var(--gap-8); align-items: center; margin-top: var(--gap-16); cursor: pointer; }
 .important input { width: 16px; height: 16px; accent-color: var(--fill-brand); }

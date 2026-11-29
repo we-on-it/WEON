@@ -36,6 +36,7 @@ export type HomeProps = {
   /** 캘린더 처음 보기 (기본 week) */
   initialCalendarView?: CalendarView;
   /** 사이드바 메뉴를 눌렀을 때 (화면 이동) */
+  onProjectSelect?: (id: string) => void;
   onMenuSelect?: (menu: SidebarMenu) => void;
   /** '나에게 온 요청' ↗ */
   onOpenRequests?: () => void;
@@ -78,6 +79,7 @@ export function Home({
   now: nowProp,
   initialCalendarView,
   onMenuSelect,
+  onProjectSelect,
   onOpenRequests,
   onOpenTodos,
   onOpenTasks,
@@ -121,7 +123,7 @@ export function Home({
           projects={projects}
           userName={user.name}
           avatar={<Avatar size="medium" initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
-          onMenuSelect={onMenuSelect}
+          onMenuSelect={onMenuSelect} onProjectSelect={onProjectSelect}
           onProjectCreate={teamCreate.open}
         />
       }

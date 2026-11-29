@@ -4,6 +4,7 @@ import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
+import { Select, SelectItem } from '../../components/Select/Select';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
@@ -13,7 +14,8 @@ import styles from './TeamProjectHome.module.css';
 type Props = {
   tasks: BoardTask[];
   today: string;
-  project: Pick<Project, 'name' | 'color'>;
+  projects: Project[];
+  allProjects?: boolean;
   initialView?: 'board' | 'list';
   onSave: (task: BoardTask) => void;
 };
@@ -27,13 +29,14 @@ function TaskProgress({ task }: { task: BoardTask }) {
   );
 }
 
-function TaskTable({ tasks, today, project, onEdit }: Pick<Props, 'tasks' | 'today' | 'project'> & {
+function TaskTable({ tasks, today, projects, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects'> & {
   onEdit: (task: BoardTask) => void;
 }) {
   return <table className={styles.taskTable} aria-label="프로젝트 태스크 목록">
     <thead><tr>{['남은 일수', '프로젝트', '마감', '태스크', '진행률', '상태', ''].map(label =>
       <th key={label} scope="col" aria-label={label || '작업'}>{label}</th>)}</tr></thead>
     <tbody>{tasks.map(task => {
+      const project = projects.find(item => item.id === task.projectId) ?? projects[0];
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
       return <tr key={task.id}>
@@ -76,11 +79,12 @@ function TaskCard({ task, today, onEdit }: { task: BoardTask; today: string; onE
   );
 }
 
-export function TaskEditor({ task, onSave, onClose }: { task: BoardTask; onSave: Props['onSave']; onClose: () => void }) {
+export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Project[]; task: BoardTask; onSave: Props['onSave']; onClose: () => void }) {
   const [title, setTitle] = useState(task.title);
   const [important, setImportant] = useState(task.siren ?? false);
   const [attempted, setAttempted] = useState(false);
   const formId = useId();
+  const [projectId, setProjectId] = useState(task.projectId ?? projects?.[0]?.id);
   return (
     <Popup open onClose={onClose} title={task.id ? '태스크 편집' : '새 태스크'} actions={<>
       <Button variant="neutral-weak" onClick={onClose}>취소</Button>
@@ -89,9 +93,12 @@ export function TaskEditor({ task, onSave, onClose }: { task: BoardTask; onSave:
       <form id={formId} onSubmit={(event) => {
         event.preventDefault();
         if (!title.trim()) { setAttempted(true); return; }
-        onSave({ ...task, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
+        onSave({ ...task, projectId, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
         onClose();
       }}>
+        {projects && !task.id && <Select aria-label="프로젝트" value={projectId} onValueChange={setProjectId}>
+          {projects.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}
+        </Select>}
         <TextInputField label="태스크 이름" indicator="required" value={title} placeholder="태스크 이름을 입력하세요"
           status={attempted && !title.trim() ? 'error' : 'default'} error="이름을 입력해 주세요."
           onChange={(event) => setTitle(event.target.value)} />
@@ -102,14 +109,14 @@ export function TaskEditor({ task, onSave, onClose }: { task: BoardTask; onSave:
   );
 }
 
-export function TaskBoard({ tasks, today, project, initialView = 'board', onSave }: Props) {
+export function TaskBoard({ tasks, today, projects, allProjects = false, initialView = 'board', onSave }: Props) {
   const [view, setView] = useState(initialView);
   const [editing, setEditing] = useState<BoardTask | null>(null);
   return (
     <section className={styles.board} aria-label="팀 태스크 현황">
       <header className={styles.boardHeader}>
-        <h2 className={styles.boardTitle}>전체 <Badge shape="pill">{tasks.length}</Badge></h2>
-        <div className={styles.boardActions}>
+        {!allProjects && <h2 className={styles.boardTitle}>전체 <Badge shape="pill">{tasks.length}</Badge></h2>}
+        <div className={styles.boardActions} data-all={allProjects}>
           <SegmentedControl
             variant="icon-only"
             aria-label="태스크 보기"
@@ -120,12 +127,12 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
             value={view}
             onValueChange={setView}
           />
-          <Button size="small" icon="plus" onClick={() => setEditing({
+          <Button size="small" disabled={!projects.length} icon="plus" onClick={() => setEditing({
             id: '', title: '', status: 'todo', assignee: '', dueAt: null, progress: 0, comments: 0, files: 0,
           })}>새 태스크</Button>
         </div>
       </header>
-      {view === 'list' ? <TaskTable tasks={tasks} today={today} project={project} onEdit={setEditing} /> : <div className={styles.columns}>
+      {view === 'list' ? <TaskTable tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
         {TASK_STATUSES.map((status) => {
           const group = tasks.filter((task) => task.status === status);
           return (
@@ -139,7 +146,7 @@ export function TaskBoard({ tasks, today, project, initialView = 'board', onSave
           );
         })}
       </div>}
-      {editing && <TaskEditor task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
+      {editing && <TaskEditor projects={allProjects ? projects : undefined} task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
     </section>
   );
 }

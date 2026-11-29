@@ -29,11 +29,12 @@ export function App() {
           avatar={<Avatar size="medium" initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={(menu) => {
             if (menu === 'home') window.location.href = '../';
-            if (menu === 'team-project') window.location.href = '../team-project-home/';
+            if (menu === 'team-project') window.location.href = '../team-project-all/';
           }}
           onProjectSelect={(id) => {
             const slug = teams.find((t) => t.id === id)?.slug;
-            const query = id === ALL_PROJECTS_ID || !slug ? '' : `?team=${encodeURIComponent(slug)}`;
+            if (id === ALL_PROJECTS_ID) { window.location.href = '../team-project-all/'; return; }
+            const query = !slug ? '' : `?team=${encodeURIComponent(slug)}`;
             window.location.href = `../team-project-home/${query}`;
           }}
           onProjectCreate={teamCreate.open}

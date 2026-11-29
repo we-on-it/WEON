@@ -8,6 +8,7 @@ export type ProjectColor = (typeof PROJECT_COLORS)[number];
 export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
   /** 저장된 태스크는 마감일이 꼭 있지만, 새로 만드는 중인 빈 태스크는 아직 null이에요 */
   dueAt: string | null;
+  projectId?: string;
   siren?: boolean;
   recentReport?: string;
   assignee: string;
@@ -111,7 +112,7 @@ export function getHomeProjects(): Project[] {
     })),
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',
-      comments: 0, files: 0,
+      comments: task.commentCount ?? 0, files: task.fileCount ?? 0,
     })),
   }));
 }

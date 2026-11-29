@@ -30,7 +30,7 @@ const meta = {
             activeMenu="my-tasks"
             projects={projects}
             userName={user.name}
-            avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
+            avatar={<Avatar size="medium" initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           />
         }
       >

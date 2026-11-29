@@ -26,7 +26,7 @@ export function App() {
           activeMenu="my-tasks"
           projects={projects}
           userName={user.name}
-          avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
+          avatar={<Avatar size="medium" initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={(menu) => {
             if (menu === 'home') window.location.href = '../';
             if (menu === 'team-project') window.location.href = '../team-project-home/';

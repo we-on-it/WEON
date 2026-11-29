@@ -140,7 +140,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   return (
     <AppLayout className={styles.page} data-home={tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={project?.id}
-        userName={profile.name} avatar={<Avatar initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
+        userName={profile.name} avatar={<Avatar size="medium" initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {project ? <main className={styles.main}>

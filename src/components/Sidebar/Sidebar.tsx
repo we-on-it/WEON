@@ -161,7 +161,7 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   /** 하단 프로필 이름 (Figma `userName`) */
   userName: string;
   /**
-   * 하단 프로필 이미지 자리. Figma에서는 `Avatar` (size=small) 인스턴스예요.
+   * 하단 프로필 이미지 자리. Figma에서는 `Avatar` (size=medium, 32) 인스턴스예요.
    * Avatar 컴포넌트를 넣어 주세요 (Sidebar가 직접 그리지 않아요)
    */
   avatar?: ReactNode;
@@ -246,7 +246,7 @@ export function Sidebar({
           <div className={styles.user}>
             {loading ? (
               <>
-                <Skeleton width={22} circle />
+                <Skeleton width={32} circle />
                 <Skeleton width={72} height={18} />
               </>
             ) : (

@@ -68,7 +68,7 @@
 .user {
   display: flex;
   align-items: center;
-  gap: var(--gap-12);
+  gap: var(--gap-8); /* Figma gap/8 */
   min-width: 0;
 }
 .userName {

@@ -26,7 +26,7 @@ const meta = {
     activeProjectId: 'midu',
     projects: PROJECTS,
     userName: 'NAME',
-    avatar: <Avatar initial="N" />,
+    avatar: <Avatar size="medium" initial="N" />,
   },
   argTypes: {
     avatar: { control: false },

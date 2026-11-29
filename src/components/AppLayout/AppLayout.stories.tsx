@@ -23,7 +23,7 @@ export const Default: Story = {
           { id: 't3', name: '졸준위' },
         ]}
         userName="한서윤"
-        avatar={<Avatar initial="한" />}
+        avatar={<Avatar size="medium" initial="한" />}
       />
     ),
     children: (

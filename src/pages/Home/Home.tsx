@@ -120,7 +120,7 @@ export function Home({
           activeMenu="home"
           projects={projects}
           userName={user.name}
-          avatar={<Avatar initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
+          avatar={<Avatar size="medium" initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={onMenuSelect}
           onProjectCreate={teamCreate.open}
         />

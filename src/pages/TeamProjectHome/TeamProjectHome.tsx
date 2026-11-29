@@ -176,7 +176,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
-        userName={profile.name} avatar={<Avatar className={styles.profileAvatar} size="medium" initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
+        userName={profile.name} avatar={<Avatar size="medium" initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
@@ -191,8 +191,8 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </MoreMenu>
           </div>
           <div className={styles.tabScroll}>
-            <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴" className={styles.tabs}>
-              {tabs.map((name) => <TabItem value={name} key={name} className={styles.tab}>{name}</TabItem>)}
+            <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴">
+              {tabs.map((name) => <TabItem value={name} key={name}>{name}</TabItem>)}
             </Tabs>
           </div>
         </header>

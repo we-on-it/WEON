@@ -182,6 +182,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
         today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} /> : project ? <main className={styles.main}>
         <header className={styles.header}>
+          <div className={styles.titleBlock}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
             <MoreMenu label={project.name}>
               <MenuItem label="초대 링크 생성"
@@ -189,6 +190,8 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
               <MenuItem label="프로젝트 설정"
                 onSelect={() => show('프로젝트 설정', <><strong>{project.name}</strong><p>{project.description}</p></>)} />
             </MoreMenu>
+          </div>
+          {project.description && <p className={styles.subtitle}>{project.description}</p>}
           </div>
           <div className={styles.tabScroll}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴">

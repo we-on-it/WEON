@@ -38,6 +38,7 @@ export function App() {
             if (menu === 'home') window.location.href = '../';
             if (menu === 'my-tasks') window.location.href = '../my-tasks/';
             if (menu === 'team-project') window.location.href = '../team-project-all/';
+            if (menu === 'notifications') window.location.href = '../notifications/';
           }}
           onProjectSelect={openTeam}
           onProjectCreate={teamCreate.open}

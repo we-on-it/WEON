@@ -8,6 +8,7 @@ import { TextInput } from '../../components/TextInput/TextInput';
 import type { Notice, NoticeFile } from './noticeData';
 import { NoticeFileRow } from './NoticeCard';
 import styles from './NoticeEditor.module.css';
+import { track } from '../../lib/analytics';
 
 /** 작성 팝업이 돌려주는 값 */
 export type NoticeDraft = Pick<Notice, 'title' | 'body' | 'pinned' | 'requestConfirm' | 'files'>;
@@ -62,6 +63,8 @@ function EditorForm({ notice, onClose, onSubmit }: Omit<NoticeEditorProps, 'open
     e.preventDefault();
     setTriedSubmit(true);
     if (titleMissing || bodyMissing) return;
+    // 제목 · 내용은 보내지 않아요
+    track('notice_submit', { is_new: !notice, pinned, request_confirm: requestConfirm, file_count: files.length });
     onSubmit({ title: title.trim(), body: body.trim(), files, pinned, requestConfirm });
   };
 

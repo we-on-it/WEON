@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
-import { Icon } from '../../components/Icon/Icon';
+import { Icon, type IconProps } from '../../components/Icon/Icon';
 import { SearchField } from '../../components/SearchField/SearchField';
 import type { ProjectActivity } from './projectData';
 import styles from './ProjectHistory.module.css';
@@ -11,9 +11,15 @@ const actions = {
   '태스크 추가': '태스크를 추가했어요.',
   '태스크 수정': '태스크를 수정했어요.',
   '상태 변경': '태스크 상태를 변경했어요.',
+  '역할 변경 수락': '역할 변경을 수락했어요',
+  '문서 등록': '문서를 등록했어요',
   '일정 추가': '일정을 추가했어요.',
   '마일스톤 추가': '마일스톤을 추가했어요.',
 };
+const activityIcons = {
+  '상태 변경': 'refresh', '태스크 수정': 'refresh', '태스크 추가': 'plus',
+  '일정 추가': 'plus', '마일스톤 추가': 'plus', '역할 변경 수락': 'check', '문서 등록': 'document',
+} as const satisfies Record<ProjectActivity['kind'], IconProps['name']>;
 const pageSize = 5;
 const dayFormat = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' });
 const dayKey = (time: number) => new Date(time + 9 * 3600000).toISOString().slice(0, 10);
@@ -61,14 +67,14 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
         <Filter value={kind} options={['모든 유형', ...Object.keys(actions)]} onChange={v => {setKind(v); setLimit(pageSize);}} />
         <Filter value={author} options={['등록자 전체', ...new Set(activities.map(a => a.author))]} onChange={v => {setAuthor(v); setLimit(pageSize);}} />
         <Filter value={sort} options={['최신 순', '오래된 순']} onChange={v => {setSort(v); setLimit(pageSize);}} />
-        <SearchField className={styles.search} placeholder="태스크 또는 활동 검색" value={query}
+        <SearchField className={styles.search} placeholder="파일 이름으로 검색" value={query}
           onChange={e => {setQuery(e.target.value); setLimit(pageSize);}} />
       </div>
       {Array.from(groups, ([day, items]) => <section key={day} className={styles.group}>
         <h3>{day === today ? '오늘' : day === yesterday ? '어제' : dayFormat.format(items[0].time)}
           {(day === today || day === yesterday) && <small>{dayFormat.format(items[0].time)}</small>}</h3>
         <ol>{items.map(a => <li key={a.id}>
-          <span className={styles.icon}><Icon name={a.kind.endsWith('추가') ? 'plus' : 'refresh'} size={20} /></span>
+          <span className={styles.icon} data-kind={a.kind}>{a.kind === '문서 등록' ? <Icon name="document" size={20} /> : <Icon name={activityIcons[a.kind]} size={20} />}</span>
           <div className={styles.content}><div className={styles.summary}><span>{a.author}님이 {actions[a.kind]}</span>
             <time dateTime={new Date(a.time).toISOString()}>{timeLabel(a.time, now)}</time></div>
             <strong>{a.title}</strong>{a.detail && <p>{a.detail}</p>}

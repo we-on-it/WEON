@@ -24,7 +24,7 @@ export type ProjectEvent = {
 
 export type ProjectActivity = {
   id: string;
-  kind: '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가';
+  kind: '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
   title: string;
   author: string;
   time: number;
@@ -62,6 +62,21 @@ const miduSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
+// MIDU 데모의 활동은 페이지와 Storybook에서 같은 시안을 사용합니다.
+export function miduHistory(today: string): ProjectActivity[] {
+  const time = Date.parse(today + 'T08:50:00+09:00');
+  const status = {
+    kind: '상태 변경', author: '김민지', title: '전시용 썸네일 제작하기', detail: '시작 전 → 진행 중',
+  } as const;
+  return [
+    { ...status, id: 'thumbnail-start', time },
+    { id: 'role-accepted', kind: '역할 변경 수락', author: '김민지', title: '이지은 역할 변경', detail: '개발 → 디자인', time },
+    { id: 'interview-document', kind: '문서 등록', author: '김민지', title: '사용자 인터뷰 정리.docx', detail: '사용자 리서치 · 첨부파일 1개 추가', time: time - 86400000 },
+    { ...status, id: 'poster-start', title: '전시 포스터 제작하기', time: time - 172800000 },
+    { ...status, id: 'interview-complete', title: '인터뷰 질문지 작성하기', detail: '진행 중 → 완료', time: time - 172860000 },
+  ];
+}
+
 export function getHomeProjects(): Project[] {
   return getMyTeams().map((team) => ({
     // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
@@ -75,10 +90,13 @@ export function getHomeProjects(): Project[] {
       ] : []),
       ...getTeamEvents(team.id),
     ],
-    history: getTeamTasks(team.id).map(task => ({
-      id: 'created-' + task.id, kind: '태스크 추가', title: task.title,
-      author: getUser(task.createdBy)?.name ?? '팀원', time: Date.parse(task.createdAt),
-    })),
+    history: [
+      ...(team.slug === 'midu' ? miduHistory(demoToday) : []),
+      ...getTeamTasks(team.id).map<ProjectActivity>(task => ({
+        id: 'created-' + task.id, kind: '태스크 추가', title: task.title,
+        author: getUser(task.createdBy)?.name ?? '팀원', time: Date.parse(task.createdAt),
+      })),
+    ],
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',
       comments: 0, files: 0,

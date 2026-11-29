@@ -14,7 +14,7 @@ import {
   teams,
   users,
 } from './db';
-import { saveNewMilestones, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
@@ -191,6 +191,24 @@ export const createLocalEvent = (teamId: ID, input: { title: string; startDate: 
   };
   events.push(event);
   return event;
+};
+
+/**
+ * 마일스톤 기간을 바꾼다 (한국 날짜 'YYYY-MM-DD', 시작일 0시 ~ 끝나는 날 23:59).
+ * 가짜 DB에 바로 반영하고 DB에도 저장해요. 저장에 실패하면 되돌리고 에러를 던져요
+ */
+export const updateMilestoneDates = async (id: ID, startDate: string, endDate: string): Promise<void> => {
+  const m = milestones.find((x) => x.id === id);
+  if (!m) return;
+  const before = { startAt: m.startAt, endAt: m.endAt };
+  m.startAt = `${startDate}T00:00:00+09:00`;
+  m.endAt = `${endDate}T23:59:00+09:00`;
+  try {
+    await saveMilestoneDates(id, m.startAt, m.endAt);
+  } catch (error) {
+    Object.assign(m, before);
+    throw error;
+  }
 };
 
 /** 그 팀의 마일스톤. 시작한 날 → 끝나는 날 순 */

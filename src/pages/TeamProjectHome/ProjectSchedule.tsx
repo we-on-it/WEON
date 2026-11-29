@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { Calendar, MonthGrid, type MonthGridBar } from '../../components/Calendar/Calendar';
@@ -45,6 +45,18 @@ function MonthView({ month, today, events, onAddDay }: { month: number; today: n
   return <MonthGrid month={month} today={today} bars={bars} onAddDay={onAddDay} />;
 }
 
+/** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (시작하기 마일스톤 설정과 같음) */
+const DRAG_THRESHOLD = 4;
+/** 막대 전체 옮기기 · 왼쪽 끝(시작일) · 오른쪽 끝(종료일) 조절 */
+type DragMode = 'move' | 'start' | 'end';
+type Drag = { id: string; pointerId: number; mode: DragMode; startX: number; origStart: number; origEnd: number;
+  active: boolean; start: number; end: number };
+const dragged = (mode: DragMode, origStart: number, origEnd: number, delta: number) =>
+  mode === 'move' ? { start: origStart + delta, end: origEnd + delta }
+    : mode === 'start' ? { start: Math.min(origStart + delta, origEnd), end: origEnd }
+      : { start: origStart, end: Math.max(origEnd + delta, origStart) };
+const shortDate = (day: number) => { const d = date(day); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+
 /** 한 화면에 보이는 날 수. 나머지는 가로 스크롤로 봐요 */
 const VISIBLE_DAYS = 10;
 /** 일정 앞뒤로 더 보여주는 날 수 */
@@ -54,13 +66,15 @@ const PADDING_DAYS = 5;
  * 가로 스크롤 타임라인. 일정 · 마일스톤 전체 기간(앞뒤 5일 여유)을 그리고 한 화면에 10일씩 보여줘요.
  * focus가 바뀌면 그날이 가운데 오게 스크롤해요. 스크롤하면 화면 가운데 날을 onVisibleDayChange로 알려요.
  */
-function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange }: {
+function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, onMoveMilestone }: {
   focus: { day: number; key: number };
   today: number;
   events: ProjectEvent[];
   onCreate: () => void;
   onJump: (day: number) => void;
   onVisibleDayChange: (day: number) => void;
+  /** 마일스톤 막대를 끌어 옮기거나 양 끝을 끌어 기간을 바꿨을 때 (한국 날짜 'YYYY-MM-DD'). 없으면 끌 수 없어요 */
+  onMoveMilestone?: (event: ProjectEvent, startAt: string, endAt: string) => void;
 }) {
   const starts = events.map(event => dayNumber(event.startAt));
   const ends = events.map(event => dayNumber(event.endAt ?? event.startAt));
@@ -98,6 +112,45 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange }
   useEffect(() => { onVisibleDayChange(centerDay); }, [centerDay, onVisibleDayChange]);
 
   const grid = { '--days': length, '--day': dayWidth + 'px' } as CSSProperties;
+
+  /* ── 마일스톤 끌기: 막대 가운데를 잡으면 옮기고, 양 끝(8px)을 잡으면 시작일 · 종료일을 바꿔요 (하루 단위 · 최소 1일) ── */
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const beginDrag = (e: PointerEvent<HTMLElement>, event: ProjectEvent, mode: DragMode) => {
+    if (!onMoveMilestone || !event.id || e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button')) return; // ← → (보이는 범위 밖으로 이어짐) 버튼
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const start = dayNumber(event.startAt), end = dayNumber(event.endAt ?? event.startAt);
+    setDrag({ id: event.id, pointerId: e.pointerId, mode, startX: e.clientX, origStart: start, origEnd: end, active: false, start, end });
+  };
+  const moveDrag = (e: PointerEvent<HTMLElement>) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.active && Math.abs(dx) < DRAG_THRESHOLD) return;
+    setDrag({ ...drag, active: true, ...dragged(drag.mode, drag.origStart, drag.origEnd, Math.round(dx / dayWidth)) });
+  };
+  const endDrag = (e: PointerEvent<HTMLElement>, event: ProjectEvent, commit: boolean) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    setDrag(null);
+    if (commit && drag.active && (drag.start !== drag.origStart || drag.end !== drag.origEnd)) {
+      onMoveMilestone?.(event, isoDate(drag.start), isoDate(drag.end));
+    }
+  };
+  const dragProps = (event: ProjectEvent, mode: DragMode) => ({
+    onPointerDown: (e: PointerEvent<HTMLElement>) => beginDrag(e, event, mode),
+    onPointerMove: moveDrag,
+    onPointerUp: (e: PointerEvent<HTMLElement>) => endDrag(e, event, true),
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => endDrag(e, event, false),
+  });
+  /** 키보드: 막대에 포커스하고 ← → 로 하루씩 옮기고, Shift+← → 로 종료일을 하루씩 */
+  const onBarKeyDown = (e: KeyboardEvent<HTMLDivElement>, event: ProjectEvent) => {
+    const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!step || e.target !== e.currentTarget || !onMoveMilestone) return;
+    e.preventDefault();
+    const next = dragged(e.shiftKey ? 'end' : 'move', dayNumber(event.startAt), dayNumber(event.endAt ?? event.startAt), step);
+    onMoveMilestone(event, isoDate(next.start), isoDate(next.end));
+  };
   return <div className={styles.timeline} aria-label="일정 타임라인">
     <div className={styles.scroller} ref={scrollRef} onScroll={e => setScrollLeft(e.currentTarget.scrollLeft)}>
       {dayWidth > 0 && <div className={styles.canvas} style={grid}>
@@ -114,10 +167,30 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange }
             return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
               className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
           }
-          return <div className={styles.track} key={i}><MilestoneBar style={columns} label={eventLabel(event)} title={eventLabel(event)} size={start === end ? 'sm' : 'md'}
-            status={milestonePhase(event, isoDate(today))}
-            overflowStart={start < viewFirst && end >= viewFirst} overflowEnd={end > viewLast && start <= viewLast}
-            onOverflowStartClick={() => onJump(start)} onOverflowEndClick={() => onJump(end)} /></div>;
+          const active = drag?.active && drag.id === event.id ? drag : null;
+          const shownStart = active ? active.start : start, shownEnd = active ? active.end : end;
+          const draggable = !!onMoveMilestone && !!event.id;
+          const slot = active ? { gridColumn: (Math.max(shownStart, first) - first + 1) + ' / ' + (Math.min(shownEnd, first + length - 1) - first + 2) } : columns;
+          const cutStart = shownStart < viewFirst && shownEnd >= viewFirst, cutEnd = shownEnd > viewLast && shownStart <= viewLast;
+          const period = `${shortDate(shownStart)} – ${shortDate(shownEnd)}`;
+          return <div className={styles.track} key={event.id ?? i}>
+            <div className={styles.barSlot} style={slot} data-dragging={active ? true : undefined} data-draggable={draggable || undefined}>
+              {/* 끄는 동안엔 이름 옆에 바뀔 기간을 보여줘요 */}
+              <MilestoneBar label={active ? `${eventLabel(event)} · ${period}` : eventLabel(event)}
+                title={eventLabel(event)} size={shownStart === shownEnd ? 'sm' : 'md'}
+                status={milestonePhase({ startAt: isoDate(shownStart), endAt: isoDate(shownEnd) }, isoDate(today))}
+                state={active ? 'dragging' : 'default'}
+                overflowStart={cutStart} overflowEnd={cutEnd}
+                onOverflowStartClick={() => onJump(start)} onOverflowEndClick={() => onJump(end)}
+                {...(draggable ? {
+                  tabIndex: 0,
+                  'aria-label': `${eventLabel(event)}, ${period}. 끌어서 옮기거나 양 끝을 끌어 기간을 바꿔요. 좌우 화살표로 하루씩 옮기고, Shift+좌우 화살표로 종료일을 바꿔요`,
+                  onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => onBarKeyDown(e, event),
+                  ...dragProps(event, 'move'),
+                } : {})} />
+              {draggable && !cutStart && <span className={`${styles.handle} ${styles.handleStart}`} aria-hidden {...dragProps(event, 'start')} />}
+              {draggable && !cutEnd && <span className={`${styles.handle} ${styles.handleEnd}`} aria-hidden {...dragProps(event, 'end')} />}
+            </div></div>;
         })}</div>
       </div>}
     </div>
@@ -133,9 +206,11 @@ type Props = {
   onAdd: (event: ProjectEvent) => void | Promise<void>;
   /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
   onCreateTask: () => void;
+  /** 타임라인에서 마일스톤을 끌어 날짜를 바꿨을 때 (한국 날짜 'YYYY-MM-DD'). 없으면 끌 수 없어요 */
+  onMoveMilestone?: (event: ProjectEvent, startAt: string, endAt: string) => void;
 };
 
-export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd, onCreateTask }: Props) {
+export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd, onCreateTask, onMoveMilestone }: Props) {
   const current = dayNumber(today);
   const [view, setView] = useState(initialView);
   const [anchor, setAnchor] = useState(current);
@@ -175,7 +250,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
       </>}
     >
       {calendar ? <MonthView month={month} today={current} events={visible} onAddDay={openEditor} /> :
-        <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={() => openEditor()} />}
+        <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={() => openEditor()}
+          onMoveMilestone={onMoveMilestone} />}
     </Calendar>
     {editor && <ScheduleCreatePopup key={editor.key} today={today} initialDate={isoDate(editor.day)} onClose={() => setEditor(null)}
       onSave={async event => {

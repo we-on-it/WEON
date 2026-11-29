@@ -25,3 +25,11 @@ html:has(.schedule) { overflow-y: scroll; }
 .form { gap: var(--gap-16); }
 .form .select { width: 100%; }
 .form input { padding: var(--padding-10); font: inherit; border: 1px solid var(--border-weak); border-radius: var(--round-10); }
+/* 마일스톤 막대 칸: 막대 + 양 끝 기간 조절(8px). 끌 수 있으면 잡는 손 모양 */
+.barSlot { position: relative; min-width: 0; }
+.barSlot > [data-state] { width: 100%; box-sizing: border-box; }
+.barSlot[data-draggable] > [data-state] { cursor: grab; touch-action: none; user-select: none; }
+.barSlot[data-dragging] > [data-state] { cursor: grabbing; }
+.handle { position: absolute; top: 0; bottom: 0; z-index: 1; width: 8px; cursor: ew-resize; touch-action: none; }
+.handleStart { left: 0; }
+.handleEnd { right: 0; }

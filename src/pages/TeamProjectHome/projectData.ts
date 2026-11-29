@@ -1,5 +1,5 @@
-import { getCurrentUser, getMyTeams, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
-import type { Task } from '../../mocks/types';
+import { getCurrentUser, getMyTeams, getTeamActivities, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
+import type { ActivityKind, Task } from '../../mocks/types';
 import type { ProjectColor } from '../../components/Sidebar/Sidebar';
 
 export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
@@ -62,7 +62,17 @@ const miduSettings = {
   milestone: { title: '앱 프로토타입 + 발표자료 20p', steps: ['리서치', '와이어프레임', '프로토타입', '발표준비'], current: 1 },
 };
 
-// MIDU 데모의 활동은 페이지와 Storybook에서 같은 시안을 사용합니다.
+const ACTIVITY_LABEL: Record<ActivityKind, ProjectActivity['kind']> = {
+  task_created: '태스크 추가',
+  task_updated: '태스크 수정',
+  task_status_changed: '상태 변경',
+  event_created: '일정 추가',
+  milestone_created: '마일스톤 추가',
+  role_change_accepted: '역할 변경 수락',
+  document_uploaded: '문서 등록',
+};
+
+// Storybook 히스토리 시안(Figma)용 활동. 페이지는 DB의 activities를 써요
 export function miduHistory(today: string): ProjectActivity[] {
   const time = Date.parse(today + 'T08:50:00+09:00');
   const status = {
@@ -90,13 +100,12 @@ export function getHomeProjects(): Project[] {
       ] : []),
       ...getTeamEvents(team.id),
     ],
-    history: [
-      ...(team.slug === 'midu' ? miduHistory(demoToday) : []),
-      ...getTeamTasks(team.id).map<ProjectActivity>(task => ({
-        id: 'created-' + task.id, kind: '태스크 추가', title: task.title,
-        author: getUser(task.createdBy)?.name ?? '팀원', time: Date.parse(task.createdAt),
-      })),
-    ],
+    // DB activities 테이블 (로컬 더미면 db.ts의 activities)
+    history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({
+      id: activity.id, kind: ACTIVITY_LABEL[activity.kind], title: activity.title,
+      author: (activity.actorId && getUser(activity.actorId)?.name) || '팀원',
+      time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
+    })),
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, assignee: getUser(task.assigneeId)?.name ?? '',
       comments: 0, files: 0,

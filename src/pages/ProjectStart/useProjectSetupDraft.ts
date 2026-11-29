@@ -59,11 +59,15 @@ function readDraft(teamId: string): ProjectSetupDraft | null {
   }
 }
 
-function readDone(teamId: string) {
+type CompletedSetup = { groundRules: string[]; milestones: StoredMilestone[] };
+function readDone(teamId: string): CompletedSetup | true | null {
   try {
-    return localStorage.getItem(doneKey(teamId)) === '1';
+    const raw = localStorage.getItem(doneKey(teamId));
+    if (raw === '1') return true;
+    const data = raw && JSON.parse(raw);
+    return data && Array.isArray(data.groundRules) && Array.isArray(data.milestones) ? data : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -88,7 +92,7 @@ function write(fn: () => void) {
  */
 export function useProjectSetupDraft(teamId: string | undefined) {
   const [draft, setDraft] = useState<ProjectSetupDraft | null>(() => (teamId ? readDraft(teamId) : null));
-  const [done, setDone] = useState(() => (teamId ? readDone(teamId) : false));
+  const [done, setDone] = useState(() => (teamId ? readDone(teamId) : null));
 
   useEffect(() => {
     if (!teamId) return;
@@ -125,11 +129,13 @@ export function useProjectSetupDraft(teamId: string | undefined) {
     [teamId, clear],
   );
 
-  const complete = useCallback(() => {
+  const complete = useCallback((result: { groundRules: string[]; milestones: GeneratedMilestone[] }) => {
     if (!teamId) return;
     write(() => {
       localStorage.removeItem(draftKey(teamId));
-      localStorage.setItem(doneKey(teamId), '1');
+      localStorage.setItem(doneKey(teamId), JSON.stringify({ ...result, milestones: result.milestones.map(m => ({
+        ...m, startDate: toDay(m.startDate), endDate: toDay(m.endDate),
+      })) }));
     });
   }, [teamId]);
 
@@ -141,5 +147,5 @@ export function useProjectSetupDraft(teamId: string | undefined) {
         ? 'draft-ground-rule'
         : 'draft-milestone';
 
-  return { draft, save, clear, complete, status };
+  return { draft, save, clear, complete, status, result: done === true ? null : done };
 }

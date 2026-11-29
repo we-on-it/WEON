@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { within, userEvent } from 'storybook/test';
 import { TeamProjectHome } from './TeamProjectHome';
 import { getHomeProjects, miduHistory } from './projectData';
@@ -8,35 +9,49 @@ const meta = {
   title: 'Pages/TeamProjectHome',
   component: TeamProjectHome,
   parameters: { layout: 'fullscreen' },
+  render: function NavigableProject(args) {
+    const [, updateArgs] = useArgs();
+    return <TeamProjectHome {...args} onNavigate={({ projectId, tab }) => updateArgs({ projectId, tab })} />;
+  },
 } satisfies Meta<typeof TeamProjectHome>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 const projects = getHomeProjects();
-const referenceProjects = projects.map((project, index) => {
-  // 이름·색은 가짜 DB(src/mocks) 그대로 써요. 시안과 맞추려고 MIDU 태스크만 바꿔요
-  if (index !== 0) return project;
+const referenceProjects = projects.map((project) => {
+  // 세 팀의 홈 시안에 공통으로 등장하는 예시 카드예요.
   return { ...project, tasks: (['todo', 'in_progress', 'in_progress', 'in_progress', 'done', 'done'] as const)
-    .map((status, i) => ({
-      id: 'poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,
-      dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
-      assignee: '', progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,
-    })) };
+    .map((status, i) => {
+      const members = project.members ?? [];
+      const member = members.length ? members[i % members.length] : undefined;
+      return {
+        id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,
+        dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
+        assignee: member?.name ?? '', assigneeId: member?.id,
+        progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,
+      };
+    }) };
 });
 
 export const Figma: Story = { args: { projects: referenceProjects, today: '2026-11-12', profile: { name: 'NAME', avatarUrl: avatar } } };
 export const Demo: Story = {};
+export const Capstone: Story = { args: { ...Figma.args, projectId: projects.find(p => p.name === '캡스톤')?.id } };
+export const GraduationExhibition: Story = { args: { ...Figma.args, projectId: projects.find(p => p.name === '졸준위')?.id } };
 export const ListView: Story = { args: {
   ...Figma.args, initialView: 'list', projects: referenceProjects.map((project, index) => index ? project : {
     ...project, tasks: [0, 60, 20, 20, 20, 100, 20].map((progress, i) => ({
-      ...project.tasks[0], id: 'interview-' + i, title: '인터뷰 결과 요약', assignee: '문가영', recentReport: '3시간 전',
+      ...project.tasks[i % project.tasks.length], id: 'interview-' + i, title: '인터뷰 결과 요약', recentReport: '3시간 전',
       milestone: { type: 'research', name: '사용자 인터뷰' },
       dueAt: '2026-11-' + (i < 3 ? '11' : i === 3 ? '14' : '17') + 'T18:00:00+09:00',
       progress, status: progress === 0 ? 'todo' : progress === 100 ? 'done' : 'in_progress',
     })),
   }),
 } };
+export const ProjectSetup: Story = { args: { ...Figma.args, projects: [{
+  ...projects[0], id: 'setup-preview', notice: undefined, rules: [], templates: [], files: [],
+  milestone: undefined, tasks: [], schedule: [],
+}] } };
 export const EmptyBoard: Story = { args: { projects: [{ ...projects[0], tasks: [] }] } };
 
 export const ScheduleTimeline: Story = {
@@ -90,3 +105,9 @@ export const HistoryMixed: Story = {
 export const HistoryEmpty: Story = { args: { tab: '히스토리', projects: [{ ...projects[0], history: [] }] } };
 export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
 export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };
+
+export const Library: Story = { args: { ...Figma.args, tab: '자료실' } };
+export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [], files: [] }], tab: '자료실' } };
+
+export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects } };
+export const TeamTaskManagementList: Story = { args: { ...TeamTaskManagementBoard.args, initialView: 'list' } };

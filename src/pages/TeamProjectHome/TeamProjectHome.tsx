@@ -4,7 +4,11 @@ import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
-import { DropdownMenu, MenuItem } from '../../components/Dropdown/Dropdown';
+import { ProjectSetupBanner } from '../ProjectStart/ProjectSetupBanner';
+import { ProjectStartModal } from '../ProjectStart/ProjectStartModal';
+import { useProjectSetupDraft } from '../ProjectStart/useProjectSetupDraft';
+import { MoreMenu } from './MoreMenu';
+import { MenuItem } from '../../components/Dropdown/Dropdown';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { ALL_PROJECTS_ID, Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
@@ -12,6 +16,7 @@ import { TabItem, Tabs } from '../../components/Tab/Tab';
 import { TeamProjectAll } from '../TeamProjectAll/TeamProjectAll';
 import { ProjectHistory } from './ProjectHistory';
 import { STATUS_LABEL } from '../../components/StatusChip/StatusChip';
+import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
@@ -19,7 +24,7 @@ import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
-const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '첨부파일'] as const;
+const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '자료실'] as const;
 export type TeamProjectTab = (typeof tabs)[number];
 /** 주소(?tab=…)에 쓰는 탭 이름 */
 export const TEAM_PROJECT_TAB_SLUG: Record<TeamProjectTab, string> = {
@@ -27,7 +32,7 @@ export const TEAM_PROJECT_TAB_SLUG: Record<TeamProjectTab, string> = {
   '전체 일정': 'schedule',
   '팀 태스크 관리': 'tasks',
   '히스토리': 'history',
-  '첨부파일': 'files',
+  '자료실': 'files',
 };
 
 function Templates({ project }: { project: Project }) {
@@ -38,19 +43,30 @@ function Templates({ project }: { project: Project }) {
   </ul>;
 }
 
-function ProjectSummary({ project, show, onFiles }: {
+function ProjectSummary({ project, today, show, onFiles }: {
+  today: string;
   project: Project;
   show: (title: string, content: ReactNode) => void;
   onFiles: () => void;
 }) {
   const [expanded, setExpanded] = useState(true);
   const settingsId = useId();
-  const rules = <ul className={styles.rules}>{project.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>;
+  const setup = useProjectSetupDraft(project.id);
+  const [open, setOpen] = useState(false);
+  const days = [today, ...project.schedule.flatMap(event => [event.startAt, event.endAt ?? event.startAt]),
+    ...project.tasks.flatMap(task => task.dueAt ? [task.dueAt] : [])].map(value => value.slice(0, 10)).sort();
+  const team = { id: project.id, name: project.name, startDate: new Date(days[0] + 'T00:00:00'),
+    endDate: new Date(days[days.length - 1] + 'T00:00:00') };
+  const milestone = setup.result ? { title: '프로젝트 마일스톤', steps: setup.result.milestones.map(m => m.title), current: 0 } : project.milestone;
+  const groundRules = setup.result?.groundRules ?? project.rules;
+  const rules = groundRules.length ? <ul className={styles.rules}>{groundRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
   return <>
-    {project.notice && <button className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
-      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice}</strong><Icon name="chevron-right" />
-    </button>}
-    {(project.rules.length > 0 || project.templates.length > 0) && <section>
+    {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
+    <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} />
+    <button disabled={!project.notice} className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
+      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
+    </button>
+    <section>
       <h2><button className={styles.fold} aria-expanded={expanded} aria-controls={settingsId} onClick={() => setExpanded(!expanded)}>
         <Icon name={expanded ? 'chevron-down' : 'chevron-right'} />프로젝트 설정
       </button></h2>
@@ -61,16 +77,16 @@ function ProjectSummary({ project, show, onFiles }: {
         </article>
         <article>
           <button className={styles.sectionLink} onClick={onFiles}>팀 프로젝트 양식<Icon name="chevron-right" /></button>
-          <Templates project={project} />
+          {project.templates.length ? <Templates project={project} /> : <p className={styles.emptySetting}>등록한 프로젝트 양식이 없어요.</p>}
         </article>
       </div>
-    </section>}
-    {project.milestone && <section className={styles.milestone} aria-label="프로젝트 마일스톤">
-      <h2 className="typo-heading4">{project.milestone.title}</h2>
-      <ol>{project.milestone.steps.map((step, index) => <li key={step}
-        data-complete={index < project.milestone!.current}
-        aria-current={index === project.milestone!.current ? 'step' : undefined}>{step}</li>)}</ol>
-    </section>}
+    </section>
+    <section className={styles.milestone} aria-label="프로젝트 마일스톤">
+      <h2 className="typo-heading4">{milestone?.title ?? '프로젝트 마일스톤'}</h2>
+      {milestone?.steps.length ? <ol>{milestone.steps.map((step, index) => <li key={step}
+        data-complete={index < milestone.current}
+        aria-current={index === milestone.current ? 'step' : undefined}>{step}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
+    </section>
   </>;
 }
 
@@ -96,6 +112,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const [tabState, setTabState] = useState<TeamProjectTab>('홈');
   const projectId = projectIdProp ?? projectIdState;
   const tab = tabProp ?? tabState;
+  const [libraryTemplates, setLibraryTemplates] = useState<Record<string, string[]>>({});
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
@@ -147,6 +164,15 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
     }
   }
 
+  function deleteTask(task: BoardTask) {
+    const owner = task.projectId ? projects.find(item => item.id === task.projectId) : project;
+    if (!owner) return;
+    setChangedTasks(previous => ({ ...previous,
+      [owner.id]: (previous[owner.id] ?? owner.tasks).filter(item => item.id !== task.id),
+    }));
+    recordActivity(owner.id, '태스크 삭제', task.title);
+  }
+
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
@@ -154,18 +180,15 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
-        today={today} initialView={initialView} onSave={saveTask} /> : project ? <main className={styles.main}>
+        today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} /> : project ? <main className={styles.main}>
         <header className={styles.header}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
-            <DropdownMenu width={180} sideOffset={12} className={styles.projectMenu} trigger={
-              <button type="button" className={styles.iconButton} aria-label={project.name + ' 더보기'}><Icon name="more" /></button>
-            }>
-              <MenuItem label="초대 링크 생성" leading={<Icon name="link" size={16} />}
+            <MoreMenu label={project.name}>
+              <MenuItem label="초대 링크 생성"
                 onSelect={() => show('초대 링크 생성', '데모에서는 초대 링크를 발급할 수 없습니다.')} />
-              <div role="separator" className={styles.menuDivider} />
-              <MenuItem label="프로젝트 설정" leading={<Icon name="settings" size={16} fill />}
+              <MenuItem label="프로젝트 설정"
                 onSelect={() => show('프로젝트 설정', <><strong>{project.name}</strong><p>{project.description}</p></>)} />
-            </DropdownMenu>
+            </MoreMenu>
           </div>
           <div className={styles.tabScroll}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴" className={styles.tabs}>
@@ -173,9 +196,9 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </Tabs>
           </div>
         </header>
-        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('첨부파일')} />}
-        {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={'tasks-' + project.id} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
-          initialView={initialView} onSave={saveTask} />}
+        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')} />}
+        {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
+          initialView={initialView} onSave={saveTask} onDelete={deleteTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onSaveTask={saveTask}
           onAdd={event => {
@@ -184,9 +207,10 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           }} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
           activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}
-        {tab === '첨부파일' && <section className={styles.panel}><h2>팀 프로젝트 양식</h2>
-          {project.templates.length ? <Templates project={project} /> : <p>등록된 양식이 없습니다.</p>}
-        </section>}
+        {tab === '자료실' && <ProjectLibrary key={project.id} project={project} userName={profile.name} today={today}
+          added={libraryTemplates[project.id] ?? []} onUse={name => setLibraryTemplates(previous => ({
+            ...previous, [project.id]: [...new Set([...(previous[project.id] ?? []), name])],
+          }))} />}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
       {teamCreate.modal}

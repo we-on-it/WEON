@@ -1,17 +1,9 @@
 import { getCurrentUser, getMyTeams, getTeamMembers } from '../../mocks/queries';
 import { milestones } from '../../mocks/db';
 
-/* ── 탭 ─────────────────────────────────────────────────────────────── */
+/* ── 탭 (데이터를 읽지 않는 settingsTabs.ts에 있어요. 스켈레톤도 쓰거든요) ── */
 
-/** Figma 순서: 내 정보 · 참여 프로젝트 · 알림 설정 · 계정 */
-export const SETTINGS_TABS = ['profile', 'projects', 'notifications', 'account'] as const;
-export type SettingsTab = (typeof SETTINGS_TABS)[number];
-export const SETTINGS_TAB_LABEL: Record<SettingsTab, string> = {
-  profile: '내 정보',
-  projects: '참여 프로젝트',
-  notifications: '알림 설정',
-  account: '계정',
-};
+export { SETTINGS_TABS, SETTINGS_TAB_LABEL, type SettingsTab } from './settingsTabs';
 
 /* ── 내 정보 · 계정 ─────────────────────────────────────────────────── */
 

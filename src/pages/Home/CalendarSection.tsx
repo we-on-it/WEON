@@ -45,6 +45,7 @@ export function CalendarSection({ now, initialView = 'week' }: CalendarSectionPr
       onPrev={() => move(-1)}
       onNext={() => move(1)}
       onToday={goToday}
+      todaySize="small"
       actions={<SegmentedControl aria-label="캘린더 보기" options={VIEW_OPTIONS} value={view} onValueChange={setView} />}
     >
       {isWeek ? <WeekCalendar days={week.days} /> : <MonthCalendar weeks={month.weeks} />}

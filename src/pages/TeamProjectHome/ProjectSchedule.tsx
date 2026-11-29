@@ -163,6 +163,7 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
       onPrev={calendar ? () => shift(-1) : undefined}
       onNext={calendar ? () => shift(1) : undefined}
       onToday={() => { setAnchor(current); focusDay(current); }}
+      todaySize="small"
       actions={<>
         <DropdownMenu trigger={<FilterButton applied={type !== '모든 유형'}>{type}</FilterButton>}>
           <MenuRadioGroup value={type} onValueChange={setType}>

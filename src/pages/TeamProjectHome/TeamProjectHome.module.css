@@ -123,8 +123,6 @@
 .memberFilters button { border: 0; background: transparent; cursor: pointer; border-radius: 50%; padding: 0; display: inline-flex; }
 .memberFilters button + button { margin-left: -4px; }
 .memberFilters button:is(:focus-visible, [aria-pressed=true]) { position: relative; z-index: 1; }
-.management .task[draggable=true] { cursor: grab; }
-.management .task[draggable=true]:active { cursor: grabbing; }
 .statusField { display: grid; gap: var(--gap-4); margin-top: var(--gap-12); }
 .statusField select { font: inherit; padding: var(--padding-8); border: 1px solid var(--border-weak); border-radius: var(--round-10); }
 

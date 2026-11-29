@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { TaskCreatePopup } from '../src/components/TaskCreatePopup/TaskCreatePopup';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
+import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
 import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/MyTasks';
 
 const user = getCurrentUser();
 const teams = getMyTeams();
-const projects = teams.map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const projects = teams.map((t) => ({ id: t.id, name: t.name }));
 const URL_KEYS = ['tab'] as const;
 const URL_DEFAULTS = { tab: 'home' };
 
@@ -17,6 +18,7 @@ const URL_DEFAULTS = { tab: 'home' };
 // 지금 탭을 주소(?tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
+  const teamCreate = useTeamCreate();
   const tab = (MY_TASKS_TABS as readonly string[]).includes(params.tab ?? '') ? (params.tab as MyTasksTab) : 'home';
   const [creating, setCreating] = useState(false);
   // 새 태스크를 만들면 화면을 다시 그려 목록에 바로 보이게 해요
@@ -29,16 +31,18 @@ export function App() {
           activeMenu="my-tasks"
           projects={projects}
           userName={user.name}
-          avatar={<Avatar initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
+          avatar={<Avatar size="medium" initial={user.name[0]} src={user.avatarUrl ?? undefined} />}
           onMenuSelect={(menu) => {
             if (menu === 'home') window.location.href = '../';
-            if (menu === 'team-project') window.location.href = '../team-project-home/';
+            if (menu === 'team-project') window.location.href = '../team-project-all/';
           }}
           onProjectSelect={(id) => {
             const slug = teams.find((t) => t.id === id)?.slug;
-            const query = id === ALL_PROJECTS_ID || !slug ? '' : `?team=${encodeURIComponent(slug)}`;
+            if (id === ALL_PROJECTS_ID) { window.location.href = '../team-project-all/'; return; }
+            const query = !slug ? '' : `?team=${encodeURIComponent(slug)}`;
             window.location.href = `../team-project-home/${query}`;
           }}
+          onProjectCreate={teamCreate.open}
         />
       }
     >
@@ -51,6 +55,7 @@ export function App() {
       {creating && (
         <TaskCreatePopup open onClose={() => setCreating(false)} onCreated={() => setVersion((v) => v + 1)} />
       )}
+      {teamCreate.modal}
     </AppLayout>
   );
 }

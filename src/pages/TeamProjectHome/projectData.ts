@@ -1,10 +1,14 @@
 import { getCurrentUser, getMyTeams, getTeamActivities, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
 import type { ActivityKind, Task } from '../../mocks/types';
-import type { ProjectColor } from '../../components/Sidebar/Sidebar';
+
+export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
+/** 팀·일정 색 (colors.css accent 색 + 색 없음 black) */
+export type ProjectColor = (typeof PROJECT_COLORS)[number];
 
 export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
   /** 저장된 태스크는 마감일이 꼭 있지만, 새로 만드는 중인 빈 태스크는 아직 null이에요 */
   dueAt: string | null;
+  projectId?: string;
   siren?: boolean;
   recentReport?: string;
   assignee: string;
@@ -64,7 +68,7 @@ const miduSettings = {
 
 /** DB 태스크 → 보드 카드 한 장 */
 export function toBoardTask(task: Task): BoardTask {
-  return { ...task, assignee: getUser(task.assigneeId)?.name ?? '', comments: 0, files: 0 };
+  return { ...task, assignee: getUser(task.assigneeId)?.name ?? '', comments: task.commentCount ?? 0, files: task.fileCount ?? 0 };
 }
 
 const ACTIVITY_LABEL: Record<ActivityKind, ProjectActivity['kind']> = {
@@ -103,7 +107,7 @@ export function getHomeProjects(): Project[] {
         { title: '리서치 · 사용자 인터뷰', kind: 'milestone' as const, startAt: '2026-11-04', endAt: '2026-11-11', color: 'pink' as const },
         { title: '문제정의', kind: 'milestone' as const, startAt: '2026-11-12', endAt: '2026-11-17', color: 'orange' as const },
       ] : []),
-      ...getTeamEvents(team.id),
+      ...getTeamEvents(team.id).map(event => ({ ...event, color: team.accent })),
     ],
     // DB activities 테이블 (로컬 더미면 db.ts의 activities)
     history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({

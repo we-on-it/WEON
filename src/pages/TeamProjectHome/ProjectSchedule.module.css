@@ -1,17 +1,15 @@
 html:has(.schedule) { overflow-y: scroll; }
 .schedule { grid-template-columns: minmax(0, 1fr); min-width: 0; margin-left: -5px; display: grid; gap: var(--gap-24); align-content: start; }
-.heading, .tools, .filters, .filters label, .navigation, .milestone { display: flex; align-items: center; }
+.heading, .tools, .filters, .navigation { display: flex; align-items: center; }
 .heading { justify-content: space-between; gap: var(--gap-16); }
 .heading h2 { margin: 0; font-size: var(--font-size-heading3); }
 .heading p { margin: var(--gap-4) 0 0; color: var(--foreground-secondary); }
-.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: var(--round-32); background: var(--background-floated); }
+.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: var(--round-24, 24px); background: var(--background-floated); }
 .tools { min-height: 46px; gap: var(--gap-8); margin-bottom: var(--gap-24); }
 .tools strong { font-size: var(--font-size-heading4); }
 .navigation button { border: 0; font: inherit; cursor: pointer; color: inherit; background: transparent; }
 .navigation button { display: grid; place-items: center; padding: var(--padding-4); }
 .filters { margin-left: auto; gap: var(--gap-12); padding-right: var(--padding-8); }
-.filters label { gap: var(--gap-6); cursor: pointer; font-size: var(--font-size-body2); }
-.filters input { width: 16px; height: 16px; margin: 0; accent-color: var(--fill-brand); }
 .weekdays, .dates, .bars { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
 .weekdays { height: 40px; color: var(--foreground-secondary); font-size: var(--font-size-body2); }
 .weekdays span { padding-left: var(--padding-10); }
@@ -24,8 +22,9 @@ html:has(.schedule) { overflow-y: scroll; }
 .dates time[data-outside=true] { color: var(--foreground-quaternary); }
 .dates time[aria-current=date] { background: var(--fill-brand-weak); color: var(--foreground-brand); }
 .bars { position: relative; padding: var(--padding-28) 0 var(--padding-4); grid-auto-flow: row dense; gap: var(--gap-2) 0; pointer-events: none; }
-.bar { color: var(--foreground-brand); background: var(--fill-brand-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-caption2); }
-.bar { padding: var(--padding-4) var(--padding-8); border-radius: var(--round-4); margin: 0 4px; }
+.bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-6, 6px); font-size: var(--font-size-caption2); }
+.bar svg { flex: none; }
+.bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; }
 .days, .track { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); }
 .days { margin-bottom: 22px; }
@@ -34,15 +33,9 @@ html:has(.schedule) { overflow-y: scroll; }
 .marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--fill-critical); }
 .marker::before { content: ''; position: absolute; left: -5px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--fill-critical); }
 .tracks { position: relative; display: grid; gap: var(--gap-4); }
-.milestone { gap: var(--gap-8); min-height: 58px; padding: 0 var(--padding-12); border-radius: var(--round-10); background: var(--fill-white); border: 1px solid var(--border-weak); font-weight: var(--font-weight-semibold); }
-.milestone small { background: var(--fill-neutral-weak); color: var(--foreground-tertiary); border-radius: var(--round-pill); padding: var(--padding-4) var(--padding-10); white-space: nowrap; }
-.milestone span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .event { overflow: hidden; }
 .event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timeline > button { margin-top: auto; align-self: flex-start; }
 .form, .form label { display: grid; gap: var(--gap-8); }
 .form { gap: var(--gap-16); }
 .form input, .form select { padding: var(--padding-10); font: inherit; border: 1px solid var(--border-weak); border-radius: var(--round-10); }
-
-.edge { display: grid; place-items: center; cursor: pointer; border: 0; border-radius: var(--round-10); background: var(--fill-neutral-weak); width: 32px; height: 32px; flex: none; }
-.edge:last-child { margin-left: auto; }

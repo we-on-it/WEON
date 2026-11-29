@@ -54,12 +54,16 @@ export const ScheduleTimeline: Story = {
 
 export const ScheduleCalendar: Story = {
   args: { ...Figma.args, projects: referenceProjects.map(project => ({
-    ...project, schedule: project.schedule.filter(event => event.kind === 'milestone'),
+    ...project, schedule: [
+      ...project.schedule.filter(event => event.kind === 'milestone'),
+      { title: '캡스톤 · 시안 마감일', startAt: '2026-11-04', allDay: true, color: 'pink' },
+      { title: '졸준위 · 리서치', startAt: '2026-11-12', allDay: true, color: 'orange' },
+    ],
   })) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('tab', { name: '전체 일정' }));
-    await userEvent.click(canvas.getByRole('button', { name: '캘린더' }));
+    await userEvent.click(canvas.getByRole('radio', { name: '캘린더' }));
   },
 };
 
@@ -81,3 +85,5 @@ export const HistoryMixed: Story = {
   },
 };
 export const HistoryEmpty: Story = { args: { tab: '히스토리', projects: [{ ...projects[0], history: [] }] } };
+export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
+export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };

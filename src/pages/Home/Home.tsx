@@ -19,6 +19,7 @@ import {
   greetingTime,
   type CalendarView,
 } from './homeData';
+import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import { CalendarSection } from './CalendarSection';
 import { RequestRow } from './RequestRow';
 import { TaskRow, TaskRowItem, TaskRowList } from './TaskRow';
@@ -35,6 +36,7 @@ export type HomeProps = {
   /** 캘린더 처음 보기 (기본 week) */
   initialCalendarView?: CalendarView;
   /** 사이드바 메뉴를 눌렀을 때 (화면 이동) */
+  onProjectSelect?: (id: string) => void;
   onMenuSelect?: (menu: SidebarMenu) => void;
   /** '나에게 온 요청' ↗ */
   onOpenRequests?: () => void;
@@ -77,6 +79,7 @@ export function Home({
   now: nowProp,
   initialCalendarView,
   onMenuSelect,
+  onProjectSelect,
   onOpenRequests,
   onOpenTodos,
   onOpenTasks,
@@ -84,9 +87,10 @@ export function Home({
 }: HomeProps) {
   // now를 안 넘기면 화면을 연 시각을 한 번만 정해서 써요 (다시 그려도 바뀌지 않게)
   const [openedAt] = useState(() => new Date().toISOString());
+  const teamCreate = useTeamCreate();
   const now = nowProp ?? openedAt;
   const user = getCurrentUser();
-  const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
+  const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name })), []);
 
   const requests = useMemo(() => getRequests(), []);
 
@@ -118,8 +122,9 @@ export function Home({
           activeMenu="home"
           projects={projects}
           userName={user.name}
-          avatar={<Avatar initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
-          onMenuSelect={onMenuSelect}
+          avatar={<Avatar size="medium" initial={user.name.charAt(0)} src={user.avatarUrl ?? undefined} />}
+          onMenuSelect={onMenuSelect} onProjectSelect={onProjectSelect}
+          onProjectCreate={teamCreate.open}
         />
       }
     >
@@ -235,6 +240,7 @@ export function Home({
         message={toast.message}
         onClose={() => setToast((prev) => ({ ...prev, open: false }))}
       />
+      {teamCreate.modal}
     </AppLayout>
   );
 }

@@ -24,8 +24,8 @@ export function useUrlState<K extends string>(keys: readonly K[], defaults: Part
   }, []);
 
   const update = useCallback(
-    (next: Partial<Record<K, string | undefined>>) => {
-      const url = new URL(window.location.href);
+    (next: Partial<Record<K, string | undefined>>, path?: string) => {
+      const url = new URL(path ?? window.location.href, window.location.href);
       for (const [k, v] of Object.entries(next) as [K, string | undefined][]) {
         if (v === undefined || v === defaults[k]) url.searchParams.delete(k);
         else url.searchParams.set(k, v);

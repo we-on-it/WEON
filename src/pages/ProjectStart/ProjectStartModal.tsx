@@ -3,6 +3,7 @@ import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
 import { TextAreaField } from '../../components/TextAreaField/TextAreaField';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
+import { ToastBar } from '../../components/ToastBar/ToastBar';
 import {
   generateMilestones as defaultGenerateMilestones,
   type GenerateMilestones,
@@ -12,6 +13,7 @@ import { MilestoneLoading } from './MilestoneLoading';
 import { MilestoneErrorBox, MilestoneTimeline } from './MilestoneTimeline';
 import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
 import { StepChips } from './StepChips';
+import { useProjectSetupDraft, type ProjectSetupDraft } from './useProjectSetupDraft';
 import styles from './ProjectStartModal.module.css';
 
 /** 개요 최대 글자 수 */
@@ -19,6 +21,8 @@ export const OVERVIEW_MAX_LENGTH = 300;
 
 /** 이 팝업이 쓰는 팀 정보 (팀 만들기에서 받은 team을 그대로 넘겨도 돼요) */
 export type ProjectStartTeam = {
+  /** 팀 id. 있으면 중간에 닫을 때 이 팀 기준으로 임시 저장하고, 다시 열면 저장된 지점부터 이어서 써요 */
+  id?: string;
   name: string;
   startDate: Date;
   endDate: Date;
@@ -36,10 +40,16 @@ export type ProjectStartModalProps = {
   open: boolean;
   team: ProjectStartTeam;
   /**
-   * [나중에 하기] · X · Esc. 팀은 그대로 두고 마일스톤만 안 정한 채 닫혀요 (나중에 팀방에서 다시 열 수 있어요).
-   * AI 생성 중에 닫으면 진행 중인 요청도 중단해요
+   * [나중에 하기] · X · Esc · dim 클릭. 팀은 그대로 두고 닫혀요 (나중에 팀 홈 배너에서 다시 열 수 있어요).
+   * team.id가 있으면 그때까지 쓴 내용을 임시 저장하고 "작성한 내용을 임시 저장했어요" 토스트를 띄워요.
+   * AI 생성 중에 닫으면 생성은 멈추고 입력값만 저장해요
    */
   onClose: () => void;
+  /**
+   * 이어서 쓸 임시 저장 내용 (스토리 · 리뷰용). 생략하면 team.id로 저장된 걸 읽어요 (useProjectSetupDraft).
+   * 단계 목록이 있으면 AI를 다시 부르지 않고 결과 화면으로, 입력값만 있으면 입력 화면에 채워서 열어요
+   */
+  draft?: ProjectSetupDraft | null;
   /** 처음 값 (스토리 · 다시 열기용). 열 때마다 이 값으로 시작해요 */
   initialValues?: Partial<ProjectStartInfo>;
   /** AI 마일스톤 생성 (기본 mock). 스토리는 로딩에 멈춰 두려고 바꿔 끼워요 */
@@ -71,29 +81,64 @@ const OVERVIEW_PLACEHOLDER =
  * 로딩 · 결과 · 실패 화면의 [취소]는 (요청을 멈추고) 입력 화면으로 돌아가요 (입력값 유지).
  * 결과 화면에서 단계를 끌어 옮기거나 이름을 바꾸고 [다음]으로 넘겨요.
  */
-export function ProjectStartModal({ open, ...rest }: ProjectStartModalProps) {
-  // 닫혔다 다시 열면 처음 값부터 (안쪽을 새로 마운트)
-  return open ? <ProjectStartForm {...rest} /> : null;
+export function ProjectStartModal({ open, draft: draftProp, onClose, ...rest }: ProjectStartModalProps) {
+  const setup = useProjectSetupDraft(rest.team.id);
+  // 임시 저장 토스트는 팝업이 닫힌 뒤에도 보여야 해서 팝업 바깥에 둬요. key가 바뀌면 3초를 새로 세요
+  const [savedToast, setSavedToast] = useState<number | null>(null);
+
+  const dismiss = (snapshot: ProjectSetupDraft) => {
+    if (rest.team.id && setup.save(snapshot)) setSavedToast(Date.now());
+    onClose();
+  };
+
+  return (
+    <>
+      {/* 닫혔다 다시 열면 (저장된 지점 또는 처음 값부터) 안쪽을 새로 마운트 */}
+      {open && (
+        <ProjectStartForm
+          {...rest}
+          draft={draftProp !== undefined ? draftProp : setup.draft}
+          onDismiss={dismiss}
+          // TODO: 02 그라운드 룰 설정까지 끝나는 자리에서 setup.complete()로 임시 저장을 지우고 완료 표시
+        />
+      )}
+      <ToastBar
+        key={savedToast ?? undefined}
+        open={savedToast !== null}
+        message="작성한 내용을 임시 저장했어요"
+        onClose={() => setSavedToast(null)}
+      />
+    </>
+  );
 }
 
 function ProjectStartForm({
   team,
-  onClose,
+  onDismiss,
+  draft,
   initialValues,
   generateMilestones = defaultGenerateMilestones,
   initialView = 'input',
   today: todayProp,
   onNext,
-}: Omit<ProjectStartModalProps, 'open'>) {
+}: Omit<ProjectStartModalProps, 'open' | 'onClose'> & {
+  /** 닫기 (X · Esc · dim · [나중에 하기]): 지금까지 쓴 내용을 넘겨요 */
+  onDismiss: (snapshot: ProjectSetupDraft) => void;
+}) {
   const [today] = useState(() => todayProp ?? new Date());
-  const [deliverable, setDeliverable] = useState(initialValues?.deliverable ?? '');
-  const [overview, setOverview] = useState(initialValues?.overview ?? '');
+  // 이어서 쓰기: 저장된 값이 있으면 그걸로 시작 (없으면 initialValues)
+  const [deliverable, setDeliverable] = useState(draft?.deliverable ?? initialValues?.deliverable ?? '');
+  const [overview, setOverview] = useState(draft?.overview ?? initialValues?.overview ?? '');
   const [view, setView] = useState<MilestoneView>(() =>
-    initialView === 'loading' && initialValues?.deliverable?.trim() && initialValues?.overview?.trim()
-      ? 'loading'
-      : 'input',
+    // 저장된 단계 목록이 있으면 AI를 다시 부르지 않고 결과 화면으로
+    draft?.milestones
+      ? 'result'
+      : !draft && initialView === 'loading' && initialValues?.deliverable?.trim() && initialValues?.overview?.trim()
+        ? 'loading'
+        : 'input',
   );
-  const [milestones, setMilestones] = useState<GeneratedMilestone[]>([]);
+  const [milestones, setMilestones] = useState<GeneratedMilestone[]>(() => draft?.milestones ?? []);
+  // TODO: draft.step === 'ground-rule'이면 02 그라운드 룰 설정 화면부터 (02 화면이 생기면)
 
   const overviewLength = Array.from(overview).length;
   const overLimit = overviewLength > OVERVIEW_MAX_LENGTH;
@@ -128,9 +173,9 @@ function ProjectStartForm({
       });
   };
 
-  // 리뷰용: loading으로 열면 처음 값으로 바로 생성 시작 (언마운트되면 중단)
+  // 리뷰용: loading으로 열면 처음 값으로 바로 생성 시작 (언마운트되면 중단). 이어서 쓰기로 열었으면 안 불러요
   useEffect(() => {
-    if (initialView === 'loading' && info) startGenerating(info);
+    if (view === 'loading' && info) startGenerating(info);
     return stopGenerating;
     // 처음 한 번만 (열 때의 값으로)
   }, []);
@@ -138,6 +183,17 @@ function ProjectStartForm({
   const cancelGenerating = () => {
     stopGenerating();
     setView('input');
+  };
+
+  /** 팝업 닫기: AI 생성 중이면 멈추고, 지금까지 쓴 내용(결과 화면이면 단계 목록까지)을 넘겨 임시 저장 */
+  const close = () => {
+    stopGenerating();
+    onDismiss({
+      step: 'milestone',
+      deliverable,
+      overview,
+      milestones: view === 'result' ? milestones : undefined,
+    });
   };
 
   if (view !== 'input') {
@@ -149,14 +205,16 @@ function ProjectStartForm({
     return (
       <Popup
         open
-        onClose={onClose}
+        onClose={close}
         title="시작하기"
-        closeOnDimClick={false}
+        // 닫아도 임시 저장돼서 dim 클릭으로도 닫혀요
+        closeOnDimClick
         actions={
           <>
             <Button variant="neutral-weak" onClick={cancelGenerating}>
               취소
             </Button>
+            {/* TODO: 02 그라운드 룰 설정으로 넘어갈 때 임시 저장 step을 'ground-rule'로 */}
             <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => onNext?.(milestones)}>
               다음
             </Button>
@@ -203,12 +261,13 @@ function ProjectStartForm({
   return (
     <Popup
       open
-      onClose={onClose}
+      onClose={close}
       title="시작하기"
-      closeOnDimClick={false}
+      // 닫아도 임시 저장돼서 dim 클릭으로도 닫혀요
+      closeOnDimClick
       actions={
         <>
-          <Button variant="neutral-weak" onClick={onClose}>
+          <Button variant="neutral-weak" onClick={close}>
             나중에 하기
           </Button>
           <Button variant="neutral-solid" disabled={!info} onClick={() => info && startGenerating(info)}>

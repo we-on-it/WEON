@@ -232,6 +232,30 @@ export const ResultAfterDelete: Story = {
   },
 };
 
+/**
+ * 이어서 쓰기: 임시 저장된 단계 목록이 있으면 AI를 다시 부르지 않고 결과 화면이 바로 열려요.
+ * (실제로는 team.id로 저장된 걸 읽고, 이 스토리는 draft를 직접 넘겨요. 두 번째 단계 이름 · 기간을 고쳐 둔 상태)
+ */
+export const ResumeFromDraft: Story = {
+  args: {
+    draft: {
+      step: 'milestone',
+      deliverable: '중간 발표',
+      overview: OVERVIEW,
+      milestones: mockMilestones(TEAM).map((m, i) =>
+        i === 1 ? { ...m, title: '인터뷰 5명', endDate: new Date(2026, 10, 24) } : m,
+      ),
+    },
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async ({ args }) => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '프로젝트 단계를 나눠 주세요' })).toBeVisible();
+    await expect(args.generateMilestones).not.toHaveBeenCalled();
+  },
+};
+
 /** 오늘이 기간 중간(12/20)이면 처음 열 때 가로 스크롤이 오늘 쪽으로 맞춰져 있어요 (최종 마감일 2027-01-31) */
 export const ResultTodayLater: Story = {
   args: {

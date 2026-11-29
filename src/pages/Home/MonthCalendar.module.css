@@ -42,7 +42,8 @@
   list-style: none;
 }
 
-/* 날짜 칸: 배경 background/floated · 날짜는 위 8 · 왼쪽 10, 일정은 그 아래 (Figma top 40) · 아래 8 (일정 3개까지 128 안에) */
+/* 날짜 칸: 배경 background/floated · 날짜는 위 8 · 왼쪽 10, 일정은 그 아래 (Figma top 40) · 아래 8.
+ * 일정 칸 높이 128 - 40 - 8 = 80 → 칩 20 · 간격 4로 3개(20 × 3 + 4 × 2 = 68)까지 128 안에, 4개(92)부터 그 줄이 늘어나요 */
 .day {
   box-sizing: border-box;
   display: flex;
@@ -83,13 +84,14 @@
   color: var(--foreground-brand);
 }
 
-/* 일정 목록 · 칩 20 + 간격 4 = 24 간격 (나의 태스크 > 일정 탭 막대와 같음) · 칸 여백(10)보다 4 안쪽 */
+/* 일정 목록 · 칩 20 + 간격 4 = 24 간격 · 칩은 칸 좌우 가장자리에서 4 안쪽 (나의 태스크 > 일정 탭 막대와 같음).
+ * 칸 좌우 padding 10은 날짜 숫자 자리라 그대로 두고, 목록만 바깥으로 6(= 10 - 4) 넓혀요 */
 .events {
   display: flex;
   flex-direction: column;
   gap: var(--gap-4);
-  margin: 0;
-  padding: 0 var(--padding-4);
+  margin: 0 calc(var(--padding-4) - var(--padding-10));
+  padding: 0;
   list-style: none;
 }
 

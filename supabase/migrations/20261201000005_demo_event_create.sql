@@ -5,6 +5,7 @@
 -- 로그인 기능이 생기면 아래 '되돌리기'를 실행해 닫는다.
 
 grant insert on events to anon;
+drop policy if exists "demo_anon_insert" on events;
 create policy "demo_anon_insert" on events for insert to anon
   with check (team_id is not null and is_member_of(team_id, created_by));
 

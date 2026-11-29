@@ -48,7 +48,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Controls에서 모든 prop을 바꿔볼 수 있어요. state=default에서 마우스를 올리면 hover 모양과 툴팁이 나와요 */
+/**
+ * Controls에서 모든 prop을 바꿔볼 수 있어요. 툴팁은 state=hover · critical에서만 보여요.
+ * state=default에서 마우스를 올리면 hover 모양(테두리 · 이름 밑줄)만 나오고 툴팁은 안 나와요
+ */
 export const Playground: Story = {};
 
 const label: CSSProperties = {
@@ -63,12 +66,12 @@ const VARIANTS: { name: string; props: Partial<MilestoneBarProps> }[] = [
   { name: 'state=hover', props: { state: 'hover', tooltip: { text: PERIOD, type: 'neutral' } } },
   { name: 'state=editing · has-value=true', props: { state: 'editing' } },
   { name: 'state=editing · has-value=false', props: { state: 'editing', label: undefined } },
-  { name: 'state=dragging', props: { state: 'dragging', tooltip: { text: PERIOD, type: 'neutral' } } },
+  { name: 'state=dragging', props: { state: 'dragging' } },
   { name: 'state=critical', props: { state: 'critical', tooltip: { text: CRITICAL, type: 'critical' } } },
   { name: 'disabled=true', props: { disabled: true } },
 ];
 
-/** Figma 8개 variant. 툴팁은 hover · dragging(neutral) · critical(critical)에서 막대 위에 떠요 */
+/** Figma 8개 variant. 툴팁은 hover(neutral) · critical(critical)에서만 막대 위에 떠요 (default · editing · dragging은 숨김) */
 export const AllStates: Story = {
   parameters: { controls: { include: ['showFlag', 'showStatus', 'status', 'overflowStart', 'overflowEnd'] } },
   render: (args) => (
@@ -83,7 +86,7 @@ export const AllStates: Story = {
   ),
 };
 
-/** 처음 팀 만들 때(AI 추천): 전부 시작 전이라 상태 칩을 끔 */
+/** 처음 팀 만들 때(AI 추천): 전부 시작 전이라 상태 칩을 끔. state=default라 툴팁은 안 보여요 */
 export const Onboarding: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -95,7 +98,7 @@ export const Onboarding: Story = {
   ),
 };
 
-/** 팀 프로젝트 관리: 상태 칩을 켜고, 화면 밖으로 이어지는 막대는 ← / → 버튼 */
+/** 팀 프로젝트 관리: 상태 칩을 켜고, 화면 밖으로 이어지는 막대는 ← / → 버튼. state=default라 툴팁은 안 보여요 */
 export const TeamProject: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -107,7 +110,7 @@ export const TeamProject: Story = {
   ),
 };
 
-/** 툴팁 type은 Tooltip 컴포넌트와 같아요 */
+/** 툴팁 type은 Tooltip 컴포넌트와 같아요. neutral은 state=hover, critical은 state=critical에서 보여요 */
 export const TooltipTypes: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

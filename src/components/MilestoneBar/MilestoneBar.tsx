@@ -8,8 +8,8 @@ import styles from './MilestoneBar.module.css';
 export const MILESTONE_BAR_STATES = ['default', 'hover', 'editing', 'dragging', 'critical'] as const;
 export type MilestoneBarState = (typeof MILESTONE_BAR_STATES)[number];
 
-/** 툴팁이 보이는 상태. state=default는 실제 마우스 hover 때 보여요 */
-const TOOLTIP_STATES: readonly MilestoneBarState[] = ['hover', 'dragging', 'critical'];
+/** 툴팁이 보이는 상태: hover(neutral) · critical(critical)만. default · editing · dragging에서는 숨겨요 */
+const TOOLTIP_STATES: readonly MilestoneBarState[] = ['hover', 'critical'];
 
 export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   ref?: Ref<HTMLDivElement>;
@@ -37,7 +37,8 @@ export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
   onOverflowEndClick?: MouseEventHandler<HTMLButtonElement>;
   /**
    * Figma `tooltip`. 막대 위에 띄우는 말풍선 { text, type }.
-   * hover·dragging = neutral (예: 11/20 (금) – 11/25 (수)) · critical = critical (예: 최종 마감일(12/3) 뒤로는 옮길 수 없어요)
+   * state=hover와 state=critical일 때만 보여요: hover = neutral (예: 11/20 (금) – 11/25 (수)) · critical = critical (예: 최종 마감일(12/3) 뒤로는 옮길 수 없어요).
+   * default(실제 마우스 hover 포함) · editing · dragging에서는 숨겨요 (스크린리더용 설명으로는 계속 연결돼요)
    */
   tooltip?: { text: string; type?: TooltipType };
   /**

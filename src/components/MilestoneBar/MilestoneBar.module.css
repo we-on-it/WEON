@@ -198,10 +198,7 @@
   pointer-events: none;
 }
 
-/* hover·dragging·critical 상태에서만 보이고, state=default는 실제 hover 때 보여요 */
+/* state=hover · critical에서만 보이고, default(실제 마우스 hover 포함) · editing · dragging에서는 숨겨요 */
 .tooltipHidden {
   display: none;
-}
-.default:not(.disabled):hover .tooltipHidden {
-  display: block;
 }

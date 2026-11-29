@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { MOCK_NOW } from '../mocks/queries';
 import { CalendarSection } from './Home/CalendarSection';
 import { ScheduleTab } from './MyTasks/tabs/ScheduleTab';
-import { DateField } from './TeamCreate/DateField';
+import { DateField } from '../components/DateField/DateField';
 import { ProjectSchedule } from './TeamProjectHome/ProjectSchedule';
 import type { ProjectEvent } from './TeamProjectHome/projectData';
 
@@ -62,7 +62,7 @@ function Gallery() {
       <Item title="5. 팀 프로젝트 · 전체 일정 타임라인" source="TeamProjectHome/ProjectSchedule (timeline)">
         <Schedule view="timeline" />
       </Item>
-      <Item title="6. 날짜 선택 달력 (칸을 누르면 열려요)" source="TeamCreate/DateField + DatePicker">
+      <Item title="6. 날짜 선택 달력 (칸을 누르면 열려요)" source="components/DateField + DatePicker · 새 팀 프로젝트 · 새 태스크 마감일 · 전체 일정 새로 만들기에서 같이 써요">
         <div style={{ width: 320, minHeight: 380 }}>
           <DateField label="시작일" value={date} onChange={setDate} today={new Date('2026-11-11')} />
         </div>
@@ -82,25 +82,3 @@ export default meta;
 
 /** 프로젝트 안의 캘린더를 한 화면에 모아 봐요. 모두 components/Calendar 공통 규칙을 따라요 */
 export const All: StoryObj<typeof meta> = {};
-
-function DatePickers() {
-  const [date, setDate] = useState<Date | null>(null);
-  return (
-    <div style={{ padding: 40, display: 'flex', gap: 80, alignItems: 'flex-start' }}>
-      <Item title="A. 새 팀 프로젝트 · 시작일/마감일" source="TeamCreate/DateField + DatePicker (직접 만든 달력)">
-        <div style={{ width: 320, minHeight: 380 }}>
-          <DateField label="시작일" value={date} onChange={setDate} today={new Date('2026-11-11')} />
-        </div>
-      </Item>
-      <Item title="B. 새 태스크 팝업 · 마감일" source="components/TaskCreatePopup (브라우저 기본 날짜 선택기)">
-        <input type="date" defaultValue="2026-11-11" aria-label="마감일" />
-      </Item>
-      <Item title="C. 전체 일정 · 새로 만들기" source="TeamProjectHome/ProjectSchedule 팝업 (브라우저 기본 날짜 선택기)">
-        <input type="date" defaultValue="2026-11-11" aria-label="시작일" />
-      </Item>
-    </div>
-  );
-}
-
-/** 드롭다운으로 뜨는 작은 달력 모음. 칸을 누르면 열려요 (B · C는 브라우저마다 모양이 달라요) */
-export const SmallDatePickers: StoryObj<typeof meta> = { render: () => <DatePickers /> };

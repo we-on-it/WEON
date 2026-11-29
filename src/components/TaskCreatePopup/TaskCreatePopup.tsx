@@ -5,6 +5,8 @@ import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
+import { DatePicker } from '../DateField/DatePicker';
+import { parseIsoDate, startOfDay, toIsoDate } from '../DateField/dateUtils';
 import { FieldFooter, FieldHeader, type FieldAction } from '../Field/Field';
 import { Icon } from '../Icon/Icon';
 import { milestoneLabel } from '../MilestoneChip/MilestoneChip';
@@ -85,7 +87,9 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const [aiMade, setAiMade] = useState<Record<AiTaskKind, boolean>>({ description: false, subtasks: false });
   const [aiError, setAiError] = useState<Partial<Record<AiTaskKind, string>>>({});
   const aiAbort = useRef<AbortController | null>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLButtonElement>(null);
+  /** 마감일 달력 (DateField와 같은 DatePicker) */
+  const [dateOpen, setDateOpen] = useState(false);
   const focusKey = useRef<string | null>(null);
 
   const milestones = useMemo(() => (teamId ? getTeamMilestones(teamId) : []), [teamId]);
@@ -361,26 +365,37 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               <button
                 type="button"
                 className={[styles.box, styles.date, show(errors.due) && styles.invalid].filter(Boolean).join(' ')}
+                ref={dateRef}
                 id={ids.due}
+                aria-haspopup="dialog"
+                aria-expanded={dateOpen}
                 aria-required
                 aria-invalid={show(errors.due) || undefined}
                 aria-describedby={[`${ids.due}-value`, show(errors.due) && `${ids.due}-error`].filter(Boolean).join(' ')}
-                onClick={() => dateRef.current?.showPicker?.()}
+                onClick={() => setDateOpen((o) => !o)}
               >
                 <span className={dueDate ? styles.value : styles.placeholder} id={`${ids.due}-value`}>
                   {dueDate ? formatDate(dueDate) : '날짜 선택'}
                 </span>
                 <Icon name="calendar" size={16} />
               </button>
-              <input
-                ref={dateRef}
-                type="date"
-                className={styles.hiddenDate}
-                value={dueDate}
-                onChange={(event) => setDueDate(event.target.value)}
-                tabIndex={-1}
-                aria-hidden
-              />
+              {dateOpen && (
+                <DatePicker
+                  aria-label="마감일 선택"
+                  anchorRef={dateRef}
+                  value={parseIsoDate(dueDate)}
+                  today={startOfDay(new Date(NOW))}
+                  onSelect={(d) => {
+                    setDueDate(toIsoDate(d));
+                    setDateOpen(false);
+                    dateRef.current?.focus();
+                  }}
+                  onClose={(reason) => {
+                    setDateOpen(false);
+                    if (reason === 'escape') dateRef.current?.focus();
+                  }}
+                />
+              )}
               <Select className={styles.time} aria-label="마감 시각" value={dueTime} onValueChange={setDueTime}>
                 {TIMES.map((time) => (
                   <SelectItem key={time} value={time}>

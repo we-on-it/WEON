@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { DateField } from '../../components/DateField/DateField';
+import { parseIsoDate, toIsoDate } from '../../components/DateField/dateUtils';
 import { Calendar, MonthGrid, type MonthGridBar } from '../../components/Calendar/Calendar';
 import { formatYearMonth } from '../../components/Calendar/calendarDay';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
@@ -149,7 +151,14 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const [newKind, setNewKind] = useState<'event' | 'milestone'>('event');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const openEditor = () => { setNewKind('event'); setSaveError(''); setEditor('event'); };
+  /** 새로 만들기 시작일 · 종료일 (DateField) */
+  const [newStart, setNewStart] = useState<Date | null>(null);
+  const [newEnd, setNewEnd] = useState<Date | null>(null);
+  const openEditor = () => {
+    setNewKind('event'); setSaveError('');
+    setNewStart(parseIsoDate(isoDate(anchor))); setNewEnd(parseIsoDate(isoDate(anchor)));
+    setEditor('event');
+  };
   const month = monthStart(anchor);
   const calendar = view === 'calendar';
   const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
@@ -184,7 +193,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
         e.preventDefault();
         if (saving) return;
         const data = new FormData(e.currentTarget);
-        const start = String(data.get('start')), end = String(data.get('end'));
+        if (!newStart || !newEnd) return;
+        const start = toIsoDate(newStart), end = toIsoDate(newEnd);
         const title = String(data.get('title')).trim();
         if (!title || end < start) return;
         const milestone = newKind === 'milestone';
@@ -205,12 +215,11 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
         {newKind === 'milestone' && <label>유형<select name="type" defaultValue="production">
           {MILESTONE_TYPES.map(type => <option key={type} value={type}>{MILESTONE_TYPE_LABEL[type]}</option>)}</select></label>}
         <label>이름<input name="title" required pattern=".*\S.*" /></label>
-        <label>시작일<input type="date" name="start" required defaultValue={isoDate(anchor)} onChange={e => {
-          const end = e.currentTarget.form?.elements.namedItem('end') as HTMLInputElement;
-          end.min = e.target.value;
-          if (end.value < end.min) end.value = end.min;
-        }} /></label>
-        <label>종료일<input type="date" name="end" required defaultValue={isoDate(anchor)} min={isoDate(anchor)} /></label>
+        <DateField label="시작일" value={newStart} today={parseIsoDate(today) ?? undefined} onChange={d => {
+          setNewStart(d);
+          if (newEnd && newEnd < d) setNewEnd(d);
+        }} />
+        <DateField label="종료일" value={newEnd} minDate={newStart} today={parseIsoDate(today) ?? undefined} onChange={setNewEnd} />
         {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
         <Button type="submit" disabled={saving}>저장</Button>
       </form></Popup>}

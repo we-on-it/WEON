@@ -16,7 +16,7 @@ export type ScheduleTabProps = {
 
 /**
  * 나의 태스크 > 나의 일정 탭 (Figma 454:18407).
- * 내 팀들의 마일스톤을 월간 캘린더에 기간 막대로 보여줘요. 막대 색은 팀 accent 색이에요.
+ * 내 팀들의 마일스톤을 월간 캘린더에 기간 막대로 보여줘요. 막대에 팀 이름을 붙이고, 색은 팀 accent 색이에요.
  */
 export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
   const today = kstDay(now);
@@ -30,11 +30,10 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
     return getMyMilestones().flatMap((milestone) => {
       const team = teams.find((t) => t.id === milestone.teamId);
       if (!team || (project !== 'all' && project !== team.id)) return [];
-      // 표기는 모든 화면 공통 "유형 / 이름". 팀은 막대 색(팀 accent)과 툴팁으로 구분해요
-      const label = milestoneLabel(milestone);
+      // 여러 팀이 섞이니 "팀이름 / 유형 / 이름"으로 팀 이름까지 보여줘요 (막대 색도 팀 accent)
       return [{
         id: milestone.id, start: kstDay(milestone.startAt), end: kstDay(milestone.endAt),
-        label, flag: true, title: `${team.name} · ${label}`, style: accentStyle(team.accent),
+        label: milestoneLabel(milestone), team: team.name, flag: true, style: accentStyle(team.accent),
       }];
     });
   }, [teams, project, showMilestones]);

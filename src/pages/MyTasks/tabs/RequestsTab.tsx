@@ -27,7 +27,7 @@ const REQUEST_META: Record<
   report_request: { label: '보고 요청', badge: 'brand-weak', action: '진행 보고', actionKind: 'report', primary: true },
   nudge: { label: '찌르기', badge: 'warning-weak', action: '진행 보고', actionKind: 'report', primary: false },
   deadline_reminder: { label: '리마인드', badge: 'neutral-weak', action: '태스크 보기', actionKind: 'view', primary: false },
-  deadline_extension: { label: '마감 연기', badge: 'team3', action: '태스크 보기', actionKind: 'view', primary: false },
+  deadline_extension: { label: '마감 연기', badge: 'team-teal', action: '태스크 보기', actionKind: 'view', primary: false },
   comment: { label: '댓글', badge: 'neutral-weak', action: '답글', actionKind: 'reply', primary: false },
 };
 

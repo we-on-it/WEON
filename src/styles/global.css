@@ -31,13 +31,16 @@
 html, body, button, input, select, textarea {
   font-family: var(--font-sans);
 }
-/* 서비스 기본 배경. 그라디언트를 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정 */
-/* 스크롤 끝에서 튕길 때(overscroll) 흰 바탕이 보이지 않게: html은 배경 윗색으로 깔고 튕김을 꺼요 */
+/* 화면 배경은 여기 한 곳에서만 정해요. 모든 화면이 같은 배경(background/default)을 써요.
+ * 화면·컴포넌트에서 html · body · AppLayout · 페이지 최상단에 배경을 따로 깔거나 덮어쓰지 않아요 (README "화면 배경").
+ * 그라디언트는 스크롤 길이가 아닌 뷰포트 크기에 맞춰 고정해요.
+ * 스크롤 끝에서 튕길 때(overscroll) 흰 바탕이 보이지 않게: html은 배경 윗색으로 깔고 튕김을 꺼요 */
 html {
   background: var(--background-floated-subtle);
   overscroll-behavior: none;
 }
 body {
+  margin: 0;
   background: var(--background-default) fixed;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;

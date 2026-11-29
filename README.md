@@ -72,11 +72,17 @@ npm run build-storybook  # storybook-static/ 로 정적 빌드
 ### 그라디언트 · 그림자
 
 ```css
-.page { background: var(--background-default); }  /* 그라디언트라 background-color 말고 background */
-.card { box-shadow: var(--shadow-normal); }        /* --shadow-weak, --shadow-normal */
+.card { box-shadow: var(--shadow-normal); }  /* --shadow-weak, --shadow-normal */
 ```
 
 - 그림자 목록은 스토리북 `Foundations/Shadow`에서 확인
+
+### 화면 배경
+
+- 모든 화면의 배경은 `src/styles/global.css`의 `body`(`--background-default`, 뷰포트 고정) **한 곳에서만** 정한다
+- 화면·탭·컴포넌트에서 `html` · `body` · `AppLayout` · 페이지 최상단에 배경을 따로 깔거나 덮어쓰지 않는다. 시안에서 화면마다 배경이 달라 보여도 전역 배경을 쓴다
+- 진입점 `index.html`에도 배경색을 적지 않는다 (`global.css`가 빌드 때 `<head>`에 들어가서 첫 화면부터 깔림)
+- 카드·패널처럼 화면 위에 올라가는 요소는 `--background-floated` 등 토큰을 그대로 쓴다
 
 ## 간격 · 모서리
 

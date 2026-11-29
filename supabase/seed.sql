@@ -22,10 +22,11 @@ insert into profiles (id, name, email, avatar_url, created_at) values
   ('00000000-0000-0000-0001-000000000008', '오채원', 'chaewon@weon.test', null, '2026-09-30T13:15:00+09:00');
 
 -- created_by = 팀장. 트리거가 팀장을 team_members에 먼저 넣으므로 아래에서 덮어쓴다
-insert into teams (id, slug, name, description, color, accent, created_by, created_at) values
-  ('00000000-0000-0000-0002-000000000001', 'midu', 'MIDU', '모바일 UX 수업 팀 프로젝트', 'var(--fill-brand)', 'teal', '00000000-0000-0000-0001-000000000002', '2026-09-22T15:00:00+09:00'),
-  ('00000000-0000-0000-0002-000000000002', 'capstone', '캡스톤', '캡스톤 디자인 — WEON 서비스 개발', 'var(--accent-foreground-purple)', 'pink', '00000000-0000-0000-0001-000000000001', '2026-09-21T11:00:00+09:00'),
-  ('00000000-0000-0000-0002-000000000003', 'grad-show', '졸준위', '졸업전시 준비위원회', 'var(--fill-success)', 'orange', '00000000-0000-0000-0001-000000000007', '2026-09-30T20:00:00+09:00');
+-- course = 새 팀 모달의 수업/소속 (있으면 팀 홈 한 줄 소개로 description 대신 보여요). MIDU만 모달로 만든 팀처럼 채워요
+insert into teams (id, slug, name, description, course, color, accent, created_by, created_at) values
+  ('00000000-0000-0000-0002-000000000001', 'midu', 'MIDU', '모바일 UX 수업 팀 프로젝트', 'MIDU UI/UX 소학회', 'var(--fill-brand)', 'teal', '00000000-0000-0000-0001-000000000002', '2026-09-22T15:00:00+09:00'),
+  ('00000000-0000-0000-0002-000000000002', 'capstone', '캡스톤', '캡스톤 디자인 — WEON 서비스 개발', '', 'var(--accent-foreground-purple)', 'pink', '00000000-0000-0000-0001-000000000001', '2026-09-21T11:00:00+09:00'),
+  ('00000000-0000-0000-0002-000000000003', 'grad-show', '졸준위', '졸업전시 준비위원회', '', 'var(--fill-success)', 'orange', '00000000-0000-0000-0001-000000000007', '2026-09-30T20:00:00+09:00');
 
 insert into team_members (team_id, user_id, role, joined_at) values
   ('00000000-0000-0000-0002-000000000001', '00000000-0000-0000-0001-000000000002', 'leader', '2026-09-22T15:00:00+09:00'),

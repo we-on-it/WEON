@@ -205,6 +205,16 @@ export async function saveNewMilestones(items: Milestone[]): Promise<void> {
   }
 }
 
+/** 마일스톤 기간을 DB에 저장한다 (전체 일정 타임라인에서 끌어 옮겼을 때). 로컬 더미 데이터면 아무것도 안 해요 */
+export async function saveMilestoneDates(id: string, startAt: string, endAt: string): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('milestones').update({ start_at: startAt, end_at: endAt }).eq('id', id);
+  if (error) {
+    console.error('[WEON] 마일스톤 기간을 저장하지 못했어요.', error);
+    throw new Error(`마일스톤 기간을 저장하지 못했어요: ${error.message}`);
+  }
+}
+
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
 export type DocumentSave = {
   /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */

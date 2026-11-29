@@ -58,8 +58,8 @@ export const ScheduleTimeline: Story = {
   args: {
     ...Figma.args, today: '2026-11-18',
     projects: [{ ...referenceProjects[0], schedule: [
-      { title: '리서치', kind: 'milestone', startAt: '2026-11-10', endAt: '2026-11-18' },
-      { title: '리서치', kind: 'milestone', startAt: '2026-11-19', endAt: '2026-11-25' },
+      { id: 'ms-story-1', title: '리서치', kind: 'milestone', startAt: '2026-11-10', endAt: '2026-11-18' },
+      { id: 'ms-story-2', title: '리서치', kind: 'milestone', startAt: '2026-11-19', endAt: '2026-11-25' },
       ...[[13, 13], [14, 14], [14, 15], [18, 18], [19, 19], [19, 20], [20, 21]].map(([start, end]) => ({
         title: '회의', startAt: '2026-11-' + start + 'T11:00:00+09:00', endAt: '2026-11-' + end + 'T12:00:00+09:00',
       })),

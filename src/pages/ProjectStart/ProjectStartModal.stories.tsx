@@ -14,7 +14,7 @@ const TEAM = {
 const DELIVERABLE = '중간 발표';
 const OVERVIEW = 'UXUI 디자인 수업 기말 과제예요. 앱 리디자인을 피그마 프로토타입까지 만들고 12/4에 발표해요.';
 
-/** 스토리용 AI 생성: 끝나지 않아 로딩 화면에 계속 멈춰 있어요 (취소하면 중단) */
+/** 스토리용 AI 생성: 끝나지 않아 로딩 화면에 계속 멈춰 있어요 ([취소]하면 중단) */
 const pendingGenerate: GenerateMilestones = (_input, { signal }) =>
   new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 
@@ -118,7 +118,8 @@ export const Loading: Story = {
 
 /**
  * AI 생성 결과. 11/11(수) ~ 12/3(목) · 최종 결과물 "중간 발표" · 오늘 11/11.
- * 4단계 막대를 끌어 옮기거나(프로젝트 기간 안으로 제한) 이름을 눌러 바꿀 수 있고, [다음]은 고친 단계 목록을 넘겨요
+ * 4단계 막대를 끌어 옮기거나(프로젝트 기간 안으로 제한) 이름을 눌러 바꿀 수 있고, [다음]은 고친 단계 목록을 넘겨요.
+ * [이전]은 입력 화면으로 돌아가요 (입력값 · 고친 단계 유지. 입력을 그대로 두고 [다음]이면 다시 만들지 않고 결과로)
  */
 export const Result: Story = {
   args: {
@@ -130,6 +131,34 @@ export const Result: Story = {
     const page = within(document.body);
     await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
     await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: '이전' })).toBeVisible();
+  },
+};
+
+/**
+ * 결과 → [이전] → 입력 화면에서 프로젝트 설명을 바꾸고 [다음]: 입력이 바뀌었으니 로딩부터 새로 만들어요
+ * (그대로 두고 [다음]이면 다시 만들지 않는 흐름은 FullFlow에서 확인해요)
+ */
+export const ResultBackAndChange: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async ({ args }) => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: '이전' }));
+    const overview = await page.findByRole('textbox', { name: /프로젝트의 성격이나 개요/ });
+    await expect(overview).toHaveValue(OVERVIEW);
+    await userEvent.type(overview, ' 중간 발표는 11/25예요.');
+    await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await waitFor(() => expect(args.generateMilestones).toHaveBeenCalledTimes(2));
+    await expect(args.generateMilestones).toHaveBeenLastCalledWith(
+      expect.objectContaining({ overview: `${OVERVIEW} 중간 발표는 11/25예요.` }),
+      expect.anything(),
+    );
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
   },
 };
 
@@ -339,7 +368,8 @@ export const GroundRuleEmpty: Story = {
 };
 
 /**
- * 흐름: 01 입력 → [다음] → AI 생성 결과 → [다음] → 02 그라운드 룰 → 2번 룰 체크 해제 · 1번 선택값 12시간 · 직접 추가 → [완료].
+ * 흐름: 01 입력 → [다음] → AI 생성 결과 → 1번 단계 이름 수정 → [이전] → 입력 그대로 [다음] → (다시 만들지 않고) 고친 결과 그대로
+ * → [다음] → 02 그라운드 룰 → 2번 룰 체크 해제 · 1번 선택값 12시간 · 직접 추가 → [완료].
  * onComplete로 마일스톤과 체크된 룰(완성된 문장)이 넘어가고 "프로젝트 준비를 마쳤어요" 토스트가 떠요
  */
 export const FullFlow: Story = {
@@ -351,6 +381,18 @@ export const FullFlow: Story = {
     const page = within(document.body);
     await userEvent.click(page.getByRole('button', { name: '다음' }));
     await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+
+    // 결과에서 1번 단계 이름을 고치고 [이전] → 입력값 그대로 [다음]: 다시 만들지 않고 고친 단계 그대로
+    const { input } = await openPopover(0);
+    await userEvent.clear(input);
+    await userEvent.type(input, '주제 정하기{Enter}');
+    await expect(await page.findByText('주제 정하기', { exact: true })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: '이전' }));
+    await expect(await page.findByRole('textbox', { name: /최종 결과물/ })).toHaveValue('중간 발표');
+    await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await expect(await page.findByText('주제 정하기', { exact: true })).toBeVisible();
+    await expect(args.generateMilestones).toHaveBeenCalledTimes(1);
+
     await userEvent.click(page.getByRole('button', { name: '다음' }));
     await expect(await page.findByRole('heading', { name: '팀 그라운드 룰을 정해 주세요' })).toBeVisible();
 

@@ -91,7 +91,9 @@ const OVERVIEW_PLACEHOLDER =
 /**
  * "시작하기" 팝업 01 마일스톤 설정.
  * 입력 화면에서 최종 결과물 · 개요를 받고 [다음]을 누르면 AI 생성 중(로딩) 화면으로 넘어가요.
- * 로딩 · 결과 · 실패 화면의 [취소]는 (요청을 멈추고) 입력 화면으로 돌아가요 (입력값 유지).
+ * 로딩 · 실패 화면의 [취소]는 요청을 멈추고, 결과 화면의 [이전]은 그대로 입력 화면으로 돌아가요 (입력값 유지).
+ * 결과 화면에서 [이전]으로 돌아간 뒤 최종 결과물 · 프로젝트 설명을 그대로 두고 [다음]을 누르면 AI를 다시 부르지 않고
+ * 고친 단계 그대로 결과 화면으로, 둘 중 하나라도 바꿨으면 로딩부터 새로 만들어요.
  * 결과 화면에서 단계를 끌어 옮기거나 이름을 바꾸고 [다음]으로 02 그라운드 룰 설정으로 넘어가 [완료]로 마쳐요.
  */
 export function ProjectStartModal({ open, draft: draftProp, onClose, onComplete, ...rest }: ProjectStartModalProps) {
@@ -161,6 +163,13 @@ function ProjectStartForm({
           : 'input',
   );
   const [milestones, setMilestones] = useState<GeneratedMilestone[]>(() => draft?.milestones ?? []);
+  /**
+   * 지금 단계 목록(milestones)을 만든 입력값 (앞뒤 공백 뺀 값). 입력 화면 [다음]에서 이것과 같으면 다시 만들지 않아요.
+   * 이어서 쓰기로 단계 목록을 가지고 열었으면 저장된 입력값이 기준이에요
+   */
+  const [generatedFor, setGeneratedFor] = useState<ProjectStartInfo | null>(() =>
+    draft?.milestones ? { deliverable: draft.deliverable.trim(), overview: draft.overview.trim() } : null,
+  );
   /** 02 그라운드 룰: 처음 들어가면 추천 룰 전부 체크. [이전]으로 01에 다녀와도 그대로 */
   const [groundRules, setGroundRules] = useState<GroundRuleState[]>(() => draft?.groundRules ?? initialGroundRules());
   /** 직접 추가 입력칸 글 (null = 닫힘) */
@@ -188,6 +197,7 @@ function ProjectStartForm({
       .then((result) => {
         if (controller.signal.aborted) return;
         setMilestones(result);
+        setGeneratedFor(input);
         setView('result');
       })
       .catch(() => {
@@ -209,6 +219,15 @@ function ProjectStartForm({
   const cancelGenerating = () => {
     stopGenerating();
     setView('input');
+  };
+
+  /** 입력 화면 [다음]: 단계 목록을 만든 입력값과 같으면 (고친 단계 그대로) 결과 화면으로, 다르면 새로 만들어요 */
+  const goNext = (input: ProjectStartInfo) => {
+    if (generatedFor && generatedFor.deliverable === input.deliverable && generatedFor.overview === input.overview) {
+      setView('result');
+    } else {
+      startGenerating(input);
+    }
   };
 
   /** 팝업 닫기: AI 생성 중이면 멈추고, 지금까지 쓴 내용(결과 화면이면 단계 목록, 02면 룰까지)을 넘겨 임시 저장 */
@@ -287,9 +306,16 @@ function ProjectStartForm({
         closeOnDimClick
         actions={
           <>
-            <Button variant="neutral-weak" onClick={cancelGenerating}>
-              취소
-            </Button>
+            {/* 결과 = [이전] (입력 화면으로, 단계 목록은 그대로 둬요) · 로딩 · 실패 = [취소] (생성 멈추고 입력 화면으로) */}
+            {view === 'result' ? (
+              <Button variant="neutral-weak" onClick={() => setView('input')}>
+                이전
+              </Button>
+            ) : (
+              <Button variant="neutral-weak" onClick={cancelGenerating}>
+                취소
+              </Button>
+            )}
             {/* 02 그라운드 룰 설정으로 */}
             <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => setView('ground-rule')}>
               다음
@@ -322,6 +348,8 @@ function ProjectStartForm({
                     onRetry={() => startGenerating(info)}
                     onManual={() => {
                       setMilestones([]);
+                      // 직접 만들기도 이 입력값으로 만든 결과로 봐요 ([이전] 후 그대로 [다음]이면 그대로 돌아와요)
+                      setGeneratedFor(info);
                       setView('result');
                     }}
                   />
@@ -346,7 +374,7 @@ function ProjectStartForm({
           <Button variant="neutral-weak" onClick={close}>
             나중에 하기
           </Button>
-          <Button variant="neutral-solid" disabled={!info} onClick={() => info && startGenerating(info)}>
+          <Button variant="neutral-solid" disabled={!info} onClick={() => info && goNext(info)}>
             다음
           </Button>
         </>

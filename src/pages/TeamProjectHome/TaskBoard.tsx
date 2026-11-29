@@ -13,6 +13,7 @@ import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { TaskMoreMenu } from './MoreMenu';
 import { deadline, type BoardTask, type Project } from './projectData';
 import styles from './TeamProjectHome.module.css';
+import { track } from '../../lib/analytics';
 
 type Props = {
   tasks: BoardTask[];
@@ -115,6 +116,7 @@ export function TaskEditor({ task, onSave, onClose, projects, members }: { membe
         event.preventDefault();
         if (!title.trim()) { setAttempted(true); return; }
         const assignee = members?.find(member => member.id === assigneeId);
+        track('task_save', { is_new: !task.id, status, important, assigned: !!assigneeId });
         onSave({ ...changeStatus(task, status), ...(members ? { assigneeId, assignee: assignee?.name ?? '' } : {}), projectId, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
         onClose();
       }}>
@@ -207,7 +209,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
       </div>}
       {deleting && <Popup open size="small" title="태스크 삭제" onClose={() => setDeleting(null)} actions={<>
         <Button variant="neutral-weak" onClick={() => setDeleting(null)}>취소</Button>
-        <Button onClick={() => { onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
+        <Button onClick={() => { track('task_delete', { status: deleting.status }); onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
       </>}>‘{deleting.title}’ 태스크를 삭제할까요?</Popup>}
       {editing && <TaskEditor members={management ? members : undefined} projects={allProjects ? projects : undefined} task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
     </section></div>

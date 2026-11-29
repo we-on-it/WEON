@@ -16,6 +16,8 @@ import { GroundRuleList } from './GroundRuleList';
 import { checkedRuleSentences, initialGroundRules, type GroundRuleState } from './groundRules';
 import { StepChips } from './StepChips';
 import { useProjectSetupDraft, type ProjectSetupDraft } from './useProjectSetupDraft';
+import { diffMilestones, summarizeGroundRules } from './milestoneAnalytics';
+import { track } from '../../lib/analytics';
 import styles from './ProjectStartModal.module.css';
 
 /** 개요 최대 글자 수 */
@@ -182,6 +184,18 @@ function ProjectStartForm({
       ? { deliverable: deliverable.trim(), overview: overview.trim() }
       : null;
 
+  /* ── GA: 어디서 이탈하는지 · AI 결과를 얼마나 고쳐 쓰는지 ── */
+  // 열었을 때 (이어서 쓰기면 어느 지점부터인지)
+  useEffect(() => {
+    track('project_start_open', { resumed: !!draft, from_view: view });
+    // 열 때 한 번만
+  }, []);
+  /** 이번에 연 뒤 AI를 몇 번 불렀는지 (2번 이상 = 다시 만들기) */
+  const attemptRef = useRef(0);
+  /** AI가 돌려준 그대로의 단계 목록. [다음] 때 지금 목록과 비교해요 (직접 만들기 · 이어서 쓰기면 null) */
+  const aiResultRef = useRef<GeneratedMilestone[] | null>(null);
+  const loadingStartedRef = useRef(0);
+
   /* ── AI 생성: 취소 · 팝업 닫기(언마운트)면 진행 중 요청을 중단해요 ── */
   const abortRef = useRef<AbortController | null>(null);
   const stopGenerating = () => {
@@ -193,16 +207,24 @@ function ProjectStartForm({
     const controller = new AbortController();
     abortRef.current = controller;
     setView('loading');
+    attemptRef.current += 1;
+    const attempt = attemptRef.current;
+    loadingStartedRef.current = Date.now();
+    track('ai_milestone_generate', { attempt, regenerate: attempt > 1 });
     generateMilestones({ ...input, startDate: team.startDate, endDate: team.endDate }, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return;
+        aiResultRef.current = result;
+        track('ai_milestone_result', { attempt, count: result.length, duration_ms: Date.now() - loadingStartedRef.current });
         setMilestones(result);
         setGeneratedFor(input);
         setView('result');
       })
       .catch(() => {
         // 중단(취소 · 닫기)은 이미 화면을 바꿨으니 무시
-        if (!controller.signal.aborted) setView('error');
+        if (controller.signal.aborted) return;
+        track('ai_milestone_error', { attempt, duration_ms: Date.now() - loadingStartedRef.current });
+        setView('error');
       })
       .finally(() => {
         if (abortRef.current === controller) abortRef.current = null;
@@ -217,8 +239,20 @@ function ProjectStartForm({
   }, []);
 
   const cancelGenerating = () => {
+    if (view === 'loading') track('ai_milestone_cancel', { via: 'cancel', waited_ms: Date.now() - loadingStartedRef.current });
     stopGenerating();
     setView('input');
+  };
+
+  /** 01 결과 → 02: AI가 만든 목록을 얼마나 고쳐서 넘어가는지 (= AI 결과 만족도 신호) */
+  const acceptMilestones = () => {
+    const ai = aiResultRef.current;
+    track('ai_milestone_accept', {
+      source: ai ? 'ai' : draft?.milestones ? 'resumed' : 'manual',
+      attempts: attemptRef.current,
+      ...(ai ? diffMilestones(ai, milestones) : { final_count: milestones.length }),
+    });
+    setView('ground-rule');
   };
 
   /** 입력 화면 [다음]: 단계 목록을 만든 입력값과 같으면 (고친 단계 그대로) 결과 화면으로, 다르면 새로 만들어요 */
@@ -232,6 +266,9 @@ function ProjectStartForm({
 
   /** 팝업 닫기: AI 생성 중이면 멈추고, 지금까지 쓴 내용(결과 화면이면 단계 목록, 02면 룰까지)을 넘겨 임시 저장 */
   const close = () => {
+    if (view === 'loading') track('ai_milestone_cancel', { via: 'close', waited_ms: Date.now() - loadingStartedRef.current });
+    // 이탈 지점: 어느 화면에서 닫았는지
+    track('project_start_close', { view, attempts: attemptRef.current });
     stopGenerating();
     const atGroundRule = view === 'ground-rule';
     onDismiss({
@@ -250,6 +287,11 @@ function ProjectStartForm({
     const rules: GroundRuleState[] = pendingRule
       ? [...groundRules, { kind: 'custom', id: `custom-${Date.now()}`, checked: true, text: pendingRule }]
       : groundRules;
+    track('project_start_complete', {
+      milestone_count: milestones.length,
+      attempts: attemptRef.current,
+      ...summarizeGroundRules(rules),
+    });
     onFinish({ milestones, groundRules: checkedRuleSentences(rules) });
   };
 
@@ -317,7 +359,7 @@ function ProjectStartForm({
               </Button>
             )}
             {/* 02 그라운드 룰 설정으로 */}
-            <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => setView('ground-rule')}>
+            <Button variant="neutral-solid" disabled={view !== 'result'} onClick={acceptMilestones}>
               다음
             </Button>
           </>
@@ -347,6 +389,8 @@ function ProjectStartForm({
                   <MilestoneErrorBox
                     onRetry={() => startGenerating(info)}
                     onManual={() => {
+                      track('ai_milestone_manual', { attempts: attemptRef.current });
+                      aiResultRef.current = null;
                       setMilestones([]);
                       // 직접 만들기도 이 입력값으로 만든 결과로 봐요 ([이전] 후 그대로 [다음]이면 그대로 돌아와요)
                       setGeneratedFor(info);

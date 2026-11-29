@@ -3,6 +3,7 @@ import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
 import { getTeamInitial, type CreatedTeam } from './team';
 import styles from './TeamCreatedStep.module.css';
+import { track } from '../../lib/analytics';
 
 export type TeamCreatedStepProps = {
   team: CreatedTeam;
@@ -29,6 +30,7 @@ export function TeamCreatedStep({ team, copyButtonRef }: TeamCreatedStepProps) {
     } catch {
       message = COPY_FAIL;
     }
+    track('team_invite_copy', { success: message === COPY_SUCCESS });
     setToast({ id: Date.now(), message });
   };
 

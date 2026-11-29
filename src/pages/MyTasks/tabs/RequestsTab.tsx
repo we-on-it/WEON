@@ -8,6 +8,7 @@ import type { ID, Notification, NotificationType } from '../../../mocks/types';
 import { TeamBadge } from '../TeamBadge';
 import { formatRequestTime } from '../myTasksOverview';
 import styles from './RequestsTab.module.css';
+import { track } from '../../../lib/analytics';
 
 type RequestType = Extract<
   NotificationType,
@@ -87,6 +88,7 @@ export function RequestsTab({ readIds, onMarkRead, onTaskSelect, onRequestSubmit
   const visible = requests.filter((n) => isRequestType(n.type) && (!types || types.includes(n.type)));
 
   const handleAction = (n: Notification, kind: ActionKind) => {
+    track('request_action', { kind, type: n.type, was_unread: isUnread(n) });
     if (isUnread(n)) onMarkRead([n.id]);
     if (!n.taskId) return;
     if (kind === 'resubmit') onRequestSubmit?.(n.taskId);

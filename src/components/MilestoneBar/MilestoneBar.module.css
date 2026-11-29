@@ -20,7 +20,9 @@
   border-radius: var(--round-10);
   background: var(--bar-bg);
   box-shadow: var(--bar-shadow);
-  transition: border-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 /* row: start(start-button · content) ↔ end-button */
@@ -154,10 +156,11 @@
 }
 
 /* ── State ──────────────────────────────────────────── */
-/* hover: 테두리 focus + 이름 밑줄 (클릭하면 이름 수정). state=default면 실제 마우스 hover에도 똑같이 */
+/* hover: 배경 fill/white-hover + 이름 밑줄 (클릭하면 이름 수정). state=default면 실제 마우스 hover에도 똑같이.
+ * 테두리는 그대로 둬요 (focus 테두리는 editing · dragging 전용이라 hover와 헷갈리지 않게) */
 .hover,
 .default:not(.disabled):hover {
-  --bar-border: var(--border-focus);
+  --bar-bg: var(--fill-white-hover);
 }
 .hover .label,
 .default:not(.disabled):hover .label {

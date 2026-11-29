@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * Controls에서 모든 prop을 바꿔볼 수 있어요. 툴팁은 state=hover · critical에서만 보여요.
- * state=default에서 마우스를 올리면 hover 모양(테두리 · 이름 밑줄)만 나오고 툴팁은 안 나와요
+ * state=default에서 마우스를 올리면 hover 모양(배경 · 이름 밑줄)만 나오고 툴팁은 안 나와요
  */
 export const Playground: Story = {};
 
@@ -180,7 +180,7 @@ export const SmDefault: Story = { args: { size: 'sm' } };
 /** size=sm · has-value=false: placeholder "입력하세요" */
 export const SmEmpty: Story = { name: 'Sm 값 없음', args: { size: 'sm', label: undefined } };
 
-/** size=sm · state=hover: 테두리 focus + 이름 밑줄 + neutral 툴팁 */
+/** size=sm · state=hover: 배경 fill/white-hover + 이름 밑줄 + neutral 툴팁 */
 export const SmHover: Story = { args: { size: 'sm', state: 'hover' } };
 
 /** size=sm · state=editing: 이름 자리가 입력칸 */

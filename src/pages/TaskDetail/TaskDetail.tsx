@@ -42,6 +42,8 @@ export type TaskDetailProps = {
   onDeleted?: () => void;
   /** 태스크를 찾지 못했을 때 '나의 태스크로 가기' */
   onNotFound?: () => void;
+  /** 위의 팀 배지를 누르면 갈 팀 프로젝트 홈 주소. 없으면 배지만 보여요 */
+  teamHref?: (teamId: ID) => string;
   className?: string;
 };
 
@@ -51,7 +53,7 @@ export type TaskDetailProps = {
  * 왼쪽 세부 태스크 · 진행 상황 보고 · 진행 기록, 오른쪽 댓글 · 첨부 파일 · 마일스톤 정보.
  * 고친 내용은 가짜 DB에 바로 반영되고, Supabase로 보고 있으면 DB에도 저장돼요.
  */
-export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, onNotFound, className }: TaskDetailProps) {
+export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, onNotFound, teamHref, className }: TaskDetailProps) {
   // 가짜 DB를 고친 뒤 화면을 다시 읽어요
   const [version, refresh] = useReducer((v: number) => v + 1, 0);
   const data = useMemo(() => getTaskDetail(taskId), [taskId, version]);
@@ -98,11 +100,18 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
   return (
     <main className={[styles.page, className].filter(Boolean).join(' ')}>
       <header className={styles.header}>
-        {team && (
-          <Badge size="large" type={`team-${team.accent}`}>
-            {team.name}
-          </Badge>
-        )}
+        {team &&
+          (teamHref ? (
+            <a className={styles.teamLink} href={teamHref(team.id)}>
+              <Badge size="large" type={`team-${team.accent}`}>
+                {team.name}
+              </Badge>
+            </a>
+          ) : (
+            <Badge size="large" type={`team-${team.accent}`}>
+              {team.name}
+            </Badge>
+          ))}
         <div className={styles.titleRow}>
           <div className={styles.titleText}>
             <h1 className={styles.title}>{task.title}</h1>
@@ -134,7 +143,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
                 trigger={
                   <button type="button" className={styles.chipButton} aria-label={`핵심 ${task.core ? '핵심 태스크' : '일반 태스크'}`}>
                     <span className={styles.coreChip} data-core={task.core || undefined}>
-                      <Icon name="siren" size={16} />
+                      {task.core && <Icon name="siren" size={16} />}
                       {task.core ? '핵심 태스크' : '일반 태스크'}
                       <Icon name="chevron-down" size={16} />
                     </span>
@@ -150,7 +159,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
                   }}
                 >
                   <MenuRadioItem value="core" label="핵심 태스크" leading={<Icon name="siren" size={16} />} />
-                  <MenuRadioItem value="normal" label="일반 태스크" leading={<Icon name="siren" size={16} />} />
+                  <MenuRadioItem value="normal" label="일반 태스크" />
                 </MenuRadioGroup>
               </DropdownMenu>
             </dd>
@@ -262,6 +271,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
               취소
             </Button>
             <Button
+              variant="critical-solid"
               onClick={async () => {
                 try {
                   await deleteTask(task.id);

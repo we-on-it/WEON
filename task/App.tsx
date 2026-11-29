@@ -66,6 +66,7 @@ export function App() {
         taskId={taskId}
         now={NOW}
         openSubmit={openSubmit}
+        teamHref={teamHome}
         onDeleted={() => {
           window.location.href = fromTeam && teamId ? teamHome(teamId) : '../my-tasks/?tab=manage';
         }}

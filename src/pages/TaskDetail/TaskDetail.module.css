@@ -17,6 +17,18 @@
   gap: var(--gap-12);
 }
 
+/* 팀 배지 → 그 팀 프로젝트 홈 */
+.teamLink {
+  display: inline-flex;
+  border-radius: var(--round-10);
+  text-decoration: none;
+}
+
+.teamLink:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 .titleRow {
   display: flex;
   align-items: center;
@@ -136,8 +148,8 @@
 }
 
 .coreChip[data-core] {
-  background: var(--fill-warning-weak);
-  color: var(--foreground-warning);
+  background: var(--fill-critical-weak);
+  color: var(--foreground-critical);
 }
 
 /* ── body: 왼쪽(남는 폭) · 오른쪽 372 · gap 20 ─────────────────── */
@@ -539,6 +551,18 @@
   display: flex;
   align-items: center;
   gap: var(--gap-8);
+}
+
+/* '☐ 수정 요청' 체크박스. 글자를 눌러도 켜지고 꺼져요 */
+.revisionCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-8);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
 }
 
 .composerActions > :last-child {

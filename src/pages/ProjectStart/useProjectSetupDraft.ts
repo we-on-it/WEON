@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { GeneratedMilestone } from './generateMilestones';
+import type { GroundRuleState } from './groundRules';
 
 /** 시작하기 단계: 01 마일스톤 설정 · 02 그라운드 룰 설정 */
 export type ProjectSetupStep = 'milestone' | 'ground-rule';
@@ -12,6 +13,8 @@ export type ProjectSetupDraft = {
   overview: string;
   /** 결과 화면 단계 목록 (결과 화면까지 갔을 때만). 있으면 이어서 쓸 때 AI를 다시 부르지 않고 결과 화면으로 */
   milestones?: GeneratedMilestone[];
+  /** 02 그라운드 룰 (02까지 갔을 때만): 체크 상태 · 선택값 · 직접 추가한 룰 */
+  groundRules?: GroundRuleState[];
 };
 
 /** 배너 상태로 바로 쓸 수 있는 진행 상태 */

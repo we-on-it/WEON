@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { mockMilestones, type GenerateMilestones } from './generateMilestones';
+import { initialGroundRules } from './groundRules';
 import { OVERVIEW_MAX_LENGTH, ProjectStartModal } from './ProjectStartModal';
 
 /** 스토리 "오늘" 2026-11-11 기준 팀 (11/11(수) 시작 · 12/3(목) 마감) */
@@ -36,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '"시작하기" 팝업 1단계 (마일스톤 설정 - 프로젝트 정보 입력). 최종 결과물 · 개요(300자 이하)가 다 있어야 [다음]이 켜지고 onNext({ deliverable, overview })를 불러요. [나중에 하기] · X · Esc는 onClose().',
+          '"시작하기" 팝업. 01 마일스톤 설정(입력 → AI 생성 중 → 결과 확인)에서 [다음]으로 02 그라운드 룰 설정으로 넘어가 [완료]하면 onComplete({ milestones, groundRules })를 부르고 "프로젝트 준비를 마쳤어요" 토스트를 띄워요. [나중에 하기] · X · Esc · dim 클릭은 onClose() (team.id가 있으면 임시 저장).',
       },
       story: { inline: false, height: '900px' },
     },
@@ -46,7 +47,7 @@ const meta = {
     team: TEAM,
     onClose: fn(),
     generateMilestones: fn(pendingGenerate),
-    onNext: fn(),
+    onComplete: fn(),
     today: TODAY,
   },
 } satisfies Meta<typeof ProjectStartModal>;
@@ -102,7 +103,8 @@ export const Loading: Story = {
   play: async ({ args }) => {
     const page = within(document.body);
     await expect(page.getByRole('heading', { name: '프로젝트 단계를 나눠 주세요' })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveTextContent('프로젝트 설명을 보고 단계를 나누고 있어요');
+    // 토스트 영역도 status라서 안내 문구로 찾아요
+    await expect(page.getByText('프로젝트 설명을 보고 단계를 나누고 있어요').closest('[role="status"]')).toBeTruthy();
     await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
     // 생성 요청은 화면이 그려진 뒤(effect) 시작돼요
     await waitFor(() =>
@@ -284,5 +286,96 @@ export const GenerateError: Story = {
     const page = within(document.body);
     await expect(await page.findByRole('alert')).toHaveTextContent('단계를 만들지 못했어요');
     await expect(page.getByRole('button', { name: '다음' })).toBeDisabled();
+  },
+};
+
+/* ── 02 그라운드 룰 설정 ── */
+
+/** 02부터 여는 임시 저장 내용 (01을 마치고 02에서 닫은 상태) */
+const groundRuleDraft = (groundRules = initialGroundRules()) => ({
+  step: 'ground-rule' as const,
+  deliverable: '중간 발표',
+  overview: OVERVIEW,
+  milestones: mockMilestones(TEAM),
+  groundRules,
+});
+
+/** 02 그라운드 룰 기본: 추천 룰 6개 전부 체크 (선택값은 첫 번째). 항목을 누르면 체크가 바뀌고, 문장 중간 선택값은 드롭다운 */
+export const GroundRule: Story = {
+  args: { draft: groundRuleDraft() },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByText('6개 선택')).toBeVisible();
+    await expect(page.getByRole('button', { name: '완료' })).toBeEnabled();
+  },
+};
+
+/** 02 "+ 직접 추가"를 누른 상태: 입력칸 + "Enter로 등록". Enter = 체크된 룰로 추가(입력칸은 열린 채), 빈 칸 Enter · Esc · 포커스 빠짐 = 닫기 */
+export const GroundRuleAdding: Story = {
+  args: { draft: groundRuleDraft(), defaultAddingRule: true },
+  play: async () => {
+    const page = within(document.body);
+    await waitFor(() => expect(page.getByRole('textbox', { name: '직접 추가할 그라운드 룰' })).toHaveFocus());
+  },
+};
+
+/** 02 1번 룰("연락은 6시간 안에…")의 선택값 드롭다운이 열린 상태. 체크 안 된 룰에서 값을 바꾸면 자동으로 체크돼요 */
+export const GroundRuleDropdownOpen: Story = {
+  args: { draft: groundRuleDraft(), defaultOpenRuleMenuId: 'reply' },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('menuitemradio', { name: '6시간' })).toBeChecked();
+  },
+};
+
+/** 02 선택 0개: "그라운드 룰을 최소 1개 선택해 주세요." 경고 + [완료] 비활성 */
+export const GroundRuleEmpty: Story = {
+  args: { draft: groundRuleDraft(initialGroundRules().map((r) => ({ ...r, checked: false }))) },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('alert')).toHaveTextContent('그라운드 룰을 최소 1개 선택해 주세요.');
+    await expect(page.getByRole('button', { name: '완료' })).toBeDisabled();
+  },
+};
+
+/**
+ * 흐름: 01 입력 → [다음] → AI 생성 결과 → [다음] → 02 그라운드 룰 → 2번 룰 체크 해제 · 1번 선택값 12시간 · 직접 추가 → [완료].
+ * onComplete로 마일스톤과 체크된 룰(완성된 문장)이 넘어가고 "프로젝트 준비를 마쳤어요" 토스트가 떠요
+ */
+export const FullFlow: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async ({ args }) => {
+    const page = within(document.body);
+    await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await expect(await page.findByRole('heading', { name: '팀 그라운드 룰을 정해 주세요' })).toBeVisible();
+
+    await userEvent.click(page.getByText('전까지 중간 진행 상태를 업데이트해요.', { exact: false }));
+    await userEvent.click(page.getByRole('button', { name: /연락은 선택값/ }));
+    await userEvent.click(await page.findByRole('menuitemradio', { name: '12시간' }));
+    await userEvent.click(page.getByRole('button', { name: '직접 추가' }));
+    await userEvent.type(
+      page.getByRole('textbox', { name: '직접 추가할 그라운드 룰' }),
+      '회의록은 돌아가며 써요{Enter}',
+    );
+    await expect(await page.findByText('6개 선택')).toBeVisible();
+
+    await userEvent.click(page.getByRole('button', { name: '완료' }));
+    await expect(args.onComplete).toHaveBeenCalledWith({
+      milestones: expect.any(Array),
+      groundRules: [
+        '연락은 12시간 안에 답장해요. 답장하지 않으면 동의한 것으로 간주해요.',
+        '회의에 오지 않을 경우, 2시간 전까지 연락해요.',
+        '타인의 의견을 존중하면서 말해요. 의견이 있다면 그 이유나 대안을 함께 제시해요.',
+        '감정적으로 대응하지 않고, 건설적인 대안을 제시해요.',
+        '맡은 일은 기한 내에 해요. 기간 내에 제출이 어렵다면 2시간 전까지 연락해요.',
+        '회의록은 돌아가며 써요',
+      ],
+    });
+    await expect(await page.findByText('프로젝트 준비를 마쳤어요')).toBeVisible();
   },
 };

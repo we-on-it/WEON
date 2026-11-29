@@ -12,6 +12,8 @@ import {
 import { MilestoneLoading } from './MilestoneLoading';
 import { MilestoneErrorBox, MilestoneTimeline } from './MilestoneTimeline';
 import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
+import { GroundRuleList } from './GroundRuleList';
+import { checkedRuleSentences, initialGroundRules, type GroundRuleState } from './groundRules';
 import { StepChips } from './StepChips';
 import { useProjectSetupDraft, type ProjectSetupDraft } from './useProjectSetupDraft';
 import styles from './ProjectStartModal.module.css';
@@ -62,14 +64,25 @@ export type ProjectStartModalProps = {
   /** 오늘 (날짜 줄의 오늘 표시). 스토리 고정용, 기본 진짜 오늘 */
   today?: Date;
   /**
-   * 결과 화면 [다음]. 02 그라운드 룰 설정으로 넘어가며 (사용자가 고친) 단계 목록을 넘겨요.
-   * TODO: 02 그라운드 룰 설정 화면이 생기면 이 팝업 안에서 이어가기
+   * 02 그라운드 룰 [완료]: 마일스톤과 체크된 룰(선택값을 넣은 완성 문장)을 넘겨요. 아직 서버가 없어 넘기기만 해요.
+   * 이어서 임시 저장을 지우고(완료 표시), 팝업을 닫고, "프로젝트 준비를 마쳤어요" 토스트를 띄워요
    */
-  onNext?: (milestones: GeneratedMilestone[]) => void;
+  onComplete?: (result: ProjectSetupResult) => void;
+  /** 리뷰용: 02 그라운드 룰 화면에서 처음부터 이 룰의 드롭다운을 연 상태로 */
+  defaultOpenRuleMenuId?: string;
+  /** 리뷰용: 02 그라운드 룰 화면에서 처음부터 직접 추가 입력칸을 연 상태로 */
+  defaultAddingRule?: boolean;
 };
 
-/** 01 마일스톤 설정 단계 안의 화면: 입력 · AI 생성 중 · 결과 확인 · 생성 실패 */
-export type MilestoneView = 'input' | 'loading' | 'result' | 'error';
+/** 시작하기를 끝까지 마쳤을 때 넘기는 값 */
+export type ProjectSetupResult = {
+  milestones: GeneratedMilestone[];
+  /** 체크된 그라운드 룰 (완성된 문장) */
+  groundRules: string[];
+};
+
+/** 시작하기 화면: 01 입력 · AI 생성 중 · 결과 확인 · 생성 실패 / 02 그라운드 룰 */
+export type MilestoneView = 'input' | 'loading' | 'result' | 'error' | 'ground-rule';
 
 const OVERVIEW_PLACEHOLDER =
   '어떤 수업의 어떤 과제인지, 무엇을 만드는지, 중간 발표가 있는지 적어 주세요.\n' +
@@ -79,16 +92,24 @@ const OVERVIEW_PLACEHOLDER =
  * "시작하기" 팝업 01 마일스톤 설정.
  * 입력 화면에서 최종 결과물 · 개요를 받고 [다음]을 누르면 AI 생성 중(로딩) 화면으로 넘어가요.
  * 로딩 · 결과 · 실패 화면의 [취소]는 (요청을 멈추고) 입력 화면으로 돌아가요 (입력값 유지).
- * 결과 화면에서 단계를 끌어 옮기거나 이름을 바꾸고 [다음]으로 넘겨요.
+ * 결과 화면에서 단계를 끌어 옮기거나 이름을 바꾸고 [다음]으로 02 그라운드 룰 설정으로 넘어가 [완료]로 마쳐요.
  */
-export function ProjectStartModal({ open, draft: draftProp, onClose, ...rest }: ProjectStartModalProps) {
+export function ProjectStartModal({ open, draft: draftProp, onClose, onComplete, ...rest }: ProjectStartModalProps) {
   const setup = useProjectSetupDraft(rest.team.id);
-  // 임시 저장 토스트는 팝업이 닫힌 뒤에도 보여야 해서 팝업 바깥에 둬요. key가 바뀌면 3초를 새로 세요
-  const [savedToast, setSavedToast] = useState<number | null>(null);
+  // 토스트(임시 저장 · 완료)는 팝업이 닫힌 뒤에도 보여야 해서 팝업 바깥에 둬요. key가 바뀌면 3초를 새로 세요
+  const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
 
   const dismiss = (snapshot: ProjectSetupDraft) => {
-    if (rest.team.id && setup.save(snapshot)) setSavedToast(Date.now());
+    if (rest.team.id && setup.save(snapshot)) setToast({ key: Date.now(), message: '작성한 내용을 임시 저장했어요' });
     onClose();
+  };
+
+  /** 02 [완료]: 결과 넘기기 → 임시 저장 지우고 완료 표시 → 닫기 → 토스트 */
+  const finish = (result: ProjectSetupResult) => {
+    onComplete?.(result);
+    setup.complete();
+    onClose();
+    setToast({ key: Date.now(), message: '프로젝트 준비를 마쳤어요' });
   };
 
   return (
@@ -99,46 +120,51 @@ export function ProjectStartModal({ open, draft: draftProp, onClose, ...rest }: 
           {...rest}
           draft={draftProp !== undefined ? draftProp : setup.draft}
           onDismiss={dismiss}
-          // TODO: 02 그라운드 룰 설정까지 끝나는 자리에서 setup.complete()로 임시 저장을 지우고 완료 표시
+          onFinish={finish}
         />
       )}
-      <ToastBar
-        key={savedToast ?? undefined}
-        open={savedToast !== null}
-        message="작성한 내용을 임시 저장했어요"
-        onClose={() => setSavedToast(null)}
-      />
+      <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </>
   );
 }
 
 function ProjectStartForm({
   team,
-  onDismiss,
   draft,
   initialValues,
   generateMilestones = defaultGenerateMilestones,
   initialView = 'input',
   today: todayProp,
-  onNext,
-}: Omit<ProjectStartModalProps, 'open' | 'onClose'> & {
+  defaultOpenRuleMenuId,
+  defaultAddingRule = false,
+  onDismiss,
+  onFinish,
+}: Omit<ProjectStartModalProps, 'open' | 'onClose' | 'onComplete' | 'draft'> & {
+  draft: ProjectSetupDraft | null;
   /** 닫기 (X · Esc · dim · [나중에 하기]): 지금까지 쓴 내용을 넘겨요 */
   onDismiss: (snapshot: ProjectSetupDraft) => void;
+  /** 02 [완료] */
+  onFinish: (result: ProjectSetupResult) => void;
 }) {
   const [today] = useState(() => todayProp ?? new Date());
   // 이어서 쓰기: 저장된 값이 있으면 그걸로 시작 (없으면 initialValues)
   const [deliverable, setDeliverable] = useState(draft?.deliverable ?? initialValues?.deliverable ?? '');
   const [overview, setOverview] = useState(draft?.overview ?? initialValues?.overview ?? '');
   const [view, setView] = useState<MilestoneView>(() =>
-    // 저장된 단계 목록이 있으면 AI를 다시 부르지 않고 결과 화면으로
-    draft?.milestones
-      ? 'result'
-      : !draft && initialView === 'loading' && initialValues?.deliverable?.trim() && initialValues?.overview?.trim()
-        ? 'loading'
-        : 'input',
+    // 02에서 닫았으면 02부터, 저장된 단계 목록이 있으면 AI를 다시 부르지 않고 결과 화면으로
+    draft?.step === 'ground-rule' && draft.milestones
+      ? 'ground-rule'
+      : draft?.milestones
+        ? 'result'
+        : !draft && initialView === 'loading' && initialValues?.deliverable?.trim() && initialValues?.overview?.trim()
+          ? 'loading'
+          : 'input',
   );
   const [milestones, setMilestones] = useState<GeneratedMilestone[]>(() => draft?.milestones ?? []);
-  // TODO: draft.step === 'ground-rule'이면 02 그라운드 룰 설정 화면부터 (02 화면이 생기면)
+  /** 02 그라운드 룰: 처음 들어가면 추천 룰 전부 체크. [이전]으로 01에 다녀와도 그대로 */
+  const [groundRules, setGroundRules] = useState<GroundRuleState[]>(() => draft?.groundRules ?? initialGroundRules());
+  /** 직접 추가 입력칸 글 (null = 닫힘) */
+  const [ruleDraftText, setRuleDraftText] = useState<string | null>(defaultAddingRule ? '' : null);
 
   const overviewLength = Array.from(overview).length;
   const overLimit = overviewLength > OVERVIEW_MAX_LENGTH;
@@ -185,16 +211,66 @@ function ProjectStartForm({
     setView('input');
   };
 
-  /** 팝업 닫기: AI 생성 중이면 멈추고, 지금까지 쓴 내용(결과 화면이면 단계 목록까지)을 넘겨 임시 저장 */
+  /** 팝업 닫기: AI 생성 중이면 멈추고, 지금까지 쓴 내용(결과 화면이면 단계 목록, 02면 룰까지)을 넘겨 임시 저장 */
   const close = () => {
     stopGenerating();
+    const atGroundRule = view === 'ground-rule';
     onDismiss({
-      step: 'milestone',
+      step: atGroundRule ? 'ground-rule' : 'milestone',
       deliverable,
       overview,
-      milestones: view === 'result' ? milestones : undefined,
+      milestones: view === 'result' || atGroundRule ? milestones : undefined,
+      groundRules: atGroundRule ? groundRules : undefined,
     });
   };
+
+  /** 02 [완료]: 직접 추가 입력칸에 남은 글은 체크된 룰로 넣고 마쳐요 */
+  const pendingRule = (ruleDraftText ?? '').trim();
+  const checkedCount = groundRules.filter((r) => r.checked).length + (pendingRule ? 1 : 0);
+  const complete = () => {
+    const rules: GroundRuleState[] = pendingRule
+      ? [...groundRules, { kind: 'custom', id: `custom-${Date.now()}`, checked: true, text: pendingRule }]
+      : groundRules;
+    onFinish({ milestones, groundRules: checkedRuleSentences(rules) });
+  };
+
+  if (view === 'ground-rule') {
+    return (
+      <Popup
+        open
+        onClose={close}
+        title="시작하기"
+        closeOnDimClick
+        actions={
+          <>
+            {/* 01 결과 화면으로 (마일스톤 · 룰 선택 모두 그대로) */}
+            <Button variant="neutral-weak" onClick={() => setView('result')}>
+              이전
+            </Button>
+            <Button variant="neutral-solid" disabled={checkedCount === 0} onClick={complete}>
+              완료
+            </Button>
+          </>
+        }
+      >
+        <div className={styles.topMask} aria-hidden />
+        <div className={styles.body}>
+          <StepChips current={2} />
+          <div className={styles.intro}>
+            <h3 className={styles.heading}>팀 그라운드 룰을 정해 주세요</h3>
+            <p className={styles.subheading}>함께 지킬 약속을 미리 정해 두면, 서로 눈치 보지 않고 일할 수 있어요.</p>
+          </div>
+          <GroundRuleList
+            rules={groundRules}
+            onChange={setGroundRules}
+            draftText={ruleDraftText}
+            onDraftTextChange={setRuleDraftText}
+            defaultOpenMenuId={defaultOpenRuleMenuId}
+          />
+        </div>
+      </Popup>
+    );
+  }
 
   if (view !== 'input') {
     const summary = [
@@ -214,8 +290,8 @@ function ProjectStartForm({
             <Button variant="neutral-weak" onClick={cancelGenerating}>
               취소
             </Button>
-            {/* TODO: 02 그라운드 룰 설정으로 넘어갈 때 임시 저장 step을 'ground-rule'로 */}
-            <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => onNext?.(milestones)}>
+            {/* 02 그라운드 룰 설정으로 */}
+            <Button variant="neutral-solid" disabled={view !== 'result'} onClick={() => setView('ground-rule')}>
               다음
             </Button>
           </>

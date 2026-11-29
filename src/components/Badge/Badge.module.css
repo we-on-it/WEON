@@ -106,16 +106,20 @@
   color: transparent;
 }
 
-/* 팀 구분 색 (accent) */
-.team1 {
+/* 팀 구분 색. 이름 = 팀 accent (Figma team1·2·3 = pink·orange·teal, purple은 Figma에 없어 코드에서 추가) */
+.team-pink {
   --badge-bg: var(--accent-background-pink);
   --badge-fg: var(--accent-foreground-pink);
 }
-.team2 {
+.team-orange {
   --badge-bg: var(--accent-background-orange);
   --badge-fg: var(--accent-foreground-orange);
 }
-.team3 {
+.team-teal {
   --badge-bg: var(--accent-background-teal);
   --badge-fg: var(--accent-foreground-teal);
+}
+.team-purple {
+  --badge-bg: var(--accent-background-purple);
+  --badge-fg: var(--accent-foreground-purple);
 }

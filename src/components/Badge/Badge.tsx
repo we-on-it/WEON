@@ -11,9 +11,10 @@ export const BADGE_TYPES = [
   'critical-ghost',
   'neutral-ghost',
   'ai',
-  'team1',
-  'team2',
-  'team3',
+  'team-pink',
+  'team-orange',
+  'team-teal',
+  'team-purple',
 ] as const;
 export const BADGE_SIZES = ['small', 'medium', 'large'] as const;
 export const BADGE_SHAPES = ['square', 'pill'] as const;
@@ -24,7 +25,7 @@ export type BadgeShape = (typeof BADGE_SHAPES)[number];
 
 export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   ref?: Ref<HTMLSpanElement>;
-  /** Figma `type`. 색 조합 (기본 neutral-solid). team1~3은 팀 구분용 색 */
+  /** Figma `type`. 색 조합 (기본 neutral-solid). team-{색}은 팀 accent 색 (Figma team1·2·3 = pink·orange·teal, purple은 코드에만 있음) */
   type?: BadgeType;
   /** Figma `size` (기본 small) */
   size?: BadgeSize;

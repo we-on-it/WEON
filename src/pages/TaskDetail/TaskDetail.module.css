@@ -1,0 +1,715 @@
+/* Figma: 07 태스크 상세 (node 893:23066) — main 영역 (gap 24)
+ * 시안의 palette 색은 가장 가까운 semantic 토큰으로 바꿔 씀 (README 컬러 규칙).
+ * 패널 반경은 나의 태스크 홈 패널과 같은 round-32 (시안 24는 토큰에 없음) */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  min-width: 0;
+}
+
+/* ── header: 팀 배지 · 제목 줄 · 메타 (gap 14 → 토큰 12) ───────── */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-12);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-40);
+  width: 100%;
+}
+
+.titleText {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+}
+
+/* Heading1 (나의 태스크 화면 제목과 같음) */
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading1);
+  overflow-wrap: anywhere;
+}
+
+/* Body1/Medium */
+.description {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* meta: 칸 4개 · gap 16 · 칸마다 폭 231.8 */
+.meta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-16);
+  margin: 0;
+}
+
+.metaItem {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-6);
+  width: 232px;
+  margin: 0;
+  padding-right: var(--padding-16);
+}
+
+/* Caption1/Medium */
+.metaLabel {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.metaValue {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-6);
+  min-height: 32px;
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 칩을 감싸는 버튼 (나의 태스크 > 태스크 관리의 상태 칩과 같음) */
+.chipButton {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--round-pill);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chipButton:focus-visible,
+.linkButton:focus-visible,
+.checkRow:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 핵심 칩: StatusChip과 같은 모양 (pill · 최소 높이 32 · padding 4/12 · gap 4 · Body2) */
+.coreChip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  min-height: 32px;
+  padding: var(--padding-4) var(--padding-12);
+  border-radius: var(--round-pill);
+  background: var(--fill-neutral-weak);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.coreChip[data-core] {
+  background: var(--fill-warning-weak);
+  color: var(--foreground-warning);
+}
+
+/* ── body: 왼쪽(남는 폭) · 오른쪽 372 · gap 20 ─────────────────── */
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-24);
+}
+
+.left {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+.right {
+  flex: 0 0 372px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* ── panel: padding 24 · gap 16 (나의 태스크 홈 패널과 같음) ───── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+  padding: var(--padding-24);
+  border-radius: var(--round-32);
+  background: var(--background-floated);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+/* Heading4 */
+.panelTitle {
+  margin: 0 auto 0 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* Caption1/Medium */
+.panelMeta,
+.caption {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* Body2/SemiBold · brand */
+.panelSummary {
+  color: var(--foreground-brand);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── 세부 태스크 ──────────────────────────────────────────── */
+
+/* progress: 높이 8 · radius 4 (태스크 관리 진행률 막대와 같은 색) */
+.progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--round-4);
+  background: var(--fill-neutral-weak);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--fill-brand);
+  transition: width 200ms ease;
+}
+
+.progress[data-done] .progressFill {
+  background: var(--fill-success);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listItem {
+  border-bottom: 1px solid var(--border-weak);
+}
+
+/* 한 줄: 체크 20 · gap 12 · padding 12/0/12/4 */
+.checkRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-12);
+  width: 100%;
+  margin: 0;
+  padding: var(--padding-12) 0 var(--padding-12) var(--padding-4);
+  border: none;
+  border-radius: var(--round-4);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.checkRow:disabled {
+  cursor: default;
+}
+
+.checkIcon {
+  flex-shrink: 0;
+  color: var(--foreground-quaternary);
+}
+
+.checkRow[aria-checked='true'] .checkIcon {
+  color: var(--foreground-brand);
+}
+
+.subtaskText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-width: 0;
+}
+
+/* Body1/Medium */
+.subtaskTitle {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  overflow-wrap: anywhere;
+}
+
+/* Caption1/Medium */
+.subtaskDetail {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.checkRow[aria-checked='true'] .subtaskTitle {
+  color: var(--foreground-tertiary);
+}
+
+.addRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  padding-left: var(--padding-4);
+}
+
+/* '+ 세부 태스크 추가' (새 태스크 팝업과 같은 글자 버튼) · Body2/Medium · brand */
+.linkButton {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--round-4);
+  background: none;
+  color: var(--foreground-brand);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  color: var(--foreground-disabled);
+  cursor: default;
+}
+
+.addInput {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ── 진행 상황 보고 ───────────────────────────────────────── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  min-width: 0;
+}
+
+/* 여러 개 고르는 칸: Select와 같은 모양 (높이 40 · padding 8/16 · radius 10 · border/weak) */
+.multiTrigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: var(--padding-8) var(--padding-16);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-10);
+  background: var(--fill-white);
+  color: var(--foreground-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+.multiTrigger[data-state='open'],
+.multiTrigger:focus-visible {
+  border-color: var(--border-focus);
+}
+
+.multiTrigger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Body2/Medium · 값 secondary / placeholder quaternary */
+.multiValue {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multiValue[data-placeholder] {
+  color: var(--foreground-quaternary);
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+}
+
+.formFooter > .caption {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.formError {
+  margin: 0;
+  color: var(--foreground-critical);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── 진행 기록: 점 8 · 시각 · 진행률 · 내용 (gap 12) ─────────── */
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  min-width: 0;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--round-pill);
+  background: var(--border-default);
+}
+
+.dot[data-tone='brand'] {
+  background: var(--fill-brand);
+}
+
+.dot[data-tone='warning'] {
+  background: var(--fill-warning);
+}
+
+.historyTime {
+  flex-shrink: 0;
+  width: 72px;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+/* Body2/SemiBold */
+.historyProgress {
+  flex-shrink: 0;
+  width: 40px;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Body2/Medium · 한 줄 */
+.historyText {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actionsRow {
+  display: flex;
+  gap: var(--gap-8);
+}
+
+/* ── 댓글 ────────────────────────────────────────────────── */
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  padding-bottom: var(--padding-16);
+  border-bottom: 1px solid var(--border-weak);
+}
+
+.commentHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  min-width: 0;
+}
+
+/* Body2/SemiBold */
+.commentAuthor {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.commentHead > :last-child:not(.commentAuthor):not(.caption) {
+  margin-left: auto;
+}
+
+/* Body2/Medium */
+.commentBody {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+.composerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+.composerActions > :last-child {
+  margin-left: auto;
+}
+
+/* '✦ 보내기 전에 AI가 말투를 다듬어 제안해요' — AI 글자 색(그라디언트) · Caption2/Medium */
+.aiHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  margin: 0;
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.aiText {
+  background: var(--foreground-ai-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* AI 아이콘(16): 같은 모양(mask)에 AI 그라디언트를 채워 그려요 (새 태스크 팝업 AI 버튼과 같음) */
+.aiIcon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--foreground-ai-gradient);
+  mask: var(--ai-icon) center / contain no-repeat;
+  -webkit-mask: var(--ai-icon) center / contain no-repeat;
+}
+
+/* AI 제안 상자: floated-subtle · radius 12 · padding 12/14 */
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  padding: var(--padding-12) var(--padding-14);
+  border-radius: var(--round-12);
+  background: var(--background-floated-subtle);
+}
+
+.suggestionActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-8);
+}
+
+/* ── 첨부 파일 ───────────────────────────────────────────── */
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Body2/Medium · brand */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  max-width: 100%;
+  border-radius: var(--round-4);
+  color: var(--foreground-brand);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.linkText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkSource {
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+}
+
+/* ── 마일스톤 정보 ───────────────────────────────────────── */
+.panelIntro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+/* Body2/Medium · secondary (시안 14 → 토큰 15) */
+.intro {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* floated-subtle · radius 12 · padding 20/16 · gap 16 */
+.milestones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  margin: 0;
+  padding: var(--padding-20) var(--padding-16);
+  border-radius: var(--round-12);
+  background: var(--background-floated-subtle);
+  list-style: none;
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+.milestoneHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+}
+
+.milestoneHead .dot {
+  background: var(--foreground-quaternary);
+}
+
+/* 유형: Body1/SemiBold · secondary. 이 태스크의 마일스톤은 Title · primary */
+.milestoneType {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+.milestone[data-current] .milestoneType {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+}
+
+.milestone[data-current] .dot {
+  background: var(--fill-brand);
+}
+
+.milestoneDetail {
+  display: flex;
+  gap: var(--gap-4);
+  padding-left: 18px; /* 점(8) + gap(10)만큼 들여 써서 유형 글자와 맞춤 */
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.milestoneDates {
+  flex-shrink: 0;
+  color: var(--foreground-tertiary);
+}
+
+/* ── 찾을 수 없음 ────────────────────────────────────────── */
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-16);
+}

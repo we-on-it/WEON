@@ -15,7 +15,8 @@
 | `migrations/20261129000010_activities.sql` | 히스토리 탭 활동 기록 `activities` 테이블. 태스크 추가·수정·상태 변경, 일정·마일스톤 추가는 트리거가 자동 기록 (⚠️ 시연용 로그인 없이 읽기 포함) |
 | `migrations/20261129000011_documents.sql` | 문서 편집기용 자료실 문서 `documents` · 팀 양식 `doc_templates` 테이블. 자료실에 처음 저장하면 히스토리에 '문서 등록' 자동 기록 (⚠️ 시연용 로그인 없이 읽기·추가·수정 포함) |
 | `migrations/20261129000012_team_create.sql` | 새 팀 프로젝트 모달용 팀 칸 (수업/소속 `course` · 기간 `start_date`·`end_date` · 인원 수 `member_count` · 초대 코드 `invite_code`) (⚠️ 시연용 로그인 없이 팀 추가·수정 포함) |
-| `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
+| `migrations/20261130000000_demo_dates_dec1.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 날짜를 시연 기준일 12/1에 맞춰 20일 뒤로 옮기기 (빈 DB·이미 옮긴 DB에서는 아무것도 안 함) |
+| `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용. 날짜만 시연 기준일 12/1 09:00에 맞춰 20일 뒤) |
 
 ## 적용 방법
 

@@ -201,10 +201,11 @@
 .sm .mirror {
   font-size: var(--font-size-body2);
 }
-/* ←/→ 버튼 24×24: padding 4 + 아이콘 16 (공용 Button xsmall 32를 이 막대에서만 줄여요). radius는 md와 같은 round-10 */
+/* ←/→ 버튼 24×24: padding 4 + 아이콘 16 (공용 Button xsmall 32를 이 막대에서만 줄여요). radius 4 (md 버튼은 Button 기본 round-10 그대로) */
 .sm .arrowButton {
   --btn-height: 24px;
   --btn-py: var(--padding-4);
+  border-radius: var(--round-4);
 }
 
 /* ── tooltip: 막대 위에 띄움 (auto layout 밖이라 막대 높이 58 유지) ── */

@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createMilestones, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createEvent, createMilestones, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
@@ -349,7 +349,9 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
                 startDate: event.startAt, endDate: event.endAt ?? event.startAt }]);
               return;
             }
-            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), { ...event, color: project.color }] }));
+            // 일정도 DB에 저장 (나의 일정 · 새로고침 뒤에도 보이게). 실패하면 팝업에 알려요
+            const created = await createEvent(project.id, { title: event.title, startDate: event.startAt, endDate: event.endAt ?? event.startAt });
+            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), { ...event, id: created.id, color: project.color }] }));
             recordActivity(project.id, '일정 추가', event.title);
           }} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}

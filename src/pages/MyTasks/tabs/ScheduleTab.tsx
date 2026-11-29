@@ -5,7 +5,7 @@ import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../..
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../../lib/accentColor';
-import { NOW, createLocalEvent, createMilestones, getMyMilestones, getMyTeams } from '../../../mocks/queries';
+import { NOW, createEvent, createMilestones, getMyMilestones, getMyTeams } from '../../../mocks/queries';
 import { guessMilestoneType } from '../../ProjectStart/generateMilestones';
 import { ScheduleCreatePopup } from '../../TeamProjectHome/ScheduleCreatePopup';
 import { ToastBar } from '../../../components/ToastBar/ToastBar';
@@ -103,7 +103,7 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
               if (!showMilestones) setShowMilestones(true);
               setVersion((v) => v + 1);
             } else {
-              const created = createLocalEvent(team.id, { title: event.title, startDate: event.startAt, endDate: event.endAt ?? event.startAt });
+              const created = await createEvent(team.id, { title: event.title, startDate: event.startAt, endDate: event.endAt ?? event.startAt });
               setAdded((list) => [...list, { id: `${team.id}:${created.id}`, start: kstDay(created.startAt), end: kstDay(created.endAt ?? created.startAt),
                 label: created.title, team: team.name, style: accentStyle(team.accent) }]);
             }

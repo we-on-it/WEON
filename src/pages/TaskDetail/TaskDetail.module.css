@@ -17,6 +17,18 @@
   gap: var(--gap-12);
 }
 
+/* 팀 배지 → 그 팀 프로젝트 홈 */
+.teamLink {
+  display: inline-flex;
+  border-radius: var(--round-10);
+  text-decoration: none;
+}
+
+.teamLink:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 .titleRow {
   display: flex;
   align-items: center;

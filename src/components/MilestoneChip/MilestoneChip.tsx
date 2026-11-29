@@ -11,6 +11,9 @@ export const MILESTONE_TYPE_LABEL: Record<MilestoneTypeValue, string> = {
   presentation: '발표',
 };
 
+/** 마일스톤 표기 "유형 / 이름". 칩 · 캘린더 막대 · 선택 목록 등 모든 화면이 이 표기를 써요 */
+export const milestoneLabel = (m: { type: MilestoneTypeValue; name: string }) => `${MILESTONE_TYPE_LABEL[m.type]} / ${m.name}`;
+
 export type MilestoneChipProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   ref?: Ref<HTMLSpanElement>;
   /** 마일스톤 유형. 리서치 유형만 결과물 제출 시 출처 필수 */
@@ -26,7 +29,7 @@ export type MilestoneChipProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children
 export function MilestoneChip({ type, name, className, ...rest }: MilestoneChipProps) {
   return (
     <span className={[styles.chip, className].filter(Boolean).join(' ')} {...rest}>
-      {MILESTONE_TYPE_LABEL[type]} / {name}
+      {milestoneLabel({ type, name })}
     </span>
   );
 }

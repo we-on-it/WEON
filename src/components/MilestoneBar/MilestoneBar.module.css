@@ -186,6 +186,27 @@
   opacity: 0.4;
 }
 
+/* ── Size ───────────────────────────────────────────── */
+/* sm: 높이 49 · padding 12/10 · 깃발 16 · 이름 Body2 15 SemiBold · ←/→ 버튼 24 · 상태 칩 없음 (tsx에서 안 그림).
+ * 색 · 테두리 · 그림자는 state 규칙 그대로라 md와 같아요 */
+.sm {
+  height: 49px;
+  padding: var(--padding-12) var(--padding-10);
+}
+/* md의 row 높이 32(버튼 높이) 고정은 sm에서 풀어요 */
+.sm .row {
+  height: auto;
+}
+.sm .label,
+.sm .mirror {
+  font-size: var(--font-size-body2);
+}
+/* ←/→ 버튼 24×24: padding 4 + 아이콘 16 (공용 Button xsmall 32를 이 막대에서만 줄여요). radius는 md와 같은 round-10 */
+.sm .arrowButton {
+  --btn-height: 24px;
+  --btn-py: var(--padding-4);
+}
+
 /* ── tooltip: 막대 위에 띄움 (auto layout 밖이라 막대 높이 58 유지) ── */
 .tooltip {
   position: absolute;

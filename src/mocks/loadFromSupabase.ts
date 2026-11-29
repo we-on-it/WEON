@@ -4,6 +4,7 @@
 import { supabase } from '../lib/supabase';
 import {
   activities,
+  DEMO_AVATARS,
   CURRENT_USER_ID,
   events,
   milestones,
@@ -296,7 +297,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
 
     replace<User>(users, p.map((r) => ({
-      id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url, createdAt: kst(r.created_at),
+      id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url ?? DEMO_AVATARS[r.email] ?? null, createdAt: kst(r.created_at),
     })));
     replace<Team>(teams, t.map((r) => ({
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요

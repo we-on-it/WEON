@@ -14,6 +14,10 @@ import type {
   TeamMember,
   User,
 } from './types';
+import avatarU1 from '../assets/avatars/u1.jpg';
+import avatarU2 from '../assets/avatars/u2.jpg';
+import avatarU3 from '../assets/avatars/u3.jpg';
+import avatarU4 from '../assets/avatars/u4.webp';
 
 /** 지금 로그인된 유저. Supabase에서 데이터를 받아오면 그 DB의 id로 바뀐다 (loadFromSupabase.ts) */
 export let CURRENT_USER_ID: string = 'u1';
@@ -31,11 +35,19 @@ export const setNow = (iso: string) => {
 };
 
 // ── 유저 ──────────────────────────────────────────────
+/** MIDU 4명의 시연용 프로필 사진. Supabase 프로필에 avatar_url이 없으면 이메일로 찾아 이 사진을 써요 (loadFromSupabase.ts) */
+export const DEMO_AVATARS: Record<string, string> = {
+  'seoyun@weon.test': avatarU1,
+  'jiyu@weon.test': avatarU2,
+  'harin@weon.test': avatarU3,
+  'sua@weon.test': avatarU4,
+};
+
 export const users: User[] = [
-  { id: 'u1', name: '이시은', email: 'seoyun@weon.test', avatarUrl: null, createdAt: '2026-09-01T10:00:00+09:00' },
-  { id: 'u2', name: '구유경', email: 'jiyu@weon.test', avatarUrl: null, createdAt: '2026-09-01T10:05:00+09:00' },
-  { id: 'u3', name: '이지은', email: 'harin@weon.test', avatarUrl: null, createdAt: '2026-09-02T14:20:00+09:00' },
-  { id: 'u4', name: '김민지', email: 'sua@weon.test', avatarUrl: null, createdAt: '2026-09-03T09:12:00+09:00' },
+  { id: 'u1', name: '이시은', email: 'seoyun@weon.test', avatarUrl: DEMO_AVATARS['seoyun@weon.test'], createdAt: '2026-09-01T10:00:00+09:00' },
+  { id: 'u2', name: '구유경', email: 'jiyu@weon.test', avatarUrl: DEMO_AVATARS['jiyu@weon.test'], createdAt: '2026-09-01T10:05:00+09:00' },
+  { id: 'u3', name: '이지은', email: 'harin@weon.test', avatarUrl: DEMO_AVATARS['harin@weon.test'], createdAt: '2026-09-02T14:20:00+09:00' },
+  { id: 'u4', name: '김민지', email: 'sua@weon.test', avatarUrl: DEMO_AVATARS['sua@weon.test'], createdAt: '2026-09-03T09:12:00+09:00' },
   { id: 'u5', name: '정예린', email: 'yerin@weon.test', avatarUrl: null, createdAt: '2026-09-03T21:40:00+09:00' },
   { id: 'u6', name: '강나은', email: 'naeun@weon.test', avatarUrl: null, createdAt: '2026-09-05T11:00:00+09:00' },
   { id: 'u7', name: '윤소희', email: 'sohee@weon.test', avatarUrl: null, createdAt: '2026-09-08T16:30:00+09:00' },

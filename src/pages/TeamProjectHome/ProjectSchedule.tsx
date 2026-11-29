@@ -180,8 +180,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
           </MenuRadioGroup>
         </DropdownMenu>
         <SegmentedControl variant="icon-first" aria-label="일정 보기" value={view} onValueChange={setView} options={[
-          { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
           { value: 'timeline', label: '타임라인', icon: <Icon name="list-rectangle" /> },
+          { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
         ]} />
       </>}
     >

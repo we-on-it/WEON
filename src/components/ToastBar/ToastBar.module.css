@@ -20,6 +20,38 @@
   transform: translateX(-50%);
 }
 
+/* 나타날 때: 아래에서 8 올라오며 페이드인 · 닫힐 때: 페이드아웃 (Dropdown·Popup과 같은 곡선) */
+.toastBar[data-state='open'] {
+  animation: toast-in 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.toastBar[data-state='closed'] {
+  animation: toast-out 160ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+/* 움직임 줄이기 설정이면 페이드만 */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast-in {
+    from { opacity: 0; }
+  }
+  @keyframes toast-out {
+    to { opacity: 0; }
+  }
+}
+
 /* 문구: Body1 Medium · primary */
 .message {
   margin: 0;

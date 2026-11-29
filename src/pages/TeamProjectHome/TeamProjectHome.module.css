@@ -171,3 +171,6 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .page[data-home='true'] .task { padding: 18px; }
 .page[data-home='true'] .taskMeta, .page[data-home='true'] .task .progressRow { color: var(--palette-gray-700); }
 .page[data-home='true'] .task .progressRow span { text-align: center; }
+
+.emptySetting { padding: var(--padding-24); text-align: center; color: var(--foreground-tertiary); }
+.notice:disabled { cursor: default; color: var(--foreground-tertiary); }

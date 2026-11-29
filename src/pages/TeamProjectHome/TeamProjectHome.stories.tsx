@@ -48,6 +48,10 @@ export const ListView: Story = { args: {
     })),
   }),
 } };
+export const ProjectSetup: Story = { args: { ...Figma.args, projects: [{
+  ...projects[0], id: 'setup-preview', notice: undefined, rules: [], templates: [], files: [],
+  milestone: undefined, tasks: [], schedule: [],
+}] } };
 export const EmptyBoard: Story = { args: { projects: [{ ...projects[0], tasks: [] }] } };
 
 export const ScheduleTimeline: Story = {

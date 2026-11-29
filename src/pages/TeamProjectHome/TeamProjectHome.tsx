@@ -4,6 +4,9 @@ import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { ProjectSetupBanner } from '../ProjectStart/ProjectSetupBanner';
+import { ProjectStartModal } from '../ProjectStart/ProjectStartModal';
+import { useProjectSetupDraft } from '../ProjectStart/useProjectSetupDraft';
 import { MoreMenu } from './MoreMenu';
 import { MenuItem } from '../../components/Dropdown/Dropdown';
 import { Icon } from '../../components/Icon/Icon';
@@ -40,19 +43,30 @@ function Templates({ project }: { project: Project }) {
   </ul>;
 }
 
-function ProjectSummary({ project, show, onFiles }: {
+function ProjectSummary({ project, today, show, onFiles }: {
+  today: string;
   project: Project;
   show: (title: string, content: ReactNode) => void;
   onFiles: () => void;
 }) {
   const [expanded, setExpanded] = useState(true);
   const settingsId = useId();
-  const rules = <ul className={styles.rules}>{project.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>;
+  const setup = useProjectSetupDraft(project.id);
+  const [open, setOpen] = useState(false);
+  const days = [today, ...project.schedule.flatMap(event => [event.startAt, event.endAt ?? event.startAt]),
+    ...project.tasks.flatMap(task => task.dueAt ? [task.dueAt] : [])].map(value => value.slice(0, 10)).sort();
+  const team = { id: project.id, name: project.name, startDate: new Date(days[0] + 'T00:00:00'),
+    endDate: new Date(days[days.length - 1] + 'T00:00:00') };
+  const milestone = setup.result ? { title: '프로젝트 마일스톤', steps: setup.result.milestones.map(m => m.title), current: 0 } : project.milestone;
+  const groundRules = setup.result?.groundRules ?? project.rules;
+  const rules = groundRules.length ? <ul className={styles.rules}>{groundRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
   return <>
-    {project.notice && <button className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
-      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice}</strong><Icon name="chevron-right" />
-    </button>}
-    {(project.rules.length > 0 || project.templates.length > 0) && <section>
+    {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
+    <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} />
+    <button disabled={!project.notice} className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
+      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
+    </button>
+    <section>
       <h2><button className={styles.fold} aria-expanded={expanded} aria-controls={settingsId} onClick={() => setExpanded(!expanded)}>
         <Icon name={expanded ? 'chevron-down' : 'chevron-right'} />프로젝트 설정
       </button></h2>
@@ -63,16 +77,16 @@ function ProjectSummary({ project, show, onFiles }: {
         </article>
         <article>
           <button className={styles.sectionLink} onClick={onFiles}>팀 프로젝트 양식<Icon name="chevron-right" /></button>
-          <Templates project={project} />
+          {project.templates.length ? <Templates project={project} /> : <p className={styles.emptySetting}>등록한 프로젝트 양식이 없어요.</p>}
         </article>
       </div>
-    </section>}
-    {project.milestone && <section className={styles.milestone} aria-label="프로젝트 마일스톤">
-      <h2 className="typo-heading4">{project.milestone.title}</h2>
-      <ol>{project.milestone.steps.map((step, index) => <li key={step}
-        data-complete={index < project.milestone!.current}
-        aria-current={index === project.milestone!.current ? 'step' : undefined}>{step}</li>)}</ol>
-    </section>}
+    </section>
+    <section className={styles.milestone} aria-label="프로젝트 마일스톤">
+      <h2 className="typo-heading4">{milestone?.title ?? '프로젝트 마일스톤'}</h2>
+      {milestone?.steps.length ? <ol>{milestone.steps.map((step, index) => <li key={step}
+        data-complete={index < milestone.current}
+        aria-current={index === milestone.current ? 'step' : undefined}>{step}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
+    </section>
   </>;
 }
 
@@ -182,7 +196,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </Tabs>
           </div>
         </header>
-        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('자료실')} />}
+        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')} />}
         {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}

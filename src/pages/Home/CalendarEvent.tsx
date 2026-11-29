@@ -45,7 +45,7 @@ export function CalendarEvent({ event, view = 'week' }: CalendarEventProps) {
 
   return (
     <div className={[styles.event, styles.timed].join(' ')}>
-      <TeamBadge teamId={event.teamId} size="small" />
+      <TeamBadge teamId={event.teamId} size="large" />
       <span className={styles.info}>
         <span className={styles.title}>{title}</span>
         <time className={styles.time} dateTime={event.startAt}>

@@ -45,7 +45,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
         className={[styles.text, styles.num, styles.dDay].join(' ')}
       />
       <span className={styles.team}>
-        <TeamBadge teamId={task.teamId} size="small" />
+        <TeamBadge teamId={task.teamId} size="large" />
       </span>
       <span className={[styles.text, styles.title].join(' ')} title={task.title}>
         {task.title}

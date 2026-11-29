@@ -93,7 +93,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
       {hiddenRules}개 더 보기<Icon name="chevron-right" size={16} /></button>}
   </> : allRules;
   return <>
-    {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
+    {setup.status !== 'done' && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
     <button className={styles.notice} onClick={onOpenNotice}>
       <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />

@@ -44,7 +44,7 @@ function MonthView({ month, today, events }: { month: number; today: number; eve
   const bars: MonthGridBar[] = inPeriod(events, month - 7, 50).map(({ event, start, end }, i) => ({
     id: String(i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
   }));
-  return <MonthGrid month={month} today={today} bars={bars} />;
+  return <MonthGrid className={styles.month} month={month} today={today} bars={bars} />;
 }
 
 /** 한 화면에 보이는 날 수. 나머지는 가로 스크롤로 봐요 */

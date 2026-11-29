@@ -59,7 +59,7 @@ export function ToastBar({ open, message, undo = false, onUndo, onClose }: Toast
 
   return (
     // 영역은 늘 있어서, 문구가 나타나면 스크린리더가 읽어요
-    <div role="status" aria-live="polite">
+    <div role="status" aria-live="polite" className={styles.region}>
       {(open || shown) && (
         <div
           className={styles.toastBar}

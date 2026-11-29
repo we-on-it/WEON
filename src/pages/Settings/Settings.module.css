@@ -38,7 +38,7 @@
   margin: 0;
   padding: 40px 48px;
   border-radius: var(--round-32);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 /* 참여 프로젝트 · 계정: 줄 사이 20 */
 .cardList {
@@ -275,7 +275,7 @@
 .table tbody th,
 .table tbody td {
   border-top: 1px solid var(--border-weak);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 .table tbody th {
   padding: 14px 0 14px 20px;

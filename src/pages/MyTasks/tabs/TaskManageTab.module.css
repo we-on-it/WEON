@@ -263,7 +263,7 @@
 }
 
 .taskRow[data-clickable]:hover {
-  background: var(--background-floated-subtle);
+  background: var(--fill-transparent-hover);
 }
 
 /* Body1/Medium */

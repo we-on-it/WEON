@@ -10,7 +10,7 @@
   padding: var(--padding-24);
   /* Figma radius 24 (숫자 토큰에 24가 없어 직접 씀) */
   border-radius: 24px;
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 
 /* 가로 스크롤은 이 안에서만 (트랙패드 · Shift+휠 · 스크롤바). 날짜 줄과 막대가 같이 움직여요 */

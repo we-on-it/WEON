@@ -210,8 +210,8 @@
   padding: 28.8px 28.8px 34.56px;
   border: 0.72px solid var(--fill-neutral-weak);
   border-radius: 4.32px;
-  background: var(--fill-white);
-  box-shadow: 0 2.88px 5.76px rgba(15, 18, 26, 0.06);
+  background: var(--background-floated);
+  box-shadow: var(--shadow-weak);
   line-height: var(--line-height-text);
 }
 .sheet p {

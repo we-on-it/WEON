@@ -117,7 +117,7 @@
   padding: var(--padding-8) var(--padding-12);
   border: 1px solid var(--border-weak);
   border-radius: var(--round-12);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 .fileIcon {
   display: grid;

@@ -23,6 +23,11 @@ import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
+import { TeamNotice } from '../TeamNotice/TeamNotice';
+import type { Notice } from '../TeamNotice/noticeData';
+import { DocumentEditorView } from '../DocumentEditor/DocumentEditorView';
+import { headlineOf, initialNoticesFor, noticeMembersFor } from './projectNotices';
+import { templateDoc } from './templateDocs';
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
@@ -45,9 +50,13 @@ function Templates({ project }: { project: Project }) {
   </ul>;
 }
 
-function ProjectSummary({ project, today, show, onFiles }: {
+function ProjectSummary({ project, today, show, onFiles, notice, onOpenNotice }: {
   today: string;
   project: Project;
+  /** 공지 바에 보여줄 한 줄 (고정 → 최신 공지) */
+  notice?: string;
+  /** 공지 바를 눌렀을 때: 팀 공지 화면 열기 */
+  onOpenNotice: () => void;
   show: (title: string, content: ReactNode) => void;
   onFiles: () => void;
 }) {
@@ -65,8 +74,8 @@ function ProjectSummary({ project, today, show, onFiles }: {
   return <>
     {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} />
-    <button disabled={!project.notice} className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
-      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
+    <button className={styles.notice} onClick={onOpenNotice}>
+      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
     </button>
     <section>
       <h2><button className={styles.fold} aria-expanded={expanded} aria-controls={settingsId} onClick={() => setExpanded(!expanded)}>
@@ -118,7 +127,10 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const [tabState, setTabState] = useState<TeamProjectTab>('홈');
   const projectId = projectIdProp ?? projectIdState;
   const tab = tabProp ?? tabState;
-  const [libraryTemplates, setLibraryTemplates] = useState<Record<string, string[]>>({});
+  // 홈 공지 바 → 팀 공지 화면, 자료실 [사용하기] → 문서 편집기. 탭이나 프로젝트를 바꾸면 닫혀요
+  const [noticeOpenFor, setNoticeOpenFor] = useState<string | null>(null);
+  const [notices, setNotices] = useState<Record<string, Notice[]>>({});
+  const [editor, setEditor] = useState<{ projectId: string; templateName: string } | null>(null);
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
@@ -128,7 +140,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
   const tasks = project ? changedTasks[project.id] ?? project.tasks : [];
   const show = (title: string, content: ReactNode) => setDialog({ title, content });
+  const projectNotices = project ? notices[project.id] ?? initialNoticesFor(project, today) : [];
+  const noticeOpen = Boolean(project) && tab === '홈' && noticeOpenFor === project?.id;
+  const editing = project && tab === '자료실' && editor?.projectId === project.id ? editor : null;
   function navigate(nextProjectId: string, nextTab: TeamProjectTab) {
+    setNoticeOpenFor(null);
+    setEditor(null);
     setProjectIdState(nextProjectId);
     setTabState(nextTab);
     onNavigate?.({ projectId: nextProjectId, tab: nextTab });
@@ -193,7 +210,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   }
 
   return (
-    <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
+    <AppLayout className={styles.page} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
         userName={profile.name} avatar={<Avatar size="medium" initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
@@ -218,8 +235,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </Tabs>
           </div>
         </header>
-        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')} />}
-        {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
+        {noticeOpen && <TeamNotice key={'notice-' + project.id} notices={projectNotices} members={noticeMembersFor(project)}
+          onNoticesChange={(next) => setNotices(previous => ({ ...previous, [project.id]: next }))}
+          onBack={() => setNoticeOpenFor(null)} />}
+        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show}
+          notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')} />}
+        {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onCreateTask={() => setCreating(true)}
@@ -229,10 +250,12 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           }} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
           activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}
-        {tab === '자료실' && <ProjectLibrary key={project.id} project={project} userName={profile.name} today={today}
-          added={libraryTemplates[project.id] ?? []} onUse={name => setLibraryTemplates(previous => ({
-            ...previous, [project.id]: [...new Set([...(previous[project.id] ?? []), name])],
-          }))} />}
+        {editing && <DocumentEditorView key={'editor-' + project.id + editing.templateName}
+          title={templateDoc(editing.templateName).title} templateName={editing.templateName} content={templateDoc(editing.templateName).html}
+          projectId={project.id} projects={projects.map(({ id, name }) => ({ id, name }))}
+          onBack={() => setEditor(null)} onOpenLibrary={() => setEditor(null)} />}
+        {tab === '자료실' && !editing && <ProjectLibrary key={project.id} project={project}
+          onUse={name => setEditor({ projectId: project.id, templateName: name })} />}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
       {creating && <TaskCreatePopup open defaultTeamId={projectId === ALL_PROJECTS_ID ? undefined : project?.id}

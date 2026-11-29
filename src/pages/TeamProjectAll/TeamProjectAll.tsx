@@ -18,7 +18,7 @@ export function TeamProjectAll({ projects, tasksByProject, today, initialView, o
 
   return <main className={styles.main}>
     <header className={styles.header}>
-      <h1>전체</h1>
+      <h1 className="typo-heading1">전체</h1>
       <p className={styles.subtitle}>
         {projects.length > 0 ? `${projects.length}개의 프로젝트가 있어요.` : '참여 중인 프로젝트가 없어요.'}
       </p>

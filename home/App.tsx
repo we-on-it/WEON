@@ -24,7 +24,7 @@ export function App() {
       }}
       onOpenRequests={() => window.location.assign('./my-tasks/?tab=requests')}
       onOpenTodos={() => window.location.assign('./my-tasks/')}
-      onOpenTasks={() => window.location.assign('./team-project-home/')}
+      onOpenTasks={() => window.location.assign('./team-project-all/')}
     />
   );
 }

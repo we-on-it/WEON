@@ -24,9 +24,8 @@ function Filter({ value, options, change }: { value: string; options: string[]; 
   </DropdownMenu>;
 }
 
-export function ProjectLibrary({ project, userName, today, added, onUse }: {
-  project: Project; userName: string; today: string; added: string[]; onUse: (name: string) => void;
-}) {
+/** onUse: 추천 양식 [사용하기]를 눌렀을 때. 그 양식으로 문서 편집기를 열어요 */
+export function ProjectLibrary({ project, onUse }: { project: Project; onUse: (name: string) => void }) {
   const [type, setType] = useState('모든 유형');
   const [author, setAuthor] = useState('등록자 전체');
   const [sort, setSort] = useState('최신 순');
@@ -39,8 +38,6 @@ export function ProjectLibrary({ project, userName, today, added, onUse }: {
     && file.name.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => sort === '최신 순' ? a.days - b.days : b.days - a.days);
   const teamTemplates = [
-    ...added.map(name => ({ name, source: 'WEON 추천 양식', by: userName, date: today,
-      downloads: recommendations.find(item => item.name === name)!.formats })),
     ...project.templates.map(file => ({ name: file.name, source: '팀 프로젝트 양식', by: file.addedBy ?? project.name, date: file.addedOn,
       downloads: [{ name: file.filename, url: file.url }] })),
   ];
@@ -50,8 +47,7 @@ export function ProjectLibrary({ project, userName, today, added, onUse }: {
         <div><h3>{item.name}</h3><p>{item.description}</p></div>
         <footer><span className={styles.formats}><Badge type="brand-weak" shape="pill" size="medium">Docx</Badge>
           <Badge type="critical-weak" shape="pill" size="medium">PDF</Badge></span>
-          <Button size="small" disabled={added.includes(item.name)} onClick={() => onUse(item.name)}>
-            {added.includes(item.name) ? '사용 중' : '사용하기'}</Button></footer>
+          <Button size="small" onClick={() => onUse(item.name)}>사용하기</Button></footer>
       </article>)}</div></Shelf>
     <Shelf title="사용 중인 팀 양식"><div className={styles.active}>{teamTemplates.map(item =>
       <article key={item.name} className={styles.card}>

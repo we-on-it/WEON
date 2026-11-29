@@ -6,7 +6,6 @@ import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dr
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Icon } from '../../components/Icon/Icon';
 import { TabItem, Tabs, formatCount } from '../../components/Tab/Tab';
-import { TEAM_BADGE } from '../MyTasks/TeamBadge';
 import {
   DEMO_NOW,
   NOTIFICATION_TAB_LABEL,
@@ -51,7 +50,7 @@ function Item({ item, onOpen }: { item: NotificationEntry; onOpen: () => void })
           <span className={styles.meta}>
             {item.team && (
               <>
-                <Badge size="small" type={TEAM_BADGE[item.team.accent]}>
+                <Badge size="small" type={`team-${item.team.accent}`}>
                   {item.team.name}
                 </Badge>
                 <Icon name="chevron-right" size={16} className={styles.metaChevron} />

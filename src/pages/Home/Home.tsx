@@ -16,7 +16,7 @@ import {
   getTeamFilters,
   getTeamTaskRows,
   getTodos,
-  greetingTime,
+  greetingMessage,
   type CalendarView,
 } from './homeData';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
@@ -131,9 +131,9 @@ export function Home({
       <main className={styles.main}>
         <header className={styles.greeting}>
           <h1 className="typo-heading1">
-            {user.name} 님! 좋은 {greetingTime(now)}입니다.
+            {greetingMessage(user.name, now)}
           </h1>
-          <p className={['typo-heading4', styles.subtitle].join(' ')}>
+          <p className={['typo-title', styles.subtitle].join(' ')}>
             오늘 {countTodayEvents(now)}개의 일정이 있으시네요.
           </p>
         </header>

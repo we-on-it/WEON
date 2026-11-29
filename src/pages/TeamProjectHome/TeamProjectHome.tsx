@@ -19,7 +19,7 @@ import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
-const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '첨부파일'] as const;
+const tabs = ['홈', '전체 일정', '팀 태스크 관리', '히스토리', '자료실'] as const;
 export type TeamProjectTab = (typeof tabs)[number];
 /** 주소(?tab=…)에 쓰는 탭 이름 */
 export const TEAM_PROJECT_TAB_SLUG: Record<TeamProjectTab, string> = {
@@ -27,7 +27,7 @@ export const TEAM_PROJECT_TAB_SLUG: Record<TeamProjectTab, string> = {
   '전체 일정': 'schedule',
   '팀 태스크 관리': 'tasks',
   '히스토리': 'history',
-  '첨부파일': 'files',
+  '자료실': 'files',
 };
 
 function Templates({ project }: { project: Project }) {
@@ -173,7 +173,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </Tabs>
           </div>
         </header>
-        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('첨부파일')} />}
+        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('자료실')} />}
         {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={'tasks-' + project.id} tasks={tasks} today={today} projects={[project]}
           initialView={initialView} onSave={saveTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
@@ -184,7 +184,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           }} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
           activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}
-        {tab === '첨부파일' && <section className={styles.panel}><h2>팀 프로젝트 양식</h2>
+        {tab === '자료실' && <section className={styles.panel}><h2>팀 프로젝트 양식</h2>
           {project.templates.length ? <Templates project={project} /> : <p>등록된 양식이 없습니다.</p>}
         </section>}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}

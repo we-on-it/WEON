@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
-import { Chip } from '../../components/Chip/Chip';
 import { Skeleton, SkeletonGroup } from '../../components/Skeleton/Skeleton';
 import { TextArea } from '../../components/TextArea/TextArea';
 import { track } from '../../lib/analytics';
@@ -11,6 +10,7 @@ import { getUser } from '../../mocks/queries';
 import type { CommentKind, TaskComment } from '../../mocks/types';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
 import { formatUpdatedAgo } from '../MyTasks/myTasksOverview';
+import { Checkbox } from '../Settings/controls';
 import styles from './TaskDetail.module.css';
 
 export type CommentPanelProps = {
@@ -150,9 +150,10 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
               <span className={styles.aiText}>보내기 전에 AI가 말투를 다듬어 제안해요</span>
             </p>
             <div className={styles.composerActions}>
-              <Chip size="small" selected={revision} onClick={() => setRevision((v) => !v)}>
-                수정 요청
-              </Chip>
+              <label className={styles.revisionCheck}>
+                <Checkbox checked={revision} onCheckedChange={setRevision} label="수정 요청" />
+                <span>수정 요청</span>
+              </label>
               <Button size="small" disabled={!body.trim() || sending} onClick={startPolish}>
                 보내기
               </Button>

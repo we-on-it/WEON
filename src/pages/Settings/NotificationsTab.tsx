@@ -139,7 +139,7 @@ export function NotificationsTab({ prefs, onSave }: NotificationsTabProps) {
             <span className={styles.rowTitle}>알림 벨 배지</span>
             <span className={styles.rowDesc}>안 읽은 알림을 사이드바 알림 옆에 표시해요.</span>
           </div>
-          <DropdownMenu align="end" width={300} trigger={<FilterButton aria-label="알림 벨 배지">{BADGE_MODE_INFO[draft.badge].label}</FilterButton>}>
+          <DropdownMenu align="end" width="max-content" trigger={<FilterButton aria-label="알림 벨 배지">{BADGE_MODE_INFO[draft.badge].label}</FilterButton>}>
             <MenuRadioGroup value={draft.badge} onValueChange={(v) => set({ badge: v as BadgeMode })}>
               {BADGE_MODES.map((m) => (
                 <MenuRadioItem key={m} value={m} label={BADGE_MODE_INFO[m].label} description={BADGE_MODE_INFO[m].description} />

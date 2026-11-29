@@ -169,9 +169,37 @@ export const ResultResize: Story = {
   },
 };
 
+/** 결과 화면에서 막대 하나를 연 다음, 이름 편집 팝오버 안 입력칸이 포커스될 때까지 기다려요 */
+const openPopover = async (barIndex: number) => {
+  const page = within(document.body);
+  const list = await page.findByRole('list', { name: '프로젝트 단계' });
+  const bar = within(list).getAllByRole('listitem')[barIndex].querySelector<HTMLElement>('[tabindex]')!;
+  await userEvent.click(bar);
+  const input = await page.findByRole('textbox', { name: '단계 이름' });
+  await waitFor(() => expect(input).toHaveFocus());
+  return { page, input };
+};
+
 /**
- * "+ 새로 만들기"를 누른 직후: 마지막 단계 다음 날부터 3일(최종 마감일을 넘으면 마감일까지) 막대가 이름 입력 상태로 추가돼요.
- * Enter로 확정, Esc로 취소(이름 없이 끝내면 막대를 지워요). 이 예시는 마지막 단계가 12/3에 끝나 12/3 하루짜리예요
+ * 막대를 누르면 이름 편집 팝오버가 막대 바로 아래(모자라면 위)에 떠요. 이 예시는 2번째 막대("유저리서치 (인터뷰)")를 연 상태.
+ * 완료 · Enter = 이름 적용(빈 이름이면 완료 비활성), Esc · 바깥 클릭 = 그냥 닫기, 단계 삭제 = 되돌리기 토스트
+ */
+export const ResultEditName: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const { input } = await openPopover(1);
+    await expect(input).toHaveValue('유저리서치 (인터뷰)');
+  },
+};
+
+/**
+ * "+ 새로 만들기"를 누른 직후: 마지막 단계 마감일 다음 날부터 3일(최종 마감일을 넘으면 마감일까지,
+ * 마지막 단계가 이미 마감일에 끝나면 마감일 3일 전 ~ 마감일) 막대가 추가되고 바로 이름 편집 팝오버가 떠요 (이름 비어 있음).
+ * 이 예시는 마지막 단계가 12/3에 끝나서 12/1 ~ 12/3이에요. 그냥 닫으면(Esc · 바깥 클릭) 새 막대는 지워져요
  */
 export const ResultAddMilestone: Story = {
   args: {
@@ -182,8 +210,25 @@ export const ResultAddMilestone: Story = {
   play: async () => {
     const page = within(document.body);
     await userEvent.click(await page.findByRole('button', { name: '새로 만들기' }));
-    const input = await page.findByRole('textbox', { name: '마일스톤 이름' });
+    const input = await page.findByRole('textbox', { name: '단계 이름' });
     await waitFor(() => expect(input).toHaveFocus());
+    await expect(input).toHaveValue('');
+    await expect(page.getByRole('button', { name: '완료' })).toBeDisabled();
+  },
+};
+
+/** 단계 삭제 직후: "단계를 삭제했어요" 토스트 + 되돌리기 (원래 자리 · 기간 그대로 복구). 토스트는 3초 뒤 닫혀요 */
+export const ResultAfterDelete: Story = {
+  args: {
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const { page } = await openPopover(1);
+    await userEvent.click(page.getByRole('button', { name: '단계 삭제' }));
+    await expect(await page.findByText('단계를 삭제했어요')).toBeVisible();
+    await expect(page.getByRole('button', { name: '되돌리기' })).toBeVisible();
   },
 };
 

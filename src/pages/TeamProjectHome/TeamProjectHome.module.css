@@ -133,3 +133,23 @@
   --avatar-border-width: 1.5px;
 }
 .page:has([data-schedule-view="calendar"]) :has(> .profileAvatar) { gap: var(--gap-8); }
+
+.taskTable[data-home-list="true"] td { height: 83px; }
+.taskTable[data-home-list="true"] .rowMeta {
+  margin-top: var(--gap-4);
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  font-size: var(--font-size-body2);
+}
+.taskTable[data-home-list="true"] .rowMeta > span:last-child { font-size: var(--font-size-caption1); }
+.rowMeta .milestoneLabel {
+  max-width: 100%;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: var(--padding-6);
+  background: var(--fill-neutral-weak);
+}
+
+.taskTable[data-home-list="true"] td:first-child { font-weight: var(--font-weight-semibold); }
+.taskTable[data-home-list="true"] td:first-child [data-tone="warning"] { color: var(--foreground-critical); }

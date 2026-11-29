@@ -29,8 +29,11 @@ export const Figma: Story = { args: { projects: referenceProjects, today: '2026-
 export const Demo: Story = {};
 export const ListView: Story = { args: {
   ...Figma.args, initialView: 'list', projects: referenceProjects.map((project, index) => index ? project : {
-    ...project, tasks: project.tasks.map(task => ({
-      ...task, title: '인터뷰 결과 요약', assignee: '문가영', recentReport: '3시간 전', dueAt: '2026-11-11T18:00:00+09:00',
+    ...project, tasks: [0, 60, 20, 20, 20, 100, 20].map((progress, i) => ({
+      ...project.tasks[0], id: 'interview-' + i, title: '인터뷰 결과 요약', assignee: '문가영', recentReport: '3시간 전',
+      milestone: { type: 'research', name: '사용자 인터뷰' },
+      dueAt: '2026-11-' + (i < 3 ? '11' : i === 3 ? '14' : '17') + 'T18:00:00+09:00',
+      progress, status: progress === 0 ? 'todo' : progress === 100 ? 'done' : 'in_progress',
     })),
   }),
 } };

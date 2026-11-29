@@ -3,6 +3,7 @@ import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
+import { MilestoneChip } from '../../components/MilestoneChip/MilestoneChip';
 import { Popup } from '../../components/Popup/Popup';
 import { Select, SelectItem } from '../../components/Select/Select';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
@@ -16,6 +17,7 @@ type Props = {
   today: string;
   projects: Project[];
   allProjects?: boolean;
+  homeList?: boolean;
   initialView?: 'board' | 'list';
   onSave: (task: BoardTask) => void;
 };
@@ -29,10 +31,10 @@ function TaskProgress({ task }: { task: BoardTask }) {
   );
 }
 
-function TaskTable({ tasks, today, projects, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects'> & {
+function TaskTable({ tasks, today, projects, homeList, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList'> & {
   onEdit: (task: BoardTask) => void;
 }) {
-  return <table className={styles.taskTable} aria-label="프로젝트 태스크 목록">
+  return <table className={styles.taskTable} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
     <thead><tr>{['남은 일수', '프로젝트', '마감', '태스크', '진행률', '상태', ''].map(label =>
       <th key={label} scope="col" aria-label={label || '작업'}>{label}</th>)}</tr></thead>
     <tbody>{tasks.map(task => {
@@ -40,12 +42,14 @@ function TaskTable({ tasks, today, projects, onEdit }: Pick<Props, 'tasks' | 'to
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
       return <tr key={task.id}>
-        <td><DDay days={due.days} /></td>
+        <td><DDay days={due.days} done={homeList && task.status === 'done'} /></td>
         <td><Badge size="large" style={{ background: 'var(--accent-background-' + project.color + ')',
           color: 'var(--accent-foreground-' + project.color + ')' }}>{project.name}</Badge></td>
         <td>{day} <span className={styles.time}>{time}</span></td>
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
-          <div className={styles.rowMeta}><span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
+          <div className={styles.rowMeta}>
+            {homeList && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
+            <span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
         <td aria-label={STATUS_LABEL[task.status]}><StatusChip status={task.status} /></td>
@@ -109,7 +113,7 @@ export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Pro
   );
 }
 
-export function TaskBoard({ tasks, today, projects, allProjects = false, initialView = 'board', onSave }: Props) {
+export function TaskBoard({ tasks, today, projects, allProjects = false, homeList = false, initialView = 'board', onSave }: Props) {
   const [view, setView] = useState(initialView);
   const [editing, setEditing] = useState<BoardTask | null>(null);
   return (
@@ -132,7 +136,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, initial
           })}>새 태스크</Button>
         </div>
       </header>
-      {view === 'list' ? <TaskTable tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
+      {view === 'list' ? <TaskTable homeList={homeList} tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
         {TASK_STATUSES.map((status) => {
           const group = tasks.filter((task) => task.status === status);
           return (

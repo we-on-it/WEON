@@ -1,0 +1,163 @@
+/* "시작하기" 01 마일스톤 설정 · AI 생성 결과 (틀 · 월 · 날짜 줄은 로딩 화면과 같아요: MilestoneArea · DayHeader) */
+
+.area {
+  composes: area from './MilestoneArea.module.css';
+}
+.scroller {
+  composes: scroller from './MilestoneArea.module.css';
+}
+.track {
+  composes: track from './MilestoneArea.module.css';
+}
+
+/* ── 막대 영역 ── */
+.bars {
+  position: relative;
+}
+
+/* 오늘 세로선: 오늘 칸 가운데, 위 지름 12 원(날짜 원 아래쪽에 겹침) + 2px 선, 막대 영역 끝까지 (막대 뒤) */
+.todayLine {
+  position: absolute;
+  top: -36px;
+  bottom: 0;
+  width: 12px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.todayLine::before,
+.todayLine::after {
+  position: absolute;
+  left: 50%;
+  content: '';
+  background: var(--fill-critical);
+  transform: translateX(-50%);
+}
+.todayLine::before {
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--round-pill);
+}
+.todayLine::after {
+  top: 6px;
+  bottom: 0;
+  width: 2px;
+}
+
+.barList {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 막대 자리: 가로 위치 · 너비는 기간, 세로는 64 간격 계단식. 끌기 중엔 맨 위로 */
+.barSlot {
+  position: absolute;
+  /* 새 막대로 스크롤할 때 Popup 하단 버튼 영역 · 제목 아래 흰 띠에 가리지 않게 (Popup의 --popup-action-height 106) */
+  scroll-margin-top: var(--padding-28);
+  scroll-margin-bottom: var(--popup-action-height, 106px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.barSlot[data-dragging] {
+  z-index: 2;
+  cursor: grabbing;
+}
+.barSlot[data-resizing] {
+  cursor: ew-resize;
+}
+
+/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대(sm) 좌우 안쪽 여백 10보다 좁아 ← → 버튼과 안 겹쳐요) */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.handleStart {
+  left: 0;
+}
+.handleEnd {
+  right: 0;
+}
+
+/*
+ * 막대가 보이는 범위 경계에서 잘릴 때 안의 내용(← → 버튼 · 깃발 · 이름)이 테두리 밖으로 나오지 않게,
+ * MilestoneBar 안쪽 줄(row)만 잘라요. 막대 바깥 틀은 자르지 않아요 (위쪽 툴팁이 잘리지 않게).
+ * MilestoneBar 구조: 바깥 틀([data-state]) > [툴팁 span] · 줄 div > (시작 쪽 div > [← button] · 내용 div) · [→ button]
+ */
+.barSlot > [data-state] > div {
+  min-width: 0;
+  overflow: clip;
+  /* 버튼 포커스 링은 보이게 */
+  overflow-clip-margin: 4px;
+}
+/* arrows: ← / → 버튼만 (깃발 · 이름 숨김) */
+.barSlot[data-content='arrows'] > [data-state] > div > div > div {
+  display: none;
+}
+/* none: 막대만 (내용 숨김) */
+.barSlot[data-content='none'] > [data-state] > div {
+  visibility: hidden;
+}
+.barSlot > [tabindex]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 막대 영역 가운데 겹쳐 띄우는 내용 (생성 실패 안내). 가로는 지금 보이는 범위의 가운데 */
+.overlay {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* ── "+ 새로 만들기": 마지막 막대 바로 아래 (1440×900에서 팝업 세로 스크롤이 생기지 않게 사이 간격 없이) ── */
+.addRow {
+  display: flex;
+}
+/* 가로 스크롤과 상관없이 영역 왼쪽에 고정 */
+.addSticky {
+  position: sticky;
+  left: 0;
+  display: flex;
+}
+
+/* ── 생성 실패 안내: 로딩 안내 박스와 같은 자리 · 크기(568×62 · radius 14), AI 그라데이션 없이 기본 색 ── */
+.errorBox {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+  width: 568px;
+  max-width: 100%;
+  height: 62px;
+  padding: 0 var(--padding-24);
+  border: 1px solid var(--border-weak);
+  /* Figma radius 14 (숫자 토큰에 14가 없어 직접 씀) */
+  border-radius: 14px;
+  background: var(--background-floated);
+  box-shadow: var(--shadow-weak);
+}
+.errorText {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.errorActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gap-8);
+}

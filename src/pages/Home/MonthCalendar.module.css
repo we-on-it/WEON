@@ -52,7 +52,10 @@
   padding: var(--padding-8) var(--padding-10);
   background: var(--background-floated);
 }
-/* 오늘 칸은 배경을 따로 바꾸지 않고 다른 날과 같아요 (날짜 글자만 "오늘 N" brand) */
+/* 오늘 칸: 배경 background/floated-subtle */
+.today {
+  background: var(--background-floated-subtle);
+}
 
 /* 날짜: Body1 Medium · 기본 primary */
 .date {
@@ -75,7 +78,7 @@
 .outside {
   color: var(--foreground-disabled);
 }
-/* 오늘: "오늘 N" · brand */
+/* 오늘: "오늘 N" foreground/brand · Body1 Medium (요일 색보다 우선) */
 .todayDate {
   color: var(--foreground-brand);
 }

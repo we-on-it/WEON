@@ -1,0 +1,40 @@
+/* "시작하기" 팝업 · 프로젝트 요약 바
+ * 배경 background/floated-subtle · 테두리 1px border/weak · radius 8 · padding 12 · 항목 가로 gap 40 */
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-40);
+  width: 100%;
+  margin: 0;
+  padding: var(--padding-12);
+  border: 1px solid var(--border-weak);
+  /* Figma radius 8 (숫자 토큰에 8이 없어 직접 씀) */
+  border-radius: 8px;
+  background: var(--background-floated-subtle);
+}
+
+/* 항목: 라벨 - 값 gap 8 · 세로 가운데 */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+
+/* Caption2 SemiBold · tertiary */
+.label {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Caption1 SemiBold · primary */
+.value {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}

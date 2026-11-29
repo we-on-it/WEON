@@ -1,6 +1,7 @@
 // ⚠️ 디미버스 시연용 더미 데이터입니다. 실제 서비스 데이터가 아니며, 백엔드 연결 후 교체·삭제합니다.
 // 화면에서 가짜 DB를 읽을 때 쓰는 함수. 나중에 API 호출로 바꿀 때 이 파일만 고치면 되도록 화면은 db.ts를 직접 import하지 않는다.
 import {
+  activities,
   CURRENT_USER_ID,
   MOCK_NOW,
   events,
@@ -13,7 +14,7 @@ import {
 } from './db';
 import { saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
-import type { ID, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
+import type { Activity, ID, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
 export { MOCK_NOW };
 
@@ -66,6 +67,12 @@ export const getMyTasks = (): Task[] =>
     .sort((a, b) => (a.dueAt ? Date.parse(a.dueAt) : Infinity) - (b.dueAt ? Date.parse(b.dueAt) : Infinity));
 
 export const getTeamTasks = (teamId: ID): Task[] => tasks.filter((k) => k.teamId === teamId);
+
+/** 팀 히스토리 활동. 최신 순 */
+export const getTeamActivities = (teamId: ID): Activity[] =>
+  activities
+    .filter((a) => a.teamId === teamId)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
 export const getTeamEvents = (teamId: ID): ScheduleEvent[] =>
   events.filter((event) => event.teamId === teamId)

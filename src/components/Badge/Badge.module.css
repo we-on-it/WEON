@@ -55,6 +55,10 @@
 .square {
   border-radius: var(--round-10);
 }
+/* small은 예전 모서리 4 유지 */
+.small.square {
+  border-radius: var(--round-4);
+}
 .pill {
   border-radius: var(--round-pill);
 }

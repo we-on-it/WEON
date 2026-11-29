@@ -1,0 +1,48 @@
+/* "시작하기" 팝업 1단계 · 내용 (Popup 여백 · dim은 컴포넌트 그대로) */
+
+/* 세로 gap 24 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 헤더 gap 4 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+/* Title (18 SemiBold) · primary */
+.heading {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Caption1 Medium (13) · tertiary */
+.subheading {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/*
+ * Popup 내용 영역은 위쪽 여백(28)까지 같이 스크롤돼서, 내려 보면 내용이 "시작하기" 제목 바로 아래에 비쳐요.
+ * 그 여백 자리에 흰 띠를 붙여 두고(sticky) 내용 위에 올려요 (하단 버튼 영역과 같은 원리, Popup은 그대로).
+ * 높이 28 + margin -28이라 레이아웃 높이는 0이에요
+ */
+.topMask {
+  position: sticky;
+  /* sticky 기준은 위쪽 여백을 뺀 자리라, 여백(28)만큼 더 올려 붙여요 */
+  top: calc(-1 * var(--padding-28));
+  z-index: 1;
+  height: var(--padding-28);
+  margin-top: calc(-1 * var(--padding-28));
+  background: var(--background-floated);
+}

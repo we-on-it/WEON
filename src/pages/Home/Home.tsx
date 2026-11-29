@@ -7,7 +7,7 @@ import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import type { TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
-import { MOCK_NOW, getCurrentUser, getMyTeams } from '../../mocks/queries';
+import { getCurrentUser, getMyTeams } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 import {
   ALL_TEAMS,
@@ -27,7 +27,10 @@ import { useNudges } from './useNudges';
 import styles from './Home.module.css';
 
 export type HomeProps = {
-  /** 기준 시각 (인사말·캘린더 오늘·D-day). 기본은 시연용 MOCK_NOW */
+  /**
+   * 기준 시각 (인사말·캘린더 오늘·D-day). 기본은 진짜 지금 (화면을 연 시각).
+   * Storybook은 스냅샷이 날마다 바뀌지 않게 2026-11-11 09:00으로 고정해요
+   */
   now?: string;
   /** 캘린더 처음 보기 (기본 week) */
   initialCalendarView?: CalendarView;
@@ -71,7 +74,7 @@ function SectionHeader({ id, title, before, openLabel, onOpen }: {
  * 데이터는 src/mocks를 읽어요.
  */
 export function Home({
-  now = MOCK_NOW,
+  now: nowProp,
   initialCalendarView,
   onMenuSelect,
   onOpenRequests,
@@ -79,6 +82,9 @@ export function Home({
   onOpenTasks,
   onConfirmTask,
 }: HomeProps) {
+  // now를 안 넘기면 화면을 연 시각을 한 번만 정해서 써요 (다시 그려도 바뀌지 않게)
+  const [openedAt] = useState(() => new Date().toISOString());
+  const now = nowProp ?? openedAt;
   const user = getCurrentUser();
   const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
 

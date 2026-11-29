@@ -1,0 +1,54 @@
+/* 팀 홈 "프로젝트 준비" 배너 (Figma 팀 공지). 그림자는 없어요 */
+
+/* 흰 배경 · padding 16 · radius 16 · 가로 꽉. 왼쪽(아이콘 + 글) ↔ 오른쪽(버튼) */
+.banner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+  width: 100%;
+  padding: var(--padding-16);
+  border-radius: var(--round-16);
+  background: var(--background-floated);
+}
+
+/* 아이콘 + 글 묶음 gap 12 */
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  min-width: 0;
+}
+
+/* Icon/flag 24 · fill/neutral */
+.icon {
+  flex-shrink: 0;
+  color: var(--fill-neutral);
+}
+
+/* 제목 · 설명 gap 4 */
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+  min-width: 0;
+}
+
+/* Title SemiBold 18 · primary */
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Body1 Medium 16 · tertiary */
+.description {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

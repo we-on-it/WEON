@@ -7,7 +7,7 @@
   min-width: 0;
 }
 
-/* ── 제목 줄: 왼쪽(제목 + ‹ ›, 간격 10) · 오른쪽 토글 ── */
+/* ── 제목 줄: 왼쪽(제목 + ‹ › + 오늘, 간격 10) · 오른쪽 토글 ── */
 .header {
   display: flex;
   align-items: center;
@@ -29,28 +29,36 @@
   line-height: var(--line-height-heading);
 }
 
-/* 30 원형 · 배경 background/floated · 테두리 1px border/weak · chevron 16 */
+/* ‹ › 묶음: chevron 16 두 개, 보이는 간격 4.
+   누르는 영역이 32(아이콘 양옆 8)라서 버튼끼리 12 겹쳐 아이콘 사이를 4로 맞추고,
+   묶음 양 끝도 8씩 당겨 제목·오늘 버튼과의 간격은 그대로 10이에요 */
+.navGroup {
+  display: flex;
+  align-items: center;
+  margin-inline: -8px;
+}
+.navGroup > .nav + .nav {
+  margin-inline-start: calc(var(--gap-4) - 16px);
+}
+
+/* 테두리·배경 없는 chevron 16 · 누르는 영역 32 */
 .nav {
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border-weak);
+  border: 0;
   border-radius: var(--round-pill);
-  background: var(--background-floated);
+  background: none;
   color: var(--foreground-primary);
   cursor: pointer;
-  transition: background-color 120ms ease;
-}
-.nav:hover {
-  background: var(--fill-neutral-weak);
 }
 .nav:focus-visible {
   outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline-offset: -4px;
 }
 
 /* ── view-toggle: SegmentedControl. 제목 줄 오른쪽 끝으로 ── */

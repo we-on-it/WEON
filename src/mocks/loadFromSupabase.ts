@@ -3,6 +3,7 @@
 // 받아오기에 실패하면 db.ts의 로컬 더미 데이터를 그대로 쓴다. Storybook은 이 함수를 부르지 않아 항상 로컬 데이터.
 import { supabase } from '../lib/supabase';
 import {
+  activities,
   events,
   milestones,
   notifications,
@@ -12,7 +13,7 @@ import {
   teams,
   users,
 } from './db';
-import type { Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamMember, User } from './types';
+import type { Activity, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamMember, User } from './types';
 
 /** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 한서윤) */
 const DEMO_USER_EMAIL = 'seoyun@weon.test';
@@ -128,6 +129,17 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, userId: r.user_id, teamId: r.team_id, taskId: r.task_id, type: r.type, actorId: r.actor_id ?? null,
       message: r.message, detail: r.detail ?? null, read: r.read, createdAt: kst(r.created_at),
     })));
+    // 히스토리 활동 기록 (migrations/20261129000010). 테이블이 아직 없으면 태스크마다 '태스크 추가'만 만들어요
+    const activityRows = await fetchAll('activities').catch(() => null);
+    replace<Activity>(activities, activityRows
+      ? activityRows.map((r) => ({
+        id: r.id, teamId: r.team_id, actorId: r.actor_id, taskId: r.task_id, kind: r.kind,
+        title: r.title, detail: r.detail, createdAt: kst(r.created_at),
+      }))
+      : tasks.map((task) => ({
+        id: 'created-' + task.id, teamId: task.teamId, actorId: task.createdBy, taskId: task.id,
+        kind: 'task_created', title: task.title, detail: null, createdAt: task.createdAt,
+      })));
     setCurrentUserId(me.id);
     loadedFromSupabase = true;
     return true;

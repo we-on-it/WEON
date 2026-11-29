@@ -28,7 +28,7 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   type?: BadgeType;
   /** Figma `size` (기본 small) */
   size?: BadgeSize;
-  /** Figma `shape`. square는 모서리 10px, pill은 완전히 둥근 모양 (기본 square) */
+  /** Figma `shape`. square는 모서리 10px(small은 4px), pill은 완전히 둥근 모양 (기본 square) */
   shape?: BadgeShape;
   /** 라벨 */
   children: ReactNode;

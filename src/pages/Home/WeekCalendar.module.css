@@ -10,7 +10,7 @@
   list-style: none;
 }
 
-/* 요일 칸: 배경 fill/neutral-weak · radius 16 · padding 12 12 14 · gap 10 · 최소 높이 132 */
+/* 요일 칸: 배경 background/floated-subtle · radius 16 · padding 12 12 14 · gap 10 · 최소 높이 132 */
 .day {
   box-sizing: border-box;
   display: flex;
@@ -20,7 +20,7 @@
   min-height: 132px;
   padding: var(--padding-12) var(--padding-12) var(--padding-14);
   border-radius: var(--round-16);
-  background: var(--fill-neutral-weak);
+  background: var(--background-floated-subtle);
 }
 /* 오늘 칸은 배경을 따로 바꾸지 않고 다른 날과 같아요 (날짜 글자만 "오늘 N" primary SemiBold) */
 
@@ -42,9 +42,8 @@
 .saturday {
   color: var(--foreground-brand);
 }
-/* 오늘: "오늘 N" · primary · SemiBold (Figma 홈 주간 캘린더 '11일' 칸) */
+/* 오늘: "오늘 N" + SemiBold만 (색은 다른 날짜와 같은 규칙 · 칸 배경 강조 없음, 월간과 같음) */
 .todayDate {
-  color: var(--foreground-primary);
   font-weight: var(--font-weight-semibold);
 }
 

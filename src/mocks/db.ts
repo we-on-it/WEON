@@ -2,6 +2,7 @@
 // 가짜 DB. 로그인 없이 CURRENT_USER_ID 유저로 로그인된 상태를 가정한다.
 // 홈 화면(Figma 189:2036)의 2026년 11월 2주차 캘린더·알림과 맞춰 둠.
 import type {
+  Activity,
   Milestone,
   Notification,
   ScheduleEvent,
@@ -154,4 +155,23 @@ export const notifications: Notification[] = [
   { id: 'n8', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'deadline_reminder', actorId: null, message: '‘전시 포스터 시안 공유하기’ 마감이 내일이에요', detail: '제출 항목: 결과물 · 핵심 요약 · AI 활용도', read: false, createdAt: '2026-11-11T00:00:00+09:00' },
   { id: 'n9', userId: 'u1', teamId: 't1', taskId: 'k16', type: 'deadline_extension', actorId: 'u2', message: '박지유님이 ‘발표 스크립트 초안’ 마감 연기를 승인했어요', detail: '마감이 11/15 → 11/17로 바뀌었어요.', read: true, createdAt: '2026-11-09T16:20:00+09:00' },
   { id: 'n10', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'comment', actorId: 'u6', message: '강나은님이 ‘하이파이 목업 제작하기’에 댓글을 남겼어요', detail: '필터 영역 좋습니다!', read: true, createdAt: '2026-11-10T14:05:00+09:00' },
+];
+
+// ── 활동 기록 (히스토리 탭) ─────────────────────────────
+// supabase/seed.sql의 activities와 같은 값. '태스크 추가'는 태스크마다 하나씩 자동으로 붙어요 (DB 트리거와 같음)
+export const activities: Activity[] = [
+  { id: 'a1', teamId: 't1', actorId: 'u4', taskId: 'k2', kind: 'task_status_changed', title: '중간 발표 자료 3~5장 작성', detail: '시작 전 → 진행 중', createdAt: '2026-11-11T08:50:00+09:00' },
+  { id: 'a2', teamId: 't1', actorId: 'u2', taskId: null, kind: 'role_change_accepted', title: '이하린 역할 변경', detail: '개발 → 디자인', createdAt: '2026-11-11T08:40:00+09:00' },
+  { id: 'a3', teamId: 't1', actorId: 'u1', taskId: 'k14', kind: 'document_uploaded', title: '사용자 인터뷰 정리.docx', detail: '사용자 리서치 · 첨부파일 1개 추가', createdAt: '2026-11-10T09:00:00+09:00' },
+  { id: 'a4', teamId: 't1', actorId: 'u1', taskId: 'k1', kind: 'task_status_changed', title: '사용자 인터뷰 결과 정리', detail: '진행 중 → 완료', createdAt: '2026-11-09T17:40:00+09:00' },
+  { id: 'a5', teamId: 't1', actorId: 'u2', taskId: 'k16', kind: 'task_updated', title: '발표 스크립트 초안', detail: '마감일을 11월 17일로 수정', createdAt: '2026-11-09T16:20:00+09:00' },
+  { id: 'a6', teamId: 't1', actorId: 'u2', taskId: null, kind: 'event_created', title: '중간 발표일', detail: null, createdAt: '2026-11-08T15:00:00+09:00' },
+  { id: 'a7', teamId: 't1', actorId: 'u1', taskId: 'k14', kind: 'task_status_changed', title: '인터뷰 결과 요약', detail: '시작 전 → 진행 중', createdAt: '2026-11-06T10:00:00+09:00' },
+  { id: 'a8', teamId: 't1', actorId: 'u2', taskId: null, kind: 'milestone_created', title: '중간 발표', detail: null, createdAt: '2026-11-03T11:00:00+09:00' },
+  { id: 'a9', teamId: 't2', actorId: 'u1', taskId: 'k15', kind: 'task_status_changed', title: '하이파이 목업 제작하기', detail: '시작 전 → 진행 중', createdAt: '2026-11-10T10:00:00+09:00' },
+  { id: 'a10', teamId: 't2', actorId: 'u1', taskId: null, kind: 'event_created', title: '중간 점검', detail: null, createdAt: '2026-11-05T09:00:00+09:00' },
+  ...tasks.map<Activity>((task) => ({
+    id: 'created-' + task.id, teamId: task.teamId, actorId: task.createdBy, taskId: task.id,
+    kind: 'task_created', title: task.title, detail: null, createdAt: task.createdAt,
+  })),
 ];

@@ -6,7 +6,10 @@ import type {
   Milestone,
   Notification,
   ScheduleEvent,
+  Subtask,
   Task,
+  TaskAttachment,
+  TaskComment,
   Team,
   TeamMember,
   User,
@@ -139,7 +142,7 @@ export const tasks: Task[] = [
   { id: 'k7', teamId: 't2', milestoneId: 'm3', title: '일정 API 설계', status: 'in_progress', progress: 50, siren: false, assigneeId: 'u6', dueAt: '2026-11-15T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-04T19:30:00+09:00' },
   { id: 'k8', teamId: 't2', milestoneId: 'm3', title: '팀 초대 플로우 와이어프레임', status: 'todo', progress: 0, siren: false, assigneeId: 'u5', dueAt: '2026-11-16T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-04T19:35:00+09:00' },
   { id: 'k9', teamId: 't2', milestoneId: 'm5', title: '중간 점검 보고서 초안', status: 'todo', progress: 0, siren: false, assigneeId: 'u2', dueAt: '2026-11-17T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-10T09:00:00+09:00' },
-  { id: 'k15', teamId: 't2', milestoneId: 'm3', title: '하이파이 목업 제작하기', status: 'in_progress', progress: 30, siren: true, assigneeId: 'u1', dueAt: '2026-11-15T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 'k15', teamId: 't2', milestoneId: 'm3', title: '하이파이 목업 제작하기', status: 'in_progress', progress: 40, siren: true, assigneeId: 'u1', dueAt: '2026-11-15T23:59:00+09:00', createdBy: 'u1', createdAt: '2026-11-09T11:00:00+09:00' },
 
   // 졸준위
   { id: 'k10', teamId: 't3', milestoneId: 'm2', title: '전시 포스터 시안 공유하기', status: 'todo', progress: 0, siren: false, assigneeId: 'u1', dueAt: '2026-11-12T22:00:00+09:00', createdBy: 'u7', createdAt: '2026-11-09T23:40:00+09:00' },
@@ -176,8 +179,52 @@ export const activities: Activity[] = [
   { id: 'a8', teamId: 't1', actorId: 'u2', taskId: null, kind: 'milestone_created', title: '중간 발표', detail: null, createdAt: '2026-11-03T11:00:00+09:00' },
   { id: 'a9', teamId: 't2', actorId: 'u1', taskId: 'k15', kind: 'task_status_changed', title: '하이파이 목업 제작하기', detail: '시작 전 → 진행 중', createdAt: '2026-11-10T10:00:00+09:00' },
   { id: 'a10', teamId: 't2', actorId: 'u1', taskId: null, kind: 'event_created', title: '중간 점검', detail: null, createdAt: '2026-11-05T09:00:00+09:00' },
+  { id: 'a11', teamId: 't2', actorId: 'u1', taskId: 'k15', kind: 'task_reported', title: '하이파이 목업 제작하기', detail: '‘태스크 관리 화면 목업’ 완료 · 중간 결과물 링크 추가 figma.com/file/hifi-mockup', progress: 40, createdAt: '2026-11-10T14:20:00+09:00' },
   ...tasks.map<Activity>((task) => ({
     id: 'created-' + task.id, teamId: task.teamId, actorId: task.createdBy, taskId: task.id,
-    kind: 'task_created', title: task.title, detail: null, createdAt: task.createdAt,
+    kind: 'task_created', title: task.title, detail: null, progress: 0, createdAt: task.createdAt,
   })),
 ];
+
+// ── 세부 태스크 ────────────────────────────────────────
+// supabase/seed.sql의 subtasks와 같은 값 (날짜만 20일 앞)
+export const subtasks: Subtask[] = [
+  { id: 's1', taskId: 'k1', title: '인터뷰 녹취 정리', detail: '5명 · 회당 40분', position: 0, done: true, createdAt: '2026-11-03T12:00:00+09:00' },
+  { id: 's2', taskId: 'k1', title: '핵심 발언 뽑기', detail: null, position: 1, done: true, createdAt: '2026-11-03T12:00:00+09:00' },
+  { id: 's3', taskId: 'k1', title: '페인포인트 분류', detail: '어피니티 다이어그램', position: 2, done: true, createdAt: '2026-11-03T12:00:00+09:00' },
+  { id: 's4', taskId: 'k1', title: '결과 문서 공유', detail: null, position: 3, done: true, createdAt: '2026-11-03T12:00:00+09:00' },
+  { id: 's5', taskId: 'k16', title: '도입부 작성', detail: null, position: 0, done: false, createdAt: '2026-11-09T10:00:00+09:00' },
+  { id: 's6', taskId: 'k16', title: '문제 정의 파트', detail: '인터뷰 결과 인용', position: 1, done: false, createdAt: '2026-11-09T10:00:00+09:00' },
+  { id: 's7', taskId: 'k16', title: '해결안 파트', detail: null, position: 2, done: false, createdAt: '2026-11-09T10:00:00+09:00' },
+  { id: 's8', taskId: 'k16', title: '예상 질문 정리', detail: 'Q&A 5개', position: 3, done: false, createdAt: '2026-11-09T10:00:00+09:00' },
+  { id: 's9', taskId: 'k15', title: '메인 화면 목업', detail: null, position: 0, done: true, createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 's10', taskId: 'k15', title: '태스크 관리 화면 목업', detail: null, position: 1, done: true, createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 's11', taskId: 'k15', title: '새 태스크 팝업 목업', detail: '필수 항목 · AI 추천 표시', position: 2, done: false, createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 's12', taskId: 'k15', title: '다크 모드 확인', detail: null, position: 3, done: false, createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 's13', taskId: 'k15', title: '팀 리뷰 반영', detail: null, position: 4, done: false, createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 's14', taskId: 'k10', title: '시안 3종 정리', detail: null, position: 0, done: false, createdAt: '2026-11-09T23:40:00+09:00' },
+  { id: 's15', taskId: 'k10', title: '팀 공유용 링크 만들기', detail: null, position: 1, done: false, createdAt: '2026-11-09T23:40:00+09:00' },
+  { id: 's16', taskId: 'k10', title: '피드백 받기', detail: '단톡방 투표', position: 2, done: false, createdAt: '2026-11-09T23:40:00+09:00' },
+];
+
+// ── 댓글 · 첨부 링크 (태스크 상세) ─────────────────────
+// supabase/seed.sql과 같은 값. 알림 n6 · n10과 같은 댓글
+export const taskComments: TaskComment[] = [
+  { id: 'c1', taskId: 'k15', authorId: 'u6', kind: 'comment', body: '필터 영역 좋습니다!', createdAt: '2026-11-10T14:05:00+09:00' },
+  { id: 'c2', taskId: 'k15', authorId: 'u5', kind: 'revision_request', body: '버튼 위치가 IA랑 달라요. 상단 고정으로 맞춰 주세요.', createdAt: '2026-11-10T22:14:00+09:00' },
+];
+
+export const taskAttachments: TaskAttachment[] = [
+  { id: 'f1', taskId: 'k15', addedBy: 'u1', source: 'report', url: 'https://www.figma.com/file/hifi-mockup', label: null, createdAt: '2026-11-10T14:20:00+09:00' },
+  { id: 'f2', taskId: 'k15', addedBy: 'u5', source: 'request', url: 'https://www.notion.so/weon/IA-v2', label: 'IA_v2', createdAt: '2026-11-09T11:00:00+09:00' },
+];
+
+// 세부 태스크 개수 · 댓글 수 · 첨부 수는 위 줄에서 센다 (DB 트리거와 같음)
+for (const task of tasks) {
+  const list = subtasks.filter((s) => s.taskId === task.id);
+  if (list.length > 0) task.subtasks = { done: list.filter((s) => s.done).length, total: list.length };
+  const comments = taskComments.filter((c) => c.taskId === task.id).length;
+  const files = taskAttachments.filter((f) => f.taskId === task.id).length;
+  if (comments > 0) task.commentCount = comments;
+  if (files > 0) task.fileCount = files;
+}

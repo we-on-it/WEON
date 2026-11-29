@@ -1,7 +1,10 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase';
 
-/** Edge Function `ai-task`가 만드는 것 (supabase/functions/ai-task) */
+/** Edge Function `ai-task`가 만드는 것 (supabase/functions/ai-task). 새 태스크 팝업의 두 칸 */
 export type AiTaskKind = 'description' | 'subtasks';
+
+/** ai-task가 만드는 것 전체. comment는 태스크 상세 댓글의 말투 다듬기 */
+export type AiKind = AiTaskKind | 'comment';
 
 export type AiTaskInput = {
   title: string;
@@ -12,6 +15,8 @@ export type AiTaskInput = {
   due?: string;
   /** 프로젝트 핵심 태스크인지 */
   core?: boolean;
+  /** 다듬을 댓글 원문 (comment일 때만) */
+  text?: string;
 };
 
 /**
@@ -19,7 +24,7 @@ export type AiTaskInput = {
  * 실패하면 사용자에게 보여 줄 문구를 담은 Error를 던져요. signal로 중간에 멈출 수 있어요.
  */
 export async function streamAiTask(
-  kind: AiTaskKind,
+  kind: AiKind,
   input: AiTaskInput,
   onText: (text: string) => void,
   signal?: AbortSignal,

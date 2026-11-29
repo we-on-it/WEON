@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { parseSubtaskLines, streamAiTask, type AiTaskKind } from '../../lib/aiTask';
 import { createTask, getCurrentTeamMilestone, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, kstDateString, NOW } from '../../mocks/queries';
+import { getSubtasks, updateTask } from '../../mocks/taskDetailQueries';
 import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
@@ -23,9 +24,17 @@ export type TaskCreatePopupProps = {
   defaultTeamId?: ID;
   /** 만들기가 끝났을 때. 만든 태스크를 넘겨요 */
   onCreated?: (task: Task) => void;
+  /**
+   * 고칠 태스크 (태스크 상세의 '태스크 수정'). 주면 수정 모드예요:
+   * 원래 값을 채워 두고, 팀은 바꿀 수 없고, 버튼이 '저장'이 돼요
+   */
+  task?: Task;
+  /** 수정 모드에서 저장이 끝났을 때. 고친 태스크를 넘겨요 */
+  onSaved?: (task: Task) => void;
 };
 
-type SubtaskDraft = { key: string; title: string; detail: string };
+/** id가 있으면 원래 있던 세부 태스크 (수정 모드) */
+type SubtaskDraft = { key: string; id?: string; title: string; detail: string };
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -53,29 +62,39 @@ const currentMilestoneId = (teamId: ID) => getCurrentTeamMilestone(teamId)?.id ?
 
 const newSubtask = (): SubtaskDraft => ({ key: crypto.randomUUID(), title: '', detail: '' });
 
+/** KST 문자열 → ['2026-11-19', '18:00'] */
+const splitDue = (iso: string): [string, string] => [iso.slice(0, 10), iso.slice(11, 16)];
+
 /**
  * 새 태스크 팝업 (Figma 893:29239 '개인 -> 새 태스크').
  * 팀 · 마일스톤 · 마감일이 필수예요. 담당자는 그 팀 팀원 중에서 고르고 기본은 나예요.
  * 팀을 고르기 전에는 담당자 · 마일스톤이 비활성이에요.
  * '프로젝트 핵심 태스크예요'는 팀 공통 값(tasks.is_core)으로 저장돼요.
  */
-export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: TaskCreatePopupProps) {
+export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task: editing, onSaved }: TaskCreatePopupProps) {
   const me = getCurrentUser();
   const teams = getMyTeams();
   const formId = useId();
   const ids = { team: useId(), assignee: useId(), milestone: useId(), due: useId(), time: useId(), core: useId(), description: useId(), subtasks: useId() };
 
-  const [title, setTitle] = useState('');
-  const [teamId, setTeamId] = useState(defaultTeamId ?? '');
-  const [assigneeId, setAssigneeId] = useState(me.id);
-  const [milestoneId, setMilestoneId] = useState(() => (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''));
-  /** 마일스톤을 자동으로 골라 둔 상태인지. 사용자가 직접 바꾸면 'AI 추천' 뱃지를 숨겨요 */
-  const [milestoneSuggested, setMilestoneSuggested] = useState(true);
-  const [dueDate, setDueDate] = useState('');
-  const [dueTime, setDueTime] = useState('18:00');
-  const [core, setCore] = useState(false);
-  const [description, setDescription] = useState('');
-  const [subtasks, setSubtasks] = useState<SubtaskDraft[]>([]);
+  const [title, setTitle] = useState(editing?.title ?? '');
+  const [teamId, setTeamId] = useState(editing?.teamId ?? defaultTeamId ?? '');
+  const [assigneeId, setAssigneeId] = useState(editing?.assigneeId ?? me.id);
+  const [milestoneId, setMilestoneId] = useState(
+    () => editing?.milestoneId ?? (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''),
+  );
+  /** 마일스톤을 자동으로 골라 둔 상태인지. 사용자가 직접 바꾸면 'AI 추천' 뱃지를 숨겨요 (수정 모드는 처음부터 숨김) */
+  const [milestoneSuggested, setMilestoneSuggested] = useState(!editing);
+  const [dueDate, setDueDate] = useState(editing ? splitDue(editing.dueAt)[0] : '');
+  const [dueTime, setDueTime] = useState(editing ? splitDue(editing.dueAt)[1] : '18:00');
+  const [core, setCore] = useState(editing?.core ?? false);
+  const [description, setDescription] = useState(editing?.description ?? '');
+  const [subtasks, setSubtasks] = useState<SubtaskDraft[]>(() =>
+    editing
+      ? getSubtasks(editing.id).map((s) => ({ key: s.id, id: s.id, title: s.title, detail: s.detail ?? '' }))
+      : [],
+  );
+  const [saveError, setSaveError] = useState('');
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dragKey, setDragKey] = useState<string | null>(null);
@@ -209,21 +228,30 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
       return;
     }
     setSaving(true);
-    const task = await createTask({
-      teamId,
+    setSaveError('');
+    const fields = {
       milestoneId,
       assigneeId,
       title: title.trim(),
       dueAt: `${dueDate}T${dueTime}:00+09:00`,
       core,
       description: description.trim(),
-      subtasks: subtasks
-        .filter((s) => s.title.trim())
-        .map((s) => ({ title: s.title.trim(), detail: s.detail.trim() || null })),
-    });
-    setSaving(false);
-    onCreated?.(task);
-    onClose();
+    };
+    const list = subtasks
+      .filter((s) => s.title.trim())
+      .map((s) => ({ id: s.id, title: s.title.trim(), detail: s.detail.trim() || null }));
+    try {
+      if (editing) {
+        onSaved?.(await updateTask({ taskId: editing.id, ...fields, subtasks: list }));
+      } else {
+        onCreated?.(await createTask({ teamId, ...fields, subtasks: list }));
+      }
+      onClose();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : '저장하지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const show = (error: boolean) => attempted && error;
@@ -234,14 +262,19 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
       onClose={onClose}
       closeOnDimClick={false}
       className={styles.popup}
-      aria-label="새 태스크"
+      aria-label={editing ? '태스크 수정' : '새 태스크'}
       actions={
         <>
+          {saveError && (
+            <p className={styles.saveError} role="alert">
+              {saveError}
+            </p>
+          )}
           <Button variant="neutral-weak" onClick={onClose}>
             취소
           </Button>
           <Button type="submit" form={formId} disabled={saving}>
-            만들기
+            {editing ? '저장' : '만들기'}
           </Button>
         </>
       }
@@ -275,6 +308,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               onValueChange={changeTeam}
               placeholder="팀 선택"
               invalid={show(errors.team)}
+              disabled={!!editing}
               required
             >
               {teams.map((team) => (
@@ -382,7 +416,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
                 aria-hidden
               />
               <Select className={styles.time} aria-label="마감 시각" value={dueTime} onValueChange={setDueTime}>
-                {TIMES.map((time) => (
+                {(TIMES.includes(dueTime) ? TIMES : [...TIMES, dueTime].sort()).map((time) => (
                   <SelectItem key={time} value={time}>
                     {time}
                   </SelectItem>

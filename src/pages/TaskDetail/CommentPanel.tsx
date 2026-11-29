@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
+import { Badge } from '../../components/Badge/Badge';
+import { Button } from '../../components/Button/Button';
+import { Chip } from '../../components/Chip/Chip';
+import { Skeleton, SkeletonGroup } from '../../components/Skeleton/Skeleton';
+import { TextArea } from '../../components/TextArea/TextArea';
+import { track } from '../../lib/analytics';
+import { streamAiTask } from '../../lib/aiTask';
+import { getUser } from '../../mocks/queries';
+import type { CommentKind, TaskComment } from '../../mocks/types';
+import aiIconUrl from '../../assets/icons/16/ai.svg?url';
+import { formatUpdatedAgo } from '../MyTasks/myTasksOverview';
+import styles from './TaskDetail.module.css';
+
+export type CommentPanelProps = {
+  /** 최신 순 */
+  comments: TaskComment[];
+  /** AI가 말투를 다듬을 때 함께 넘기는 태스크 제목 */
+  taskTitle: string;
+  now: string;
+  /** 댓글 달기. 실패하면 Error를 던져 주세요 (쓴 글을 남겨 둬요) */
+  onSend: (body: string, kind: CommentKind) => Promise<void>;
+};
+
+/** 다듬기 상태. waiting은 첫 글자가 오기 전 (그동안 스켈레톤) */
+type Polish =
+  | { state: 'idle' }
+  | { state: 'loading'; text: string; waiting: boolean }
+  | { state: 'ready'; text: string }
+  | { state: 'error' };
+
+/**
+ * 댓글 패널 (Figma 893:23192). 최신 댓글이 위. '수정 요청'으로 보내면 담당자에게 수정 요청 알림이 가요.
+ * 보내기를 누르면 AI(ai-task의 comment)가 말투를 다듬은 글을 먼저 보여 주고,
+ * 그 글로 보낼지 원문 그대로 보낼지 골라요. 원문이 이미 같으면 바로 보내요.
+ */
+export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelProps) {
+  const [body, setBody] = useState('');
+  const [revision, setRevision] = useState(false);
+  const [polish, setPolish] = useState<Polish>({ state: 'idle' });
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const abort = useRef<AbortController | null>(null);
+
+  // 패널이 사라지면 다듬던 것을 멈춰요
+  useEffect(() => () => abort.current?.abort(), []);
+
+  const reset = () => {
+    abort.current?.abort();
+    abort.current = null;
+    setPolish({ state: 'idle' });
+  };
+
+  const send = async (text: string, polished: boolean) => {
+    setSending(true);
+    setError('');
+    try {
+      await onSend(text, revision ? 'revision_request' : 'comment');
+      track('task_comment_send', { revision, polished });
+      setBody('');
+      setRevision(false);
+      reset();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '댓글을 남기지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /** 보내기 → AI가 다듬은 글 받기 */
+  const startPolish = async () => {
+    const original = body.trim();
+    if (!original || polish.state === 'loading') return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setError('');
+    setPolish({ state: 'loading', text: '', waiting: true });
+    try {
+      const text = (
+        await streamAiTask(
+          'comment',
+          { title: taskTitle, text: original },
+          (partial) => setPolish({ state: 'loading', text: partial.trimStart(), waiting: false }),
+          controller.signal,
+        )
+      ).trim();
+      if (controller.signal.aborted) return;
+      if (!text || text === original) {
+        // 다듬을 게 없으면 원문 그대로 바로 보내요
+        await send(original, false);
+        return;
+      }
+      setPolish({ state: 'ready', text });
+    } catch {
+      if (controller.signal.aborted) return;
+      setPolish({ state: 'error' });
+    } finally {
+      if (abort.current === controller) abort.current = null;
+    }
+  };
+
+  return (
+    <section className={styles.panel} aria-labelledby="comment-title">
+      <div className={styles.panelHead}>
+        <h2 id="comment-title" className={styles.panelTitle}>
+          댓글
+        </h2>
+        <Badge type="neutral-weak" size="small">
+          {comments.length}
+        </Badge>
+      </div>
+
+      {comments.map((c) => {
+        const author = c.authorId ? getUser(c.authorId) : undefined;
+        const name = author?.name ?? '팀원';
+        return (
+          <article key={c.id} className={styles.comment}>
+            <div className={styles.commentHead}>
+              <Avatar size="small" initial={name.charAt(0)} src={author?.avatarUrl ?? undefined} />
+              <span className={styles.commentAuthor}>{name}</span>
+              <span className={styles.caption}>{formatUpdatedAgo(c.createdAt, now)}</span>
+              {c.kind === 'revision_request' && (
+                <Badge type="critical-weak" size="small">
+                  수정 요청
+                </Badge>
+              )}
+            </div>
+            <p className={styles.commentBody}>{c.body}</p>
+          </article>
+        );
+      })}
+
+      <div className={styles.composer}>
+        <TextArea
+          value={body}
+          onChange={(event) => {
+            setBody(event.target.value);
+            if (polish.state !== 'idle') reset();
+          }}
+          placeholder="댓글 남기기"
+          aria-label="댓글"
+          maxLength={1000}
+          readOnly={sending}
+        />
+        {polish.state === 'idle' && (
+          <>
+            <p className={styles.aiHint}>
+              <span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />
+              <span className={styles.aiText}>보내기 전에 AI가 말투를 다듬어 제안해요</span>
+            </p>
+            <div className={styles.composerActions}>
+              <Chip size="small" selected={revision} onClick={() => setRevision((v) => !v)}>
+                수정 요청
+              </Chip>
+              <Button size="small" disabled={!body.trim() || sending} onClick={startPolish}>
+                보내기
+              </Button>
+            </div>
+          </>
+        )}
+        {polish.state !== 'idle' && (
+          <div className={styles.suggestion} aria-live="polite">
+            <Badge type="ai" size="small">
+              AI 제안
+            </Badge>
+            {polish.state === 'loading' && polish.waiting && (
+              <SkeletonGroup label="말투를 다듬는 중">
+                <Skeleton height={14} />
+                <Skeleton width="60%" height={14} />
+              </SkeletonGroup>
+            )}
+            {(polish.state === 'loading' || polish.state === 'ready') && polish.text && (
+              <p className={styles.commentBody}>{polish.text}</p>
+            )}
+            {polish.state === 'error' && <p className={styles.formError}>말투를 다듬지 못했어요. 원문 그대로 보낼 수 있어요.</p>}
+            <div className={styles.suggestionActions}>
+              <Button
+                size="small"
+                variant="neutral-weak"
+                disabled={sending}
+                onClick={() => {
+                  abort.current?.abort();
+                  send(body.trim(), false);
+                }}
+              >
+                원문 그대로 보내기
+              </Button>
+              {polish.state !== 'error' && (
+                <Button
+                  size="small"
+                  disabled={polish.state !== 'ready' || sending}
+                  onClick={() => polish.state === 'ready' && send(polish.text, true)}
+                >
+                  이대로 보내기
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {error && (
+          <p className={styles.formError} role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default CommentPanel;

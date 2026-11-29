@@ -152,7 +152,10 @@ export type ActivityKind =
   | 'event_created' // 일정 추가
   | 'milestone_created' // 마일스톤 추가
   | 'role_change_accepted' // 역할 변경 수락
-  | 'document_uploaded'; // 문서 등록
+  | 'document_uploaded' // 문서 등록
+  | 'task_reported' // 진행 상황 보고
+  | 'task_submitted' // 결과물 제출
+  | 'task_deleted'; // 태스크 삭제
 
 /** 팀 프로젝트 홈 > 히스토리 탭의 활동 한 줄. DB 트리거가 남기고, 앱은 읽기만 해요 */
 export interface Activity {
@@ -167,5 +170,39 @@ export interface Activity {
   title: string;
   /** 두 번째 줄 (예: '시작 전 → 진행 중'). 없으면 null */
   detail: string | null;
+  /** 그때의 진행률 (태스크 추가 0 · 진행 보고 · 결과물 제출 100). 나머지는 없음 */
+  progress?: number | null;
   createdAt: string;
 }
+
+/** 댓글 종류. 수정 요청이면 담당자에게 수정 요청 알림이 가요 */
+export type CommentKind = 'comment' | 'revision_request';
+
+/** 태스크 상세의 댓글 한 개 (DB task_comments) */
+export interface TaskComment {
+  id: ID;
+  taskId: ID;
+  /** 쓴 사람. 탈퇴했으면 null ('팀원'으로 표시) */
+  authorId: ID | null;
+  kind: CommentKind;
+  body: string;
+  createdAt: string;
+}
+
+/** 첨부 링크를 붙인 곳: 진행 보고 · 결과물 제출 · 요청자 */
+export type AttachmentSource = 'report' | 'submission' | 'request';
+
+/** 태스크 상세의 첨부 링크 (DB task_attachments). 파일 업로드는 없고 링크만 있어요 */
+export interface TaskAttachment {
+  id: ID;
+  taskId: ID;
+  addedBy: ID | null;
+  source: AttachmentSource;
+  url: string;
+  /** 보여줄 이름. 없으면 주소를 보여줘요 */
+  label: string | null;
+  createdAt: string;
+}
+
+/** 결과물 제출의 AI 활용도 (DB ai_use_level) */
+export type AiUseLevel = 'none' | 'idea' | 'draft' | 'mostly';

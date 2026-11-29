@@ -10,12 +10,28 @@ import {
   notifications,
   setCurrentUserId,
   setNow,
+  subtasks,
+  taskAttachments,
+  taskComments,
   tasks,
   teamMembers,
   teams,
   users,
 } from './db';
-import type { Activity, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamMember, User } from './types';
+import type {
+  Activity,
+  AiUseLevel,
+  Milestone,
+  Notification,
+  ScheduleEvent,
+  Subtask,
+  Task,
+  TaskAttachment,
+  TaskComment,
+  Team,
+  TeamMember,
+  User,
+} from './types';
 
 /** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 한서윤) */
 const DEMO_USER_EMAIL = 'seoyun@weon.test';
@@ -62,6 +78,114 @@ export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[
     id: s.id, task_id: task.id, title: s.title, detail: s.detail, position: s.position, done: s.done,
   })));
   if (subError) console.error('[WEON] 세부 태스크를 저장하지 못했어요.', subError);
+}
+
+// ── 태스크 상세 (migrations/20261201000001) ──────────────
+// 로컬 더미 데이터로 보고 있으면(Storybook 등) 아무것도 안 하고 'skipped'를 돌려줘요.
+// 실패하면 화면에 보여 줄 문구를 담은 Error를 던져요.
+
+type SaveResult = 'saved' | 'skipped';
+
+const fail = (what: string, error: { message: string }): never => {
+  console.error(`[WEON] ${what}`, error);
+  throw new Error(`${what} 다시 시도해 주세요.`);
+};
+
+/** 태스크 칸 고치기 (상태 · 핵심 · 수정 팝업). 바꾼 칸만 넘겨요 */
+export async function saveTaskPatch(
+  taskId: string,
+  patch: Partial<Pick<Task, 'title' | 'status' | 'progress' | 'core' | 'assigneeId' | 'milestoneId' | 'dueAt' | 'description'>>,
+): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  const row: Row = { updated_at: new Date().toISOString() };
+  if (patch.title !== undefined) row.title = patch.title;
+  if (patch.status !== undefined) row.status = patch.status;
+  if (patch.progress !== undefined) row.progress = patch.progress;
+  if (patch.core !== undefined) row.is_core = patch.core;
+  if (patch.assigneeId !== undefined) row.assignee_id = patch.assigneeId;
+  if (patch.milestoneId !== undefined) row.milestone_id = patch.milestoneId;
+  if (patch.dueAt !== undefined) row.due_at = patch.dueAt;
+  if (patch.description !== undefined) row.description = patch.description;
+  const { error } = await supabase.from('tasks').update(row).eq('id', taskId);
+  if (error) fail('태스크를 저장하지 못했어요.', error);
+  return 'saved';
+}
+
+/** 세부 태스크 바꾸기: 지울 것 · 고칠 것 · 새로 넣을 것 */
+export async function saveSubtaskChanges(changes: {
+  removed?: string[];
+  updated?: Pick<Subtask, 'id' | 'title' | 'detail' | 'position' | 'done'>[];
+  added?: Subtask[];
+}): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  if (changes.removed?.length) {
+    const { error } = await supabase.from('subtasks').delete().in('id', changes.removed);
+    if (error) fail('세부 태스크를 지우지 못했어요.', error);
+  }
+  for (const s of changes.updated ?? []) {
+    const { error } = await supabase.from('subtasks')
+      .update({ title: s.title, detail: s.detail, position: s.position, done: s.done }).eq('id', s.id);
+    if (error) fail('세부 태스크를 저장하지 못했어요.', error);
+  }
+  if (changes.added?.length) {
+    const { error } = await supabase.from('subtasks').insert(changes.added.map((s) => ({
+      id: s.id, task_id: s.taskId, title: s.title, detail: s.detail, position: s.position, done: s.done,
+    })));
+    if (error) fail('세부 태스크를 추가하지 못했어요.', error);
+  }
+  return 'saved';
+}
+
+/** 댓글 달기. 담당자 알림은 DB 트리거가 보내요 */
+export async function saveComment(comment: TaskComment): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { error } = await supabase.from('task_comments').insert({
+    id: comment.id, task_id: comment.taskId, author_id: comment.authorId, kind: comment.kind, body: comment.body,
+  });
+  if (error) fail('댓글을 남기지 못했어요.', error);
+  return 'saved';
+}
+
+/** 진행 상황 보고 (submit_task_report). 보고 직후 진행률을 돌려줘요 */
+export async function saveReport(input: {
+  taskId: string;
+  subtaskIds: string[];
+  link: string | null;
+  memo: string | null;
+}): Promise<number | 'skipped'> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { data, error } = await supabase.rpc('submit_task_report', {
+    p_task_id: input.taskId, p_subtask_ids: input.subtaskIds, p_link: input.link, p_memo: input.memo,
+    p_actor: CURRENT_USER_ID,
+  });
+  if (error) fail('보고하지 못했어요.', error);
+  return data as number;
+}
+
+/** 결과물 제출 (submit_task_result) */
+export async function saveSubmission(input: {
+  taskId: string;
+  resultUrl: string;
+  summary: string;
+  aiUse: AiUseLevel;
+  aiTools: string | null;
+  sources: { url: string; ok: boolean }[];
+}): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { error } = await supabase.rpc('submit_task_result', {
+    p_task_id: input.taskId, p_result_url: input.resultUrl, p_summary: input.summary, p_ai_use: input.aiUse,
+    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID,
+  });
+  if (error) fail('제출하지 못했어요.', error);
+  return 'saved';
+}
+
+/** 태스크 지우기. 세부 태스크 · 댓글 · 첨부도 함께 지워져요 */
+export async function saveTaskDelete(taskId: string): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { error } = await supabase.from('tasks').delete().eq('id', taskId);
+  if (error) fail('태스크를 삭제하지 못했어요.', error);
+  return 'saved';
 }
 
 /**
@@ -153,6 +277,10 @@ export async function loadFromSupabase(): Promise<boolean> {
     const subtaskCount = new Map<string, { done: number; total: number }>();
     const hasSubtaskTable = await fetchAll('subtasks').then(
       (rows) => {
+        replace<Subtask>(subtasks, rows.map((r) => ({
+          id: r.id, taskId: r.task_id, title: r.title, detail: r.detail, position: r.position, done: r.done,
+          createdAt: kst(r.created_at),
+        })));
         for (const r of rows) {
           const c = subtaskCount.get(r.task_id) ?? { done: 0, total: 0 };
           c.total += 1;
@@ -209,12 +337,24 @@ export async function loadFromSupabase(): Promise<boolean> {
     replace<Activity>(activities, activityRows
       ? activityRows.map((r) => ({
         id: r.id, teamId: r.team_id, actorId: r.actor_id, taskId: r.task_id, kind: r.kind,
-        title: r.title, detail: r.detail, createdAt: kst(r.created_at),
+        title: r.title, detail: r.detail, progress: r.progress ?? null, createdAt: kst(r.created_at),
       }))
       : tasks.map((task) => ({
         id: 'created-' + task.id, teamId: task.teamId, actorId: task.createdBy, taskId: task.id,
         kind: 'task_created', title: task.title, detail: null, createdAt: task.createdAt,
       })));
+    // 태스크 상세의 댓글 · 첨부 링크 (migrations/20261201000001). 테이블이 아직 없으면 비워 둬요
+    const [commentRows, attachmentRows] = await Promise.all([
+      fetchAll('task_comments').catch(() => []),
+      fetchAll('task_attachments').catch(() => []),
+    ]);
+    replace<TaskComment>(taskComments, commentRows.map((r) => ({
+      id: r.id, taskId: r.task_id, authorId: r.author_id, kind: r.kind, body: r.body, createdAt: kst(r.created_at),
+    })));
+    replace<TaskAttachment>(taskAttachments, attachmentRows.map((r) => ({
+      id: r.id, taskId: r.task_id, addedBy: r.added_by, source: r.source, url: r.url, label: r.label,
+      createdAt: kst(r.created_at),
+    })));
     setCurrentUserId(me.id);
     loadedFromSupabase = true;
     return true;

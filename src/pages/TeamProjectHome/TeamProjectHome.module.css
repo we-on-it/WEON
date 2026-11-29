@@ -144,6 +144,20 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .emptySetting { padding: var(--padding-24); text-align: center; color: var(--foreground-tertiary); }
 .notice:disabled { cursor: default; color: var(--foreground-tertiary); }
 
+/* 태스크 카드 제목 → 태스크 상세 링크. 글자 모양은 제목 그대로 */
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+.titleLink:hover {
+  text-decoration: underline;
+}
+.titleLink:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 /* 그라운드 룰이 3개보다 많을 때 'N개 더 보기' (누르면 전체 팝업). Body2 · secondary */
 .moreRules { display: inline-flex; align-items: center; gap: 2px; margin: var(--gap-8) 0 0; padding: 0; border: 0; background: none; color: var(--foreground-secondary); font: inherit; font-size: var(--font-size-body2); font-weight: var(--font-weight-medium); cursor: pointer; }
 .moreRules:hover { color: var(--foreground-primary); text-decoration: underline; }

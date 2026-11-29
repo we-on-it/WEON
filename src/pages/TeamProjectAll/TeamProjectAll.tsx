@@ -9,9 +9,10 @@ type Props = {
   initialView?: 'board' | 'list';
   onDelete: (task: BoardTask) => void;
   onSave: (task: BoardTask) => void;
+  onCreate: () => void;
 };
 
-export function TeamProjectAll({ projects, tasksByProject, today, initialView, onSave, onDelete }: Props) {
+export function TeamProjectAll({ projects, tasksByProject, today, initialView, onSave, onDelete, onCreate }: Props) {
   const tasks = projects.flatMap(project => (tasksByProject[project.id] ?? project.tasks)
     .map(task => ({ ...task, projectId: project.id })));
 
@@ -22,6 +23,6 @@ export function TeamProjectAll({ projects, tasksByProject, today, initialView, o
         {projects.length > 0 ? `${projects.length}개의 프로젝트가 있어요.` : '참여 중인 프로젝트가 없어요.'}
       </p>
     </header>
-    <TaskBoard tasks={tasks} projects={projects} allProjects today={today} initialView={initialView} onSave={onSave} onDelete={onDelete} />
+    <TaskBoard tasks={tasks} projects={projects} allProjects today={today} initialView={initialView} onSave={onSave} onDelete={onDelete} onCreate={onCreate} />
   </main>;
 }

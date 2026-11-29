@@ -1,0 +1,60 @@
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase';
+
+/** Edge Function `ai-task`가 만드는 것 (supabase/functions/ai-task) */
+export type AiTaskKind = 'description' | 'subtasks';
+
+export type AiTaskInput = {
+  title: string;
+  team?: string;
+  assignee?: string;
+  milestone?: string;
+  /** 마감일 (예: '11/19 (목) 18:00'). 안 골랐으면 비워요 */
+  due?: string;
+  /** 프로젝트 핵심 태스크인지 */
+  core?: boolean;
+};
+
+/**
+ * AI로 설명·세부 태스크를 만들어요. 글자가 올 때마다 지금까지 받은 전체 글을 onText로 넘겨요.
+ * 실패하면 사용자에게 보여 줄 문구를 담은 Error를 던져요. signal로 중간에 멈출 수 있어요.
+ */
+export async function streamAiTask(
+  kind: AiTaskKind,
+  input: AiTaskInput,
+  onText: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/ai-task`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY },
+    body: JSON.stringify({ kind, ...input }),
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    throw new Error(res.status === 429 ? '오늘 AI 생성 횟수를 모두 썼어요. 내일 다시 시도해 주세요.' : 'AI로 만들지 못했어요. 다시 시도해 주세요.');
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+      onText(text);
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new Error('AI로 만들지 못했어요. 다시 시도해 주세요.');
+  }
+  return text;
+}
+
+/** AI가 한 줄에 하나씩 쓴 세부 태스크 → 이름 목록 (최대 6개). 앞에 붙은 번호·기호는 떼요 */
+export function parseSubtaskLines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((line) => line.replace(/^\s*(?:[-*•·]|\d+[.)])\s*/, '').trim())
+    .filter(Boolean)
+    .slice(0, 6);
+}

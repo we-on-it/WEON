@@ -1,6 +1,6 @@
 /* Figma: Components / Drop down — Menu (node 867:18204), MenuItem (node 867:18203) */
 
-/* Menu: W 280 · padding 10 / 10 · gap 2 · radius 16
+/* Menu: W 280 · padding 10 / 10 · gap 2 · radius 10 (TextArea·Select와 같게)
  * 배경 background/floated · 테두리 border/weak 1px · 그림자 shadow-normal */
 .menu {
   box-sizing: border-box;
@@ -11,11 +11,12 @@
   overflow-y: auto;
   padding: var(--padding-10);
   border: 1px solid var(--border-weak);
-  border-radius: var(--round-16);
+  border-radius: var(--round-10);
   background: var(--background-floated);
   box-shadow: var(--shadow-normal);
   font-family: var(--font-sans);
-  z-index: 50;
+  /* 팝업(Popup dim 100) 안에서 연 메뉴도 팝업 위에 떠야 해요 */
+  z-index: 110;
   outline: none;
   /* 트리거 쪽에서 펼쳐지도록 기준점을 맞춰요 (DropdownMenu · Select 공통) */
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-select-content-transform-origin));

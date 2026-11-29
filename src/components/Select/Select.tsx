@@ -34,6 +34,8 @@ export type SelectProps = {
   /** 화면에 보이는 입력칸 이름과 연결 (Figma: field label은 Select 밖 화면 텍스트) */
   'aria-labelledby'?: string;
   'aria-label'?: string;
+  /** 아래 에러·안내 문구와 연결 */
+  'aria-describedby'?: string;
   id?: string;
   className?: string;
 };
@@ -61,6 +63,7 @@ export function Select({
   className,
   'aria-labelledby': ariaLabelledBy,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
 }: SelectProps) {
   const hasValue = value !== undefined && value !== '';
   return (
@@ -77,6 +80,7 @@ export function Select({
         aria-invalid={invalid || undefined}
         aria-labelledby={ariaLabelledBy}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         className={cx(styles.trigger, invalid && styles.invalid, className)}
       >
         {hasValue && leading !== undefined && <span className={styles.slot}>{leading}</span>}

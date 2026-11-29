@@ -13,13 +13,15 @@ import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { ALL_PROJECTS_ID, Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import { TabItem, Tabs } from '../../components/Tab/Tab';
+import { TaskCreatePopup } from '../../components/TaskCreatePopup/TaskCreatePopup';
+import type { Task } from '../../mocks/types';
 import { TeamProjectAll } from '../TeamProjectAll/TeamProjectAll';
 import { ProjectHistory } from './ProjectHistory';
 import { STATUS_LABEL } from '../../components/StatusChip/StatusChip';
 import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
-import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
+import { demoToday, getHomeProjects, homeUser, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
@@ -120,6 +122,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
+  const [creating, setCreating] = useState(false);
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
   const tasks = project ? changedTasks[project.id] ?? project.tasks : [];
   const show = (title: string, content: ReactNode) => setDialog({ title, content });
@@ -175,6 +178,16 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
     recordActivity(owner.id, '태스크 삭제', task.title);
   }
 
+  /** 새 태스크 팝업에서 만든 태스크를 그 팀 보드에 붙여요 (다른 팀을 골랐으면 그 팀 보드에) */
+  function addCreatedTask(task: Task) {
+    const team = projects.find((item) => item.id === task.teamId);
+    if (!team) return;
+    const card = toBoardTask(task);
+    setChangedTasks((previous) => ({ ...previous, [team.id]: [...(previous[team.id] ?? team.tasks), card] }));
+    const activity: ProjectActivity = { id: crypto.randomUUID(), kind: '태스크 추가', title: task.title, author: profile.name, time: historyNow };
+    setChanges((previous) => ({ ...previous, [team.id]: [activity, ...(previous[team.id] ?? [])] }));
+  }
+
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
@@ -182,7 +195,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
-        today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} /> : project ? <main className={styles.main}>
+        today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} /> : project ? <main className={styles.main}>
         <header className={styles.header}>
           <div className={styles.titleBlock}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
@@ -203,9 +216,9 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         </header>
         {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')} />}
         {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
-          initialView={initialView} onSave={saveTask} onDelete={deleteTask} />}
+          initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
-          events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onSaveTask={saveTask}
+          events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onCreateTask={() => setCreating(true)}
           onAdd={event => {
             setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), event] }));
             recordActivity(project.id, event.kind === 'milestone' ? '마일스톤 추가' : '일정 추가', event.title);
@@ -218,6 +231,8 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           }))} />}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
+      {creating && <TaskCreatePopup open defaultTeamId={projectId === ALL_PROJECTS_ID ? undefined : project?.id}
+        onClose={() => setCreating(false)} onCreated={addCreatedTask} />}
       {teamCreate.modal}
     </AppLayout>
   );

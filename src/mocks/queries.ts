@@ -12,9 +12,9 @@ import {
   teams,
   users,
 } from './db';
-import { saveNotificationsRead } from './loadFromSupabase';
+import { saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
-import type { Activity, ID, Milestone, Notification, ScheduleEvent, Task, Team, TeamRole, User } from './types';
+import type { Activity, ID, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
 export { MOCK_NOW };
 
@@ -117,4 +117,56 @@ export const getMyActiveMilestones = (): Milestone[] => {
   return milestones
     .filter((m) => ids.has(m.teamId) && Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))
     .sort((a, b) => Date.parse(a.endAt) - Date.parse(b.endAt) || Date.parse(a.startAt) - Date.parse(b.startAt));
+};
+
+/** 그 팀의 마일스톤. 시작한 날 → 끝나는 날 순 */
+export const getTeamMilestones = (teamId: ID): Milestone[] =>
+  milestones
+    .filter((m) => m.teamId === teamId)
+    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.endAt) - Date.parse(b.endAt));
+
+/** 새 태스크 팝업에서 넘기는 값 */
+export type NewTaskInput = {
+  teamId: ID;
+  milestoneId: ID;
+  /** 담당자 (그 팀 팀원) */
+  assigneeId: ID;
+  title: string;
+  /** KST 문자열 ('2026-11-19T18:00:00+09:00') */
+  dueAt: string;
+  /** 프로젝트 핵심 태스크 (팀 공통) */
+  core: boolean;
+  description: string;
+  /** 위에서부터 순서대로 */
+  subtasks: { title: string; detail: string | null }[];
+};
+
+/**
+ * 새 태스크를 만든다. 만든 사람은 나, 상태는 할 일.
+ * 가짜 DB 배열에 바로 넣고, Supabase에서 받아온 데이터로 보고 있으면 DB에도 저장한다.
+ */
+export const createTask = async (input: NewTaskInput): Promise<Task> => {
+  const now = MOCK_NOW;
+  const task: Task = {
+    id: crypto.randomUUID(),
+    teamId: input.teamId,
+    milestoneId: input.milestoneId,
+    title: input.title,
+    status: 'todo',
+    progress: 0,
+    siren: false,
+    core: input.core,
+    assigneeId: input.assigneeId,
+    dueAt: input.dueAt,
+    createdBy: CURRENT_USER_ID,
+    createdAt: now,
+    description: input.description,
+    subtasks: input.subtasks.length > 0 ? { done: 0, total: input.subtasks.length } : undefined,
+  };
+  const subtasks: Omit<Subtask, 'taskId'>[] = input.subtasks.map((s, position) => ({
+    id: crypto.randomUUID(), title: s.title, detail: s.detail, position, done: false, createdAt: now,
+  }));
+  tasks.push(task);
+  await saveNewTask(task, subtasks);
+  return task;
 };

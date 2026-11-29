@@ -38,11 +38,11 @@
   margin: 0;
   padding: 40px 48px;
   border-radius: var(--round-32);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 /* 참여 프로젝트 · 계정: 줄 사이 20 */
 .cardList {
-  gap: var(--gap-20, 20px);
+  gap: var(--gap-16);
 }
 .sectionTitle {
   margin: 0;
@@ -63,7 +63,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-20, 20px);
+  gap: var(--gap-16);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -159,7 +159,7 @@
 .fields {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-20, 20px);
+  gap: var(--gap-16);
 }
 
 /* ── 참여 프로젝트 ────────────────────────────────────────────────── */
@@ -201,7 +201,7 @@
   justify-content: center;
   min-height: 288px;
   text-align: center;
-  color: var(--fill-neutral);
+  color: var(--foreground-primary);
 }
 .empty h2 {
   margin: var(--gap-16) 0 0;
@@ -275,7 +275,7 @@
 .table tbody th,
 .table tbody td {
   border-top: 1px solid var(--border-weak);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 .table tbody th {
   padding: 14px 0 14px 20px;

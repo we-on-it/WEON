@@ -44,7 +44,7 @@
   padding: var(--padding-12) var(--padding-10);
   border: 1px solid var(--border-weak);
   border-radius: var(--round-10);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 
 /* AI 안내 박스: 막대 영역 정중앙 · 568×62 · padding 16/32 · radius 14 · background/ai · shadow-weak */

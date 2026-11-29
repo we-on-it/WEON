@@ -24,7 +24,7 @@
 /* Icon/flag 24 · fill/neutral */
 .icon {
   flex-shrink: 0;
-  color: var(--fill-neutral);
+  color: var(--foreground-primary);
 }
 
 /* 제목 · 설명 gap 4 */

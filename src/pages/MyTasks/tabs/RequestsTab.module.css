@@ -55,7 +55,7 @@
   align-items: flex-start;
   gap: var(--gap-16);
   padding: var(--padding-20) var(--padding-8);
-  border-bottom: 1px solid var(--background-floated-subtle);
+  border-bottom: 1px solid var(--border-weak);
 }
 
 /* 읽은 요청은 흐리게 (시안 opacity 70%) */

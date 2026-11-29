@@ -40,12 +40,12 @@
   border: 0;
   border-radius: var(--round-pill);
   background: none;
-  color: var(--fill-neutral);
+  color: var(--foreground-primary);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
 .arrow:hover {
-  background: var(--background-floated-subtle);
+  background: var(--fill-transparent-hover);
 }
 
 /* Body1 Medium · primary · 가운데 */
@@ -111,9 +111,9 @@
 .dayButton {
   cursor: pointer;
 }
-/* hover: 고를 수 있는 날만 background/floated-subtle 원 */
+/* hover: 고를 수 있는 날만 fill/transparent-hover 원 */
 .dayButton:not(.selected, .disabled):hover {
-  background: var(--background-floated-subtle);
+  background: var(--fill-transparent-hover);
 }
 .dayButton:focus-visible,
 .arrow:focus-visible {

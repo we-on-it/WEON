@@ -4,7 +4,7 @@ html:has(.schedule) { overflow-y: scroll; }
 .heading { justify-content: space-between; gap: var(--gap-16); }
 .heading h2 { margin: 0; font-size: var(--font-size-heading3); }
 .heading p { margin: var(--gap-4) 0 0; color: var(--foreground-secondary); }
-.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: var(--round-24, 24px); background: var(--background-floated); }
+.panel { box-sizing: border-box; width: 100%; min-width: 0; padding: var(--padding-24); border-radius: var(--round-32); background: var(--background-floated); }
 .tools { min-height: 46px; gap: var(--gap-8); margin-bottom: var(--gap-24); }
 .tools strong { font-size: var(--font-size-heading4); }
 .navigation button { border: 0; font: inherit; cursor: pointer; color: inherit; background: transparent; }
@@ -22,12 +22,12 @@ html:has(.schedule) { overflow-y: scroll; }
 .dates time[data-outside=true] { color: var(--foreground-quaternary); }
 .dates time[aria-current=date] {
   background: var(--fill-neutral-weak);
-  color: var(--palette-blue-700);
+  color: var(--foreground-brand);
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-semibold);
 }
 .bars { position: relative; padding: var(--padding-28) 0 var(--padding-4); grid-auto-flow: row dense; gap: var(--gap-2) 0; pointer-events: none; }
-.bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-6, 6px); font-size: var(--font-size-caption2); }
+.bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-4); font-size: var(--font-size-caption2); }
 .bar svg { flex: none; }
 .bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .timeline { position: relative; min-height: 514px; display: flex; flex-direction: column; gap: var(--gap-16); }
@@ -38,7 +38,7 @@ html:has(.schedule) { overflow-y: scroll; }
 .days { margin-bottom: 22px; }
 .days time { justify-self: center; display: grid; place-items: center; min-width: 32px; height: 32px; }
 .days time[aria-current=date] { padding: 0 var(--padding-6); box-sizing: border-box; border-radius: var(--round-pill); background: var(--fill-critical); color: var(--foreground-inverted); }
-.marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--fill-critical); }
+.marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--border-critical); }
 .marker::before { content: ''; position: absolute; left: -5px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--fill-critical); }
 .tracks { position: relative; display: grid; gap: var(--gap-4); }
 .event { overflow: hidden; }

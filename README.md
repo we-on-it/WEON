@@ -140,6 +140,7 @@ npx vite preview                  # http://localhost:4173 에서 배포본 확�
 
 - 측정 ID `G-YTSXR6JDY7` (GA 속성 "WEON"). `vite.config.ts`의 플러그인이 빌드할 때 `input`의 모든 화면에 넣어서, 새 화면을 추가해도 따로 할 일이 없어요
 - `npm run dev`에서는 보내지 않고, 브라우저 콘솔에 `[analytics] 이벤트명`으로만 찍혀요
+- 실제로 보내는 건 **weonit.kr에서 열었을 때만**이에요. Storybook · Chromatic 스냅샷 · `vite preview`(localhost) · `weonit.kr/storybook/`에서는 보내지 않아요 (Storybook도 같은 vite 설정으로 빌드돼서, 막지 않으면 Chromatic 스냅샷 수백 개가 미국 방문자로 잡혀요)
 - 맞춤 이벤트는 `track('이벤트명', { ... })` (`src/lib/analytics.ts`)로 보내요
 - ⚠️ 팀 이름 · 태스크 제목 · 공지 내용처럼 **사용자가 입력한 글은 절대 보내지 않아요**. 개수 · 상태 값 · 정해진 이름만 보내요
 

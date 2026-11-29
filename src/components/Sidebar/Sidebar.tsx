@@ -1,15 +1,14 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
+import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Skeleton } from '../Skeleton/Skeleton';
 import type { FillableIconName } from '../Icon/icons';
 import styles from './Sidebar.module.css';
 
 export const SIDEBAR_MENUS = ['home', 'my-tasks', 'team-project', 'notifications', 'settings'] as const;
-export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 
 export type SidebarMenu = (typeof SIDEBAR_MENUS)[number];
-export type ProjectColor = (typeof PROJECT_COLORS)[number];
 
 /** 메뉴별 아이콘·라벨 (Figma Sidebar 기준) */
 const MENU: Record<SidebarMenu, { icon: FillableIconName; label: string }> = {
@@ -64,14 +63,45 @@ export type SidebarMenuItemProps = ItemElementProps & {
   label: ReactNode;
   /** Figma `selected`. 현재 보고 있는 메뉴면 true (aria-current="page") */
   selected?: boolean;
+  /**
+   * Figma `projectCreate`. 항목 배경 안 오른쪽 + 버튼(기존 Button neutral-ghost · xsmall · icon-only)을 눌렀을 때.
+   * 주면 버튼이 생기고, 항목에 마우스를 올리거나 키보드로 들어왔을 때만 보여요 (안 보일 때도 자리는 유지)
+   */
+  onProjectCreate?: () => void;
 };
 
 /**
  * Figma `Sidebar/MenuItem` (node 910:1796).
  * hover·press 상태는 CSS(:hover / :active)로 처리합니다.
+ * + 버튼이 있으면 버튼 안에 버튼을 넣을 수 없어서, 바깥 틀이 배경(필)을 맡고 안에 메뉴 버튼과 + 버튼을 나란히 둬요.
  */
-export function SidebarMenuItem({ icon, label, selected = false, className, ...rest }: SidebarMenuItemProps) {
+export function SidebarMenuItem({
+  icon,
+  label,
+  selected = false,
+  onProjectCreate,
+  className,
+  ...rest
+}: SidebarMenuItemProps) {
   const classes = [styles.item, selected && styles.selected, className].filter(Boolean).join(' ');
+  if (onProjectCreate) {
+    return (
+      <div className={classes}>
+        <ItemElement className={styles.itemMain} selected={selected} {...rest}>
+          <Icon name={icon} fill size={24} className={styles.icon} />
+          <span className={styles.label}>{label}</span>
+        </ItemElement>
+        <Button
+          variant="neutral-ghost"
+          size="xsmall"
+          icon="plus"
+          aria-label="새 팀 프로젝트 만들기"
+          className={styles.projectCreate}
+          onClick={onProjectCreate}
+        />
+      </div>
+    );
+  }
   return (
     <ItemElement className={classes} selected={selected} {...rest}>
       <Icon name={icon} fill size={24} className={styles.icon} />
@@ -85,24 +115,22 @@ export function SidebarMenuItem({ icon, label, selected = false, className, ...r
 export type SidebarProjectItemProps = ItemElementProps & {
   /** Figma `label`. 프로젝트 이름 */
   label: ReactNode;
-  /** Figma `color`. 프로젝트 색 (기본 teal). black은 "전체"처럼 색이 없는 항목 */
-  color?: ProjectColor;
-  /** 선택된 프로젝트는 이름과 화살표를 프로젝트 색으로 표시합니다. */
+  /** Figma `selected`. 선택된 프로젝트는 화살표가 보이고 글자가 진해져요 (aria-current="page") */
   selected?: boolean;
 };
 
 /**
  * Figma `Sidebar/ProjectItem` (node 910:1797).
- * 선택 안 된 항목의 hover·press는 회색, 선택된 항목은 프로젝트 색으로 진해져요.
+ * 색 구분 없음. 선택 안 된 항목은 회색 글자에 회색 hover·press,
+ * 선택된 항목은 primary 글자에 흰색 계열 배경(white · white-hover · white-pressed)이에요.
  */
 export function SidebarProjectItem({
   label,
-  color = 'teal',
   selected = false,
   className,
   ...rest
 }: SidebarProjectItemProps) {
-  const classes = [styles.item, styles.project, styles[color], selected && styles.selected, className]
+  const classes = [styles.item, styles.project, selected && styles.selected, className]
     .filter(Boolean)
     .join(' ');
   return (
@@ -120,8 +148,6 @@ export function SidebarProjectItem({
 export type SidebarProject = {
   id: string;
   name: string;
-  /** 프로젝트 색 (기본 teal) */
-  color?: ProjectColor;
 };
 
 export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
@@ -132,15 +158,20 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   projects?: SidebarProject[];
   /** 선택된 프로젝트 id. "전체"는 ALL_PROJECTS_ID */
   activeProjectId?: string | null;
-  /** 하단 프로필 이름 (Figma `name`) */
+  /** 하단 프로필 이름 (Figma `userName`) */
   userName: string;
   /**
-   * 하단 프로필 이미지 자리. Figma에서는 `Avatar` (size=small) 인스턴스예요.
+   * 하단 프로필 이미지 자리. Figma에서는 `Avatar` (size=medium, 32) 인스턴스예요.
    * Avatar 컴포넌트를 넣어 주세요 (Sidebar가 직접 그리지 않아요)
    */
   avatar?: ReactNode;
   onMenuSelect?: (menu: SidebarMenu) => void;
   onProjectSelect?: (projectId: string) => void;
+  /**
+   * 팀 프로젝트 메뉴의 + 버튼(새 팀 만들기)을 눌렀을 때. Figma에서는 Sidebar/MenuItem의 `projectCreate`.
+   * 주면 버튼이 생기고, 그 메뉴에 마우스를 올리거나 키보드로 들어왔을 때만 보여요. 안 주면 버튼이 없어요
+   */
+  onProjectCreate?: () => void;
   /** 프로필 옆 더보기(⋯) 버튼 */
   onUserMenuClick?: () => void;
   /** 데이터를 불러오는 중. 프로젝트 목록과 하단 프로필을 스켈레톤으로 그려요 (메뉴는 그대로) */
@@ -159,22 +190,24 @@ export function Sidebar({
   avatar,
   onMenuSelect,
   onProjectSelect,
+  onProjectCreate,
   onUserMenuClick,
   loading = false,
   className,
   ...rest
 }: SidebarProps) {
-  const menuItem = (menu: SidebarMenu) => (
+  const menuItem = (menu: SidebarMenu, onCreate?: () => void) => (
     <SidebarMenuItem
       key={menu}
       icon={MENU[menu].icon}
       label={MENU[menu].label}
       selected={activeMenu === menu}
       onClick={() => onMenuSelect?.(menu)}
+      onProjectCreate={onCreate}
     />
   );
 
-  const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체', color: 'black' }, ...projects];
+  const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체' }, ...projects];
 
   return (
     <nav aria-label="사이드바" className={[styles.sidebar, className].filter(Boolean).join(' ')} {...rest}>
@@ -185,7 +218,7 @@ export function Sidebar({
           <li>{menuItem('home')}</li>
           <li>{menuItem('my-tasks')}</li>
           <li>
-            {menuItem('team-project')}
+            {menuItem('team-project', onProjectCreate)}
             <ul className={styles.projects} aria-label="팀 프로젝트">
               {loading
                 ? [120, 96, 140].map((w) => (
@@ -197,7 +230,6 @@ export function Sidebar({
                     <li key={p.id}>
                       <SidebarProjectItem
                         label={p.name}
-                        color={p.color}
                         selected={activeProjectId === p.id}
                         onClick={() => onProjectSelect?.(p.id)}
                       />
@@ -214,7 +246,7 @@ export function Sidebar({
           <div className={styles.user}>
             {loading ? (
               <>
-                <Skeleton width={22} circle />
+                <Skeleton width={32} circle />
                 <Skeleton width={72} height={18} />
               </>
             ) : (

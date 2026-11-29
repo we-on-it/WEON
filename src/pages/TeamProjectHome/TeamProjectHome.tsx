@@ -15,6 +15,7 @@ import { STATUS_LABEL } from '../../components/StatusChip/StatusChip';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
+import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
 const defaultProjects = getHomeProjects();
@@ -98,6 +99,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
+  const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
   const project = projects.find((item) => item.id === projectId) ?? projects[0];
   const tasks = project ? changedTasks[project.id] ?? project.tasks : [];
@@ -148,8 +150,8 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
-        userName={profile.name} avatar={<Avatar initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
-        onMenuSelect={selectMenu} onProjectSelect={selectProject} onUserMenuClick={() => show('계정 정보', profile.name)} />
+        userName={profile.name} avatar={<Avatar size="medium" initial={profile.name.charAt(0)} src={profile.avatarUrl ?? undefined} />}
+        onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
         today={today} initialView={initialView} onSave={saveTask} /> : project ? <main className={styles.main}>
@@ -187,6 +189,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         </section>}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
+      {teamCreate.modal}
     </AppLayout>
   );
 }

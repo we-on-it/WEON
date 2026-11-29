@@ -19,11 +19,11 @@ export const Default: Story = {
       <Sidebar
         activeMenu="home"
         projects={[
-          { id: 't1', name: 'MIDU', color: 'teal' },
-          { id: 't3', name: '졸준위', color: 'orange' },
+          { id: 't1', name: 'MIDU' },
+          { id: 't3', name: '졸준위' },
         ]}
         userName="한서윤"
-        avatar={<Avatar initial="한" />}
+        avatar={<Avatar size="medium" initial="한" />}
       />
     ),
     children: (

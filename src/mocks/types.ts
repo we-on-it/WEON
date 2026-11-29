@@ -24,7 +24,7 @@ export interface Team {
   createdAt: string;
 }
 
-/** colors.css의 accent 색 (Sidebar ProjectColor와 같은 값) */
+/** colors.css의 accent 색 (projectData ProjectColor에서 black만 뺀 값) */
 export type TeamAccent = 'teal' | 'orange' | 'purple' | 'pink';
 
 export type TeamRole = 'leader' | 'member';

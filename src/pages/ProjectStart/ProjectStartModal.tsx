@@ -109,7 +109,7 @@ export function ProjectStartModal({ open, draft: draftProp, onClose, onComplete,
   /** 02 [완료]: 결과 넘기기 → 임시 저장 지우고 완료 표시 → 닫기 → 토스트 */
   const finish = (result: ProjectSetupResult) => {
     onComplete?.(result);
-    setup.complete();
+    setup.complete(result);
     onClose();
     setToast({ key: Date.now(), message: '프로젝트 준비를 마쳤어요' });
   };

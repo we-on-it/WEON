@@ -3,14 +3,23 @@ import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
 import { Stepper } from '../../components/Stepper/Stepper';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
+import { ToastBar } from '../../components/ToastBar/ToastBar';
 import { DateField } from './DateField';
 import { isBeforeDay } from './dateUtils';
-import { createMockTeam, type CreateTeam, type CreatedTeam, type TeamCreateValues } from './team';
+import {
+  createMockTeam,
+  updateMockTeam,
+  type CreateTeam,
+  type CreatedTeam,
+  type TeamCreateValues,
+  type UpdateTeam,
+} from './team';
 import { TeamColorPicker, type TeamColor } from './TeamColorPicker';
 import { TeamCreatedStep } from './TeamCreatedStep';
 import styles from './TeamCreateModal.module.css';
+import { track } from '../../lib/analytics';
 
-export type { CreateTeam, CreatedTeam, TeamCreateValues } from './team';
+export type { CreateTeam, CreatedTeam, TeamCreateValues, UpdateTeam } from './team';
 
 /** 입력 중인 값 (아직 비어 있을 수 있어요) */
 export type TeamCreateDraft = {
@@ -34,8 +43,10 @@ export type TeamCreateModalProps = {
   onClose: (team?: CreatedTeam) => void;
   /** 2단계 [프로젝트 시작하기]. 다음 단계(마일스톤 · 그라운드룰) 이동은 부모가 해요 */
   onStart: (team: CreatedTeam) => void;
-  /** 팀 만들기 (기본 목 데이터: 새 id · 초대 링크). 스토리는 링크를 고정하려고 바꿔 끼워요 */
+  /** 팀 만들기 (기본 목 데이터: 새 id · 초대 링크). 화면은 DB 저장(createTeamInDb), 스토리는 링크를 고정하려고 바꿔 끼워요 */
   createTeam?: CreateTeam;
+  /** 이미 만든 팀 고치기 (기본 목 데이터: 아무것도 안 함). 화면은 DB 저장(updateTeamInDb) */
+  updateTeam?: UpdateTeam;
   /** 처음 값 (스토리·다시 열기용). 열 때마다 이 값으로 시작해요 */
   initialValues?: Partial<TeamCreateDraft>;
   /** 이미 만든 팀 (리뷰용: 2단계부터 보여줄 때). 주면 initialValues 대신 이 값으로 채워요 */
@@ -71,6 +82,7 @@ function TeamCreateFlow({
   onClose,
   onStart,
   createTeam = createMockTeam,
+  updateTeam = updateMockTeam,
   initialValues,
   initialTeam,
   initialStep = 'info',
@@ -83,6 +95,9 @@ function TeamCreateFlow({
   }));
   const [team, setTeam] = useState<CreatedTeam | null>(initialTeam ?? null);
   const [step, setStep] = useState<TeamCreateStep>(initialTeam ? initialStep : 'info');
+  /** 저장 중이면 [다음]을 막아 두 번 만들지 않게 */
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   /* ── 단계가 바뀌면 새 단계의 첫 요소로 포커스 (처음 열 때는 Popup이 패널에 포커스) ── */
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -97,6 +112,12 @@ function TeamCreateFlow({
   const set = <K extends keyof TeamCreateDraft>(key: K, value: TeamCreateDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
+  // GA: 열었을 때. 닫을 때 어느 단계였는지와 비교해 이탈 지점을 봐요
+  useEffect(() => {
+    track('team_create_open');
+    // 열 때 한 번만
+  }, []);
+
   const values = toValues(draft);
 
   const changeStartDate = (startDate: Date) =>
@@ -107,14 +128,43 @@ function TeamCreateFlow({
       endDate: d.endDate && isBeforeDay(d.endDate, startDate) ? null : d.endDate,
     }));
 
-  const next = () => {
-    if (!values) return;
-    // 이미 만든 팀이면 정보만 고쳐요 (id · 초대 링크는 그대로, 이미 공유한 링크가 깨지지 않게)
-    setTeam((t) => (t ? { ...t, ...values } : createTeam(values)));
-    setStep('created');
+  const next = async () => {
+    if (!values || saving) return;
+    setSaving(true);
+    try {
+      // 이미 만든 팀이면 정보만 고쳐요 (id · 초대 링크는 그대로, 이미 공유한 링크가 깨지지 않게)
+      let saved: CreatedTeam;
+      if (team) {
+        saved = { ...team, ...values };
+        await updateTeam(saved);
+      } else {
+        saved = await createTeam(values);
+      }
+      // 팀 이름 · 과목명은 보내지 않고 인원 · 기간만
+      track('team_create_complete', {
+        edit: !!team,
+        member_count: values.memberCount,
+        period_days: Math.round((values.endDate.getTime() - values.startDate.getTime()) / 86_400_000) + 1,
+      });
+      setTeam(saved);
+      setStep('created');
+    } catch (e) {
+      console.error('[WEON] 팀을 저장하지 못했어요.', e);
+      setError(team ? '팀 정보를 고치지 못했어요. 잠시 후 다시 시도해 주세요' : '팀을 만들지 못했어요. 잠시 후 다시 시도해 주세요');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const close = () => onClose(team ?? undefined);
+  const close = () => {
+    track('team_create_close', { step, created: !!team });
+    onClose(team ?? undefined);
+  };
+
+  const start = (created: CreatedTeam) => {
+    track('team_create_start_project');
+    onStart(created);
+  };
 
   if (step === 'created' && team) {
     return (
@@ -128,7 +178,7 @@ function TeamCreateFlow({
             <Button variant="neutral-weak" onClick={() => setStep('info')}>
               이전
             </Button>
-            <Button variant="neutral-solid" onClick={() => onStart(team)}>
+            <Button variant="neutral-solid" onClick={() => start(team)}>
               프로젝트 시작하기
             </Button>
           </>
@@ -150,7 +200,7 @@ function TeamCreateFlow({
           <Button variant="neutral-weak" onClick={close}>
             취소
           </Button>
-          <Button variant="neutral-solid" disabled={!values} onClick={next}>
+          <Button variant="neutral-solid" disabled={!values || saving} onClick={next}>
             다음
           </Button>
         </>
@@ -218,6 +268,7 @@ function TeamCreateFlow({
           />
         </div>
       </div>
+      <ToastBar open={error !== null} message={error ?? ''} onClose={() => setError(null)} />
     </Popup>
   );
 }

@@ -1,0 +1,267 @@
+/* Figma: 첨부파일 · 추천 양식 선택과 파일 검색 (node 587:12051) 콘텐츠 영역 */
+
+/* 섹션 사이 36 */
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-width: 0;
+  color: var(--foreground-primary);
+}
+
+/* 섹션: 제목 → 내용 24 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  min-width: 0;
+}
+.section > [hidden] {
+  display: none;
+}
+
+/* 접는 제목: chevron 24 + Heading2(24) gap 4 */
+.sectionTitle,
+.filesTitle {
+  margin: 0;
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fold:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.filesTitle {
+  display: flex;
+  gap: var(--gap-8);
+}
+.count {
+  color: var(--foreground-secondary);
+}
+
+/* ── 양식 카드 공통 (padding 20 · round 18 · border weak) ── */
+.recommended,
+.teamTemplates,
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recommended {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-24);
+}
+.teamTemplates {
+  display: flex;
+  gap: var(--gap-16);
+}
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+  min-width: 0;
+  padding: var(--padding-20);
+  border: 1px solid var(--border-weak);
+  border-radius: 18px;
+  background: var(--background-floated);
+}
+.teamCard {
+  flex: 1 1 0;
+  max-width: 600px;
+  box-shadow: 0 3px 6px rgba(20, 33, 51, 0.05);
+}
+.cardHead {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* Title(18 SemiBold) */
+.cardTitle {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Caption2/Medium secondary */
+.cardDesc {
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-12);
+}
+.formats {
+  display: flex;
+  gap: var(--gap-4);
+}
+
+/* 팀 양식: 문서 타일 48 (brand-weak · round 14) + 제목 (gap 14) */
+.teamHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+}
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--fill-brand-weak);
+  color: var(--foreground-brand);
+}
+/* 추가한 사람(primary) + 날짜(secondary) · Body2/SemiBold */
+.added {
+  display: flex;
+  gap: var(--gap-4);
+  margin: 0;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.added span {
+  color: var(--foreground-secondary);
+}
+
+/* ── 파일 패널 (padding 24 · round 24) ── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  padding: var(--padding-24);
+  border-radius: 24px;
+  background: var(--background-floated);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  min-height: 44px;
+}
+.search {
+  width: 320px;
+  margin-left: auto;
+}
+
+/* 파일 카드: 3열 gap 16 */
+.files {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-16);
+}
+.file {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-16);
+  background: var(--fill-white);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.file:hover {
+  box-shadow: var(--shadow-weak);
+}
+.file:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+/* 미리보기 129 · 아이콘 32 + 확장자 Bold 22 tertiary */
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 129px;
+  background: var(--fill-neutral-weak);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-heading3);
+  font-weight: 700; /* Pretendard Bold (bold 토큰 없음) */
+  line-height: var(--line-height-text);
+}
+/* 정보: padding 16/18 · gap 8 */
+.fileInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--padding-16) 18px;
+  line-height: var(--line-height-text);
+}
+.fileName {
+  overflow: hidden;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileMeta {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+.fileBy {
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--gap-12);
+  min-height: 286px;
+  text-align: center;
+}
+.empty h3 {
+  margin: 0;
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+}
+.empty p {
+  margin: 0;
+  color: var(--foreground-tertiary);
+}

@@ -1,0 +1,131 @@
+/* Figma: [웹] 문서 02 · 양식 문서 작성 (node 595:15186) 콘텐츠 영역 */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--foreground-primary);
+}
+
+/* 상단 바: H 72 · 좌우 32 · gap 12 */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+  min-height: 72px;
+  padding: 0 32px;
+}
+.path {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.path ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* 경로 글자: Body2/Medium gray-500, 지금 문서는 SemiBold gray-900 */
+.path li span,
+.path li button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--palette-gray-500);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.path li button {
+  cursor: pointer;
+}
+.path li button:hover {
+  color: var(--foreground-secondary);
+}
+.path li strong {
+  overflow: hidden;
+  color: var(--fill-neutral);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sep {
+  flex: none;
+  color: var(--palette-gray-500);
+}
+.backIcon {
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fill-neutral);
+  cursor: pointer;
+}
+.path button:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 저장 상태: 점 6 + Caption1 gray-500 */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--palette-gray-500);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fill-success);
+}
+.status[data-status='saving'] .dot {
+  background: var(--palette-gray-500);
+}
+.status[data-status='error'] .dot {
+  background: var(--fill-critical);
+}
+
+/* 툴바는 좌우 32 안쪽, 상단 바 → 툴바 8 */
+.editor {
+  margin-top: var(--gap-8);
+  padding: 0 32px;
+}
+
+/* 하단 상태: 용지 왼쪽 끝에 맞춤 · Caption2 gray-500 */
+.foot {
+  display: flex;
+  gap: var(--gap-12);
+  width: 794px;
+  max-width: 100%;
+  margin: var(--gap-16) auto 0;
+  color: var(--palette-gray-500);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

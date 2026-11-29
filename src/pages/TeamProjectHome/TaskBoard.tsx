@@ -13,6 +13,7 @@ import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { TaskMoreMenu } from './MoreMenu';
 import { deadline, type BoardTask, type Project } from './projectData';
 import styles from './TeamProjectHome.module.css';
+import { track } from '../../lib/analytics';
 
 type Props = {
   tasks: BoardTask[];
@@ -37,10 +38,10 @@ function TaskProgress({ task }: { task: BoardTask }) {
   );
 }
 
-function TaskTable({ tasks, today, projects, homeList, onEdit, onDelete }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList' | 'onDelete'> & {
+function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit, onDelete }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList' | 'allProjects' | 'onDelete'> & {
   onEdit: (task: BoardTask) => void;
 }) {
-  return <table className={styles.taskTable} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
+  return <table className={styles.taskTable} data-milestones={homeList || allProjects} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
     <thead><tr>{['남은 일수', '프로젝트', '마감', '태스크', '진행률', '상태', ''].map(label =>
       <th key={label} scope="col" aria-label={label || '작업'}>{label}</th>)}</tr></thead>
     <tbody>{tasks.map(task => {
@@ -54,7 +55,7 @@ function TaskTable({ tasks, today, projects, homeList, onEdit, onDelete }: Pick<
         <td>{day} <span className={styles.time}>{time}</span></td>
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
           <div className={styles.rowMeta}>
-            {homeList && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
+            {(homeList || allProjects) && task.milestone && <MilestoneChip type={task.milestone.type} name={task.milestone.name} />}
             <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
@@ -117,6 +118,7 @@ export function TaskEditor({ task, onSave, onClose, projects, members }: { membe
         event.preventDefault();
         if (!title.trim()) { setAttempted(true); return; }
         const assignee = members?.find(member => member.id === assigneeId);
+        track('task_save', { is_new: !task.id, status, important, assigned: !!assigneeId });
         onSave({ ...changeStatus(task, status), ...(members ? { assigneeId, assignee: assignee?.name ?? '' } : {}), projectId, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
         onClose();
       }}>
@@ -181,7 +183,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
           {!management && newTask}
         </div>
       </header>
-      {view === 'list' ? <TaskTable homeList={homeList || management} tasks={visible} today={today} projects={projects} onEdit={setEditing} onDelete={setDeleting} /> : <div className={styles.columns}>
+      {view === 'list' ? <TaskTable allProjects={allProjects} homeList={homeList || management} tasks={visible} today={today} projects={projects} onEdit={setEditing} onDelete={setDeleting} /> : <div className={styles.columns}>
         {TASK_STATUSES.map((status) => {
           const group = visible.filter((task) => task.status === status);
           return (
@@ -206,7 +208,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
       </div>}
       {deleting && <Popup open size="small" title="태스크 삭제" onClose={() => setDeleting(null)} actions={<>
         <Button variant="neutral-weak" onClick={() => setDeleting(null)}>취소</Button>
-        <Button onClick={() => { onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
+        <Button onClick={() => { track('task_delete', { status: deleting.status }); onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
       </>}>‘{deleting.title}’ 태스크를 삭제할까요?</Popup>}
       {editing && <TaskEditor members={management ? members : undefined} projects={allProjects ? projects : undefined} task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
     </section></div>

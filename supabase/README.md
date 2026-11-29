@@ -14,7 +14,9 @@
 | `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
 | `migrations/20261129000009_demo_task_create.sql` | ⚠️ 시연용: 로그인 없이 새 태스크·세부 태스크를 추가할 수 있게 열기 (로그인 생기면 되돌리기) |
 | `migrations/20261129000010_activities.sql` | 히스토리 탭 활동 기록 `activities` 테이블. 태스크 추가·수정·상태 변경, 일정·마일스톤 추가는 트리거가 자동 기록 (⚠️ 시연용 로그인 없이 읽기 포함) |
-| `migrations/20261129000011_ai_usage.sql` | 새 태스크 팝업 AI 생성의 하루 호출 횟수 `ai_usage` (전체 합계, 한국 시간 기준). 브라우저는 못 건드리고 Edge Function `ai-task`만 씀 |
+| `migrations/20261129000011_documents.sql` | 문서 편집기용 자료실 문서 `documents` · 팀 양식 `doc_templates` 테이블. 자료실에 처음 저장하면 히스토리에 '문서 등록' 자동 기록 (⚠️ 시연용 로그인 없이 읽기·추가·수정 포함) |
+| `migrations/20261129000012_team_create.sql` | 새 팀 프로젝트 모달용 팀 칸 (수업/소속 `course` · 기간 `start_date`·`end_date` · 인원 수 `member_count` · 초대 코드 `invite_code`) (⚠️ 시연용 로그인 없이 팀 추가·수정 포함) |
+| `migrations/20261129000013_ai_usage.sql` | 새 태스크 팝업 AI 생성의 하루 호출 횟수 `ai_usage` (전체 합계, 한국 시간 기준). 브라우저는 못 건드리고 Edge Function `ai-task`만 씀 |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -33,7 +35,7 @@
 준비 (한 번만):
 
 1. 대시보드 → **Edge Functions → Secrets**에 `ANTHROPIC_API_KEY` 추가 (Claude Console에서 만든 키)
-2. SQL Editor에서 `migrations/20261129000011_ai_usage.sql` 실행
+2. SQL Editor에서 `migrations/20261129000013_ai_usage.sql` 실행
 3. [Supabase CLI](https://supabase.com/docs/guides/cli) 설치 후 `supabase login`, 저장소 루트에서 배포
 
 ```bash
@@ -47,7 +49,7 @@ supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify
 | 테이블 | mocks 타입 | 비고 |
 |---|---|---|
 | `profiles` | `User` | 로그인 계정(`auth.users`)과 `auth_user_id`로 연결. 시드 유저와 같은 이메일로 가입하면 자동 연결 |
-| `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨 |
+| `teams` | `Team` | 만든 사람(`created_by`)이 자동으로 팀장이 됨. 초대 링크는 `weon.kr/invite/<invite_code>` |
 | `team_members` | `TeamMember` | |
 | `events` | `ScheduleEvent` | 모두 팀 소속 (`team_id` 필수) |
 | `milestones` | `Milestone` | |
@@ -55,6 +57,8 @@ supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify
 | `notifications` | `Notification` | |
 | `subtasks` | `Subtask` | 세부 태스크 한 줄. 태스크의 `2/5` 같은 개수는 여기서 셈 |
 | `activities` | `Activity` | 히스토리 탭 활동 한 줄. 트리거가 남기고 앱은 읽기만 함. 고치거나 지우지 않음 |
+| `documents` | — | 문서 편집기 문서. 자동 저장은 임시(`in_library = false`, 만든 사람만 봄), [자료실에 저장하기]를 누르면 `in_library = true`로 팀 공개. 내용은 HTML(`content_html`), 고른 형식은 `format` |
+| `doc_templates` | — | [양식으로 저장하기]로 만든 팀 양식 |
 
 컬럼 이름은 snake_case입니다 (`startAt` → `start_at`).
 
@@ -68,4 +72,6 @@ supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify
 - 세부 태스크는 그 태스크의 팀원 누구나 수정
 - 태스크가 남아 있는 마일스톤은 지울 수 없음 (태스크를 옮긴 뒤 삭제)
 - 알림은 받은 사람만 보고, 같은 팀 사람에게만 보낼 수 있음
+- 자료실 문서는 팀원 누구나 보고 고침. 자동 저장된 임시 문서는 만든 사람만
+- 양식은 팀원이 보고 만들고, 만든 사람·팀장만 고치고 지움
 - 활동 기록은 팀원만 봄. 직접 넣을 때는 '내가 한 일'만 (트리거 기록은 권한과 상관없이 남음)

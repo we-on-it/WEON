@@ -1,0 +1,72 @@
+// 새 팀 프로젝트 모달이 팀을 DB(teams, migrations/20261129000012)에 만들고 고치는 함수.
+// Supabase 데이터로 보고 있을 때만 DB에 쓰고, 로컬 더미 데이터(Storybook 등)면 목 데이터로 대신해요.
+import { supabase } from '../../lib/supabase';
+import { CURRENT_USER_ID, teamMembers, teams } from '../../mocks/db';
+import { isLoadedFromSupabase } from '../../mocks/loadFromSupabase';
+import {
+  createMockTeam,
+  INVITE_LINK_PREFIX,
+  updateMockTeam,
+  type CreatedTeam,
+  type CreateTeam,
+  type TeamCreateValues,
+  type UpdateTeam,
+} from './team';
+
+/** 날짜칸(로컬 날짜)을 DB date 문자열로. toISOString은 UTC라 하루 밀릴 수 있어서 직접 만들어요 */
+function toDateString(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** 모달 값 → teams 칸 (insert · update 공통) */
+function toRow(v: TeamCreateValues) {
+  return {
+    name: v.name,
+    course: v.course,
+    start_date: toDateString(v.startDate),
+    end_date: toDateString(v.endDate),
+    member_count: v.memberCount,
+    accent: v.color,
+    // 캘린더·태그 구분 색도 고른 팀 색으로
+    color: `var(--accent-foreground-${v.color})`,
+  };
+}
+
+/** 팀을 DB에 만들어요. 만든 사람(지금 유저)은 DB 트리거가 팀장으로 넣어요 */
+export const createTeamInDb: CreateTeam = async (values) => {
+  if (!isLoadedFromSupabase()) return createMockTeam(values);
+
+  const { data, error } = await supabase
+    .from('teams')
+    .insert({ ...toRow(values), created_by: CURRENT_USER_ID })
+    .select('id, slug, color, accent, invite_code, created_at')
+    .single();
+  if (error) throw new Error(`팀을 만들지 못했어요: ${error.message}`);
+
+  // 지금 화면의 로컬 데이터에도 넣어, 다시 그릴 때 사이드바 등에 보이게
+  teams.push({
+    id: data.id,
+    slug: data.slug,
+    name: values.name,
+    description: '',
+    color: data.color,
+    accent: data.accent,
+    createdAt: data.created_at,
+  });
+  teamMembers.push({ teamId: data.id, userId: CURRENT_USER_ID, role: 'leader', joinedAt: data.created_at });
+
+  return { ...values, id: data.id, inviteLink: `${INVITE_LINK_PREFIX}${data.invite_code}` };
+};
+
+/** 이미 만든 팀의 정보를 DB에서 고쳐요 (id · 초대 코드는 그대로) */
+export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
+  if (!isLoadedFromSupabase()) return updateMockTeam(team);
+
+  const row = toRow(team);
+  const { error } = await supabase.from('teams').update(row).eq('id', team.id);
+  if (error) throw new Error(`팀 정보를 고치지 못했어요: ${error.message}`);
+
+  const local = teams.find((t) => t.id === team.id);
+  if (local) Object.assign(local, { name: row.name, color: row.color, accent: row.accent });
+};

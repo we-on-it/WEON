@@ -17,7 +17,12 @@ export function TeamProjectAll({ projects, tasksByProject, today, initialView, o
     .map(task => ({ ...task, projectId: project.id })));
 
   return <main className={styles.main}>
-    <h1>전체</h1>
+    <header className={styles.header}>
+      <h1>전체</h1>
+      <p className={styles.subtitle}>
+        {projects.length > 0 ? `${projects.length}개의 프로젝트가 있어요.` : '참여 중인 프로젝트가 없어요.'}
+      </p>
+    </header>
     <TaskBoard tasks={tasks} projects={projects} allProjects today={today} initialView={initialView} onSave={onSave} onDelete={onDelete} onCreate={onCreate} />
   </main>;
 }

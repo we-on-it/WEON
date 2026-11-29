@@ -10,6 +10,8 @@ import { libraryFiles, recommendations } from './libraryData';
 import type { Project } from './projectData';
 import styles from './ProjectLibrary.module.css';
 
+const addedDate = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' });
+
 function Shelf({ title, children }: { title: string; children: ReactNode }) {
   return <details open className={styles.shelf}><summary><Icon name="chevron-down" size={24} />{title}</summary>{children}</details>;
 }
@@ -37,9 +39,9 @@ export function ProjectLibrary({ project, userName, today, added, onUse }: {
     && file.name.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => sort === '최신 순' ? a.days - b.days : b.days - a.days);
   const teamTemplates = [
-    ...added.map(name => ({ name, source: 'WEON 추천 양식', by: userName, date: today.slice(5).replace('-', '/'),
+    ...added.map(name => ({ name, source: 'WEON 추천 양식', by: userName, date: today,
       downloads: recommendations.find(item => item.name === name)!.formats })),
-    ...project.templates.map(file => ({ name: file.name, source: '팀 프로젝트 양식', by: project.name, date: '',
+    ...project.templates.map(file => ({ name: file.name, source: '팀 프로젝트 양식', by: file.addedBy ?? project.name, date: file.addedOn,
       downloads: [{ name: file.filename, url: file.url }] })),
   ];
   return <section className={styles.library} aria-label="자료실">
@@ -54,7 +56,8 @@ export function ProjectLibrary({ project, userName, today, added, onUse }: {
     <Shelf title="사용 중인 팀 양식"><div className={styles.active}>{teamTemplates.map(item =>
       <article key={item.name} className={styles.card}>
         <header><span className={styles.doc}><Icon name="document" size={24} /></span><div><h3>{item.name}</h3><p>{item.source}</p></div></header>
-        <footer><small><b>{item.by}</b> {item.date && item.date + ' 추가'}</small>
+        <footer><div className={styles.attribution}><span>{item.by}</span>
+          {item.date && <time dateTime={item.date}>{addedDate.format(new Date(item.date))} 추가</time>}</div>
           <Button size="small" onClick={() => setOpened(item)}>양식 열기</Button></footer>
       </article>)}</div>{!teamTemplates.length && <p>사용 중인 팀 양식이 없습니다.</p>}</Shelf>
     <section><h2>파일 <span>{files.length}</span></h2><div className={styles.panel}>

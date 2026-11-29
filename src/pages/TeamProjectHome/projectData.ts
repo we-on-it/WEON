@@ -36,7 +36,7 @@ export type ProjectActivity = {
   detail?: string;
 };
 
-export type ProjectTemplate = { name: string; url: string; filename: string };
+export type ProjectTemplate = { name: string; url: string; filename: string; addedBy?: string; addedOn?: string };
 export type Project = {
   id: string;
   name: string;
@@ -53,7 +53,7 @@ export type Project = {
 
 function template(name: string, sections: string[]): ProjectTemplate {
   const markdown = ['# ' + name, ...sections.map((section) => '## ' + section)].join('\n\n');
-  return { name, filename: name + '.md', url: 'data:text/markdown;charset=utf-8,' + encodeURIComponent(markdown) };
+  return { name, addedBy: '김민지', addedOn: '2026-11-18', filename: name + '.md', url: 'data:text/markdown;charset=utf-8,' + encodeURIComponent(markdown) };
 }
 
 const miduSettings = {

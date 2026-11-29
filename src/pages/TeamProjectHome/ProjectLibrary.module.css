@@ -6,14 +6,14 @@
 .recommended, .active, .files { display: grid; gap: var(--gap-16); }
 .recommended, .files { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .recommended, .active, .panel { margin-top: var(--gap-24); }
-.recommended { gap: var(--gap-24); }
-.active { grid-auto-flow: column; grid-auto-columns: calc((100% - var(--gap-16)) / 2); overflow-x: auto; }
+.recommended { grid-template-columns: repeat(3, minmax(0, 367px)); gap: var(--gap-24); }
+.active { grid-auto-flow: column; grid-auto-columns: min(600px, calc((100% - var(--gap-16)) / 2)); overflow-x: auto; padding-block: 1px 7px; margin-bottom: -7px; }
 .card { min-height: 144px; box-sizing: border-box; padding: var(--padding-20); display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap-16); background: var(--background-floated); border: 1px solid var(--border-weak); border-radius: 18px; }
 .card header, .card footer, .formats, .tools, .thumb, .downloads a { display: flex; align-items: center; }
 .card header { gap: var(--gap-14, 14px); }
 .card footer, .downloads a { justify-content: space-between; gap: var(--gap-8); }
 .card h3 { font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); }
-.card p, .card small { margin-top: 3px; color: var(--foreground-secondary); font-size: var(--font-size-caption2); }
+.card p { margin-top: 3px; color: var(--foreground-secondary); font-size: var(--font-size-caption2); }
 .formats { gap: var(--gap-4); }
 .doc { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--round-12); color: var(--foreground-brand); background: var(--fill-brand-weak); }
 .library h2 span { color: var(--foreground-secondary); }
@@ -28,3 +28,7 @@
 .empty { text-align: center; padding: var(--padding-24); color: var(--foreground-tertiary); }
 .downloads { display: grid; gap: var(--gap-12); }
 .downloads a { color: var(--foreground-primary); padding: var(--padding-12); background: var(--fill-neutral-weak); border-radius: var(--round-8); }
+
+.active .card { box-shadow: 0 3px 6px rgb(20 33 51 / 5%); }
+.attribution { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-4); font-size: var(--font-size-body1); color: var(--foreground-primary); }
+.attribution time { font-size: var(--font-size-body2); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }

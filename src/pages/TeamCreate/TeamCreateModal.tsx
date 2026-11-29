@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
+import { Stepper } from '../../components/Stepper/Stepper';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { DateField } from './DateField';
 import { isBeforeDay } from './dateUtils';
-import { MemberStepper } from './MemberStepper';
 import { createMockTeam, type CreateTeam, type CreatedTeam, type TeamCreateValues } from './team';
 import { TeamColorPicker, type TeamColor } from './TeamColorPicker';
 import { TeamCreatedStep } from './TeamCreatedStep';
@@ -198,9 +198,14 @@ function TeamCreateFlow({
         </div>
 
         <div className={styles.row}>
-          <MemberStepper
+          <Stepper
             label="인원 수"
             indicator="required"
+            unit="명"
+            min={1}
+            max={10}
+            decreaseLabel="인원 줄이기"
+            increaseLabel="인원 늘리기"
             value={draft.memberCount}
             onChange={(n) => set('memberCount', n)}
           />

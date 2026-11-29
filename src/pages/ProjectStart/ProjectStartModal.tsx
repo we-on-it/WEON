@@ -66,10 +66,11 @@ export type ProjectStartModalProps = {
   /** 오늘 (날짜 줄의 오늘 표시). 스토리 고정용, 기본 진짜 오늘 */
   today?: Date;
   /**
-   * 02 그라운드 룰 [완료]: 마일스톤과 체크된 룰(선택값을 넣은 완성 문장)을 넘겨요. 아직 서버가 없어 넘기기만 해요.
-   * 이어서 임시 저장을 지우고(완료 표시), 팝업을 닫고, "프로젝트 준비를 마쳤어요" 토스트를 띄워요
+   * 02 그라운드 룰 [완료]: 마일스톤과 체크된 룰(선택값을 넣은 완성 문장)을 넘겨요. 받는 쪽이 마일스톤을 DB에 저장해요.
+   * 끝나면 임시 저장을 지우고(완료 표시), 팝업을 닫고, "프로젝트 준비를 마쳤어요" 토스트를 띄워요.
+   * Promise가 실패하면 팝업을 그대로 두고 실패 토스트를 띄워요 (다시 [완료]를 누를 수 있어요)
    */
-  onComplete?: (result: ProjectSetupResult) => void;
+  onComplete?: (result: ProjectSetupResult) => void | Promise<void>;
   /** 리뷰용: 02 그라운드 룰 화면에서 처음부터 이 룰의 드롭다운을 연 상태로 */
   defaultOpenRuleMenuId?: string;
   /** 리뷰용: 02 그라운드 룰 화면에서 처음부터 직접 추가 입력칸을 연 상태로 */
@@ -109,8 +110,13 @@ export function ProjectStartModal({ open, draft: draftProp, onClose, onComplete,
   };
 
   /** 02 [완료]: 결과 넘기기 → 임시 저장 지우고 완료 표시 → 닫기 → 토스트 */
-  const finish = (result: ProjectSetupResult) => {
-    onComplete?.(result);
+  const finish = async (result: ProjectSetupResult) => {
+    try {
+      await onComplete?.(result);
+    } catch {
+      setToast({ key: Date.now(), message: '마일스톤을 저장하지 못했어요. 다시 시도해 주세요' });
+      return;
+    }
     setup.complete(result);
     onClose();
     setToast({ key: Date.now(), message: '프로젝트 준비를 마쳤어요' });

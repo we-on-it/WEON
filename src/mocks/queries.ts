@@ -13,9 +13,9 @@ import {
   teams,
   users,
 } from './db';
-import { saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { saveNewMilestones, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
-import type { Activity, ID, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
+import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
 export { MOCK_NOW, NOW };
 
@@ -111,13 +111,67 @@ export const getMyMilestones = (): Milestone[] => {
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.endAt) - Date.parse(b.endAt));
 };
 
-/** 내 팀의 마일스톤 중 지금(NOW) 기간 안에 있는 것. 끝나는 날 → 시작한 날 순 */
-export const getMyActiveMilestones = (): Milestone[] => {
-  const ids = myTeamIds();
-  const now = Date.parse(NOW);
-  return milestones
-    .filter((m) => ids.has(m.teamId) && Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))
+// ── 마일스톤 단계 (모든 화면 공통 기준) ──────────────────
+// "지금 어느 단계인지"는 날짜로만 정해요. 진행률(progress)은 진행률 바에만 써요.
+
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+/** 한국 날짜 번호. 'YYYY-MM-DD'도, DB가 주는 UTC 시각도 같은 한국 날짜로 읽어요 */
+export const kstDayNumber = (iso: string): number =>
+  Math.floor((Date.parse(iso.length === 10 ? `${iso}T00:00:00+09:00` : iso) + KST_OFFSET_MS) / 86_400_000);
+/** 한국 날짜 'YYYY-MM-DD' */
+export const kstDateString = (iso: string): string =>
+  new Date(kstDayNumber(iso) * 86_400_000).toISOString().slice(0, 10);
+
+export type MilestonePhase = 'todo' | 'in_progress' | 'done';
+
+/** 마일스톤이 오늘 기준 어느 단계인지: 시작 전 · 진행 중(시작일~끝나는 날) · 완료(끝나는 날이 지남) */
+export const milestonePhase = (m: { startAt: string; endAt?: string | null }, now: string = NOW): MilestonePhase => {
+  const today = kstDayNumber(now);
+  if (today < kstDayNumber(m.startAt)) return 'todo';
+  if (today > kstDayNumber(m.endAt ?? m.startAt)) return 'done';
+  return 'in_progress';
+};
+
+/**
+ * 시작일 순으로 놓인 단계 목록에서 "지금 단계" 번호. 아직 안 끝난 첫 단계예요.
+ * 모두 끝났으면 list.length (앞 단계는 전부 완료로 보여요)
+ */
+export const currentMilestoneIndex = (list: { startAt: string; endAt?: string | null }[], now: string = NOW): number => {
+  const i = list.findIndex((m) => milestonePhase(m, now) !== 'done');
+  return i < 0 ? list.length : i;
+};
+
+/** 내 팀의 마일스톤 중 지금 진행 중인 것. 끝나는 날 → 시작한 날 순 */
+export const getMyActiveMilestones = (): Milestone[] =>
+  getMyMilestones()
+    .filter((m) => milestonePhase(m) === 'in_progress')
     .sort((a, b) => Date.parse(a.endAt) - Date.parse(b.endAt) || Date.parse(a.startAt) - Date.parse(b.startAt));
+
+/** 그 팀에서 지금 진행 중인 첫 마일스톤 (새 태스크 팝업 기본값). 없으면 undefined */
+export const getCurrentTeamMilestone = (teamId: ID): Milestone | undefined =>
+  getTeamMilestones(teamId).find((m) => milestonePhase(m) === 'in_progress');
+
+/** 새로 만들 마일스톤 하나. 날짜는 한국 날짜 'YYYY-MM-DD' (시작일 0시 ~ 끝나는 날 23:59) */
+export type NewMilestoneInput = { type: MilestoneType; name: string; startDate: string; endDate: string };
+
+/**
+ * 마일스톤을 만든다. 가짜 DB 배열에 바로 넣고, Supabase에서 받아온 데이터로 보고 있으면 DB에도 저장한다.
+ * DB 저장에 실패하면 넣은 것을 되돌리고 에러를 던져요.
+ */
+export const createMilestones = async (teamId: ID, items: NewMilestoneInput[]): Promise<Milestone[]> => {
+  const created: Milestone[] = items.map((item) => ({
+    id: crypto.randomUUID(),
+    teamId,
+    type: item.type,
+    name: item.name,
+    startAt: `${item.startDate}T00:00:00+09:00`,
+    endAt: `${item.endDate}T23:59:00+09:00`,
+    progress: 0,
+  }));
+  if (created.length === 0) return created;
+  await saveNewMilestones(created);
+  milestones.push(...created);
+  return created;
 };
 
 /** 그 팀의 마일스톤. 시작한 날 → 끝나는 날 순 */

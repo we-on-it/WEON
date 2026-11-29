@@ -1,3 +1,5 @@
+import type { MilestoneType } from '../../mocks/types';
+
 /** AI 마일스톤 생성에 넘기는 값 */
 export type MilestoneInput = {
   startDate: Date;
@@ -12,6 +14,8 @@ export type MilestoneInput = {
 export type GeneratedMilestone = {
   id: string;
   title: string;
+  /** 마일스톤 유형. AI가 정해 주고, 직접 추가한 단계는 비어 있어요 (저장할 때 이름으로 짐작) */
+  type?: MilestoneType;
   startDate: Date;
   endDate: Date;
 };
@@ -48,11 +52,11 @@ export const generateMilestones: GenerateMilestones = (input, { signal }) =>
   });
 
 /** mock 4단계 (시작일 기준 날짜 수). 끝은 null이면 최종 마감일 */
-const MOCK_STEPS: { title: string; from: number; to: number | null }[] = [
-  { title: '주제 정하기·자료 조사', from: 0, to: 5 },
-  { title: '유저리서치 (인터뷰)', from: 4, to: 11 },
-  { title: '인사이트 정리', from: 10, to: 16 },
-  { title: '발표 자료 제작', from: 15, to: null },
+const MOCK_STEPS: { title: string; type: MilestoneType; from: number; to: number | null }[] = [
+  { title: '주제 정하기·자료 조사', type: 'research', from: 0, to: 5 },
+  { title: '유저리서치 (인터뷰)', type: 'research', from: 4, to: 11 },
+  { title: '인사이트 정리', type: 'production', from: 10, to: 16 },
+  { title: '발표 자료 제작', type: 'presentation', from: 15, to: null },
 ];
 
 /**
@@ -69,7 +73,15 @@ export function mockMilestones({
   return MOCK_STEPS.map((step, i) => ({
     id: `mock-${i + 1}`,
     title: step.title,
+    type: step.type,
     startDate: clamp(day(step.from)),
     endDate: step.to === null ? last : clamp(day(step.to)),
   }));
+}
+
+/** 유형이 없는 단계(직접 추가)는 이름으로 짐작해요. 조사·리서치·인터뷰 → 리서치, 발표 → 발표, 나머지 → 제작 */
+export function guessMilestoneType(title: string): MilestoneType {
+  if (/조사|리서치|인터뷰|research/i.test(title)) return 'research';
+  if (/발표|presentation/i.test(title)) return 'presentation';
+  return 'production';
 }

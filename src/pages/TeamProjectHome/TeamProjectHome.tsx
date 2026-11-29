@@ -1,5 +1,8 @@
 import { useId, useState, type ReactNode } from 'react';
-import { NOW, getMyNotifications, getMyTasks } from '../../mocks/queries';
+import { NOW, createMilestones, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
+import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
+import { guessMilestoneType } from '../ProjectStart/generateMilestones';
+import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
 import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
@@ -21,7 +24,7 @@ import { STATUS_LABEL } from '../../components/StatusChip/StatusChip';
 import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
-import { demoToday, getHomeProjects, homeUser, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
+import { demoToday, getHomeProjects, homeUser, milestoneEvent, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import styles from './TeamProjectHome.module.css';
 
@@ -45,11 +48,18 @@ function Templates({ project }: { project: Project }) {
   </ul>;
 }
 
-function ProjectSummary({ project, today, show, onFiles }: {
+/** 로컬 날짜(Date) → 'YYYY-MM-DD' (시작하기 결과의 날짜는 그날 0시예요) */
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function ProjectSummary({ project, milestones, today, show, onFiles, onSetupComplete }: {
   today: string;
   project: Project;
+  /** 이 팀 마일스톤 (전체 일정 탭과 같은 데이터) */
+  milestones: ProjectEvent[];
   show: (title: string, content: ReactNode) => void;
   onFiles: () => void;
+  /** 시작하기 [완료]: 마일스톤을 DB에 저장해요 */
+  onSetupComplete: (result: ProjectSetupResult) => Promise<void>;
 }) {
   const [expanded, setExpanded] = useState(true);
   const settingsId = useId();
@@ -59,12 +69,14 @@ function ProjectSummary({ project, today, show, onFiles }: {
     ...project.tasks.flatMap(task => task.dueAt ? [task.dueAt] : [])].map(value => value.slice(0, 10)).sort();
   const team = { id: project.id, name: project.name, startDate: new Date(days[0] + 'T00:00:00'),
     endDate: new Date(days[days.length - 1] + 'T00:00:00') };
-  const milestone = setup.result ? { title: '프로젝트 마일스톤', steps: setup.result.milestones.map(m => m.title), current: 0 } : project.milestone;
+  // 단계는 시작일 순, 지금 단계는 모든 화면과 같은 기준(날짜)으로
+  const steps = [...milestones].sort((a, b) => a.startAt.localeCompare(b.startAt) || (a.endAt ?? '').localeCompare(b.endAt ?? ''));
+  const current = currentMilestoneIndex(steps, today);
   const groundRules = setup.result?.groundRules ?? project.rules;
   const rules = groundRules.length ? <ul className={styles.rules}>{groundRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
   return <>
     {setup.status !== 'done' && <ProjectSetupBanner status={setup.status} onAction={() => setOpen(true)} />}
-    <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} />
+    <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
     <button disabled={!project.notice} className={styles.notice} onClick={() => show('팀 공지', project.notice)}>
       <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{project.notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
     </button>
@@ -84,10 +96,11 @@ function ProjectSummary({ project, today, show, onFiles }: {
       </div>
     </section>
     <section className={styles.milestone} aria-label="프로젝트 마일스톤">
-      <h2 className="typo-heading4">{milestone?.title ?? '프로젝트 마일스톤'}</h2>
-      {milestone?.steps.length ? <ol>{milestone.steps.map((step, index) => <li key={step}
-        data-complete={index < milestone.current}
-        aria-current={index === milestone.current ? 'step' : undefined}>{step}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
+      <h2 className="typo-heading4">{project.description || '프로젝트 마일스톤'}</h2>
+      {steps.length ? <ol>{steps.map((step, index) => <li key={step.id ?? step.title + step.startAt}
+        data-complete={index < current}
+        aria-current={index === current ? 'step' : undefined}>
+        {step.milestoneType ? milestoneLabel({ type: step.milestoneType, name: step.title }) : step.title}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
     </section>
   </>;
 }
@@ -192,6 +205,25 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
     setChanges((previous) => ({ ...previous, [team.id]: [activity, ...(previous[team.id] ?? [])] }));
   }
 
+  /** 마일스톤을 DB에 저장하고 그 팀 일정 · 홈 단계 목록 · 히스토리에 붙여요. 저장에 실패하면 에러를 던져요 */
+  async function addMilestones(owner: Project, items: NewMilestoneInput[]) {
+    const created = await createMilestones(owner.id, items);
+    setAddedEvents(previous => ({ ...previous,
+      [owner.id]: [...(previous[owner.id] ?? []), ...created.map(m => milestoneEvent(m, owner.color))] }));
+    created.forEach(m => recordActivity(owner.id, '마일스톤 추가', m.name));
+  }
+
+  /** 시작하기 [완료]: AI가 만든(또는 고친) 단계를 마일스톤으로 저장 */
+  function saveSetupMilestones(owner: Project, result: ProjectSetupResult) {
+    return addMilestones(owner, result.milestones.map(m => ({
+      type: m.type ?? guessMilestoneType(m.title),
+      name: m.title.trim() || '이름 없는 단계',
+      startDate: localDay(m.startDate), endDate: localDay(m.endDate),
+    })));
+  }
+
+  const schedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
+
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
@@ -218,14 +250,21 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
             </Tabs>
           </div>
         </header>
-        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')} />}
+        {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} onFiles={() => setTab('자료실')}
+          milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)} />}
         {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
-          events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onCreateTask={() => setCreating(true)}
-          onAdd={event => {
-            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), event] }));
-            recordActivity(project.id, event.kind === 'milestone' ? '마일스톤 추가' : '일정 추가', event.title);
+          events={schedule} onCreateTask={() => setCreating(true)}
+          onAdd={async event => {
+            if (event.kind === 'milestone') {
+              // 마일스톤은 DB에 저장 (다른 화면에도 보이게)
+              await addMilestones(project, [{ type: event.milestoneType ?? guessMilestoneType(event.title), name: event.title,
+                startDate: event.startAt, endDate: event.endAt ?? event.startAt }]);
+              return;
+            }
+            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), { ...event, color: project.color }] }));
+            recordActivity(project.id, '일정 추가', event.title);
           }} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
           activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}

@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
-import { MilestoneChip, MILESTONE_TYPE_LABEL } from '../../../components/MilestoneChip/MilestoneChip';
+import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
@@ -106,7 +106,8 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
 
   const projectLabel =
     project === ALL ? '프로젝트 전체' : project === PERSONAL ? '개인' : (teams.find((t) => t.id === project)?.name ?? '프로젝트 전체');
-  const milestoneLabel = milestones.find((m) => m.id === milestoneId)?.name ?? '마일스톤 전체';
+  const selectedMilestone = milestones.find((m) => m.id === milestoneId);
+  const milestoneFilterLabel = selectedMilestone ? milestoneLabel(selectedMilestone) : '마일스톤 전체';
 
   return (
     <section className={styles.panel} aria-label="태스크 관리">
@@ -129,15 +130,15 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         </DropdownMenu>
 
         {showMilestoneFilter && (
-          <DropdownMenu trigger={<FilterButton type="neutral-ghost" applied={milestoneId !== ALL}>{milestoneLabel}</FilterButton>} width={280}>
+          <DropdownMenu trigger={<FilterButton type="neutral-ghost" applied={milestoneId !== ALL}>{milestoneFilterLabel}</FilterButton>} width={280}>
             <MenuRadioGroup value={milestoneId} onValueChange={setMilestoneId}>
               <MenuRadioItem value={ALL} label="마일스톤 전체" />
               {milestoneOptions.map((m) => (
                 <MenuRadioItem
                   key={m.id}
                   value={m.id}
-                  label={m.name}
-                  description={MILESTONE_TYPE_LABEL[m.type]}
+                  label={milestoneLabel(m)}
+                  description={`${formatMonthDay(m.startAt)} – ${formatMonthDay(m.endAt)}`}
                 />
               ))}
             </MenuRadioGroup>

@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import {
   ALL_PROJECTS_ID,
+  PROJECT_COLORS,
   Sidebar,
   SIDEBAR_MENUS,
   SidebarMenuItem,
@@ -12,9 +13,9 @@ import {
 } from './Sidebar';
 
 const PROJECTS: SidebarProject[] = [
-  { id: 'midu', name: 'MIDU' },
-  { id: 'jjw', name: '졸준위' },
-  { id: 'capstone', name: '캡스톤' },
+  { id: 'midu', name: 'MIDU', color: 'teal' },
+  { id: 'jjw', name: '졸준위', color: 'orange' },
+  { id: 'capstone', name: '캡스톤', color: 'purple' },
 ];
 
 const meta = {
@@ -118,9 +119,13 @@ export const Items: Story = {
         <span />
         <span style={label}>selected=false</span>
         <span style={label}>selected=true</span>
-        <span style={label}>ProjectItem</span>
-        <SidebarProjectItem label="프로젝트" />
-        <SidebarProjectItem label="프로젝트" selected />
+        {PROJECT_COLORS.map((color) => (
+          <div key={color} style={{ display: 'contents' }}>
+            <span style={label}>ProjectItem · {color}</span>
+            <SidebarProjectItem label="프로젝트" color={color} />
+            <SidebarProjectItem label="프로젝트" color={color} selected />
+          </div>
+        ))}
       </div>
     </div>
   ),

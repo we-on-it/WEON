@@ -4,11 +4,12 @@ import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
+import { FieldFooter, FieldHeader, type FieldAction } from '../Field/Field';
 import { Icon } from '../Icon/Icon';
 import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
 import { Popup } from '../Popup/Popup';
 import { Select, SelectItem } from '../Select/Select';
-import { TextArea } from '../TextArea/TextArea';
+import { TextAreaField } from '../TextAreaField/TextAreaField';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
 import styles from './TaskCreatePopup.module.css';
 
@@ -179,19 +180,21 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
             aria-label="태스크 제목"
             aria-required
             aria-invalid={show(errors.title) || undefined}
+            aria-describedby={show(errors.title) ? `${formId}-title-error` : undefined}
             autoFocus
           />
-          {show(errors.title) && <p className={styles.error}>태스크 제목을 입력해 주세요.</p>}
+          <FieldError id={`${formId}-title-error`} show={show(errors.title)}>
+            태스크 제목을 입력해 주세요.
+          </FieldError>
         </div>
 
         <div className={styles.row}>
           <div className={styles.field}>
-            <Label id={ids.team} required>
-              팀
-            </Label>
+            <FieldHeader label="팀" htmlFor={ids.team} indicator="required" />
             <Select
+              id={ids.team}
               className={styles.control}
-              aria-labelledby={ids.team}
+              aria-describedby={show(errors.team) ? `${ids.team}-error` : undefined}
               value={teamId}
               onValueChange={changeTeam}
               placeholder="팀 선택"
@@ -204,13 +207,15 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
                 </SelectItem>
               ))}
             </Select>
-            {show(errors.team) && <p className={styles.error}>팀을 골라 주세요.</p>}
+            <FieldError id={`${ids.team}-error`} show={show(errors.team)}>
+              팀을 골라 주세요.
+            </FieldError>
           </div>
           <div className={styles.field}>
-            <Label id={ids.assignee}>담당자</Label>
+            <FieldHeader label="담당자" htmlFor={ids.assignee} />
             <Select
+              id={ids.assignee}
               className={`${styles.control} ${styles.assignee}`}
-              aria-labelledby={ids.assignee}
               value={teamId ? assigneeId : ''}
               onValueChange={setAssigneeId}
               placeholder="팀을 먼저 골라 주세요"
@@ -232,12 +237,11 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
         </div>
 
         <div className={styles.field}>
-          <Label id={ids.milestone} required>
-            마일스톤
-          </Label>
+          <FieldHeader label="마일스톤" htmlFor={ids.milestone} indicator="required" />
           <Select
+            id={ids.milestone}
             className={styles.control}
-            aria-labelledby={ids.milestone}
+            aria-describedby={show(errors.milestone) ? `${ids.milestone}-error` : undefined}
             value={milestoneId}
             onValueChange={(next) => {
               setMilestoneId(next);
@@ -269,20 +273,22 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               </SelectItem>
             ))}
           </Select>
-          {show(errors.milestone) && <p className={styles.error}>마일스톤을 골라 주세요.</p>}
+          <FieldError id={`${ids.milestone}-error`} show={show(errors.milestone)}>
+            마일스톤을 골라 주세요.
+          </FieldError>
         </div>
 
         <div className={styles.row}>
           <div className={styles.field}>
-            <Label id={ids.due} required>
-              마감일
-            </Label>
+            <FieldHeader label="마감일" htmlFor={ids.due} indicator="required" />
             <div className={styles.dueInputs}>
               <button
                 type="button"
                 className={[styles.box, styles.date, show(errors.due) && styles.invalid].filter(Boolean).join(' ')}
-                aria-labelledby={`${ids.due} ${ids.due}-value`}
+                id={ids.due}
+                aria-required
                 aria-invalid={show(errors.due) || undefined}
+                aria-describedby={[`${ids.due}-value`, show(errors.due) && `${ids.due}-error`].filter(Boolean).join(' ')}
                 onClick={() => dateRef.current?.showPicker?.()}
               >
                 <span className={dueDate ? styles.value : styles.placeholder} id={`${ids.due}-value`}>
@@ -307,12 +313,14 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
                 ))}
               </Select>
             </div>
-            {show(errors.due) && <p className={styles.error}>마감일을 골라 주세요.</p>}
+            <FieldError id={`${ids.due}-error`} show={show(errors.due)}>
+              마감일을 골라 주세요.
+            </FieldError>
           </div>
           <div className={styles.field}>
-            <Label id={ids.core}>핵심</Label>
+            <FieldHeader label="핵심" htmlFor={ids.core} />
             <label className={styles.checkbox}>
-              <input type="checkbox" checked={core} onChange={(event) => setCore(event.target.checked)} aria-describedby={ids.core} />
+              <input id={ids.core} type="checkbox" checked={core} onChange={(event) => setCore(event.target.checked)} />
               <span className={styles.checkboxBox} aria-hidden>
                 <Icon name="check" size={16} />
               </span>
@@ -321,31 +329,23 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
           </div>
         </div>
 
-        <div className={styles.field}>
-          <Label
-            id={ids.description}
-            htmlFor={`${ids.description}-input`}
-            // TODO(AI): 제목·마일스톤을 보고 설명 초안을 AI로 써 넣기
-            action={<AiButton label="설명 AI로 생성" />}
-          >
-            설명
-          </Label>
-          <TextArea
-            id={`${ids.description}-input`}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="어떤 일을 하는 태스크인지 적어 주세요"
-          />
-        </div>
+        <TextAreaField
+          id={ids.description}
+          label="설명"
+          // TODO(AI): 제목·마일스톤을 보고 설명 초안을 AI로 써 넣기
+          action={aiAction('설명 AI로 생성')}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="어떤 일을 하는 태스크인지 적어 주세요"
+        />
 
         <div className={styles.field}>
-          <Label
-            id={ids.subtasks}
+          <FieldHeader
+            label={<span id={ids.subtasks}>세부 태스크</span>}
+            htmlFor={`${ids.subtasks}-first`}
             // TODO(AI): 제목·설명을 보고 세부 태스크 목록을 AI로 만들어 채우기
-            action={<AiButton label="세부 태스크 AI로 생성" />}
-          >
-            세부 태스크
-          </Label>
+            action={aiAction('세부 태스크 AI로 생성')}
+          />
           {subtasks.length > 0 && (
             <ul className={styles.subtasks} aria-labelledby={ids.subtasks}>
               {subtasks.map((s, index) => (
@@ -371,6 +371,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
                   </span>
                   <div className={styles.subtaskText}>
                     <input
+                      id={index === 0 ? `${ids.subtasks}-first` : undefined}
                       ref={(el) => {
                         if (el && focusKey.current === s.key) {
                           focusKey.current = null;
@@ -419,57 +420,27 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 }
 
 /**
- * 필드 라벨 오른쪽의 AI 생성 버튼. Button(xsmall) + AI 아이콘에 AI 색(그라디언트 배경 · 글자 · 아이콘)을 입혀요.
+ * 필드 라벨 오른쪽 AI 생성 버튼 (FieldHeader action). AI 색(그라디언트 배경 · 글자 · 아이콘)을 입혀요.
  * 아이콘은 currentColor라 그라디언트를 못 받아서, 같은 AI 아이콘 모양(mask)에 그라디언트를 채워 그려요.
  * TODO(AI): AI 기능이 아직 없어 누르면 아무것도 안 해요. onClick을 받아 연결하기
  */
-function AiButton({ label, onClick }: { label: string; onClick?: () => void }) {
-  return (
-    <Button
-      variant="neutral-weak"
-      size="xsmall"
-      className={styles.aiButton}
-      icon={<span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />}
-      onClick={onClick}
-      aria-label={label}
-    >
-      <span className={styles.aiLabel}>생성</span>
-    </Button>
-  );
+function aiAction(ariaLabel: string, onClick?: () => void): FieldAction {
+  return {
+    label: <span className={styles.aiLabel}>생성</span>,
+    icon: <span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />,
+    className: styles.aiButton,
+    'aria-label': ariaLabel,
+    onClick,
+  };
+}
+
+/** 칸 아래 에러 문구 (FieldFooter). 보일 때만 그려요 */
+function FieldError({ id, show, children }: { id: string; show: boolean; children: ReactNode }) {
+  return <FieldFooter error={children} errorId={id} hasError={show} descriptionId="" hasDescription={false} />;
 }
 
 function MemberAvatar({ name, src }: { name: string; src: string | null }) {
   return <Avatar size="small" initial={name.charAt(0)} src={src ?? undefined} />;
-}
-
-function Label({
-  id,
-  htmlFor,
-  required,
-  action,
-  children,
-}: {
-  id: string;
-  htmlFor?: string;
-  required?: boolean;
-  /** 라벨 줄 오른쪽 끝 버튼 */
-  action?: ReactNode;
-  children: string;
-}) {
-  const Tag = htmlFor ? 'label' : 'span';
-  return (
-    <div className={styles.label}>
-      <Tag id={id} htmlFor={htmlFor}>
-        {children}
-      </Tag>
-      {required && (
-        <span className={styles.required} aria-label="필수">
-          *
-        </span>
-      )}
-      {action && <span className={styles.labelAction}>{action}</span>}
-    </div>
-  );
 }
 
 export default TaskCreatePopup;

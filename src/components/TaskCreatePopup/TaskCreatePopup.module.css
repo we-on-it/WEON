@@ -49,21 +49,6 @@
   gap: var(--gap-8);
 }
 
-/* 라벨: Caption1 Medium · 회색, 필수는 빨간 * */
-.label {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-6);
-  color: var(--foreground-tertiary);
-  font-size: var(--font-size-caption1);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-text);
-}
-
-.labelAction {
-  margin-inline-start: auto;
-}
-
 /* AI 생성 버튼: 배경 fill/ai-gradient · 글자 · 아이콘 foreground/ai-gradient */
 .aiButton {
   --btn-bg: var(--fill-ai-gradient);
@@ -86,19 +71,6 @@
   background: var(--foreground-ai-gradient);
   -webkit-mask: var(--ai-icon) center / contain no-repeat;
   mask: var(--ai-icon) center / contain no-repeat;
-}
-
-.required {
-  color: var(--foreground-critical);
-  font-size: var(--font-size-caption2);
-}
-
-.error {
-  margin: 0;
-  color: var(--foreground-critical);
-  font-size: var(--font-size-caption1);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-text);
 }
 
 /* Select를 칸 폭에 맞게 */

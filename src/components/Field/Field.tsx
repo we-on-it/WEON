@@ -16,11 +16,15 @@ export type FieldStatus = (typeof FIELD_STATUSES)[number];
 /** 헤더 오른쪽 버튼 설정 */
 export type FieldAction = {
   /** 버튼 라벨 */
-  label: string;
+  label: ReactNode;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   /** 라벨 앞 아이콘 (Icon 이름 또는 직접 만든 요소) */
   icon?: IconName | ReactElement;
   disabled?: boolean;
+  /** 버튼 모양을 바꿀 때 (예: AI 생성 버튼의 그라디언트) */
+  className?: string;
+  /** 라벨만으로 뜻이 모자랄 때 스크린리더용 이름 (예: '설명 AI로 생성') */
+  'aria-label'?: string;
 };
 
 /* ── 접근성 id ──────────────────────────────────────── */
@@ -91,6 +95,8 @@ export function FieldHeader({ label, htmlFor, indicator, badge, action }: FieldH
             icon={action.icon}
             onClick={action.onClick}
             disabled={action.disabled}
+            className={action.className}
+            aria-label={action['aria-label']}
           >
             {action.label}
           </Button>

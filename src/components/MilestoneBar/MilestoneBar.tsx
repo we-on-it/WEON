@@ -18,7 +18,7 @@ export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
   ref?: Ref<HTMLDivElement>;
   /**
    * Figma `state`. 화면에서 계산해서 넘겨 주세요 (기본 default).
-   * hover = 테두리 focus + 이름 밑줄 (default면 실제 :hover로 자동) · editing = 테두리 focus + 이름 입력칸 ·
+   * hover = 배경 fill/white-hover + 이름 밑줄 (default면 실제 :hover로 자동) · editing = 테두리 focus + 이름 입력칸 ·
    * dragging = 테두리 focus + shadow-normal · critical = 배경 fill/critical-weak + 테두리 critical (끝 날짜 > 최종 마감일)
    */
   state?: MilestoneBarState;

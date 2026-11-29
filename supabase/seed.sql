@@ -139,4 +139,33 @@ insert into activities (id, team_id, actor_id, task_id, kind, title, detail, cre
   ('00000000-0000-0000-0008-000000000010', '00000000-0000-0000-0002-000000000002', '00000000-0000-0000-0001-000000000001', null, 'event_created', '중간 점검', null, '2026-11-25T09:00:00+09:00')
 on conflict (id) do nothing;
 
+-- 태스크 상세 (migrations/20261201000001 이후). src/mocks/db.ts의 taskComments · taskAttachments와 같은 값
+-- 하이파이 목업 제작하기: 알림 n6 · n10과 같은 댓글, 중간 결과물 링크, 진행 보고 1건
+update activities set progress = 0 where kind = 'task_created' and progress is null;
+
+insert into task_comments (id, task_id, author_id, kind, body, created_at) values
+  ('00000000-0000-0000-0009-000000000001', '00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0001-000000000006', 'comment', '필터 영역 좋습니다!', '2026-11-30T14:05:00+09:00'),
+  ('00000000-0000-0000-0009-000000000002', '00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0001-000000000005', 'revision_request', '버튼 위치가 IA랑 달라요. 상단 고정으로 맞춰 주세요.', '2026-11-30T22:14:00+09:00')
+on conflict (id) do nothing;
+
+insert into task_attachments (id, task_id, added_by, source, url, label, created_at) values
+  ('00000000-0000-0000-000a-000000000001', '00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0001-000000000001', 'report', 'https://www.figma.com/file/hifi-mockup', null, '2026-11-30T14:20:00+09:00'),
+  ('00000000-0000-0000-000a-000000000002', '00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0001-000000000005', 'request', 'https://www.notion.so/weon/IA-v2', 'IA_v2', '2026-11-29T11:00:00+09:00')
+on conflict (id) do nothing;
+
+insert into task_reports (id, task_id, author_id, subtask_ids, link, memo, progress, created_at) values
+  ('00000000-0000-0000-000b-000000000001', '00000000-0000-0000-0005-000000000015', '00000000-0000-0000-0001-000000000001',
+   array['00000000-0000-0000-0007-000000000010'::uuid], 'https://www.figma.com/file/hifi-mockup', null, 40, '2026-11-30T14:20:00+09:00')
+on conflict (id) do nothing;
+
+insert into activities (id, team_id, actor_id, task_id, kind, title, detail, progress, created_at) values
+  ('00000000-0000-0000-0008-000000000011', '00000000-0000-0000-0002-000000000002', '00000000-0000-0000-0001-000000000001', '00000000-0000-0000-0005-000000000015',
+   'task_reported', '하이파이 목업 제작하기', '‘태스크 관리 화면 목업’ 완료 · 중간 결과물 링크 추가 figma.com/file/hifi-mockup', 40, '2026-11-30T14:20:00+09:00')
+on conflict (id) do nothing;
+
+-- 댓글 수 · 첨부 수는 실제 줄 수로 맞춘다
+update tasks t set
+  comment_count = (select count(*) from task_comments c where c.task_id = t.id),
+  file_count    = (select count(*) from task_attachments a where a.task_id = t.id);
+
 commit;

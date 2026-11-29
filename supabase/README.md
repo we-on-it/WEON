@@ -18,6 +18,9 @@
 | `migrations/20261129000012_team_create.sql` | 새 팀 프로젝트 모달용 팀 칸 (수업/소속 `course` · 기간 `start_date`·`end_date` · 인원 수 `member_count` · 초대 코드 `invite_code`) (⚠️ 시연용 로그인 없이 팀 추가·수정 포함) |
 | `migrations/20261129000013_ai_usage.sql` | 새 태스크 팝업 AI 생성의 하루 호출 횟수 `ai_usage` (전체 합계, 한국 시간 기준). 브라우저는 못 건드리고 Edge Function `ai-task`만 씀 |
 | `migrations/20261130000000_demo_dates_dec1.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 날짜를 시연 기준일 12/1에 맞춰 20일 뒤로 옮기기 (빈 DB·이미 옮긴 DB에서는 아무것도 안 함) |
+| `migrations/20261201000000_task_detail_enum.sql` | 태스크 상세용 활동 종류 (`task_reported` 진행 보고 · `task_submitted` 결과물 제출 · `task_deleted` 태스크 삭제). enum 추가만 하는 파일이라 다음 파일과 따로 실행 |
+| `migrations/20261201000001_task_detail.sql` | 태스크 상세 · 결과물 제출: 댓글 `task_comments` (수정 요청이면 담당자에게 알림) · 첨부 링크 `task_attachments` (파일 업로드 없음) · 진행 보고 `task_reports` + `submit_task_report()` · 결과물 제출 `task_submissions` + `submit_task_result()` · 진행률은 세부 태스크 완료 비율로 자동 계산 · 활동 기록 진행률 `progress` · 핵심 지정/해제 · 태스크 삭제 기록. 댓글 수·첨부 수는 실제 줄 수로 다시 셈 |
+| `migrations/20261201000002_demo_task_detail.sql` | ⚠️ 시연용: 로그인 없이 태스크 상세에서 상태·핵심·세부 태스크·수정·삭제·댓글·보고·제출을 저장할 수 있게 열기 (로그인 생기면 되돌리기) |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용. 날짜만 시연 기준일 12/1 09:00에 맞춰 20일 뒤) |
 
 ## 적용 방법
@@ -31,7 +34,8 @@
 
 | 함수 | 내용 |
 |---|---|
-| `functions/ai-task` | 새 태스크 팝업의 '설명 AI로 생성' · '세부 태스크 AI로 생성'. Claude Haiku 5.5로 만든 글을 오는 대로 흘려보냄. 하루 200회 제한 (`ai_usage`) |
+| `functions/ai-task` | 새 태스크 팝업의 '설명 AI로 생성' · '세부 태스크 AI로 생성', 태스크 상세 댓글의 '말투 다듬기'(`comment`). Claude Haiku 5.5로 만든 글을 오는 대로 흘려보냄. 하루 200회 제한 (`ai_usage`) |
+| `functions/check-link` | 결과물 제출 팝업의 출처 링크 확인. 링크를 대신 열어 보고(응답 200~399, 로그인 화면으로 안 넘어가는지) 결과만 돌려줌. 한 번에 5개까지. 로그인 없이 200을 주는 사이트(피그마·노션 일부)는 확인됨으로 나올 수 있음 |
 
 준비 (한 번만):
 
@@ -41,6 +45,7 @@
 
 ```bash
 supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify-jwt
+supabase functions deploy check-link --project-ref rqflitlhnhuwchiranwr --no-verify-jwt
 ```
 
 `--no-verify-jwt`는 앱에 아직 로그인이 없어서 붙여요. 로그인이 생기면 빼고, 함수 안에서 사용자별 제한으로 바꾸기.
@@ -58,6 +63,10 @@ supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify
 | `notifications` | `Notification` | |
 | `subtasks` | `Subtask` | 세부 태스크 한 줄. 태스크의 `2/5` 같은 개수는 여기서 셈 |
 | `activities` | `Activity` | 히스토리 탭 활동 한 줄. 트리거가 남기고 앱은 읽기만 함. 고치거나 지우지 않음 |
+| `task_comments` | `TaskComment` | 태스크 상세 댓글. `kind`가 `revision_request`면 수정 요청 (담당자에게 알림) |
+| `task_attachments` | `TaskAttachment` | 태스크 첨부 링크 (보고 · 제출 · 요청자). 파일 업로드는 없음 |
+| `task_reports` | — | 진행 상황 보고 한 건. `submit_task_report()`로만 넣음 |
+| `task_submissions` | — | 결과물 제출 한 건 (핵심 요약 · AI 활용도 · 출처와 확인 결과). `submit_task_result()`로만 넣음 |
 | `documents` | — | 문서 편집기 문서. 자동 저장은 임시(`in_library = false`, 만든 사람만 봄), [자료실에 저장하기]를 누르면 `in_library = true`로 팀 공개. 내용은 HTML(`content_html`), 고른 형식은 `format` |
 | `doc_templates` | — | [양식으로 저장하기]로 만든 팀 양식 |
 

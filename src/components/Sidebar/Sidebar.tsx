@@ -141,6 +141,8 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   avatar?: ReactNode;
   onMenuSelect?: (menu: SidebarMenu) => void;
   onProjectSelect?: (projectId: string) => void;
+  /** 팀 프로젝트 메뉴에 마우스를 올리면 오른쪽에 나오는 + 버튼 (새 팀 만들기). 안 주면 버튼이 없어요 */
+  onProjectCreate?: () => void;
   /** 프로필 옆 더보기(⋯) 버튼 */
   onUserMenuClick?: () => void;
   /** 데이터를 불러오는 중. 프로젝트 목록과 하단 프로필을 스켈레톤으로 그려요 (메뉴는 그대로) */
@@ -159,6 +161,7 @@ export function Sidebar({
   avatar,
   onMenuSelect,
   onProjectSelect,
+  onProjectCreate,
   onUserMenuClick,
   loading = false,
   className,
@@ -185,7 +188,16 @@ export function Sidebar({
           <li>{menuItem('home')}</li>
           <li>{menuItem('my-tasks')}</li>
           <li>
-            {menuItem('team-project')}
+            {onProjectCreate ? (
+              <div className={styles.menuRow}>
+                {menuItem('team-project')}
+                <button type="button" className={styles.add} aria-label="새 팀 프로젝트 만들기" onClick={onProjectCreate}>
+                  <Icon name="plus" size={24} />
+                </button>
+              </div>
+            ) : (
+              menuItem('team-project')
+            )}
             <ul className={styles.projects} aria-label="팀 프로젝트">
               {loading
                 ? [120, 96, 140].map((w) => (

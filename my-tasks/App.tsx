@@ -3,6 +3,7 @@ import { Avatar } from '../src/components/Avatar/Avatar';
 import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
+import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
 import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/MyTasks';
 
 const user = getCurrentUser();
@@ -15,6 +16,7 @@ const URL_DEFAULTS = { tab: 'home' };
 // 지금 탭을 주소(?tab=…)에 남겨서 새로고침·링크 공유·뒤로 가기가 되게 해요
 export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
+  const teamCreate = useTeamCreate();
   const tab = (MY_TASKS_TABS as readonly string[]).includes(params.tab ?? '') ? (params.tab as MyTasksTab) : 'home';
 
   return (
@@ -34,10 +36,12 @@ export function App() {
             const query = id === ALL_PROJECTS_ID || !slug ? '' : `?team=${encodeURIComponent(slug)}`;
             window.location.href = `../team-project-home/${query}`;
           }}
+          onProjectCreate={teamCreate.open}
         />
       }
     >
       <MyTasks tab={tab} onTabChange={(next) => setParams({ tab: next })} />
+      {teamCreate.modal}
     </AppLayout>
   );
 }

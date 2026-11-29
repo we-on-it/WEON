@@ -49,6 +49,11 @@ type Story = StoryObj<typeof meta>;
 /** Controls에서 현재 메뉴·프로젝트를 바꿔볼 수 있어요 */
 export const Playground: Story = {};
 
+/** 팀 프로젝트 메뉴에 마우스를 올리면 오른쪽에 + 버튼이 나와요 (새 팀 만들기) */
+export const WithProjectCreate: Story = {
+  args: { onProjectCreate: () => {} },
+};
+
 /** 클릭하면 선택이 바뀌어요 */
 export const Interactive: Story = {
   parameters: { controls: { disable: true } },

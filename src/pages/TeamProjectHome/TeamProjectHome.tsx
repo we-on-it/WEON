@@ -131,6 +131,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   const [noticeOpenFor, setNoticeOpenFor] = useState<string | null>(null);
   const [notices, setNotices] = useState<Record<string, Notice[]>>({});
   const [editor, setEditor] = useState<{ projectId: string; templateName: string } | null>(null);
+  const [removedTemplates, setRemovedTemplates] = useState<Record<string, string[]>>({});
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
@@ -255,7 +256,11 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
           projectId={project.id} projects={projects.map(({ id, name }) => ({ id, name }))}
           onBack={() => setEditor(null)} onOpenLibrary={() => setEditor(null)} />}
         {tab === '자료실' && !editing && <ProjectLibrary key={project.id} project={project}
-          onUse={name => setEditor({ projectId: project.id, templateName: name })} />}
+          onUse={name => setEditor({ projectId: project.id, templateName: name })}
+          onEdit={name => setEditor({ projectId: project.id, templateName: name })}
+          removed={removedTemplates[project.id] ?? []}
+          onRemove={name => setRemovedTemplates(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), name] }))}
+          onRestore={name => setRemovedTemplates(previous => ({ ...previous, [project.id]: (previous[project.id] ?? []).filter(n => n !== name) }))} />}
       </main> : <main className={styles.main}><h1>팀 프로젝트</h1><p>참여 중인 프로젝트가 없습니다.</p></main>}
       {dialog && <Popup open title={dialog.title} onClose={() => setDialog(null)}>{dialog.content}</Popup>}
       {creating && <TaskCreatePopup open defaultTeamId={projectId === ALL_PROJECTS_ID ? undefined : project?.id}

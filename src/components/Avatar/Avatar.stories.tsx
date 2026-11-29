@@ -47,7 +47,7 @@ export const Playground: Story = {};
 
 /** src가 있으면 type을 주지 않아도 image로 보여요 */
 export const WithImage: Story = {
-  args: { src: SAMPLE_PHOTO, 'aria-label': '한서윤' } as never,
+  args: { src: SAMPLE_PHOTO, 'aria-label': '이시은' } as never,
 };
 
 const label: CSSProperties = {
@@ -100,10 +100,10 @@ export const AllCombinations: Story = {
 };
 
 const MEMBERS = [
-  { id: 'u1', name: '한서윤', src: SAMPLE_PHOTO },
-  { id: 'u2', name: '박지유' },
-  { id: 'u3', name: '이하린' },
-  { id: 'u4', name: '최수아' },
+  { id: 'u1', name: '이시은', src: SAMPLE_PHOTO },
+  { id: 'u2', name: '구유경' },
+  { id: 'u3', name: '이지은' },
+  { id: 'u4', name: '김민지' },
   { id: 'u5', name: '정예린' },
 ] as const;
 
@@ -169,9 +169,9 @@ export const WithDot: Story = {
 };
 
 const REQUESTS = [
-  { id: 'r1', name: '박지유', text: '중간 발표 자료를 올려 주세요', time: '방금', unread: true },
-  { id: 'r2', name: '한서윤', text: '회의록 검토 부탁해요', time: '12분 전', unread: true, src: SAMPLE_PHOTO },
-  { id: 'r3', name: '이하린', text: '일정을 확인해 주세요', time: '어제', unread: false },
+  { id: 'r1', name: '구유경', text: '중간 발표 자료를 올려 주세요', time: '방금', unread: true },
+  { id: 'r2', name: '이시은', text: '회의록 검토 부탁해요', time: '12분 전', unread: true, src: SAMPLE_PHOTO },
+  { id: 'r3', name: '이지은', text: '일정을 확인해 주세요', time: '어제', unread: false },
 ];
 
 /** 실제 사용 예시: 요청 목록 (medium + dot). 읽지 않은 요청만 점을 켜고, 스크린리더에는 "새 요청"을 글자로 알려요 */

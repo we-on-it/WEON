@@ -33,7 +33,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Figma 공지 화면과 같은 상태. 관리 권한(··· 메뉴 · 공지 쓰기)을 켜고, 아직 확인 안 한 팀원(한서윤) 입장에서 봐요.
+ * Figma 공지 화면과 같은 상태. 관리 권한(··· 메뉴 · 공지 쓰기)을 켜고, 아직 확인 안 한 팀원(이시은) 입장에서 봐요.
  * 공지 쓰기 · 수정 · 상단 고정 · 삭제(되돌리기) · 확인했어요를 직접 눌러 보세요
  */
 export const Playground: Story = {

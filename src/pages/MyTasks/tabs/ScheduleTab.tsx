@@ -3,7 +3,7 @@ import { Button } from '../../../components/Button/Button';
 import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
-import { MOCK_NOW, getMyMilestones, getMyTeams } from '../../../mocks/queries';
+import { NOW, getMyMilestones, getMyTeams } from '../../../mocks/queries';
 import type { Milestone, Team } from '../../../mocks/types';
 import { kstDay } from '../myTasksOverview';
 import styles from './ScheduleTab.module.css';
@@ -54,7 +54,7 @@ function layoutWeek(bars: Bar[], first: number): { segments: Segment[]; lanes: n
 }
 
 export type ScheduleTabProps = {
-  /** 오늘 기준 시각 (기본 MOCK_NOW) */
+  /** 오늘 기준 시각 (기본 NOW) */
   now?: string;
 };
 
@@ -62,7 +62,7 @@ export type ScheduleTabProps = {
  * 나의 태스크 > 나의 일정 탭 (Figma 454:18407).
  * 내 팀들의 마일스톤을 월간 캘린더에 기간 막대로 보여줘요. 막대 색은 팀 accent 색이에요.
  */
-export function ScheduleTab({ now = MOCK_NOW }: ScheduleTabProps) {
+export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
   const today = kstDay(now);
   const [month, setMonth] = useState(() => monthStart(today));
   const [project, setProject] = useState('all');

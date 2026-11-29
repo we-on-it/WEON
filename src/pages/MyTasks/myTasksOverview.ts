@@ -1,6 +1,6 @@
-// 나의 태스크 화면에서 쓰는 날짜 계산·목록 고르기. 기준 시각은 MOCK_NOW (KST)
+// 나의 태스크 화면에서 쓰는 날짜 계산·목록 고르기. 기준 시각은 NOW (KST, 실제 페이지는 연 시각 · Storybook은 MOCK_NOW)
 import {
-  MOCK_NOW,
+  NOW,
   getMilestone,
   getMyActiveMilestones,
   getMyTasks,
@@ -20,7 +20,7 @@ const kstDate = (iso: string): Date => new Date(Date.parse(iso) + KST_OFFSET_MS)
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** 마감까지 남은 날 수. 지났으면 음수, 오늘이면 0 */
-export const daysUntil = (dueAt: string, now: string = MOCK_NOW): number => kstDay(dueAt) - kstDay(now);
+export const daysUntil = (dueAt: string, now: string = NOW): number => kstDay(dueAt) - kstDay(now);
 
 /** '11/4' */
 export const formatMonthDay = (iso: string): string => {
@@ -29,7 +29,7 @@ export const formatMonthDay = (iso: string): string => {
 };
 
 /** 알림 시각: '오늘 09:10' · '어제 22:14' · '11/8 14:00' */
-export const formatRelativeTime = (iso: string, now: string = MOCK_NOW): string => {
+export const formatRelativeTime = (iso: string, now: string = NOW): string => {
   const d = kstDate(iso);
   const time = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
   const diff = kstDay(now) - kstDay(iso);
@@ -41,7 +41,7 @@ export const formatRelativeTime = (iso: string, now: string = MOCK_NOW): string 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 요청 목록 시각: '오늘 09:10' · '어제 22:14' · 그 전은 날짜만 '11/09 (월)' */
-export const formatRequestTime = (iso: string, now: string = MOCK_NOW): string => {
+export const formatRequestTime = (iso: string, now: string = NOW): string => {
   const diff = kstDay(now) - kstDay(iso);
   if (diff === 0 || diff === 1) return formatRelativeTime(iso, now);
   const d = kstDate(iso);
@@ -78,7 +78,7 @@ export type MyTasksOverview = {
  * 나의 태스크 홈에 보여줄 값을 한 번에 계산해요.
  * '이번 주'는 일요일 ~ 토요일이에요.
  */
-export function getMyTasksOverview(now: string = MOCK_NOW): MyTasksOverview {
+export function getMyTasksOverview(now: string = NOW): MyTasksOverview {
   // 마감일이 있는 미완료 태스크만 날짜 계산 대상 (getMyTasks가 마감 빠른 순으로 줘요)
   const open: TaskItem[] = getMyTasks()
     .filter((t): t is Task & { dueAt: string } => t.status !== 'done' && t.dueAt !== null)
@@ -113,7 +113,7 @@ export const formatTime = (iso: string): string => {
 };
 
 /** 최근 업데이트: '방금' · '3시간 전' · '어제' · '2일 전'. 없으면 null */
-export const formatUpdatedAgo = (iso: string | undefined, now: string = MOCK_NOW): string | null => {
+export const formatUpdatedAgo = (iso: string | undefined, now: string = NOW): string | null => {
   if (!iso) return null;
   const hours = Math.floor((Date.parse(now) - Date.parse(iso)) / 3_600_000);
   if (hours < 1) return '방금';

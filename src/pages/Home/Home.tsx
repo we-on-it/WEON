@@ -7,7 +7,7 @@ import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import type { TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
-import { getCurrentUser, getMyTeams } from '../../mocks/queries';
+import { NOW, getCurrentUser, getMyTeams } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 import {
   ALL_TEAMS,
@@ -85,10 +85,9 @@ export function Home({
   onOpenTasks,
   onConfirmTask,
 }: HomeProps) {
-  // now를 안 넘기면 화면을 연 시각을 한 번만 정해서 써요 (다시 그려도 바뀌지 않게)
-  const [openedAt] = useState(() => new Date().toISOString());
+  // now를 안 넘기면 NOW(페이지를 연 시각)를 써요. 나의 태스크·팀 프로젝트와 같은 기준이에요
   const teamCreate = useTeamCreate();
-  const now = nowProp ?? openedAt;
+  const now = nowProp ?? NOW;
   const user = getCurrentUser();
   const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name })), []);
 

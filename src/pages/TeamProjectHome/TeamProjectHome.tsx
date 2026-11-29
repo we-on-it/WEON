@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { getMyNotifications, getMyTasks } from '../../mocks/queries';
+import { NOW, getMyNotifications, getMyTasks } from '../../mocks/queries';
 import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
@@ -146,7 +146,9 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
   }
 
   const [openedAt] = useState(Date.now);
-  const historyNow = Date.parse(today + 'T09:00:00+09:00') + (Date.now() - openedAt);
+  // 히스토리 '방금 전' 기준. 오늘이 페이지를 연 날이면 연 시각부터, 아니면(Storybook에서 날짜 지정) 그날 09:00부터 흘러가요
+  const historyStart = today === NOW.slice(0, 10) ? Date.parse(NOW) : Date.parse(today + 'T09:00:00+09:00');
+  const historyNow = historyStart + (Date.now() - openedAt);
   function recordActivity(ownerId: string, kind: ProjectActivity['kind'], title: string, detail?: string) {
     const activity = { id: crypto.randomUUID(), kind, title, detail, author: profile.name, time: historyNow };
     setChanges(previous => ({ ...previous, [ownerId]: [activity, ...(previous[ownerId] ?? [])] }));

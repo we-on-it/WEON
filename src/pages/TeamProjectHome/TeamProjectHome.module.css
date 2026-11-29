@@ -115,7 +115,7 @@
 
 .management { display: grid; min-width: 0; gap: 32px; margin-left: -5px; }
 .managementHeading { display: flex; justify-content: space-between; align-items: center; }
-.managementHeading h2 { font-size: 24px; line-height: var(--line-height-heading); }
+.managementHeading h2 { font-size: var(--font-size-heading2); line-height: var(--line-height-heading); }
 .managementHeading p { margin-top: var(--gap-4); font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
 .management .boardHeader { height: auto; min-height: 48px; }
 .management .boardTitle { font-size: 24px; }

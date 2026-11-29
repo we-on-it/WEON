@@ -165,3 +165,8 @@
 section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .page[data-home='true'] .boardTitle { font-weight: 700; font-size: 26px; }
 .page[data-home='true'] .task [data-tone='warning'] { color: var(--foreground-primary); }
+.page[data-home='true'] .milestone { margin-bottom: -3px; }
+.page[data-home='true'] .boardHeader { height: auto; min-height: 44px; }
+.page[data-home='true'] .task { padding: 18px; }
+.page[data-home='true'] .taskMeta, .page[data-home='true'] .task .progressRow { color: var(--palette-gray-700); }
+.page[data-home='true'] .task .progressRow span { text-align: center; }

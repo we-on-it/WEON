@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { within, userEvent } from 'storybook/test';
 import { TeamProjectHome } from './TeamProjectHome';
 import { getHomeProjects, miduHistory } from './projectData';
@@ -8,6 +9,10 @@ const meta = {
   title: 'Pages/TeamProjectHome',
   component: TeamProjectHome,
   parameters: { layout: 'fullscreen' },
+  render: function NavigableProject(args) {
+    const [, updateArgs] = useArgs();
+    return <TeamProjectHome {...args} onNavigate={({ projectId, tab }) => updateArgs({ projectId, tab })} />;
+  },
 } satisfies Meta<typeof TeamProjectHome>;
 
 export default meta;
@@ -27,6 +32,8 @@ const referenceProjects = projects.map((project, index) => {
 
 export const Figma: Story = { args: { projects: referenceProjects, today: '2026-11-12', profile: { name: 'NAME', avatarUrl: avatar } } };
 export const Demo: Story = {};
+export const Capstone: Story = { args: { projects, projectId: projects.find(p => p.name === '캡스톤')?.id } };
+export const GraduationExhibition: Story = { args: { projects, projectId: projects.find(p => p.name === '졸준위')?.id } };
 export const ListView: Story = { args: {
   ...Figma.args, initialView: 'list', projects: referenceProjects.map((project, index) => index ? project : {
     ...project, tasks: [0, 60, 20, 20, 20, 100, 20].map((progress, i) => ({
@@ -92,7 +99,7 @@ export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
 export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };
 
 export const Library: Story = { args: { ...Figma.args, tab: '자료실' } };
-export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [] }], tab: '자료실' } };
+export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [], files: [] }], tab: '자료실' } };
 
 export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects } };
 export const TeamTaskManagementList: Story = { args: { ...TeamTaskManagementBoard.args, initialView: 'list' } };

@@ -45,7 +45,8 @@
 .templates a:hover { text-decoration: underline; }
 .templates svg, .sectionLink svg { color: var(--foreground-secondary); }
 .milestone, .panel { border-radius: var(--round-32); padding: var(--padding-24); }
-.milestone ol { display: grid; grid-template-columns: 344fr 256fr 256fr 218fr; gap: var(--gap-8); padding: 0; list-style: none; margin-top: 16px; }
+.milestone ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-8); padding: 0; list-style: none; margin-top: 16px; }
+.milestone ol:has(> :nth-child(4):last-child) { grid-template-columns: 344fr 256fr 256fr 218fr; }
 .milestone li { min-width: 0; color: var(--foreground-tertiary); line-height: var(--line-height-heading); }
 .milestone li::before { display: block; content: ''; height: 12px; border-radius: var(--round-10); background: var(--fill-neutral-weak); margin-bottom: 8px; }
 .milestone li[data-complete='true']::before { background: var(--fill-brand-weak); opacity: .7; }

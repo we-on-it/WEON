@@ -6,7 +6,7 @@ import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { SearchField } from '../../components/SearchField/SearchField';
-import { libraryFiles, recommendations } from './libraryData';
+import { recommendations } from './libraryData';
 import type { Project } from './projectData';
 import styles from './ProjectLibrary.module.css';
 
@@ -33,7 +33,7 @@ export function ProjectLibrary({ project, userName, today, added, onUse }: {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(6);
   const [opened, setOpened] = useState<{ name: string; downloads: { name: string; url: string }[] } | null>(null);
-  const files = project.name === 'MIDU' ? libraryFiles : [];
+  const files = project.files ?? [];
   const results = files.filter(file => (type === '모든 유형' || file.type.toUpperCase() === type)
     && (author === '등록자 전체' || file.author === author)
     && file.name.toLowerCase().includes(query.trim().toLowerCase()))

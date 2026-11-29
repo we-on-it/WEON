@@ -11,6 +11,8 @@ export const libraryFiles = [
   { name: '진행 보고서.pdf', url: assets['./library/report.pdf'], type: 'pdf', size: '11.2 KB', author: '이지은', days: 8 },
 ];
 
+export type LibraryFile = (typeof libraryFiles)[number];
+
 export const recommendations = [
   { name: '주간 회의록', description: '안건, 결정 사항, 다음 할 일에 대해 쓸 수 있어요' },
   { name: '사용자 리서치', description: '인터뷰 질문과 조사 결과를 정리할 수 있어요' },

@@ -32,3 +32,11 @@
 .active .card { box-shadow: 0 3px 6px rgb(20 33 51 / 5%); }
 .attribution { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-4); font-size: var(--font-size-body1); color: var(--foreground-primary); }
 .attribution time { font-size: var(--font-size-body2); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
+
+/* 팀 양식 카드 제목 줄: 제목 + ⋯ (16) 양 끝 정렬 */
+.titleBlock { flex: 1 1 0; min-width: 0; }
+.titleRow { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-8); }
+.more { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; margin: 0 -4px 0 0; padding: 0; border: 0; border-radius: var(--round-4); background: none; color: var(--foreground-primary); cursor: pointer; }
+.more:hover, .more[data-state='open'] { background: var(--fill-transparent-hover); }
+.more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.critical, .critical span { color: var(--foreground-critical); }

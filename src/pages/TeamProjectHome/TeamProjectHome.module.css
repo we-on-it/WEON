@@ -16,6 +16,9 @@
   display: flex; align-items: center;
 }
 .heading { gap: var(--gap-12); }
+/* 제목 + 설명. 나의 태스크 헤더와 같은 구성 (gap 4 · Title SemiBold · tertiary) */
+.titleBlock { display: grid; gap: var(--gap-4); }
+.subtitle { color: var(--foreground-tertiary); font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); line-height: var(--line-height-text); }
 .iconButton, .fold, .sectionLink, .notice {
   cursor: pointer; border: 0; margin: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: start;
 }
@@ -24,9 +27,6 @@
 [role="menu"].moreMenu { border-radius: var(--round-10); }
 .heading .iconButton { color: var(--foreground-tertiary); }
 .tabScroll { overflow-x: auto; padding: 3px; margin: -3px; }
-.tabs { gap: var(--gap-40); }
-.tabs .tab { font-size: var(--font-size-heading3); color: var(--foreground-tertiary); }
-.tabs .tab[data-state='active'] { color: var(--foreground-primary); }
 .notice, .settingsGrid article, .milestone, .board, .panel { background: var(--background-floated); }
 .notice { display: flex; align-items: center; gap: var(--gap-16); min-height: 58px; padding: var(--padding-12) var(--padding-16); border-radius: var(--round-16); margin-bottom: -12px; }
 .notice strong { flex: 1; font-weight: var(--font-weight-semibold); }
@@ -106,18 +106,6 @@
 .rowMeta { display: flex; align-items: center; gap: var(--gap-8); font-size: var(--font-size-caption1); }
 .rowMeta span:last-child { display: inline-flex; align-items: center; gap: var(--gap-4); }
 
-/* 전체 일정의 월간 캘린더 시안 (587:13184) */
-.page:has([data-schedule-view="calendar"]) nav li:has(> ul) > button { min-height: 52px; }
-.page:has([data-schedule-view="calendar"]) nav ul[aria-label="팀 프로젝트"] [aria-current="page"] {
-  margin-left: var(--padding-8);
-  color: var(--foreground-primary);
-}
-.page:has([data-schedule-view="calendar"]) .profileAvatar {
-  --avatar-size: 32px;
-  --avatar-border-width: 1.5px;
-}
-.page:has([data-schedule-view="calendar"]) :has(> .profileAvatar) { gap: var(--gap-8); }
-
 .taskTable[data-milestones="true"] td { height: 83px; }
 .taskTable[data-milestones="true"] .rowMeta {
   margin-top: var(--gap-4);
@@ -126,14 +114,6 @@
   font-size: var(--font-size-body2);
 }
 .taskTable[data-milestones="true"] .rowMeta > span:last-child { font-size: var(--font-size-caption1); }
-.rowMeta .milestoneLabel {
-  max-width: 100%;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-inline: var(--padding-6);
-  background: var(--fill-neutral-weak);
-}
 
 .taskTable[data-home-list="true"] td:first-child { font-weight: var(--font-weight-semibold); }
 .taskTable[data-home-list="true"] td:first-child [data-tone="warning"] { color: var(--foreground-critical); }
@@ -156,20 +136,15 @@
 /* 프로젝트 홈 (587:11347): 1502px 시안에서 본문은 x=314, 제목은 x=309에 맞춘다. */
 .page[data-home='true'] .main { padding-top: 31px; margin-inline: 6px 14px; }
 .page[data-home='true'] .header { margin-bottom: -20px; }
-.page[data-home='true'] .heading h1 { font-size: 34px; letter-spacing: normal; }
-.page[data-home='true'] .tabs .tab { font-size: var(--font-size-heading2); }
 .page[data-home='true'] .notice { margin-bottom: -14px; }
 .notice > span, .page[data-home='true'] .boardTitle > span { min-width: 26px; padding: var(--padding-4) var(--padding-6); }
 .settingsGrid .sectionLink { margin-bottom: var(--gap-16); font-size: var(--font-size-heading4); line-height: var(--line-height-heading); }
 .settingsGrid .rules li, .settingsGrid .templates a { box-sizing: border-box; padding-block: var(--padding-4); }
 .settingsGrid .rules li::before { border-radius: 1px; }
 section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
-.page[data-home='true'] .boardTitle { font-weight: 700; font-size: 26px; }
 .page[data-home='true'] .task [data-tone='warning'] { color: var(--foreground-primary); }
 .page[data-home='true'] .milestone { margin-bottom: -3px; }
 .page[data-home='true'] .boardHeader { height: auto; min-height: 44px; }
-.page[data-home='true'] .task { padding: 18px; }
-.page[data-home='true'] .taskMeta, .page[data-home='true'] .task .progressRow { color: var(--palette-gray-700); }
 .page[data-home='true'] .task .progressRow span { text-align: center; }
 
 .emptySetting { padding: var(--padding-24); text-align: center; color: var(--foreground-tertiary); }

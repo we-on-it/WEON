@@ -121,3 +121,15 @@
 .taskTable [data-done=true], .time, .rowMeta { color: var(--foreground-tertiary); }
 .rowMeta { display: flex; align-items: center; gap: var(--gap-8); font-size: var(--font-size-caption1); }
 .rowMeta span:last-child { display: inline-flex; align-items: center; gap: var(--gap-4); }
+
+/* 전체 일정의 월간 캘린더 시안 (587:13184) */
+.page:has([data-schedule-view="calendar"]) nav li:has(> ul) > button { min-height: 52px; }
+.page:has([data-schedule-view="calendar"]) nav ul[aria-label="팀 프로젝트"] [aria-current="page"] {
+  margin-left: var(--padding-8);
+  color: var(--foreground-primary);
+}
+.page:has([data-schedule-view="calendar"]) .profileAvatar {
+  --avatar-size: 32px;
+  --avatar-border-width: 1.5px;
+}
+.page:has([data-schedule-view="calendar"]) :has(> .profileAvatar) { gap: var(--gap-8); }

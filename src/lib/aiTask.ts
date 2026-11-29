@@ -46,10 +46,11 @@ export async function streamAiTask(
   return text;
 }
 
-/** AI가 한 줄에 하나씩 쓴 세부 태스크 → 이름 목록. 앞에 붙은 번호·기호는 떼요 */
+/** AI가 한 줄에 하나씩 쓴 세부 태스크 → 이름 목록 (최대 6개). 앞에 붙은 번호·기호는 떼요 */
 export function parseSubtaskLines(text: string): string[] {
   return text
     .split('\n')
     .map((line) => line.replace(/^\s*(?:[-*•·]|\d+[.)])\s*/, '').trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 6);
 }

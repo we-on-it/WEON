@@ -1,0 +1,160 @@
+/* Figma: 결과물 제출 (node 454:20384). 폭은 새 태스크 팝업과 같은 760 (시안 680은 Popup 최소 폭 720보다 작음)
+ * 항목 사이 24 (새 태스크 팝업과 같음) */
+
+.popup {
+  width: 760px;
+  min-width: min(720px, 100%);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 팀 배지 · 태스크 · 마감 · D-day · 마일스톤 칩 (gap 8) */
+.taskLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-8);
+  margin-top: calc(-1 * var(--gap-12));
+}
+
+/* Body2/Medium · secondary */
+.taskMeta {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+/* AI 활용도: 같은 폭 4칸 · gap 8 */
+.aiOptions {
+  display: flex;
+  gap: var(--gap-8);
+}
+
+.aiOption {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-12);
+}
+
+.sourceInput {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 확인 결과: Body2/SemiBold */
+.ok,
+.bad,
+.checking {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-4);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  white-space: nowrap;
+}
+
+.ok {
+  color: var(--foreground-success);
+}
+
+.bad {
+  color: var(--foreground-critical);
+}
+
+.checking {
+  color: var(--foreground-tertiary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* 칸 오른쪽 '삭제' (새 태스크 팝업 세부 태스크 삭제와 같음) · Caption1/Medium */
+.remove {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--foreground-tertiary);
+  font: inherit;
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+
+/* '+ 출처 추가' · Caption1/SemiBold · tertiary */
+.add {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--foreground-tertiary);
+  font: inherit;
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+
+.remove:focus-visible,
+.add:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* rule-note: floated-subtle · radius 10 · padding 8/12 · Caption1/Medium · secondary */
+.ruleNote {
+  margin: 0;
+  padding: var(--padding-8) var(--padding-12);
+  border-radius: var(--round-10);
+  background: var(--background-floated-subtle);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 버튼 왼쪽 안내 · 에러 (Caption1/Medium) */
+.note,
+.error {
+  margin: 0 auto 0 0;
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.note {
+  color: var(--foreground-tertiary);
+}
+
+.error {
+  color: var(--foreground-critical);
+}

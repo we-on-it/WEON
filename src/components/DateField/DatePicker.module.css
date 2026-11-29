@@ -100,9 +100,9 @@
 .dayButton {
   cursor: pointer;
 }
-/* hover: 고를 수 있는 날만 background/floated-subtle 원 */
+/* hover: 고를 수 있는 날만 fill/transparent-hover 원 */
 .dayButton:not(.selected, .disabled):hover {
-  background: var(--background-floated-subtle);
+  background: var(--fill-transparent-hover);
 }
 .dayButton:focus-visible {
   outline: 2px solid var(--border-focus);

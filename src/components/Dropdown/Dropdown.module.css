@@ -73,7 +73,7 @@
 /* footer: padding 10 / 10 / 4 · 위 구분선 1px fill/neutral-weak · Caption2 Medium · tertiary (줄바꿈) */
 .footer {
   padding: var(--padding-10) var(--padding-10) var(--padding-4);
-  border-top: 1px solid var(--fill-neutral-weak);
+  border-top: 1px solid var(--border-weak);
   color: var(--foreground-tertiary);
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);

@@ -42,7 +42,7 @@ export function milestoneEvent(m: Milestone, color: ProjectColor): ProjectEvent 
 
 export type ProjectActivity = {
   id: string;
-  kind: '태스크 삭제' | '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
+  kind: '태스크 삭제' | '태스크 추가' | '태스크 수정' | '상태 변경' | '진행 보고' | '결과물 제출' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
   title: string;
   author: string;
   time: number;
@@ -99,6 +99,9 @@ const ACTIVITY_LABEL: Record<ActivityKind, ProjectActivity['kind']> = {
   milestone_created: '마일스톤 추가',
   role_change_accepted: '역할 변경 수락',
   document_uploaded: '문서 등록',
+  task_reported: '진행 보고',
+  task_submitted: '결과물 제출',
+  task_deleted: '태스크 삭제',
 };
 
 // Storybook 히스토리 시안(Figma)용 활동. 페이지는 DB의 activities를 써요

@@ -3,6 +3,7 @@ import { HomeSkeleton } from './Home/HomeSkeleton';
 import { MyTasksSkeleton } from './MyTasks/MyTasksSkeleton';
 import { NotificationCenterSkeleton } from './Notifications/NotificationCenterSkeleton';
 import { SettingsSkeleton } from './Settings/SettingsSkeleton';
+import { TaskDetailSkeleton } from './TaskDetail/TaskDetailSkeleton';
 import { TeamProjectHomeSkeleton } from './TeamProjectHome/TeamProjectHomeSkeleton';
 
 /**
@@ -19,6 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Home: Story = { render: () => <HomeSkeleton /> };
 export const MyTasks: Story = { render: () => <MyTasksSkeleton /> };
+export const TaskDetail: Story = { render: () => <TaskDetailSkeleton /> };
 export const Notifications: Story = { render: () => <NotificationCenterSkeleton /> };
 export const TeamProjectHome: Story = { render: () => <TeamProjectHomeSkeleton /> };
 export const Settings: Story = { render: () => <SettingsSkeleton /> };

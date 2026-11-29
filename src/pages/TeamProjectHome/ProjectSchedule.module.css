@@ -13,7 +13,7 @@ html:has(.schedule) { overflow-y: scroll; }
 .days { margin-bottom: 22px; }
 .days time { justify-self: center; display: grid; place-items: center; min-width: 32px; height: 32px; }
 .days time[aria-current=date] { padding: 0 var(--padding-6); box-sizing: border-box; border-radius: var(--round-pill); background: var(--fill-critical); color: var(--foreground-inverted); }
-.marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--fill-critical); }
+.marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--border-critical); }
 .marker::before { content: ''; position: absolute; left: -5px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--fill-critical); }
 .tracks { position: relative; display: grid; gap: var(--gap-4); }
 .event { overflow: hidden; }

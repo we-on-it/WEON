@@ -30,7 +30,7 @@
 /* ── 격자: radius 12 · 선 1px. 칸끼리 맞닿는 선은 하나로, 바깥 테두리는 grid가 그려요 ── */
 .grid {
   overflow: hidden;
-  border: 1px solid var(--fill-neutral-weak); /* gray-100: 같은 값의 border 토큰이 없어 fill 토큰 사용 */
+  border: 1px solid var(--border-weak);
   border-radius: var(--round-12);
 }
 
@@ -46,8 +46,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-right: 1px solid var(--fill-neutral-weak);
-  border-bottom: 1px solid var(--fill-neutral-weak);
+  border-right: 1px solid var(--border-weak);
+  border-bottom: 1px solid var(--border-weak);
   background: var(--background-floated);
 }
 .cell:nth-child(7) {

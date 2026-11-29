@@ -83,7 +83,7 @@
   gap: 6px;
   height: 44px;
   margin: 0;
-  border: 1px dashed var(--palette-gray-300);
+  border: 1px dashed var(--border-weak);
   border-radius: var(--round-12);
   background: var(--background-floated-subtle);
   color: var(--foreground-primary);

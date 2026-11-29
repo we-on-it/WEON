@@ -60,7 +60,7 @@
   flex-direction: column;
   gap: var(--gap-10);
   padding: var(--padding-20);
-  border: 1px solid var(--fill-neutral-weak);
+  border: 1px solid var(--border-weak);
   border-radius: var(--round-16);
   background: var(--background-floated);
 }

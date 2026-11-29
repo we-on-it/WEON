@@ -56,7 +56,7 @@
   gap: var(--gap-8);
   padding: 20px;
   border-radius: var(--round-32);
-  background: var(--fill-white);
+  background: var(--background-floated);
 }
 .group,
 .items {
@@ -89,7 +89,7 @@
   padding: 16px 20px 16px 16px;
   border: 0;
   border-radius: 20px;
-  background: var(--background-floated-subtle);
+  background: var(--fill-neutral-weak);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -97,10 +97,10 @@
   transition: background-color 120ms ease;
 }
 .item[data-read] {
-  background: transparent;
+  background: var(--fill-transparent);
 }
 .item:hover {
-  background: var(--fill-neutral-weak);
+  background: var(--fill-neutral-weak-hover);
 }
 .item:focus-visible {
   outline: 2px solid var(--border-focus);
@@ -190,7 +190,7 @@
   justify-content: center;
   min-height: 288px;
   margin: 20px 0;
-  color: var(--fill-neutral);
+  color: var(--foreground-primary);
   text-align: center;
 }
 .empty h2 {

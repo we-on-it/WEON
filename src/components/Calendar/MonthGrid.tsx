@@ -62,7 +62,7 @@ function layoutWeek(bars: MonthGridBar[], first: number): { segments: Segment[];
 /**
  * 월간 캘린더 격자 (Figma 나의 태스크 > 나의 일정 454:18407 기준, 모든 월간 캘린더 공통).
  * 요일 줄(일 빨강 · 토 파랑) + 주 단위 7칸. 일요일 날짜 빨강 · 다른 달 disabled ·
- * 오늘은 칸 배경 fill/neutral-weak + "오늘 N" SemiBold. 칸 최소 높이 128, 넘치면 그 주만 늘어나요.
+ * 오늘은 칸 배경 fill/neutral-weak + "N 오늘" SemiBold. 칸 최소 높이 128, 넘치면 그 주만 늘어나요.
  */
 export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label': ariaLabel, className }: MonthGridProps) {
   const month = monthStart(monthDay);
@@ -103,8 +103,8 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label
                   >
                     <time dateTime={dayToIso(day)} className={styles.date} aria-current={isToday ? 'date' : undefined}>
                       <span aria-hidden>
-                        {isToday && '오늘 '}
                         {d.getUTCDate()}
+                        {isToday && ' 오늘'}
                       </span>
                       <span className={styles.srOnly}>
                         {d.getUTCMonth() + 1}월 {d.getUTCDate()}일 {w}요일{isToday && ', 오늘'}

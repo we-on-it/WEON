@@ -37,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '모든 캘린더 공통 틀 (Figma 나의 태스크 > 나의 일정 454:18407 기준). `Calendar` = 흰 카드 + 제목 줄(CalendarToolbar: 제목 · ‹ › · 오늘 · 오른쪽 actions), 본문은 `MonthGrid`(월간) 또는 화면별 보기(주간 · 타임라인). 요일 일 빨강 · 토 파랑, 일요일 날짜 빨강, 다른 달 disabled, 오늘은 fill/neutral-weak 배경 + "오늘 N" SemiBold.',
+          '모든 캘린더 공통 틀 (Figma 나의 태스크 > 나의 일정 454:18407 기준). `Calendar` = 흰 카드 + 제목 줄(CalendarToolbar: 제목 · ‹ › · 오늘 · 오른쪽 actions), 본문은 `MonthGrid`(월간) 또는 화면별 보기(주간 · 타임라인). 요일 일 빨강 · 토 파랑, 일요일 날짜 빨강, 다른 달 disabled, 오늘은 fill/neutral-weak 배경 + "N 오늘" SemiBold.',
       },
     },
   },

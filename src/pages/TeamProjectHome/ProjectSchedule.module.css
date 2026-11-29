@@ -11,8 +11,9 @@ html:has(.schedule) { overflow-y: scroll; }
 .canvas { position: relative; width: calc(var(--days) * var(--day)); min-height: 420px; }
 .days, .track { display: grid; grid-template-columns: repeat(var(--days), var(--day)); }
 .days { margin-bottom: 22px; }
-.days time { justify-self: center; display: grid; place-items: center; min-width: 32px; height: 32px; }
-.days time[aria-current=date] { padding: 0 var(--padding-6); box-sizing: border-box; border-radius: var(--round-pill); background: var(--fill-critical); color: var(--foreground-inverted); }
+/* 오늘 아닌 날: secondary · 기본 굵기(Regular) / 오늘: primary · SemiBold (bold 토큰이 없어 가장 가까운 값) + 캘린더 오늘 칸과 같은 fill-neutral-weak 배경 */
+.days time { justify-self: center; display: grid; place-items: center; min-width: 32px; height: 32px; color: var(--foreground-secondary); }
+.days time[aria-current=date] { padding: 0 var(--padding-6); box-sizing: border-box; border-radius: var(--round-pill); background: var(--fill-neutral-weak); color: var(--foreground-primary); font-weight: var(--font-weight-semibold); }
 .marker { position: absolute; top: 32px; bottom: 0; border-left: 1px solid var(--border-critical); }
 .marker::before { content: ''; position: absolute; left: -5px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--fill-critical); }
 .tracks { position: relative; display: grid; gap: var(--gap-4); }

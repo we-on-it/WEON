@@ -60,15 +60,16 @@
   background: var(--fill-neutral-weak);
 }
 
-/* 날짜: Caption1 Medium · 위 8 · 왼쪽 10 (요일 글자와 맞춤) · 줄 높이 34 (막대·내용은 그 아래부터) */
+/* 날짜: Caption1 Regular · secondary · 위 8 · 왼쪽 10 (요일 글자와 맞춤) · 줄 높이 34 (막대·내용은 그 아래부터)
+ * Regular 굵기 토큰이 없어 부모의 기본 굵기를 그대로 써요 */
 .date {
   box-sizing: border-box;
   display: block;
   height: 34px;
   padding: var(--padding-8) var(--padding-10) 0;
-  color: var(--foreground-primary);
+  color: var(--foreground-secondary);
   font-size: var(--font-size-caption1);
-  font-weight: var(--font-weight-medium);
+  font-weight: inherit;
   line-height: var(--line-height-text);
   white-space: nowrap;
 }

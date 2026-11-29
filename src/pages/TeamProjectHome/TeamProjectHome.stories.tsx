@@ -90,3 +90,6 @@ export const HistoryMixed: Story = {
 export const HistoryEmpty: Story = { args: { tab: '히스토리', projects: [{ ...projects[0], history: [] }] } };
 export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
 export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };
+
+export const Library: Story = { args: { ...Figma.args, tab: '자료실' } };
+export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [] }], tab: '자료실' } };

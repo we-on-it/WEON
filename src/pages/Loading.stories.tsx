@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { HomeSkeleton } from './Home/HomeSkeleton';
 import { MyTasksSkeleton } from './MyTasks/MyTasksSkeleton';
+import { NotificationCenterSkeleton } from './Notifications/NotificationCenterSkeleton';
 import { TeamProjectHomeSkeleton } from './TeamProjectHome/TeamProjectHomeSkeleton';
 
 /**
@@ -17,4 +18,5 @@ type Story = StoryObj<typeof meta>;
 
 export const Home: Story = { render: () => <HomeSkeleton /> };
 export const MyTasks: Story = { render: () => <MyTasksSkeleton /> };
+export const Notifications: Story = { render: () => <NotificationCenterSkeleton /> };
 export const TeamProjectHome: Story = { render: () => <TeamProjectHomeSkeleton /> };

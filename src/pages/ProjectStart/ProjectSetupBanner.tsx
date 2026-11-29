@@ -49,7 +49,7 @@ export function ProjectSetupBanner({ status, onAction, className }: ProjectSetup
           <p className={styles.description}>{copy.description}</p>
         </div>
       </div>
-      <Button variant="brand-solid" size="large" onClick={onAction}>
+      <Button variant="brand-solid" size="medium" onClick={onAction}>
         {copy.action}
       </Button>
     </section>

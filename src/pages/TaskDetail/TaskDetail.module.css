@@ -148,8 +148,8 @@
 }
 
 .coreChip[data-core] {
-  background: var(--fill-warning-weak);
-  color: var(--foreground-warning);
+  background: var(--fill-critical-weak);
+  color: var(--foreground-critical);
 }
 
 /* ── body: 왼쪽(남는 폭) · 오른쪽 372 · gap 20 ─────────────────── */

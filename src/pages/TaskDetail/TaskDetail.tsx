@@ -143,7 +143,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
                 trigger={
                   <button type="button" className={styles.chipButton} aria-label={`핵심 ${task.core ? '핵심 태스크' : '일반 태스크'}`}>
                     <span className={styles.coreChip} data-core={task.core || undefined}>
-                      <Icon name="siren" size={16} />
+                      {task.core && <Icon name="siren" size={16} />}
                       {task.core ? '핵심 태스크' : '일반 태스크'}
                       <Icon name="chevron-down" size={16} />
                     </span>
@@ -159,7 +159,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
                   }}
                 >
                   <MenuRadioItem value="core" label="핵심 태스크" leading={<Icon name="siren" size={16} />} />
-                  <MenuRadioItem value="normal" label="일반 태스크" leading={<Icon name="siren" size={16} />} />
+                  <MenuRadioItem value="normal" label="일반 태스크" />
                 </MenuRadioGroup>
               </DropdownMenu>
             </dd>

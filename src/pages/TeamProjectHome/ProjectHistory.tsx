@@ -12,6 +12,8 @@ const actions = {
   '태스크 추가': '태스크를 추가했어요.',
   '태스크 수정': '태스크를 수정했어요.',
   '상태 변경': '태스크 상태를 변경했어요.',
+  '진행 보고': '진행 상황을 보고했어요.',
+  '결과물 제출': '결과물을 제출했어요.',
   '역할 변경 수락': '역할 변경을 수락했어요',
   '문서 등록': '문서를 등록했어요',
   '일정 추가': '일정을 추가했어요.',
@@ -19,7 +21,7 @@ const actions = {
 };
 const activityIcons = {
   '태스크 삭제': 'trash',
-  '상태 변경': 'refresh', '태스크 수정': 'refresh', '태스크 추가': 'plus',
+  '상태 변경': 'refresh', '태스크 수정': 'refresh', '태스크 추가': 'plus', '진행 보고': 'send', '결과물 제출': 'check-circle',
   '일정 추가': 'plus', '마일스톤 추가': 'plus', '역할 변경 수락': 'check', '문서 등록': 'document',
 } as const satisfies Record<ProjectActivity['kind'], IconProps['name']>;
 const pageSize = 5;

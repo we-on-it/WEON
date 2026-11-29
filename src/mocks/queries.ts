@@ -8,6 +8,7 @@ import {
   events,
   milestones,
   notifications,
+  subtasks as subtaskRows,
   tasks,
   teamMembers,
   teams,
@@ -168,6 +169,7 @@ export const createTask = async (input: NewTaskInput): Promise<Task> => {
     id: crypto.randomUUID(), title: s.title, detail: s.detail, position, done: false, createdAt: now,
   }));
   tasks.push(task);
+  subtaskRows.push(...subtasks.map((s) => ({ ...s, taskId: task.id })));
   await saveNewTask(task, subtasks);
   return task;
 };

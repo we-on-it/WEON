@@ -118,7 +118,7 @@
   white-space: nowrap;
 }
 .choice[data-selected] {
-  border-color: var(--foreground-brand);
+  border-color: var(--border-focus);
   background: var(--fill-brand-weak);
 }
 .choice[data-selected] strong {
@@ -208,7 +208,7 @@
   gap: 8.64px;
   width: 302.4px;
   padding: 28.8px 28.8px 34.56px;
-  border: 0.72px solid var(--fill-neutral-weak);
+  border: 0.72px solid var(--border-weak);
   border-radius: 4.32px;
   background: var(--background-floated);
   box-shadow: var(--shadow-weak);
@@ -221,12 +221,12 @@
   white-space: nowrap;
 }
 .sheetTitle {
-  color: var(--fill-neutral);
+  color: var(--foreground-primary);
   font-size: 12.96px;
   font-weight: var(--font-weight-semibold);
 }
 .sheetMeta {
-  color: var(--palette-gray-500);
+  color: var(--foreground-tertiary);
   font-size: 8.64px;
   font-weight: var(--font-weight-medium);
 }
@@ -240,7 +240,7 @@
   gap: 8.64px;
 }
 .sheetSection p {
-  color: var(--palette-gray-800);
+  color: var(--foreground-secondary);
   font-size: 9.36px;
   font-weight: var(--font-weight-semibold);
 }

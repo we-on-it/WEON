@@ -185,7 +185,7 @@
 }
 
 .checkbox input:checked + .checkboxBox {
-  border-color: var(--fill-neutral);
+  border-color: var(--border-default);
   background: var(--fill-neutral);
   color: var(--foreground-inverted);
 }

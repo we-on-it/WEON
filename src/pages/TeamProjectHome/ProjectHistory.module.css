@@ -1,6 +1,6 @@
 .history { margin-left: -5px; min-width: 0; display: grid; gap: var(--gap-24); }
 .history header p { margin-top: var(--gap-4); color: var(--foreground-secondary); font-weight: var(--font-weight-semibold); }
-.panel { padding: var(--padding-24); background: var(--background-floated); border-radius: 24px; display: grid; gap: var(--gap-24); }
+.panel { padding: var(--padding-24); background: var(--background-floated); border-radius: var(--round-32); display: grid; gap: var(--gap-24); }
 .tools { display: flex; align-items: center; gap: var(--gap-12); }
 .search { margin-left: auto; }
 .group h3 { display: flex; align-items: center; gap: var(--gap-12); min-height: 28px; font-size: var(--font-size-body1); }
@@ -18,5 +18,5 @@
 .empty { min-height: 286px; display: grid; align-content: center; justify-items: center; gap: var(--gap-12); text-align: center; }
 .empty p { color: var(--foreground-tertiary); }
 
-.icon[data-kind='역할 변경 수락'] { background: #e7f7ee; color: var(--foreground-success); }
-.icon[data-kind='문서 등록'] { background: #eaf1ff; color: #2f6fed; }
+.icon[data-kind='역할 변경 수락'] { background: var(--fill-success-weak); color: var(--foreground-success); }
+.icon[data-kind='문서 등록'] { background: var(--fill-brand-weak); color: var(--foreground-brand); }

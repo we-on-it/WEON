@@ -54,7 +54,7 @@
 .columns { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-24); }
 .column { display: grid; min-width: 0; gap: var(--gap-12); padding: var(--padding-16); border-radius: var(--round-32); background: var(--background-floated-subtle); }
 .column h3 { gap: var(--gap-8); font-size: var(--font-size-body1); font-weight: var(--font-weight-medium); color: var(--foreground-tertiary); }
-.task { display: grid; gap: var(--gap-12); background: var(--background-floated); border: 1px solid var(--fill-neutral-weak); border-radius: var(--round-16); padding: var(--padding-20); overflow-wrap: anywhere; }
+.task { display: grid; gap: var(--gap-12); background: var(--background-floated); border: 1px solid var(--border-weak); border-radius: var(--round-16); padding: var(--padding-20); overflow-wrap: anywhere; }
 .inline, .taskFooter span { gap: var(--gap-4); }
 .taskMeta {
   display: grid;
@@ -73,9 +73,9 @@
   line-height: round(up, calc(1em * var(--line-height-text)), 1px);
 }
 .progressRow span { min-width: 34px; text-align: center; }
-.progressRow progress { appearance: none; flex: 1; min-width: 0; height: 6px; border: 0; border-radius: var(--round-4); background: var(--border-weak); overflow: hidden; --progress-color: var(--fill-brand); }
+.progressRow progress { appearance: none; flex: 1; min-width: 0; height: 6px; border: 0; border-radius: var(--round-4); background: var(--fill-neutral-weak); overflow: hidden; --progress-color: var(--fill-brand); }
 .progressRow progress[data-done='true'] { --progress-color: var(--fill-success); }
-.progressRow progress::-webkit-progress-bar { background: var(--border-weak); }
+.progressRow progress::-webkit-progress-bar { background: var(--fill-neutral-weak); }
 .progressRow progress::-webkit-progress-value { background: var(--progress-color); border-radius: var(--round-4); }
 .progressRow progress::-moz-progress-bar { background: var(--progress-color); border-radius: var(--round-4); }
 .taskFooter { gap: var(--gap-12); color: var(--foreground-tertiary); }
@@ -126,7 +126,7 @@
 .management .task[draggable=true] { cursor: grab; }
 .management .task[draggable=true]:active { cursor: grabbing; }
 .statusField { display: grid; gap: var(--gap-4); margin-top: var(--gap-12); }
-.statusField select { font: inherit; padding: var(--padding-8); border: 1px solid var(--border-weak); border-radius: var(--round-8); }
+.statusField select { font: inherit; padding: var(--padding-8); border: 1px solid var(--border-weak); border-radius: var(--round-10); }
 
 /* 프로젝트 홈 (587:11347). 제목·탭 위치는 다른 탭과 같게 두어 탭을 바꿔도 헤더가 움직이지 않게 한다. */
 .page[data-home='true'] .header { margin-bottom: -20px; }

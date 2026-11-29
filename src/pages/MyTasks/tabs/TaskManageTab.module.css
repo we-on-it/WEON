@@ -254,12 +254,12 @@
   white-space: nowrap;
 }
 
-/* TaskRow v2: padding 14 / 4 · 아래 줄 gray-50 */
+/* TaskRow v2: padding 14 / 4 · 아래 줄 border/weak */
 .taskRow {
   position: relative;
   padding-top: var(--padding-14);
   padding-bottom: var(--padding-14);
-  border-bottom: 1px solid var(--background-floated-subtle);
+  border-bottom: 1px solid var(--border-weak);
 }
 
 .taskRow[data-clickable]:hover {
@@ -380,7 +380,7 @@
   gap: var(--gap-10);
   width: 100%;
   padding: var(--padding-20);
-  border: 1px solid var(--fill-neutral-weak);
+  border: 1px solid var(--border-weak);
   border-radius: var(--round-16);
   background: var(--background-floated);
 }

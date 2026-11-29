@@ -19,7 +19,7 @@ export const demoWeeklyMinutes = {
   projectId: miduTeam?.id ?? 't1',
   html: `
 <h1>11월 2주차 주간 회의록</h1>
-<p><span style="font-size: 13px; color: var(--palette-gray-500)">작성자&nbsp;&nbsp;${leader?.name ?? '팀장'}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일시&nbsp;&nbsp;2026.11.10 (화) 19:00&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;참석자&nbsp;&nbsp;${attendees}</span></p>
+<p><span style="font-size: 13px; color: var(--foreground-tertiary)">작성자&nbsp;&nbsp;${leader?.name ?? '팀장'}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일시&nbsp;&nbsp;2026.11.10 (화) 19:00&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;참석자&nbsp;&nbsp;${attendees}</span></p>
 <hr>
 <h2>1. 안건</h2>
 <ul>

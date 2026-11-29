@@ -7,12 +7,12 @@
   gap: var(--gap-24);
 }
 
-/* 가운데 정렬 묶음 · gap 32 */
+/* 가운데 정렬 묶음 · gap 24 (32 토큰이 없어 가까운 값) */
 .summary {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap-32);
+  gap: var(--gap-24);
 }
 
 /* 팀 프로필 원: 100×100 · radius 999 · 가운데 첫 글자 Heading2 (24 SemiBold) */

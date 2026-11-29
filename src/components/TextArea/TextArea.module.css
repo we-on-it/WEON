@@ -45,6 +45,7 @@
 /* disabled=true (state=default만) */
 .textarea:disabled {
   border-color: var(--border-weak);
+  background: var(--fill-neutral-weak);
   opacity: 0.4;
   cursor: not-allowed;
 }

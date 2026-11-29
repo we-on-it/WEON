@@ -31,10 +31,10 @@ function TaskProgress({ task }: { task: BoardTask }) {
   );
 }
 
-function TaskTable({ tasks, today, projects, homeList, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList'> & {
+function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList' | 'allProjects'> & {
   onEdit: (task: BoardTask) => void;
 }) {
-  return <table className={styles.taskTable} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
+  return <table className={styles.taskTable} data-milestones={homeList || allProjects} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
     <thead><tr>{['남은 일수', '프로젝트', '마감', '태스크', '진행률', '상태', ''].map(label =>
       <th key={label} scope="col" aria-label={label || '작업'}>{label}</th>)}</tr></thead>
     <tbody>{tasks.map(task => {
@@ -48,7 +48,7 @@ function TaskTable({ tasks, today, projects, homeList, onEdit }: Pick<Props, 'ta
         <td>{day} <span className={styles.time}>{time}</span></td>
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
           <div className={styles.rowMeta}>
-            {homeList && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
+            {(homeList || allProjects) && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
             <span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
@@ -136,7 +136,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, homeLis
           })}>새 태스크</Button>
         </div>
       </header>
-      {view === 'list' ? <TaskTable homeList={homeList} tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
+      {view === 'list' ? <TaskTable allProjects={allProjects} homeList={homeList} tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
         {TASK_STATUSES.map((status) => {
           const group = tasks.filter((task) => task.status === status);
           return (

@@ -8,6 +8,7 @@ import type { ProjectActivity } from './projectData';
 import styles from './ProjectHistory.module.css';
 
 const actions = {
+  '태스크 삭제': '태스크를 삭제했어요.',
   '태스크 추가': '태스크를 추가했어요.',
   '태스크 수정': '태스크를 수정했어요.',
   '상태 변경': '태스크 상태를 변경했어요.',
@@ -17,6 +18,7 @@ const actions = {
   '마일스톤 추가': '마일스톤을 추가했어요.',
 };
 const activityIcons = {
+  '태스크 삭제': 'trash',
   '상태 변경': 'refresh', '태스크 수정': 'refresh', '태스크 추가': 'plus',
   '일정 추가': 'plus', '마일스톤 추가': 'plus', '역할 변경 수락': 'check', '문서 등록': 'document',
 } as const satisfies Record<ProjectActivity['kind'], IconProps['name']>;

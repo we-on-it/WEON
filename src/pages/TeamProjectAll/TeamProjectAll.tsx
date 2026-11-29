@@ -7,15 +7,16 @@ type Props = {
   tasksByProject: Record<string, BoardTask[]>;
   today: string;
   initialView?: 'board' | 'list';
+  onDelete: (task: BoardTask) => void;
   onSave: (task: BoardTask) => void;
 };
 
-export function TeamProjectAll({ projects, tasksByProject, today, initialView, onSave }: Props) {
+export function TeamProjectAll({ projects, tasksByProject, today, initialView, onSave, onDelete }: Props) {
   const tasks = projects.flatMap(project => (tasksByProject[project.id] ?? project.tasks)
     .map(task => ({ ...task, projectId: project.id })));
 
   return <main className={styles.main}>
     <h1>전체</h1>
-    <TaskBoard tasks={tasks} projects={projects} allProjects today={today} initialView={initialView} onSave={onSave} />
+    <TaskBoard tasks={tasks} projects={projects} allProjects today={today} initialView={initialView} onSave={onSave} onDelete={onDelete} />
   </main>;
 }

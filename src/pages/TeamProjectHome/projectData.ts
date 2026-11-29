@@ -30,7 +30,7 @@ export type ProjectEvent = {
 
 export type ProjectActivity = {
   id: string;
-  kind: '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
+  kind: '태스크 삭제' | '태스크 추가' | '태스크 수정' | '상태 변경' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
   title: string;
   author: string;
   time: number;

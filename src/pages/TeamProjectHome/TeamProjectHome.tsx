@@ -4,7 +4,8 @@ import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
-import { DropdownMenu, MenuItem } from '../../components/Dropdown/Dropdown';
+import { MoreMenu } from './MoreMenu';
+import { MenuItem } from '../../components/Dropdown/Dropdown';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { ALL_PROJECTS_ID, Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
@@ -149,6 +150,15 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
     }
   }
 
+  function deleteTask(task: BoardTask) {
+    const owner = task.projectId ? projects.find(item => item.id === task.projectId) : project;
+    if (!owner) return;
+    setChangedTasks(previous => ({ ...previous,
+      [owner.id]: (previous[owner.id] ?? owner.tasks).filter(item => item.id !== task.id),
+    }));
+    recordActivity(owner.id, '태스크 삭제', task.title);
+  }
+
   return (
     <AppLayout className={styles.page} data-all={projectId === ALL_PROJECTS_ID} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
       <Sidebar activeMenu="team-project" projects={projects} activeProjectId={projectId}
@@ -156,18 +166,15 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         onMenuSelect={selectMenu} onProjectSelect={selectProject} onProjectCreate={teamCreate.open} onUserMenuClick={() => show('계정 정보', profile.name)} />
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
-        today={today} initialView={initialView} onSave={saveTask} /> : project ? <main className={styles.main}>
+        today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} /> : project ? <main className={styles.main}>
         <header className={styles.header}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
-            <DropdownMenu width={180} sideOffset={12} className={styles.projectMenu} trigger={
-              <button type="button" className={styles.iconButton} aria-label={project.name + ' 더보기'}><Icon name="more" /></button>
-            }>
-              <MenuItem label="초대 링크 생성" leading={<Icon name="link" size={16} />}
+            <MoreMenu label={project.name}>
+              <MenuItem label="초대 링크 생성"
                 onSelect={() => show('초대 링크 생성', '데모에서는 초대 링크를 발급할 수 없습니다.')} />
-              <div role="separator" className={styles.menuDivider} />
-              <MenuItem label="프로젝트 설정" leading={<Icon name="settings" size={16} fill />}
+              <MenuItem label="프로젝트 설정"
                 onSelect={() => show('프로젝트 설정', <><strong>{project.name}</strong><p>{project.description}</p></>)} />
-            </DropdownMenu>
+            </MoreMenu>
           </div>
           <div className={styles.tabScroll}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴" className={styles.tabs}>
@@ -177,7 +184,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
         </header>
         {tab === '홈' && <ProjectSummary key={'summary-' + project.id} project={project} show={show} onFiles={() => setTab('자료실')} />}
         {(tab === '홈' || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id} management={tab === '팀 태스크 관리'} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
-          initialView={initialView} onSave={saveTask} />}
+          initialView={initialView} onSave={saveTask} onDelete={deleteTask} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={[...project.schedule, ...(addedEvents[project.id] ?? [])]} onSaveTask={saveTask}
           onAdd={event => {

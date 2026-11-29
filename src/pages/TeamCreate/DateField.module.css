@@ -1,0 +1,68 @@
+/* 새 팀 프로젝트 모달 · 날짜 선택칸. 라벨 · 버튼 · 안내를 TextInputField처럼 gap 8로 쌓아요 */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-8);
+  width: 100%;
+  min-width: 0;
+}
+
+/* 높이 40 · padding 8/16 · gap 8 · 테두리 1px border/weak · radius 10 · 배경 fill/white · 가로 꽉 */
+.button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: var(--padding-8) var(--padding-16);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-10);
+  outline: 0;
+  background: var(--fill-white);
+  /* 값 없을 때: 아이콘·글자 quaternary */
+  color: var(--foreground-quaternary);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+/* 값 있을 때: 아이콘·글자 primary */
+.filled {
+  color: var(--foreground-primary);
+}
+/* 달력이 열려 있거나 키보드 포커스 */
+.button[aria-expanded='true'],
+.button:focus-visible {
+  border-color: var(--border-focus);
+}
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+/* Body2 Medium */
+.text {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

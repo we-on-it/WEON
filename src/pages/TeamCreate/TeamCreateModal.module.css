@@ -1,0 +1,41 @@
+/* 새 팀 프로젝트 모달 1단계 · 내용 (Popup 여백·dim은 컴포넌트 그대로) */
+
+/* 세로 gap 24 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 헤더 묶음 gap 4 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+/* Title (18 SemiBold) · primary */
+.heading {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* Caption1 Medium (13) · tertiary */
+.subheading {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 2칸 행: 반반 · gap 24 */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-24);
+  align-items: start;
+}

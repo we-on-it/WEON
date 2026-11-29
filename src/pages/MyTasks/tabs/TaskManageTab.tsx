@@ -3,6 +3,7 @@ import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
+import type { IconName } from '../../../components/Icon/icons';
 import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
@@ -10,9 +11,6 @@ import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import attachmentIcon from '../assets/attachment.svg';
-import moreIcon from '../assets/more.svg';
-import viewBoard from '../assets/view-board.svg';
-import viewList from '../assets/view-list.svg';
 import {
   daysUntil,
   formatMonthDay,
@@ -172,10 +170,10 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         )}
 
         <div className={styles.viewToggle} role="radiogroup" aria-label="보기 방식">
-          <ViewToggleButton selected={view === 'list'} icon={viewList} onClick={() => setView('list')}>
+          <ViewToggleButton selected={view === 'list'} icon="list-bullet" onClick={() => setView('list')}>
             목록
           </ViewToggleButton>
-          <ViewToggleButton selected={view === 'board'} icon={viewBoard} onClick={() => setView('board')}>
+          <ViewToggleButton selected={view === 'board'} icon="kanban" onClick={() => setView('board')}>
             보드
           </ViewToggleButton>
         </div>
@@ -205,10 +203,10 @@ function MaskIcon({ src, size, className }: { src: string; size: number; classNa
   );
 }
 
-function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: string; onClick: () => void; children: string }) {
+function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: IconName; onClick: () => void; children: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} className={styles.viewButton} onClick={onClick}>
-      <MaskIcon src={icon} size={20} />
+      <Icon name={icon as never} size={20} />
       {children}
     </button>
   );
@@ -356,7 +354,7 @@ function MoreMenu({ row, actions }: { row: Row; actions: RowActions }) {
       width={200}
       trigger={
         <button type="button" className={styles.iconButton} aria-label={`${row.title} 더보기`}>
-          <MaskIcon src={moreIcon} size={24} className={styles.moreIcon} />
+          <Icon name="more" size={24} className={styles.moreIcon} />
         </button>
       }
     >

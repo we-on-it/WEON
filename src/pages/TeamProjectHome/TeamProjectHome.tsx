@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createMilestones, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createMilestones, updateMilestoneDates, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
@@ -178,6 +178,8 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const [removedTemplates, setRemovedTemplates] = useState<Record<string, string[]>>({});
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
+  /** 전체 일정 타임라인에서 끌어 바꾼 마일스톤 기간 (마일스톤 id → 한국 날짜). 홈 단계 목록에도 같이 반영돼요 */
+  const [movedMilestones, setMovedMilestones] = useState<Record<string, { startAt: string; endAt: string }>>({});
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
@@ -295,12 +297,32 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     })));
   }
 
-  const schedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
+  const savedSchedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
   // DB 저장을 도입하기 전에 브라우저에만 저장한 온보딩 단계도 표시해요.
   for (const stage of setup.result?.milestones ?? []) {
-    if (!schedule.some(event => event.kind === 'milestone' && event.title === stage.title
+    if (!savedSchedule.some(event => event.kind === 'milestone' && event.title === stage.title
       && event.startAt.slice(0, 10) === stage.startDate && event.endAt?.slice(0, 10) === stage.endDate)) {
-      schedule.push({ kind: 'milestone', title: stage.title, startAt: stage.startDate, endAt: stage.endDate, allDay: true });
+      savedSchedule.push({ kind: 'milestone', title: stage.title, startAt: stage.startDate, endAt: stage.endDate, allDay: true });
+    }
+  }
+  const schedule = savedSchedule
+    .map(event => event.id && movedMilestones[event.id] ? { ...event, ...movedMilestones[event.id] } : event);
+
+  /** 마일스톤 기간 바꾸기: 화면에 먼저 반영하고 DB에 저장해요. 실패하면 원래대로 돌리고 알려요 */
+  async function moveMilestone(event: ProjectEvent, startAt: string, endAt: string) {
+    if (!event.id) return;
+    const id = event.id;
+    const before = movedMilestones[id];
+    setMovedMilestones(previous => ({ ...previous, [id]: { startAt, endAt } }));
+    try {
+      await updateMilestoneDates(id, startAt, endAt);
+    } catch {
+      setMovedMilestones(previous => {
+        const next = { ...previous };
+        if (before) next[id] = before; else delete next[id];
+        return next;
+      });
+      notify('마일스톤 기간을 저장하지 못했어요. 다시 시도해 주세요.');
     }
   }
 
@@ -341,7 +363,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           initialAssigneeId={tab === '팀 태스크 관리' && memberFilter?.projectId === project.id ? memberFilter.memberId : undefined} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
-          events={schedule} onCreateTask={() => setCreating(true)}
+          events={schedule} onCreateTask={() => setCreating(true)} onMoveMilestone={moveMilestone}
           onAdd={async event => {
             if (event.kind === 'milestone') {
               // 마일스톤은 DB에 저장 (다른 화면에도 보이게)

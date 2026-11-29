@@ -40,6 +40,8 @@
 .templates a:hover { text-decoration: underline; }
 .templates svg, .sectionLink svg { color: var(--foreground-secondary); }
 .milestone, .panel { border-radius: var(--round-32); padding: var(--padding-24); }
+/* 홈 마일스톤 카드는 위 공지 · 그라운드 룰 카드와 같은 16 */
+.milestone { border-radius: var(--round-16); }
 .milestone ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-8); padding: 0; list-style: none; margin-top: 16px; }
 .milestone ol:has(> :nth-child(4):last-child) { grid-template-columns: 344fr 256fr 256fr 218fr; }
 .milestone li { min-width: 0; color: var(--foreground-tertiary); line-height: var(--line-height-heading); }

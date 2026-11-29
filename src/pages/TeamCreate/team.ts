@@ -19,8 +19,14 @@ export type CreatedTeam = TeamCreateValues & {
   inviteLink: string;
 };
 
-/** 팀을 만드는 함수. 지금은 목 데이터(createMockTeam), 나중에 서버 호출로 바꿔요 */
-export type CreateTeam = (values: TeamCreateValues) => CreatedTeam;
+/** 팀을 만드는 함수. 화면은 DB에 저장(teamApi.ts의 createTeamInDb), 스토리는 목 데이터(createMockTeam) */
+export type CreateTeam = (values: TeamCreateValues) => Promise<CreatedTeam>;
+
+/** 이미 만든 팀의 정보를 고치는 함수 (2단계 [이전] → 고치고 다시 [다음]). id · 초대 링크는 그대로예요 */
+export type UpdateTeam = (team: CreatedTeam) => Promise<void>;
+
+/** 초대 링크 앞부분. 뒤에 초대 코드 7자리가 붙어요 */
+export const INVITE_LINK_PREFIX = 'weon.kr/invite/';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
@@ -32,11 +38,14 @@ function randomInviteCode(length = 7): string {
 }
 
 /** 목 데이터: 팀 id와 초대 링크를 새로 만들어요 */
-export const createMockTeam: CreateTeam = (values) => ({
+export const createMockTeam: CreateTeam = async (values) => ({
   ...values,
   id: crypto.randomUUID(),
-  inviteLink: `weon.kr/invite/${randomInviteCode()}`,
+  inviteLink: `${INVITE_LINK_PREFIX}${randomInviteCode()}`,
 });
+
+/** 목 데이터: 고칠 곳이 없어서 아무것도 안 해요 */
+export const updateMockTeam: UpdateTeam = async () => {};
 
 /** 팀 프로필 글자: 이름 첫 글자 (앞뒤 공백 무시, 영문은 대문자). 예: "MIDU" → "M", "캡스톤" → "캡" */
 export function getTeamInitial(name: string): string {

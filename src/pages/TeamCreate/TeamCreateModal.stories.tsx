@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MOCK_NOW } from '../../mocks/queries';
 import { Home } from '../Home/Home';
-import { TeamCreateModal, type CreatedTeam, type TeamCreateValues } from './TeamCreateModal';
+import { TeamCreateModal, type CreateTeam, type CreatedTeam, type TeamCreateValues } from './TeamCreateModal';
 
 /** 스토리 "오늘" 고정: 2026-11-11(수) */
 const TODAY = new Date(2026, 10, 11);
@@ -19,15 +19,18 @@ const FILLED = {
 /** 스토리 초대 링크 고정 (목 데이터 예시) */
 const INVITE_LINK = 'weon.kr/invite/k3Xa9Qm';
 
-/** 스토리용 팀 만들기: 링크를 고정해 스냅샷이 매번 바뀌지 않게 */
-const createStoryTeam = (values: TeamCreateValues): CreatedTeam => ({
+/** 스토리용 팀: 링크를 고정해 스냅샷이 매번 바뀌지 않게 */
+const storyTeam = (values: TeamCreateValues): CreatedTeam => ({
   ...values,
   id: 'story-team',
   inviteLink: INVITE_LINK,
 });
 
+/** 스토리용 팀 만들기 (DB 대신) */
+const createStoryTeam = async (values: TeamCreateValues) => storyTeam(values);
+
 /** 2단계 리뷰용 팀 */
-const team = (name: string, color: CreatedTeam['color']): CreatedTeam => createStoryTeam({ ...FILLED, name, color });
+const team = (name: string, color: CreatedTeam['color']): CreatedTeam => storyTeam({ ...FILLED, name, color });
 
 const meta = {
   title: 'TeamCreate/TeamCreateModal',
@@ -47,6 +50,7 @@ const meta = {
     onClose: fn(),
     onStart: fn(),
     createTeam: fn(createStoryTeam),
+    updateTeam: fn(async () => {}),
     today: TODAY,
   },
 } satisfies Meta<typeof TeamCreateModal>;
@@ -132,9 +136,9 @@ export const FullFlow: Story = {
     const page = within(document.body);
     const dialog = page.getByRole('dialog', { name: '새 팀 프로젝트' });
     await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await expect(await page.findByRole('heading', { name: '[MIDU] 팀을 만들었어요' })).toBeVisible();
     // Popup은 그대로(같은 요소)고 내용만 바뀌어요
     await expect(page.getByRole('dialog', { name: '새 팀 프로젝트' })).toBe(dialog);
-    await expect(page.getByRole('heading', { name: '[MIDU] 팀을 만들었어요' })).toBeVisible();
     await expect(page.getByLabelText('초대링크')).toHaveValue(INVITE_LINK);
     await expect(page.getByRole('button', { name: '초대 링크 복사하기' })).toHaveFocus();
     await expect(args.createTeam).toHaveBeenCalledTimes(1);
@@ -168,5 +172,24 @@ export const BackAndEdit: Story = {
     await expect(await page.findByRole('heading', { name: '[MIDU 2] 팀을 만들었어요' })).toBeVisible();
     await expect(page.getByLabelText('초대링크')).toHaveValue(INVITE_LINK);
     await expect(args.createTeam).toHaveBeenCalledTimes(1);
+    await expect(args.updateTeam).toHaveBeenCalledWith(expect.objectContaining({ id: 'story-team', name: 'MIDU 2' }));
+  },
+};
+
+/** 흐름: 팀을 만들지 못하면(DB 오류) 1단계에 그대로 남고 아래에 토스트로 알려요. [다음]을 다시 누를 수 있어요 */
+export const CreateFailed: Story = {
+  args: {
+    initialValues: FILLED,
+    createTeam: fn<CreateTeam>(async () => {
+      throw new Error('network');
+    }),
+  },
+  play: async ({ args }) => {
+    const page = within(document.body);
+    await userEvent.click(page.getByRole('button', { name: '다음' }));
+    await expect(await page.findByText('팀을 만들지 못했어요. 잠시 후 다시 시도해 주세요')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '어떤 팀 프로젝트인가요?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '다음' })).toBeEnabled();
+    await expect(args.onClose).not.toHaveBeenCalled();
   },
 };

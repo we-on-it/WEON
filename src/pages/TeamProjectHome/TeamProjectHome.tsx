@@ -103,6 +103,8 @@ export type TeamProjectHomeProps = {
   onOpenHome?: () => void;
   /** 사이드바 '알림'을 누르면 호출. 없으면 알림 목록 팝업을 보여줘요 (Storybook) */
   onOpenNotifications?: () => void;
+  /** 사이드바 '설정'을 누르면 호출. 없으면 계정 정보 팝업을 보여줘요 (Storybook) */
+  onOpenSettings?: () => void;
   /** 지금 보는 프로젝트·탭. 넘기면 바깥(주소 등)이 정해요 */
   projectId?: string;
   tab?: TeamProjectTab;
@@ -110,7 +112,7 @@ export type TeamProjectHomeProps = {
   onNavigate?: (next: { projectId: string; tab: TeamProjectTab }) => void;
 };
 
-export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications,
+export function TeamProjectHome({ projects = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
   projectId: projectIdProp, tab: tabProp, onNavigate }: TeamProjectHomeProps) {
   const [projectIdState, setProjectIdState] = useState(projects[0]?.id);
   const [tabState, setTabState] = useState<TeamProjectTab>('홈');
@@ -144,7 +146,7 @@ export function TeamProjectHome({ projects = defaultProjects, profile = homeUser
       case 'team-project': selectProject(ALL_PROJECTS_ID); break;
       case 'my-tasks': if (onOpenMyTasks) { onOpenMyTasks(); break; } show('나의 태스크', <ul>{getMyTasks().map((task) => <li key={task.id}>{task.title}</li>)}</ul>); break;
       case 'notifications': if (onOpenNotifications) { onOpenNotifications(); break; } show('알림', <ul>{getMyNotifications().map((item) => <li key={item.id}>{item.message}</li>)}</ul>); break;
-      case 'settings': show('계정 정보', profile.name); break;
+      case 'settings': if (onOpenSettings) { onOpenSettings(); break; } show('계정 정보', profile.name); break;
     }
   }
 

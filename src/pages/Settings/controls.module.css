@@ -1,0 +1,91 @@
+/* 실제 input은 보이지 않게 덮고, 모양은 span이 그려요 */
+.checkbox input,
+.toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkbox:has(input:disabled),
+.toggle:has(input:disabled) {
+  opacity: 0.4;
+}
+.checkbox:has(input:disabled) input,
+.toggle:has(input:disabled) input {
+  cursor: not-allowed;
+}
+.checkbox:has(input:focus-visible),
+.toggle:has(input:focus-visible) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* checkbox 16 · round 4 */
+.checkbox {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-4);
+  background: var(--fill-transparent);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.checkMark {
+  color: var(--foreground-inverted);
+  opacity: 0;
+  pointer-events: none;
+}
+.checkbox[data-checked] {
+  border-color: var(--fill-brand);
+  background: var(--fill-brand);
+}
+.checkbox[data-checked] .checkMark {
+  opacity: 1;
+}
+.checkbox:not([data-checked]):hover {
+  border-color: var(--palette-gray-500);
+}
+
+/* Toggle 48 × 28 · 손잡이 22 · 안쪽 3 */
+.toggle {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--round-pill);
+  background: var(--palette-gray-300);
+  transition: background-color 160ms ease;
+}
+.toggle[data-checked] {
+  background: var(--fill-brand);
+}
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill-white);
+  box-shadow: var(--shadow-weak);
+  pointer-events: none;
+  transition: transform 160ms ease;
+}
+.toggle[data-checked] .knob {
+  transform: translateX(20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkbox,
+  .toggle,
+  .knob {
+    transition: none;
+  }
+}

@@ -1,0 +1,29 @@
+/* 알림센터 스켈레톤. 헤더·툴바·목록 카드 틀은 NotificationCenter.module.css를 그대로 써요 */
+
+/* 탭 이름 (Tab 간격과 비슷하게) */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-24);
+}
+.tab {
+  color: var(--foreground-quaternary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* 알림 한 줄 자리 (.item과 같은 안쪽 여백) */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 16px 16px;
+}
+.rowBody {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}

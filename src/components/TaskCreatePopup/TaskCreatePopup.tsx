@@ -157,9 +157,9 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
             setDescription(text.trimStart());
             return;
           }
-          const names = parseSubtaskLines(text);
-          while (keys.length < names.length) keys.push(crypto.randomUUID());
-          setSubtasks(names.map((name, i) => ({ key: keys[i], title: name, detail: '' })));
+          const items = parseSubtaskLines(text);
+          while (keys.length < items.length) keys.push(crypto.randomUUID());
+          setSubtasks(items.map((item, i) => ({ key: keys[i], title: item.title, detail: item.detail })));
         },
         controller.signal,
       );

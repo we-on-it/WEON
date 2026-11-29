@@ -22,11 +22,16 @@ const projects = getHomeProjects();
 const referenceProjects = projects.map((project) => {
   // 세 팀의 홈 시안에 공통으로 등장하는 예시 카드예요.
   return { ...project, tasks: (['todo', 'in_progress', 'in_progress', 'in_progress', 'done', 'done'] as const)
-    .map((status, i) => ({
-      id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,
-      dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
-      assignee: '', progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,
-    })) };
+    .map((status, i) => {
+      const members = project.members ?? [];
+      const member = members.length ? members[i % members.length] : undefined;
+      return {
+        id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,
+        dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
+        assignee: member?.name ?? '', assigneeId: member?.id,
+        progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,
+      };
+    }) };
 });
 
 export const Figma: Story = { args: { projects: referenceProjects, today: '2026-11-12', profile: { name: 'NAME', avatarUrl: avatar } } };
@@ -36,7 +41,7 @@ export const GraduationExhibition: Story = { args: { ...Figma.args, projectId: p
 export const ListView: Story = { args: {
   ...Figma.args, initialView: 'list', projects: referenceProjects.map((project, index) => index ? project : {
     ...project, tasks: [0, 60, 20, 20, 20, 100, 20].map((progress, i) => ({
-      ...project.tasks[0], id: 'interview-' + i, title: '인터뷰 결과 요약', assignee: '문가영', recentReport: '3시간 전',
+      ...project.tasks[i % project.tasks.length], id: 'interview-' + i, title: '인터뷰 결과 요약', recentReport: '3시간 전',
       milestone: { type: 'research', name: '사용자 인터뷰' },
       dueAt: '2026-11-' + (i < 3 ? '11' : i === 3 ? '14' : '17') + 'T18:00:00+09:00',
       progress, status: progress === 0 ? 'todo' : progress === 100 ? 'done' : 'in_progress',

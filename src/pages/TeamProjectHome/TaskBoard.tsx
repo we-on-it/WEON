@@ -53,7 +53,7 @@ function TaskTable({ tasks, today, projects, homeList, onEdit, onDelete }: Pick<
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
           <div className={styles.rowMeta}>
             {homeList && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
-            <span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
+            <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
         <td aria-label={STATUS_LABEL[task.status]}><StatusChip status={task.status} /></td>
@@ -81,7 +81,7 @@ function TaskCard({ task, today, onEdit, onDelete, onDrag }: { onDelete: () => v
       </div>
       <div>
         <h4 className="typo-title">{task.title}</h4>
-        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>담당자 {task.assignee}</strong></div>
+        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>{task.assignee || '미지정'}</strong></div>
       </div>
       <TaskProgress task={task} />
       <footer className={styles.taskFooter}>

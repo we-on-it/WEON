@@ -161,7 +161,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
         )}
         {polish.state !== 'idle' && (
           <div className={styles.suggestion} aria-live="polite">
-            <Badge type="ai" size="small">
+            <Badge type="ai" size="small" className={styles.suggestionBadge}>
               AI 제안
             </Badge>
             {polish.state === 'loading' && polish.waiting && (
@@ -170,8 +170,15 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
                 <Skeleton width="60%" height={14} />
               </SkeletonGroup>
             )}
-            {(polish.state === 'loading' || polish.state === 'ready') && polish.text && (
-              <p className={styles.commentBody}>{polish.text}</p>
+            {(polish.state === 'ready' || (polish.state === 'loading' && !polish.waiting)) && (
+              <TextArea
+                value={polish.text}
+                onChange={(event) => setPolish({ state: 'ready', text: event.target.value })}
+                placeholder="AI 제안"
+                aria-label="AI 제안 고치기"
+                maxLength={1000}
+                readOnly={polish.state === 'loading' || sending}
+              />
             )}
             {polish.state === 'error' && <p className={styles.formError}>말투를 다듬지 못했어요. 원문 그대로 보낼 수 있어요.</p>}
             <div className={styles.suggestionActions}>
@@ -189,8 +196,8 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
               {polish.state !== 'error' && (
                 <Button
                   size="small"
-                  disabled={polish.state !== 'ready' || sending}
-                  onClick={() => polish.state === 'ready' && send(polish.text, true)}
+                  disabled={polish.state !== 'ready' || !polish.text.trim() || sending}
+                  onClick={() => polish.state === 'ready' && send(polish.text.trim(), true)}
                 >
                   이대로 보내기
                 </Button>

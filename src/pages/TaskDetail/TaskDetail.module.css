@@ -584,6 +584,11 @@
   background: var(--background-floated-subtle);
 }
 
+/* 상자 안에서 늘어나지 않게 왼쪽에 칩처럼 */
+.suggestionBadge {
+  align-self: flex-start;
+}
+
 .suggestionActions {
   display: flex;
   justify-content: flex-end;

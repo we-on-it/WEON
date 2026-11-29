@@ -97,7 +97,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
       {hiddenRules}개 더 보기<Icon name="chevron-right" size={16} /></button>}
   </> : allRules;
   return <>
-    {setup.status !== 'done' && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
+    {setup.status !== 'done' && !project.tasks.length && !milestones.length && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
     <button className={styles.notice} onClick={onOpenNotice}>
       <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
@@ -291,6 +291,13 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   }
 
   const schedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
+  // DB 저장을 도입하기 전에 브라우저에만 저장한 온보딩 단계도 표시해요.
+  for (const stage of setup.result?.milestones ?? []) {
+    if (!schedule.some(event => event.kind === 'milestone' && event.title === stage.title
+      && event.startAt.slice(0, 10) === stage.startDate && event.endAt?.slice(0, 10) === stage.endDate)) {
+      schedule.push({ kind: 'milestone', title: stage.title, startAt: stage.startDate, endAt: stage.endDate, allDay: true });
+    }
+  }
 
   return (
     <AppLayout className={styles.page} data-home={projectId !== ALL_PROJECTS_ID && tab === '홈'} sidebar={
@@ -320,7 +327,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
         {noticeOpen && <TeamNotice key={'notice-' + project.id} notices={projectNotices} members={noticeMembersFor(project)}
           onNoticesChange={(next) => setNotices(previous => ({ ...previous, [project.id]: next }))}
           onBack={() => setNoticeOpenFor(null)} />}
-        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} rulesOverride={override.rules}
+        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={{ ...project, tasks }} today={today} show={show} rulesOverride={override.rules}
           notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')}
           milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)} />}
         {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id + (memberFilter?.memberId ?? '')} management={tab === '팀 태스크 관리'}

@@ -26,9 +26,6 @@ export function diffMilestones(ai: GeneratedMilestone[], final: GeneratedMilesto
       dateChanged += 1;
   }
   const removed = ai.filter((m) => !finalIds.has(m.id)).length;
-  const reordered =
-    ai.filter((m) => finalIds.has(m.id)).map((m) => m.id).join() !==
-    final.filter((m) => aiById.has(m.id)).map((m) => m.id).join();
   return {
     ai_count: ai.length,
     final_count: final.length,
@@ -36,9 +33,8 @@ export function diffMilestones(ai: GeneratedMilestone[], final: GeneratedMilesto
     date_changed: dateChanged,
     added,
     removed,
-    reordered,
     /** 하나도 안 고치고 그대로 썼는지 */
-    kept_as_is: renamed + dateChanged + added + removed === 0 && !reordered,
+    kept_as_is: renamed + dateChanged + added + removed === 0,
   };
 }
 

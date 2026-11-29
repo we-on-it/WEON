@@ -194,6 +194,8 @@ function ProjectStartForm({
   const attemptRef = useRef(0);
   /** AI가 돌려준 그대로의 단계 목록. [다음] 때 지금 목록과 비교해요 (직접 만들기 · 이어서 쓰기면 null) */
   const aiResultRef = useRef<GeneratedMilestone[] | null>(null);
+  /** 지금 AI 결과로 ai_milestone_accept를 이미 보냈는지 (02 ↔ 01을 오가도 한 번만 세요) */
+  const acceptedRef = useRef(false);
   const loadingStartedRef = useRef(0);
 
   /* ── AI 생성: 취소 · 팝업 닫기(언마운트)면 진행 중 요청을 중단해요 ── */
@@ -202,7 +204,11 @@ function ProjectStartForm({
     abortRef.current?.abort();
     abortRef.current = null;
   };
-  const startGenerating = (input: ProjectStartInfo) => {
+  /**
+   * reason: first 처음 · input_changed [이전]으로 가서 입력을 바꾸고 다시 · retry 실패 후 [다시 시도] · after_cancel 취소 후 다시
+   * input_changed가 많으면 첫 결과가 마음에 안 들었다는 신호예요
+   */
+  const startGenerating = (input: ProjectStartInfo, reason: 'first' | 'input_changed' | 'retry' | 'after_cancel') => {
     stopGenerating();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -210,11 +216,12 @@ function ProjectStartForm({
     attemptRef.current += 1;
     const attempt = attemptRef.current;
     loadingStartedRef.current = Date.now();
-    track('ai_milestone_generate', { attempt, regenerate: attempt > 1 });
+    track('ai_milestone_generate', { attempt, reason });
     generateMilestones({ ...input, startDate: team.startDate, endDate: team.endDate }, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return;
         aiResultRef.current = result;
+        acceptedRef.current = false;
         track('ai_milestone_result', { attempt, count: result.length, duration_ms: Date.now() - loadingStartedRef.current });
         setMilestones(result);
         setGeneratedFor(input);
@@ -233,7 +240,7 @@ function ProjectStartForm({
 
   // 리뷰용: loading으로 열면 처음 값으로 바로 생성 시작 (언마운트되면 중단). 이어서 쓰기로 열었으면 안 불러요
   useEffect(() => {
-    if (view === 'loading' && info) startGenerating(info);
+    if (view === 'loading' && info) startGenerating(info, 'first');
     return stopGenerating;
     // 처음 한 번만 (열 때의 값으로)
   }, []);
@@ -247,11 +254,14 @@ function ProjectStartForm({
   /** 01 결과 → 02: AI가 만든 목록을 얼마나 고쳐서 넘어가는지 (= AI 결과 만족도 신호) */
   const acceptMilestones = () => {
     const ai = aiResultRef.current;
-    track('ai_milestone_accept', {
-      source: ai ? 'ai' : draft?.milestones ? 'resumed' : 'manual',
-      attempts: attemptRef.current,
-      ...(ai ? diffMilestones(ai, milestones) : { final_count: milestones.length }),
-    });
+    if (!acceptedRef.current) {
+      acceptedRef.current = true;
+      track('ai_milestone_accept', {
+        source: ai ? 'ai' : draft?.milestones ? 'resumed' : 'manual',
+        attempts: attemptRef.current,
+        ...(ai ? diffMilestones(ai, milestones) : { final_count: milestones.length }),
+      });
+    }
     setView('ground-rule');
   };
 
@@ -260,7 +270,7 @@ function ProjectStartForm({
     if (generatedFor && generatedFor.deliverable === input.deliverable && generatedFor.overview === input.overview) {
       setView('result');
     } else {
-      startGenerating(input);
+      startGenerating(input, attemptRef.current === 0 ? 'first' : generatedFor ? 'input_changed' : 'after_cancel');
     }
   };
 
@@ -290,6 +300,8 @@ function ProjectStartForm({
     track('project_start_complete', {
       milestone_count: milestones.length,
       attempts: attemptRef.current,
+      // 02에서 [이전]으로 돌아가 더 고쳤을 수도 있어서, 최종 결과도 AI 원본과 비교해요
+      ...(aiResultRef.current ? diffMilestones(aiResultRef.current, milestones) : {}),
       ...summarizeGroundRules(rules),
     });
     onFinish({ milestones, groundRules: checkedRuleSentences(rules) });
@@ -350,7 +362,14 @@ function ProjectStartForm({
           <>
             {/* 결과 = [이전] (입력 화면으로, 단계 목록은 그대로 둬요) · 로딩 · 실패 = [취소] (생성 멈추고 입력 화면으로) */}
             {view === 'result' ? (
-              <Button variant="neutral-weak" onClick={() => setView('input')}>
+              <Button
+                variant="neutral-weak"
+                onClick={() => {
+                  // 결과를 보고 입력 화면으로 돌아감 (입력을 바꿔 다시 만들면 ai_milestone_generate reason=input_changed)
+                  track('ai_milestone_back');
+                  setView('input');
+                }}
+              >
                 이전
               </Button>
             ) : (
@@ -387,7 +406,7 @@ function ProjectStartForm({
               overlay={
                 view === 'error' && info ? (
                   <MilestoneErrorBox
-                    onRetry={() => startGenerating(info)}
+                    onRetry={() => startGenerating(info, 'retry')}
                     onManual={() => {
                       track('ai_milestone_manual', { attempts: attemptRef.current });
                       aiResultRef.current = null;

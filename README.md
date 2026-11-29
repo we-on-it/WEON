@@ -154,13 +154,14 @@ npx vite preview                  # http://localhost:4173 에서 배포본 확�
 | | `team_create_close` | `step`(info·created), `created` | 어느 단계에서 닫았는지 (이탈) |
 | 프로젝트 시작 | `project_start_open` | `resumed`, `from_view` | 시작하기를 연 수 · 이어서 쓰기 |
 | | `project_start_close` | `view`(input·loading·result·error·ground-rule), `attempts` | 어느 화면에서 닫았는지 (이탈) |
-| | `project_start_complete` | `milestone_count`, `attempts`, `recommended_kept`/`recommended_total`, `option_changed`, `custom_count` | 끝까지 마친 수 · 추천 그라운드 룰을 얼마나 받아들였는지 |
-| AI 마일스톤 | `ai_milestone_generate` | `attempt`, `regenerate` | AI를 부른 수 · 다시 만든 수 |
+| | `project_start_complete` | `milestone_count`, `attempts`, `recommended_kept`/`recommended_total`, `option_changed`, `custom_count`, AI 결과였다면 `kept_as_is` 등 비교값 | 끝까지 마친 수 · 최종적으로 AI 결과를 얼마나 고쳤는지 · 추천 그라운드 룰을 얼마나 받아들였는지 |
+| AI 마일스톤 | `ai_milestone_generate` | `attempt`, `reason`(first·input_changed·retry·after_cancel) | AI를 부른 수 · 왜 다시 불렀는지 |
 | | `ai_milestone_result` | `attempt`, `count`, `duration_ms` | 성공 · 걸린 시간 |
 | | `ai_milestone_error` | `attempt`, `duration_ms` | 실패 |
 | | `ai_milestone_cancel` | `via`(cancel·close), `waited_ms` | 기다리다 포기했는지 |
 | | `ai_milestone_manual` | `attempts` | 실패 후 직접 만들기로 간 수 |
-| | `ai_milestone_accept` | `kept_as_is`, `renamed`, `date_changed`, `added`, `removed`, `reordered`, `ai_count`, `final_count`, `attempts`, `source` | **AI 만족도**: AI 결과를 얼마나 고쳐서 넘어갔는지 |
+| | `ai_milestone_back` | | 결과를 보고 [이전]으로 입력 화면에 돌아간 수 |
+| | `ai_milestone_accept` | `kept_as_is`, `renamed`, `date_changed`, `added`, `removed`, `ai_count`, `final_count`, `attempts`, `source` | **AI 만족도**: AI 결과를 처음 [다음]으로 넘길 때 얼마나 고쳤는지 (AI 결과마다 한 번) |
 | 태스크 | `task_status_change` | `from`, `to` | 상태를 바꾸는지 (활성도) |
 | | `task_done_request` | `from` | 완료(결과물 제출)로 가려는 시도 |
 | | `task_save` | `is_new`, `status`, `important`, `assigned` | 태스크를 만들고 고치는지 |
@@ -169,11 +170,11 @@ npx vite preview                  # http://localhost:4173 에서 배포본 확�
 | | `notice_submit` | `is_new`, `pinned`, `request_confirm`, `file_count` | 공지를 쓰는지 |
 | 화면 | `tab_view` | `menu`, `tab` | 어느 탭을 보는지 |
 
-**AI 만족도 읽는 법:** `ai_milestone_accept`에서 `kept_as_is=true` 비율이 높을수록 AI 결과를 그대로 썼다는 뜻이에요. `renamed` · `added` · `removed`가 크거나 `regenerate=true`, `ai_milestone_cancel`, `ai_milestone_manual`이 많으면 결과가 마음에 안 들었다는 신호예요.
+**AI 만족도 읽는 법:** `ai_milestone_accept`에서 `kept_as_is=true` 비율이 높을수록 AI 결과를 그대로 썼다는 뜻이에요. `renamed` · `date_changed` · `added` · `removed`가 크거나 `reason=input_changed`, `ai_milestone_back`, `ai_milestone_cancel`이 많으면 결과가 마음에 안 들었다는 신호예요.
 
 ### GA 관리 화면에서 한 번 해 둘 것
 
-- **파라미터를 맞춤 측정기준으로 등록:** 관리 → 맞춤 정의 → 맞춤 측정기준 만들기 (범위: 이벤트). 위 표의 파라미터 이름을 그대로 적어요 (`view`, `step`, `kept_as_is`, `attempt`, `tab` 등). 등록하지 않으면 이벤트 수만 보이고 파라미터 값별로는 나눠 볼 수 없어요. 등록한 뒤부터 쌓여요
+- **파라미터를 맞춤 측정기준으로 등록:** 관리 → 맞춤 정의 → 맞춤 측정기준 만들기 (범위: 이벤트). 위 표의 파라미터 이름을 그대로 적어요 (`view`, `step`, `reason`, `kept_as_is`, `attempt`, `tab` 등). 등록하지 않으면 이벤트 수만 보이고 파라미터 값별로는 나눠 볼 수 없어요. 등록한 뒤부터 쌓여요
 - **주요 이벤트 지정:** 관리 → 이벤트에서 `team_create_complete`, `project_start_complete`를 주요 이벤트로 표시
 - **이탈 보기:** 탐색 → 유입경로 탐색 분석에서 `project_start_open → ai_milestone_result → ai_milestone_accept → project_start_complete`처럼 단계를 넣으면 단계별 이탈률이 나와요
 

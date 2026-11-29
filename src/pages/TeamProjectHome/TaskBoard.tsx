@@ -157,7 +157,9 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
   const [dragging, setDragging] = useState<string>();
   const members = projects[0]?.members ?? [];
   const selectedMember = members.find(member => member.id === assigneeId);
-  const visible = management && selectedMember ? tasks.filter(task => task.assigneeId === selectedMember.id) : tasks;
+  // 마감 빠른 순 (지난 마감이 맨 위, 마감 없는 태스크는 맨 아래). 새로 만든 태스크도 바로 제자리로 가요
+  const visible = (management && selectedMember ? tasks.filter(task => task.assigneeId === selectedMember.id) : tasks)
+    .slice().sort((a, b) => a.dueAt === b.dueAt ? 0 : !a.dueAt ? 1 : !b.dueAt ? -1 : Date.parse(a.dueAt) - Date.parse(b.dueAt));
   const newTask = <Button size="small" disabled={!projects.length} icon="plus" onClick={onCreate}>새 태스크</Button>;
   return (
     <div className={management ? styles.management : undefined}>

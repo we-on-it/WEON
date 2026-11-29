@@ -1,7 +1,12 @@
 /* "시작하기" 01 마일스톤 설정 · AI 생성 중 */
 
-/* 마일스톤 영역: 흰 배경 · padding 24 · radius 24 · 세로 gap 8 */
+/*
+ * 마일스톤 영역: 흰 배경 · padding 24 · radius 24 · 세로 gap 8.
+ * isolation으로 안쪽(막대 · 오늘 선 · 툴팁 · 안내 박스)의 쌓임 순서를 이 영역 안에 가둬요.
+ * 그래야 Popup 하단 버튼 영역(흰 그라데이션)이 늘 내용 위에 와요 (결과 화면도 composes로 같이 씀)
+ */
 .area {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--gap-8);

@@ -29,7 +29,6 @@
 .downloads { display: grid; gap: var(--gap-12); }
 .downloads a { color: var(--foreground-primary); padding: var(--padding-12); background: var(--fill-neutral-weak); border-radius: var(--round-10); }
 
-.active .card { box-shadow: var(--shadow-weak); }
 .attribution { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-4); font-size: var(--font-size-body1); color: var(--foreground-primary); }
 .attribution time { font-size: var(--font-size-body2); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
 

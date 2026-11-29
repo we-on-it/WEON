@@ -1,0 +1,139 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { Icon } from '../Icon/Icon';
+import { WEEKDAY_LABELS, dayToDate, dayToIso, monthStart, weekdayOf } from './calendarDay';
+import styles from './MonthGrid.module.css';
+
+/** 여러 날에 걸치는 막대 (마일스톤 · 일정). start · end는 날짜 번호 (calendarDay) */
+export type MonthGridBar = {
+  id: string;
+  start: number;
+  end: number;
+  label: string;
+  /** 앞에 깃발 (마일스톤) */
+  flag?: boolean;
+  /** 툴팁 (기본 label) */
+  title?: string;
+  /** 색 (accentStyle) */
+  style?: CSSProperties;
+};
+
+export type MonthGridProps = {
+  /** 보여줄 달 (그 달 아무 날짜 번호) */
+  month: number;
+  /** 오늘 날짜 번호 */
+  today: number;
+  /** 기간 막대 (나의 태스크 · 팀 프로젝트 일정) */
+  bars?: MonthGridBar[];
+  /** 날짜 아래 그날 내용 (홈 일정 칩). bars와 같이 쓰지 않아요 */
+  renderDay?: (day: number) => ReactNode;
+  'aria-label'?: string;
+  className?: string;
+};
+
+/* 막대 배치: 날짜 줄(34) 아래부터 20px 막대를 24 간격으로 쌓아요 */
+const BAR_TOP = 34;
+const BAR_STEP = 24;
+const WEEK_MIN_HEIGHT = 128;
+
+type Segment = { bar: MonthGridBar; col: number; span: number; lane: number; fromPrev: boolean; toNext: boolean };
+
+/** 한 주(first ~ first+6)에 걸치는 막대 조각. 먼저 시작하고 긴 것부터 빈 줄(lane)에 넣어요 */
+function layoutWeek(bars: MonthGridBar[], first: number): { segments: Segment[]; lanes: number } {
+  const last = first + 6;
+  const pieces = bars
+    .filter((b) => b.end >= first && b.start <= last)
+    .map((bar) => {
+      const from = Math.max(bar.start, first);
+      const to = Math.min(bar.end, last);
+      return { bar, col: from - first, span: to - from + 1, fromPrev: bar.start < first, toNext: bar.end > last };
+    })
+    .sort((a, b) => a.col - b.col || b.span - a.span);
+
+  const laneEnds: number[] = []; // 줄마다 마지막으로 찬 칸
+  const segments = pieces.map((p) => {
+    let lane = laneEnds.findIndex((endCol) => endCol < p.col);
+    if (lane === -1) lane = laneEnds.length;
+    laneEnds[lane] = p.col + p.span - 1;
+    return { ...p, lane };
+  });
+  return { segments, lanes: laneEnds.length };
+}
+
+/**
+ * 월간 캘린더 격자 (Figma 나의 태스크 > 나의 일정 454:18407 기준, 모든 월간 캘린더 공통).
+ * 요일 줄(일 빨강 · 토 파랑) + 주 단위 7칸. 일요일 날짜 빨강 · 다른 달 disabled ·
+ * 오늘은 칸 배경 fill/neutral-weak + "오늘 N" SemiBold. 칸 최소 높이 128, 넘치면 그 주만 늘어나요.
+ */
+export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label': ariaLabel, className }: MonthGridProps) {
+  const month = monthStart(monthDay);
+  const first = month - weekdayOf(month);
+  const weekCount = Math.ceil((monthStart(month, 1) - first) / 7);
+  const monthNumber = dayToDate(month).getUTCMonth() + 1;
+
+  return (
+    <div className={[styles.root, className].filter(Boolean).join(' ')}>
+      <div className={styles.weekdays} aria-hidden>
+        {WEEKDAY_LABELS.map((w, i) => (
+          <span key={w} data-weekday={i}>
+            {w}
+          </span>
+        ))}
+      </div>
+
+      <div className={styles.grid} role="grid" aria-label={ariaLabel ?? `${monthNumber}월 캘린더`}>
+        {Array.from({ length: weekCount }, (_, week) => {
+          const start = first + week * 7;
+          const { segments, lanes } = bars ? layoutWeek(bars, start) : { segments: [], lanes: 0 };
+          const minHeight = Math.max(WEEK_MIN_HEIGHT, BAR_TOP + lanes * BAR_STEP + 4);
+          return (
+            <div key={start} className={styles.week} role="row" style={{ minHeight }}>
+              {WEEKDAY_LABELS.map((w, col) => {
+                const day = start + col;
+                const d = dayToDate(day);
+                const isToday = day === today;
+                const content = renderDay?.(day);
+                return (
+                  <div
+                    key={day}
+                    role="gridcell"
+                    className={styles.cell}
+                    data-today={isToday || undefined}
+                    data-outside={monthStart(day) !== month || undefined}
+                    data-sunday={col === 0 || undefined}
+                  >
+                    <time dateTime={dayToIso(day)} className={styles.date} aria-current={isToday ? 'date' : undefined}>
+                      <span aria-hidden>
+                        {isToday && '오늘 '}
+                        {d.getUTCDate()}
+                      </span>
+                      <span className={styles.srOnly}>
+                        {d.getUTCMonth() + 1}월 {d.getUTCDate()}일 {w}요일{isToday && ', 오늘'}
+                      </span>
+                    </time>
+                    {content && <div className={styles.content}>{content}</div>}
+                  </div>
+                );
+              })}
+              {segments.map(({ bar, col, span, lane, fromPrev, toNext }) => (
+                <div
+                  key={bar.id}
+                  className={styles.bar}
+                  style={{ '--col': col, '--span': span, top: BAR_TOP + lane * BAR_STEP, ...bar.style } as CSSProperties}
+                  title={bar.title ?? bar.label}
+                  data-from-prev={fromPrev || undefined}
+                  data-to-next={toNext || undefined}
+                >
+                  {/* 깃발 = 마일스톤. 지난주에서 이어진 막대에는 다시 붙이지 않아요 */}
+                  {bar.flag && !fromPrev && <Icon name="flag" fill size={12} className={styles.flag} />}
+                  <span className={styles.barLabel}>{bar.label}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default MonthGrid;

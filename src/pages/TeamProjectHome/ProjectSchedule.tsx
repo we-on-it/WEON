@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { Calendar, MonthGrid, type MonthGridBar } from '../../components/Calendar/Calendar';
+import { formatYearMonth } from '../../components/Calendar/calendarDay';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { MilestoneBar } from '../../components/MilestoneBar/MilestoneBar';
@@ -35,26 +37,12 @@ function inPeriod(events: ProjectEvent[], first: number, length: number) {
 const eventLabel = (event: ProjectEvent) =>
   event.kind === 'milestone' && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
 
-function Calendar({ month, today, events }: { month: number; today: number; events: ProjectEvent[] }) {
-  const first = month - date(month).getUTCDay();
-  const weeks = Math.ceil((monthStart(month, 1) - first) / 7);
-  return <div aria-label="월간 캘린더">
-    <div className={styles.weekdays}>{Array.from('일월화수목금토', day => <span key={day}>{day}</span>)}</div>
-    {range(weeks).map(week => {
-      const start = first + week * 7;
-      return <div key={start} className={styles.week}>
-        <div className={styles.dates}>{range(7).map(i => {
-          const day = start + i;
-          return <time key={day} dateTime={isoDate(day)} data-outside={monthStart(day) !== month}
-            aria-current={day === today ? 'date' : undefined}>{day === today && '오늘 '}{date(day).getUTCDate()}</time>;
-        })}</div>
-        <div className={styles.bars}>{inPeriod(events, start, 7).map(({ event, columns }, i) =>
-          <span className={styles.bar} key={i} title={eventLabel(event)} style={{ ...columns, ...accentStyle(event.color) }}>
-            {event.kind === 'milestone' && <Icon name="flag" size={14} />}
-            <span>{eventLabel(event)}</span></span>)}</div>
-      </div>;
-    })}
-  </div>;
+/** 월간 보기: 일정 · 마일스톤을 공통 MonthGrid 막대로 (나의 태스크 > 나의 일정과 같은 모양) */
+function MonthView({ month, today, events }: { month: number; today: number; events: ProjectEvent[] }) {
+  const bars: MonthGridBar[] = inPeriod(events, month - 7, 50).map(({ event, start, end }, i) => ({
+    id: String(i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
+  }));
+  return <MonthGrid month={month} today={today} bars={bars} />;
 }
 
 /** 한 화면에 보이는 날 수. 나머지는 가로 스크롤로 봐요 */
@@ -169,27 +157,27 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   return <section className={styles.schedule} data-schedule-view={view} aria-label="전체 일정">
     <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
       <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>
-    <div className={styles.panel}><div className={styles.tools}>
-      <strong>{date(calendar ? anchor : visibleDay).getUTCFullYear()}년 {date(calendar ? anchor : visibleDay).getUTCMonth() + 1}월</strong>
-      {calendar && <div className={styles.navigation}>{([-1, 1] as const).map(step => <button key={step}
-        aria-label={(step < 0 ? '이전 ' : '다음 ') + '달'} onClick={() => shift(step)}>
-        <Icon size={16} name={step < 0 ? 'chevron-left' : 'chevron-right'} /></button>)}</div>}
-      <Button size="small" variant="neutral-weak" onClick={() => { setAnchor(current); focusDay(current); }}>오늘</Button>
-      <div className={styles.filters}>
+    <Calendar
+      className={styles.panel}
+      title={formatYearMonth(calendar ? anchor : visibleDay)}
+      onPrev={calendar ? () => shift(-1) : undefined}
+      onNext={calendar ? () => shift(1) : undefined}
+      onToday={() => { setAnchor(current); focusDay(current); }}
+      actions={<>
         <DropdownMenu trigger={<FilterButton applied={type !== '모든 유형'}>{type}</FilterButton>}>
           <MenuRadioGroup value={type} onValueChange={setType}>
             {['모든 유형', '일정', '마일스톤'].map(option => <MenuRadioItem key={option} value={option} label={option} />)}
           </MenuRadioGroup>
         </DropdownMenu>
-      </div>
-      <SegmentedControl variant="icon-first" aria-label="일정 보기" value={view} onValueChange={setView} options={[
-        { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
-        { value: 'timeline', label: '타임라인', icon: <Icon name="list-rectangle" /> },
-      ]} />
-    </div>
-    {calendar ? <Calendar month={month} today={current} events={visible} /> :
-      <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={openEditor} />}
-    </div>
+        <SegmentedControl variant="icon-first" aria-label="일정 보기" value={view} onValueChange={setView} options={[
+          { value: 'calendar', label: '캘린더', icon: <Icon name="calendar" /> },
+          { value: 'timeline', label: '타임라인', icon: <Icon name="list-rectangle" /> },
+        ]} />
+      </>}
+    >
+      {calendar ? <MonthView month={month} today={current} events={visible} /> :
+        <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={openEditor} />}
+    </Calendar>
     {editor === 'event' && <Popup open title="새로 만들기" onClose={() => setEditor(null)}>
       <form className={styles.form} onSubmit={async e => {
         e.preventDefault();

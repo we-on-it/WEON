@@ -30,6 +30,7 @@ export function App() {
           onMenuSelect={(menu) => {
             if (menu === 'home') window.location.href = '../';
             if (menu === 'team-project') window.location.href = '../team-project-all/';
+            if (menu === 'settings') window.location.href = '../settings/';
           }}
           onProjectSelect={(id) => {
             const slug = teams.find((t) => t.id === id)?.slug;

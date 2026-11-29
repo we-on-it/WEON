@@ -31,6 +31,7 @@ export function App() {
         next.projectId === ALL_PROJECTS_ID ? '../team-project-all/' : '../team-project-home/')}
       onOpenHome={() => window.location.assign('../')}
       onOpenMyTasks={() => window.location.assign('../my-tasks/')}
+      onOpenSettings={() => window.location.assign('../settings/')}
     />
   );
 }

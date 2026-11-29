@@ -6,6 +6,7 @@ import { Home } from '../src/pages/Home/Home';
 const MENU_PAGES: Partial<Record<SidebarMenu, string>> = {
   'my-tasks': './my-tasks/',
   'team-project': './team-project-all/',
+  settings: './settings/',
 };
 
 export function App() {

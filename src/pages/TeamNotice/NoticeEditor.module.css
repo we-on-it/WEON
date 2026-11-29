@@ -1,0 +1,140 @@
+/* Figma: Popup · 공지 작성 (node 1099:32579) · 공지 수정 (node 1105:32833). 폭 720 */
+
+.popup {
+  width: 720px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* 헤더: 제목 Heading2(24) + 설명 Body2/Medium secondary (gap 6) */
+.header {
+  display: grid;
+  gap: 6px;
+}
+.heading {
+  margin: 0;
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.lead {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 필드: 라벨 Body2/SemiBold + 입력 (gap 8) */
+.field {
+  display: grid;
+  gap: var(--gap-8);
+  min-width: 0;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+.optional {
+  color: var(--foreground-quaternary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+.error {
+  margin: 0;
+  color: var(--foreground-critical);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 팝업 안 TextArea: 모서리 10, 본문 Body1(16)·primary */
+.textarea {
+  border-radius: var(--round-10);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+}
+
+.files {
+  display: grid;
+  gap: var(--gap-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.files > li > * {
+  max-width: none;
+}
+
+/* 파일 추가: 점선 상자. 점선 색은 semantic 토큰이 없어 palette 사용 */
+.dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  margin: 0;
+  border: 1px dashed var(--palette-gray-300);
+  border-radius: var(--round-12);
+  background: var(--background-floated-subtle);
+  color: var(--foreground-primary);
+  font: inherit;
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.dropzone:hover {
+  background: var(--fill-neutral-weak);
+}
+.dropzone:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* 옵션 체크 (gap 24) */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-24);
+  padding-bottom: var(--padding-8);
+}
+.check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-8);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+/* 실제 체크박스는 보이지 않게 덮고, 모양은 CheckboxIcon으로 */
+.check input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkIcon {
+  flex: none;
+  color: var(--foreground-brand);
+}
+.check:has(input:not(:checked)) .checkIcon {
+  color: var(--foreground-quaternary);
+}
+.check:has(input:focus-visible) .checkIcon {
+  border-radius: 4px;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}

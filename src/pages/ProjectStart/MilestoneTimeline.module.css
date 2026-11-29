@@ -3,8 +3,11 @@
 .area {
   composes: area from './MilestoneArea.module.css';
 }
+/* 월 줄(24)의 [오늘] 버튼(32)이 위로 4 넘쳐요. 세로 스크롤을 숨긴 영역이라 위를 4 넓혀 잘리지 않게 (자리는 그대로) */
 .scroller {
   composes: scroller from './MilestoneArea.module.css';
+  margin-top: calc((24px - 32px) / 2);
+  padding-top: calc((32px - 24px) / 2);
 }
 .track {
   composes: track from './MilestoneArea.module.css';
@@ -70,7 +73,7 @@
   cursor: ew-resize;
 }
 
-/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대(sm) 좌우 안쪽 여백 10보다 좁아 ← → 버튼과 안 겹쳐요) */
+/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대(sm) 좌우 안쪽 여백 10보다 좁아요) */
 .handle {
   position: absolute;
   top: 0;
@@ -88,19 +91,15 @@
 }
 
 /*
- * 막대가 보이는 범위 경계에서 잘릴 때 안의 내용(← → 버튼 · 깃발 · 이름)이 테두리 밖으로 나오지 않게,
- * MilestoneBar 안쪽 줄(row)만 잘라요. 막대 바깥 틀은 자르지 않아요 (위쪽 툴팁이 잘리지 않게).
- * MilestoneBar 구조: 바깥 틀([data-state]) > [툴팁 span] · 줄 div > (시작 쪽 div > [← button] · 내용 div) · [→ button]
+ * 짧은 막대에서 안의 내용(깃발 · 이름)이 테두리 밖으로 나오지 않게 MilestoneBar 안쪽 줄(row)만 잘라요.
+ * 막대 바깥 틀은 자르지 않아요 (위쪽 툴팁이 잘리지 않게).
+ * MilestoneBar 구조: 바깥 틀([data-state]) > [툴팁 span] · 줄 div > (시작 쪽 div > 내용 div)
  */
 .barSlot > [data-state] > div {
   min-width: 0;
   overflow: clip;
   /* 버튼 포커스 링은 보이게 */
   overflow-clip-margin: 4px;
-}
-/* arrows: ← / → 버튼만 (깃발 · 이름 숨김) */
-.barSlot[data-content='arrows'] > [data-state] > div > div > div {
-  display: none;
 }
 /* none: 막대만 (내용 숨김) */
 .barSlot[data-content='none'] > [data-state] > div {

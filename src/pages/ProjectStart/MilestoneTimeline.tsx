@@ -56,14 +56,11 @@ type Drag = {
   blocked: 'start' | 'end' | null;
 };
 
-/** 보이는 폭에 따라 막대 안에 보여줄 것: 전부(버튼 · 깃발 · 이름) / ← → 버튼만 / 없음 */
-type BarContent = 'full' | 'arrows' | 'none';
+/** 막대 폭에 따라 안에 보여줄 것: 전부(깃발 · 이름) / 없음 (아주 짧은 막대) */
+type BarContent = 'full' | 'none';
 
 /** MilestoneBar(sm) 좌우 안쪽 여백(10 × 2) + 테두리(1 × 2) */
 const BAR_INSET = 22;
-/** sm 기준: ← / → 버튼 24, 버튼 · 내용 사이 4, 깃발 16 + 4, 이름이 보일 최소 폭 24 */
-const ARROW = 24;
-const FULL_EXTRA = 4 + 16 + 4 + 24;
 
 /**
  * "시작하기" 01 마일스톤 설정 · AI 생성 결과의 마일스톤 영역.
@@ -309,8 +306,13 @@ export function MilestoneTimeline({
   }, [popover]);
   const popoverItem = popover ? milestones.find((x) => x.id === popover.id) : undefined;
 
-  /* ── 보이는 범위 밖으로 이어지는 막대: ← / → 로 그쪽 끝까지 스크롤 ── */
-  const scrollTo = (left: number) => scrollRef.current?.scrollTo({ left, behavior: 'smooth' });
+  /* ── [오늘]: 오늘이 영역 가운데 오게 부드럽게 (동작 줄이기 설정이면 바로) ── */
+  const scrollToToday = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: grid.todayScrollLeft, behavior: reduce ? 'auto' : 'smooth' });
+  };
 
   const barsHeight = Math.max(minBarsHeight, milestones.length ? (milestones.length - 1) * BAR_STEP + BAR_HEIGHT : 0);
 
@@ -325,6 +327,12 @@ export function MilestoneTimeline({
               scrollLeft={viewport.scrollLeft}
               todayIndex={showToday ? todayIndex : -1}
               aria-label={`프로젝트 기간 ${firstLabel} ~ ${lastLabel}`}
+              stickyEnd={
+                // [오늘]: 고정 월 표시 바로 오른쪽에 같이 고정. 누르면 오늘이 영역 가운데로
+                <Button variant="neutral-weak" size="xsmall" onClick={scrollToToday}>
+                  오늘
+                </Button>
+              }
             />
 
             <div className={styles.bars} style={{ height: barsHeight }}>
@@ -352,26 +360,14 @@ export function MilestoneTimeline({
                       : blocked === 'start'
                         ? { text: `프로젝트 시작일(${firstLabel}) 앞으로는 옮길 수 없어요`, type: 'critical' as const }
                         : { text: formatPeriod(shownStart, shownEnd), type: 'neutral' as const };
-                  // 보이는 범위 밖으로 이어지는 막대는 경계에서 잘라 그리고 ← / → 를 붙여요 (끝이 화면 밖에 있어도 버튼이 보이게)
-                  const visibleLeft = viewport.scrollLeft;
-                  const visibleRight = viewport.scrollLeft + viewport.width;
-                  const inView = left < visibleRight && left + width > visibleLeft;
-                  const overflowStart = inView && left < visibleLeft - 1;
-                  const overflowEnd = inView && left + width > visibleRight + 1;
-                  const shownLeft = overflowStart ? visibleLeft : left;
-                  const shownWidth = (overflowEnd ? visibleRight : left + width) - shownLeft;
-                  // 보이는 폭에 따라 안의 내용: 버튼 · 깃발 · 이름이 다 들어가면 full(이름은 말줄임),
-                  // ← / → 버튼만 들어가면 arrows, 그것도 안 되면 none (막대만)
-                  const inner = shownWidth - BAR_INSET;
-                  const arrows =
-                    (overflowStart ? ARROW : 0) + (overflowEnd ? ARROW : 0) + (overflowStart && overflowEnd ? 8 : 0);
-                  const content: BarContent =
-                    inner < Math.max(arrows, 24) ? 'none' : arrows && inner < arrows + FULL_EXTRA ? 'arrows' : 'full';
+                  // 막대는 늘 실제 기간 길이 그대로. 가로 스크롤로 화면 밖에 나간 부분은 영역에서 그냥 잘려요
+                  // (팀 프로젝트 홈 마일스톤과 같은 방식). 아주 짧아 이름 자리가 없으면 막대만
+                  const content: BarContent = width - BAR_INSET < 24 ? 'none' : 'full';
                   return (
                     <li
                       key={m.id}
                       className={styles.barSlot}
-                      style={{ top: i * BAR_STEP, left: shownLeft, width: shownWidth }}
+                      style={{ top: i * BAR_STEP, left, width }}
                       data-id={m.id}
                       data-left={left}
                       data-width={width}
@@ -387,10 +383,6 @@ export function MilestoneTimeline({
                         tooltip={tooltip}
                         tabIndex={0}
                         aria-label={`${m.title || '이름 없음'}, ${formatPeriod(shownStart, shownEnd)}. 좌우 화살표로 하루씩 옮기고, Shift+좌우 화살표로 마감일을 바꾸고, Enter로 이름을 편집해요`}
-                        overflowStart={overflowStart}
-                        overflowEnd={overflowEnd}
-                        onOverflowStartClick={() => scrollTo(left - 8)}
-                        onOverflowEndClick={() => scrollTo(left + width - viewport.width + 8)}
                         aria-haspopup="dialog"
                         aria-expanded={popover?.id === m.id}
                         onPointerDown={(e) => onPointerDown(e, m)}
@@ -399,21 +391,13 @@ export function MilestoneTimeline({
                         onPointerCancel={(e) => endDrag(e, m, false)}
                         onKeyDown={(e) => onKeyDown(e, m)}
                       />
-                      {/* 기간 조절: 양 끝 안쪽 8px. 보이는 범위 밖으로 잘린 쪽엔 없어요 */}
-                      {!overflowStart && (
-                        <span
-                          className={`${styles.handle} ${styles.handleStart}`}
-                          aria-hidden
-                          {...handleProps(m, 'start')}
-                        />
-                      )}
-                      {!overflowEnd && (
-                        <span
-                          className={`${styles.handle} ${styles.handleEnd}`}
-                          aria-hidden
-                          {...handleProps(m, 'end')}
-                        />
-                      )}
+                      {/* 기간 조절: 실제 막대 양 끝 안쪽 8px (화면 밖이면 막대와 같이 안 보여요) */}
+                      <span
+                        className={`${styles.handle} ${styles.handleStart}`}
+                        aria-hidden
+                        {...handleProps(m, 'start')}
+                      />
+                      <span className={`${styles.handle} ${styles.handleEnd}`} aria-hidden {...handleProps(m, 'end')} />
                     </li>
                   );
                 })}

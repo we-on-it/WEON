@@ -22,11 +22,16 @@
   position: absolute;
   top: 0;
 }
-/* 가로 스크롤해도 영역 왼쪽에 붙어 있어요 */
-.stickyMonth {
+/* 고정 월 표시 (+ 결과 화면 [오늘] 버튼): 가로 스크롤해도 영역 왼쪽에 붙어 있어요.
+ * 월 제목 ↔ [오늘] 간격 10 · 세로 가운데 (CalendarToolbar와 같음). 버튼(32)은 월 줄(24) 위아래로 4씩 넘쳐요 */
+.sticky {
   position: sticky;
   left: 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  height: 100%;
 }
 
 /* ── 날짜 줄: 하루 칸 너비 = 영역 너비 / 일수 (최소 44), 숫자는 칸 가운데 32×32 ── */

@@ -117,8 +117,8 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
         </article>
       </div>
     </section>
-    <section className={styles.milestone} aria-label="프로젝트 마일스톤">
-      <h2 className="typo-heading4">{project.description || '프로젝트 마일스톤'}</h2>
+    <section className={styles.milestone} aria-label="마일스톤">
+      <h2 className="typo-heading4">마일스톤</h2>
       {steps.length ? <ol>{steps.map((step, index) => <li key={step.id ?? step.title + step.startAt}
         data-complete={index < current}
         aria-current={index === current ? 'step' : undefined}>

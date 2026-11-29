@@ -60,7 +60,8 @@ export const teams: Team[] = [
     id: 't1',
     slug: 'midu',
     name: 'MIDU',
-    description: '모바일 UX 수업 팀 프로젝트',
+    // 새 팀 모달 수업/소속(course)으로 만든 팀이라고 보고, 한 줄 소개 = course
+    description: 'MIDU UI/UX 소학회',
     color: 'var(--fill-brand)',
     accent: 'teal',
     createdAt: '2026-09-02T15:00:00+09:00',

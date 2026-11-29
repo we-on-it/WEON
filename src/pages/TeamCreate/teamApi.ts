@@ -49,7 +49,8 @@ export const createTeamInDb: CreateTeam = async (values) => {
     id: data.id,
     slug: data.slug,
     name: values.name,
-    description: '',
+    // 팀 홈 제목 아래 한 줄 소개 = 수업/소속 (비어 있으면 한 줄 소개가 안 보여요)
+    description: values.course,
     color: data.color,
     accent: data.accent,
     createdAt: data.created_at,
@@ -68,5 +69,6 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
   if (error) throw new Error(`팀 정보를 고치지 못했어요: ${error.message}`);
 
   const local = teams.find((t) => t.id === team.id);
-  if (local) Object.assign(local, { name: row.name, color: row.color, accent: row.accent });
+  // 2단계에서 [이전]으로 돌아가 수업/소속을 고쳐도 한 줄 소개에 바로 반영되게 description도 같이
+  if (local) Object.assign(local, { name: row.name, description: row.course, color: row.color, accent: row.accent });
 };

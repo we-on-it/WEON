@@ -9,9 +9,14 @@ export type MonthGridBar = {
   start: number;
   end: number;
   label: string;
+  /**
+   * 팀 이름. 넘기면 "팀이름 / label"로 보여줘요.
+   * 여러 팀이 한 캘린더에 섞이는 나의 일정에서만 넘기고, 한 팀만 보는 팀 프로젝트 일정에서는 넘기지 않아요
+   */
+  team?: string;
   /** 앞에 깃발 (마일스톤) */
   flag?: boolean;
-  /** 툴팁 (기본 label) */
+  /** 툴팁 (기본 화면에 보이는 글자) */
   title?: string;
   /** 색 (accentStyle) */
   style?: CSSProperties;
@@ -114,20 +119,23 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, 'aria-label
                   </div>
                 );
               })}
-              {segments.map(({ bar, col, span, lane, fromPrev, toNext }) => (
-                <div
-                  key={bar.id}
-                  className={styles.bar}
-                  style={{ '--col': col, '--span': span, top: BAR_TOP + lane * BAR_STEP, ...bar.style } as CSSProperties}
-                  title={bar.title ?? bar.label}
-                  data-from-prev={fromPrev || undefined}
-                  data-to-next={toNext || undefined}
-                >
-                  {/* 깃발 = 마일스톤. 지난주에서 이어진 막대에는 다시 붙이지 않아요 */}
-                  {bar.flag && !fromPrev && <Icon name="flag" fill size={12} className={styles.flag} />}
-                  <span className={styles.barLabel}>{bar.label}</span>
-                </div>
-              ))}
+              {segments.map(({ bar, col, span, lane, fromPrev, toNext }) => {
+                const text = bar.team ? `${bar.team} / ${bar.label}` : bar.label;
+                return (
+                  <div
+                    key={bar.id}
+                    className={styles.bar}
+                    style={{ '--col': col, '--span': span, top: BAR_TOP + lane * BAR_STEP, ...bar.style } as CSSProperties}
+                    title={bar.title ?? text}
+                    data-from-prev={fromPrev || undefined}
+                    data-to-next={toNext || undefined}
+                  >
+                    {/* 깃발 = 마일스톤. 지난주에서 이어진 막대에는 다시 붙이지 않아요 */}
+                    {bar.flag && !fromPrev && <Icon name="flag" fill size={12} className={styles.flag} />}
+                    <span className={styles.barLabel}>{text}</span>
+                  </div>
+                );
+              })}
             </div>
           );
         })}

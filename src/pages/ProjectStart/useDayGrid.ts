@@ -11,7 +11,7 @@ export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMo
 /**
  * 마일스톤 영역(로딩 · 결과)의 날짜 칸 계산.
  * 하루 칸 = 영역 너비 / 전체 일수 (최소 44). 44보다 좁아지면 44로 고정하고 영역 안에서만 가로 스크롤해요.
- * 처음 열 때는 오늘이 보이게 스크롤해 두고, 오늘이 기간 밖이면 시작일부터 보여줘요.
+ * 처음 열 때는 오늘이 영역 가운데 오게 스크롤해 두고(결과 화면 [오늘]도 같은 자리), 오늘이 기간 밖이면 시작일부터 보여줘요.
  */
 export function useDayGrid({ startDate, endDate, today }: { startDate: Date; endDate: Date; today: Date }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -36,16 +36,23 @@ export function useDayGrid({ startDate, endDate, today }: { startDate: Date; end
   const todayIndex = dayNumber(today) - first;
   const todayInRange = todayIndex >= 0 && todayIndex < dayCount;
 
-  /* ── 처음 한 번: 오늘이 보이게 (오늘 왼쪽에 하루를 남겨 두고), 기간 밖이면 시작일부터 ── */
+  /** 오늘 칸 가운데가 영역 가운데 오는 스크롤 위치 (양 끝을 넘지 않게). 기간 밖이면 시작일(0) */
+  const todayScrollLeft = todayInRange
+    ? Math.min(
+        Math.max(0, trackWidth - viewport.width),
+        Math.max(0, (todayIndex + 0.5) * dayWidth - viewport.width / 2),
+      )
+    : 0;
+
+  /* ── 처음 한 번: 오늘이 가운데 오게, 기간 밖이면 시작일부터 ── */
   const initialScrollDone = useRef(false);
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !viewport.width || initialScrollDone.current) return;
     initialScrollDone.current = true;
-    const target = todayInRange ? Math.max(0, (todayIndex - 1) * dayWidth) : 0;
-    el.scrollLeft = target;
+    el.scrollLeft = todayScrollLeft;
     setViewport((v) => ({ ...v, scrollLeft: el.scrollLeft }));
-  }, [viewport.width, dayWidth, todayIndex, todayInRange]);
+  }, [viewport.width, todayScrollLeft]);
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     // 이벤트 대상은 핸들러가 끝나면 비워지므로 값을 먼저 읽어 둬요
@@ -53,5 +60,17 @@ export function useDayGrid({ startDate, endDate, today }: { startDate: Date; end
     setViewport((v) => ({ ...v, scrollLeft }));
   };
 
-  return { scrollRef, viewport, onScroll, first, dayCount, dayWidth, trackWidth, days, todayIndex, todayInRange };
+  return {
+    scrollRef,
+    viewport,
+    onScroll,
+    first,
+    dayCount,
+    dayWidth,
+    trackWidth,
+    days,
+    todayIndex,
+    todayInRange,
+    todayScrollLeft,
+  };
 }

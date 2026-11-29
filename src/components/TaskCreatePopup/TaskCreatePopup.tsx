@@ -144,6 +144,8 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
       team: teams.find((team) => team.id === teamId)?.name,
       assignee: assignee?.name,
       milestone: milestone?.name,
+      due: dueDate ? `${formatDate(dueDate)} ${dueTime}` : undefined,
+      core,
     };
     try {
       await streamAiTask(

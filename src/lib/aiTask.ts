@@ -8,6 +8,10 @@ export type AiTaskInput = {
   team?: string;
   assignee?: string;
   milestone?: string;
+  /** 마감일 (예: '11/19 (목) 18:00'). 안 골랐으면 비워요 */
+  due?: string;
+  /** 프로젝트 핵심 태스크인지 */
+  core?: boolean;
 };
 
 /**

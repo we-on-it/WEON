@@ -100,6 +100,23 @@ export function NoticeCard({
 
 /** Figma `Notice / File Row` (node 1105:32662). onRemove가 있으면 ×(작성 팝업), 없으면 다운로드 */
 export function NoticeFileRow({ file, onRemove }: { file: NoticeFile; onRemove?: () => void }) {
+  // 받을 수 있는 파일은 줄 전체가 다운로드 링크예요 (오른쪽 아이콘은 표시만)
+  if (!onRemove && file.url) {
+    return (
+      <a className={`${styles.file} ${styles.fileLink}`} href={file.url} download={file.name} aria-label={`${file.name} 다운로드`}>
+        <span className={styles.fileIcon} aria-hidden>
+          <Icon name="document" size={24} />
+        </span>
+        <span className={styles.fileInfo}>
+          <strong>{file.name}</strong>
+          <small>{formatFileMeta(file)}</small>
+        </span>
+        <span className={styles.fileAction} aria-hidden>
+          <Icon name="download" size={16} />
+        </span>
+      </a>
+    );
+  }
   return (
     <div className={styles.file}>
       <span className={styles.fileIcon} aria-hidden>
@@ -113,13 +130,7 @@ export function NoticeFileRow({ file, onRemove }: { file: NoticeFile; onRemove?:
         <button type="button" className={styles.fileAction} onClick={onRemove} aria-label={`${file.name} 삭제`}>
           <Icon name="close" size={16} />
         </button>
-      ) : (
-        file.url && (
-          <a className={styles.fileAction} href={file.url} download={file.name} aria-label={`${file.name} 다운로드`}>
-            <Icon name="download" size={16} />
-          </a>
-        )
-      )}
+      ) : null}
     </div>
   );
 }

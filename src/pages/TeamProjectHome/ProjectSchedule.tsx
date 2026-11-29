@@ -180,6 +180,7 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
             <div className={styles.barSlot} style={slot} data-dragging={active ? true : undefined} data-draggable={draggable || undefined}>
               {/* 끄는 동안엔 이름 옆에 바뀔 기간을 보여줘요 */}
               <MilestoneBar label={active ? `${eventLabel(event)} · ${period}` : eventLabel(event)}
+                title={eventLabel(event)} size={shownStart === shownEnd ? 'sm' : 'md'}
                 status={milestonePhase({ startAt: isoDate(shownStart), endAt: isoDate(shownEnd) }, isoDate(today))}
                 state={active ? 'dragging' : 'default'}
                 overflowStart={cutStart} overflowEnd={cutEnd}

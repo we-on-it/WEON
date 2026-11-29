@@ -10,6 +10,7 @@ import { Button } from '../../components/Button/Button';
 import { ProjectSetupBanner } from '../ProjectStart/ProjectSetupBanner';
 import { ProjectStartModal } from '../ProjectStart/ProjectStartModal';
 import { useProjectSetupDraft } from '../ProjectStart/useProjectSetupDraft';
+import { GroundRulesPopup } from './GroundRulesPopup';
 import { MoreMenu } from './MoreMenu';
 import { MenuItem } from '../../components/Dropdown/Dropdown';
 import { Icon } from '../../components/Icon/Icon';
@@ -58,11 +59,12 @@ function Templates({ project }: { project: Project }) {
 /** 로컬 날짜(Date) → 'YYYY-MM-DD' (시작하기 결과의 날짜는 그날 0시예요) */
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride }: {
+function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride, onDeleteRules }: {
   today: string;
   project: Project;
   /** 프로젝트 설정 > 그라운드 룰 변경에서 저장한 룰. 있으면 시작하기 결과보다 먼저 써요 */
   rulesOverride?: string[];
+  onDeleteRules?: (selected: number[]) => boolean;
   /** 이 팀 마일스톤 (전체 일정 탭과 같은 데이터) */
   milestones: ProjectEvent[];
   /** 공지 바에 보여줄 한 줄 (고정 → 최신 공지) */
@@ -86,6 +88,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   const steps = [...milestones].sort((a, b) => a.startAt.localeCompare(b.startAt) || (a.endAt ?? '').localeCompare(b.endAt ?? ''));
   const current = currentMilestoneIndex(steps, today);
   const groundRules = rulesOverride ?? setup.result?.groundRules ?? project.rules;
+  const [rulesOpen, setRulesOpen] = useState(false);
   const ruleList = (list: string[]) => <ul className={styles.rules}>{list.map((rule) => <li key={rule}>{rule}</li>)}</ul>;
   // 홈 카드에는 3개까지만, 전체는 팝업(제목 줄 › 또는 'N개 더 보기')에서 봐요
   const RULE_PREVIEW = 3;
@@ -93,11 +96,11 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   const allRules = groundRules.length ? ruleList(groundRules) : <p className={styles.emptySetting}>아직 정한 그라운드 룰이 없어요.</p>;
   const previewRules = groundRules.length ? <>
     {ruleList(groundRules.slice(0, RULE_PREVIEW))}
-    {hiddenRules > 0 && <button className={styles.moreRules} onClick={() => show('그라운드 룰', allRules)}>
+    {hiddenRules > 0 && <button className={styles.moreRules} onClick={() => setRulesOpen(true)}>
       {hiddenRules}개 더 보기<Icon name="chevron-right" size={16} /></button>}
   </> : allRules;
   return <>
-    {setup.status !== 'done' && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
+    {setup.status !== 'done' && !project.tasks.length && !milestones.length && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
     <button className={styles.notice} onClick={onOpenNotice}>
       <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
@@ -108,8 +111,10 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
       </button></h2>
       <div className={styles.settingsGrid} id={settingsId} hidden={!expanded}>
         <article>
-          <button className={styles.sectionLink} onClick={() => show('그라운드 룰', allRules)}>그라운드 룰<Icon name="chevron-right" /></button>
+          <button className={styles.sectionLink} aria-label="그라운드 룰 전체 보기" aria-haspopup="dialog" onClick={() => setRulesOpen(true)}>그라운드 룰<Icon name="chevron-right" /></button>
           {previewRules}
+          {rulesOpen && <GroundRulesPopup key={JSON.stringify(groundRules)} rules={groundRules}
+            onClose={() => setRulesOpen(false)} onDelete={onDeleteRules} />}
         </article>
         <article>
           <button className={styles.sectionLink} onClick={onFiles}>팀 프로젝트 양식<Icon name="chevron-right" /></button>
@@ -205,7 +210,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const me = getCurrentUser().id;
   const setup = useProjectSetupDraft(project?.id);
   const override = project ? overrides[project.id] ?? {} : {};
-  const effectiveRules = override.rules ?? setup.result?.groundRules ?? project?.rules ?? [];
+  const effectiveRules = setup.result?.groundRules ?? setup.editedRules ?? project?.rules ?? [];
   const settingsMembers: SettingsMember[] = project ? getTeamMembers(project.id)
     .filter(m => !override.removed?.includes(m.id))
     .map(m => ({ id: m.id, name: m.name, email: m.email, avatarUrl: m.avatarUrl,
@@ -292,7 +297,15 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     })));
   }
 
-  const schedule = (project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [])
+  const savedSchedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
+  // DB 저장을 도입하기 전에 브라우저에만 저장한 온보딩 단계도 표시해요.
+  for (const stage of setup.result?.milestones ?? []) {
+    if (!savedSchedule.some(event => event.kind === 'milestone' && event.title === stage.title
+      && event.startAt.slice(0, 10) === stage.startDate && event.endAt?.slice(0, 10) === stage.endDate)) {
+      savedSchedule.push({ kind: 'milestone', title: stage.title, startAt: stage.startDate, endAt: stage.endDate, allDay: true });
+    }
+  }
+  const schedule = savedSchedule
     .map(event => event.id && movedMilestones[event.id] ? { ...event, ...movedMilestones[event.id] } : event);
 
   /** 마일스톤 기간 바꾸기: 화면에 먼저 반영하고 DB에 저장해요. 실패하면 원래대로 돌리고 알려요 */
@@ -341,7 +354,9 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
         {noticeOpen && <TeamNotice key={'notice-' + project.id} notices={projectNotices} members={noticeMembersFor(project)}
           onNoticesChange={(next) => setNotices(previous => ({ ...previous, [project.id]: next }))}
           onBack={() => setNoticeOpenFor(null)} />}
-        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={project} today={today} show={show} rulesOverride={override.rules}
+        {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={{ ...project, tasks }} today={today} show={show} rulesOverride={effectiveRules}
+          onDeleteRules={(override.leaderId ? override.leaderId === me : project.myRole === 'leader')
+            ? selected => setup.saveRules(effectiveRules.filter((_, index) => !selected.includes(index))) : undefined}
           notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')}
           milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)} />}
         {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id + (memberFilter?.memberId ?? '')} management={tab === '팀 태스크 관리'}
@@ -379,7 +394,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
       {project && <ProjectSettingsPopup key={'settings-' + project.id} open={settingsOpen} onClose={() => setSettingsOpen(false)} initialTab={settingsTab}
         projectName={project.name} rules={effectiveRules} members={settingsMembers} currentUserId={me}
         onRename={name => { patch(project.id, { name }); notify('팀 이름을 바꿨어요'); }}
-        onSaveRules={rules => { patch(project.id, { rules }); notify('그라운드 룰을 저장했어요'); }}
+        onSaveRules={rules => { if (setup.saveRules(rules)) notify('그라운드 룰을 저장했어요'); }}
         onShowTasks={memberId => { navigate(project.id, '팀 태스크 관리'); setMemberFilter({ projectId: project.id, memberId }); }}
         onTransferLeader={memberId => { patch(project.id, { leaderId: memberId }); notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님이 팀장이 됐어요'); }}
         onRemoveMember={memberId => {

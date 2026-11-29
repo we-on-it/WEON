@@ -14,6 +14,7 @@ import { getCurrentUser, NOW } from '../../mocks/queries';
 import {
   addComment,
   addSubtask,
+  addSubtasks,
   deleteTask,
   getTaskDetail,
   reportProgress,
@@ -196,6 +197,25 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
                 throw error;
               }
             }}
+            aiInput={{
+              title: task.title,
+              team: team?.name,
+              assignee: assignee?.name,
+              milestone: milestone?.name,
+              due: task.dueAt ? formatDue(task.dueAt) : undefined,
+              core: task.core,
+            }}
+            onAddMany={async (items) => {
+              try {
+                await addSubtasks(task.id, items);
+                refresh();
+                setToast(`세부 태스크 ${items.length}개를 추가했어요`);
+                track('subtask_ai_add', { count: items.length });
+              } catch (error) {
+                setToast(error instanceof Error ? error.message : '세부 태스크를 추가하지 못했어요.');
+                throw error;
+              }
+            }}
           />
           <ReportPanel
             openSubtasks={subtasks.filter((s) => !s.done)}
@@ -209,7 +229,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
           />
           <HistoryPanel history={data.history} />
           <div className={styles.actionsRow}>
-            <Button variant="neutral-outlined" onClick={() => setEditing(true)}>
+            <Button variant="neutral-weak" onClick={() => setEditing(true)}>
               태스크 수정
             </Button>
             <Button variant="critical-weak" onClick={() => setDeleting(true)}>

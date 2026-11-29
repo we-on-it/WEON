@@ -118,14 +118,14 @@
 }
 .page:has([data-schedule-view="calendar"]) :has(> .profileAvatar) { gap: var(--gap-8); }
 
-.taskTable[data-home-list="true"] td { height: 83px; }
-.taskTable[data-home-list="true"] .rowMeta {
+.taskTable[data-milestones="true"] td { height: 83px; }
+.taskTable[data-milestones="true"] .rowMeta {
   margin-top: var(--gap-4);
   gap: 4px 10px;
   flex-wrap: wrap;
   font-size: var(--font-size-body2);
 }
-.taskTable[data-home-list="true"] .rowMeta > span:last-child { font-size: var(--font-size-caption1); }
+.taskTable[data-milestones="true"] .rowMeta > span:last-child { font-size: var(--font-size-caption1); }
 .rowMeta .milestoneLabel {
   max-width: 100%;
   display: block;

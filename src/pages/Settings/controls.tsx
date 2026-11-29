@@ -25,7 +25,7 @@ export function Checkbox({ checked, onCheckedChange, label, className, ...rest }
         aria-label={label}
         {...rest}
       />
-      <Icon name="check" size={16} className={styles.checkMark} />
+      <Icon name="check" size={14} className={styles.checkMark} />
     </span>
   );
 }

@@ -23,7 +23,7 @@
   outline-offset: 2px;
 }
 
-/* checkbox 16 · round 4 */
+/* checkbox 16 · round 4. 테두리는 안쪽 그림자로 그려서 체크(16)가 상자 한가운데 딱 맞게 들어가요 */
 .checkbox {
   position: relative;
   display: inline-grid;
@@ -31,26 +31,26 @@
   place-items: center;
   width: 16px;
   height: 16px;
-  box-sizing: border-box;
-  border: 1px solid var(--border-weak);
   border-radius: var(--round-4);
   background: var(--fill-transparent);
-  transition: background-color 120ms ease, border-color 120ms ease;
+  box-shadow: inset 0 0 0 1px var(--border-weak);
+  transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 .checkMark {
+  display: block;
   color: var(--foreground-inverted);
   opacity: 0;
   pointer-events: none;
 }
 .checkbox[data-checked] {
-  border-color: var(--fill-brand);
   background: var(--fill-brand);
+  box-shadow: none;
 }
 .checkbox[data-checked] .checkMark {
   opacity: 1;
 }
 .checkbox:not([data-checked]):hover {
-  border-color: var(--palette-gray-500);
+  box-shadow: inset 0 0 0 1px var(--palette-gray-500);
 }
 
 /* Toggle 48 × 28 · 손잡이 22 · 안쪽 3 */

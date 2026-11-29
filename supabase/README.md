@@ -14,6 +14,7 @@
 | `migrations/20261129000008_task_core.sql` | 새 태스크 팝업의 '프로젝트 핵심 태스크예요' 체크박스 `is_core` (팀 공통. 본인만 보는 사이렌 `siren`과 별개) |
 | `migrations/20261129000009_demo_task_create.sql` | ⚠️ 시연용: 로그인 없이 새 태스크·세부 태스크를 추가할 수 있게 열기 (로그인 생기면 되돌리기) |
 | `migrations/20261129000010_activities.sql` | 히스토리 탭 활동 기록 `activities` 테이블. 태스크 추가·수정·상태 변경, 일정·마일스톤 추가는 트리거가 자동 기록 (⚠️ 시연용 로그인 없이 읽기 포함) |
+| `migrations/20261129000011_ai_usage.sql` | 새 태스크 팝업 AI 생성의 하루 호출 횟수 `ai_usage` (전체 합계, 한국 시간 기준). 브라우저는 못 건드리고 Edge Function `ai-task`만 씀 |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
 
 ## 적용 방법
@@ -22,6 +23,24 @@
 2. 대시보드 → **SQL Editor**에 `migrations/` 파일을 이름 순서대로 하나씩 붙여넣고 실행
 3. 같은 곳에서 `seed.sql` 실행
 4. **Table Editor**에서 데이터가 들어갔는지 확인
+
+## Edge Function
+
+| 함수 | 내용 |
+|---|---|
+| `functions/ai-task` | 새 태스크 팝업의 '설명 AI로 생성' · '세부 태스크 AI로 생성'. Claude Haiku 5.5로 만든 글을 오는 대로 흘려보냄. 하루 200회 제한 (`ai_usage`) |
+
+준비 (한 번만):
+
+1. 대시보드 → **Edge Functions → Secrets**에 `ANTHROPIC_API_KEY` 추가 (Claude Console에서 만든 키)
+2. SQL Editor에서 `migrations/20261129000011_ai_usage.sql` 실행
+3. [Supabase CLI](https://supabase.com/docs/guides/cli) 설치 후 `supabase login`, 저장소 루트에서 배포
+
+```bash
+supabase functions deploy ai-task --project-ref rqflitlhnhuwchiranwr --no-verify-jwt
+```
+
+`--no-verify-jwt`는 앱에 아직 로그인이 없어서 붙여요. 로그인이 생기면 빼고, 함수 안에서 사용자별 제한으로 바꾸기.
 
 ## 테이블
 

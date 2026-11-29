@@ -1,4 +1,5 @@
-import { useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
+import { parseSubtaskLines, streamAiTask, type AiTaskKind } from '../../lib/aiTask';
 import { createTask, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
 import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
@@ -9,6 +10,7 @@ import { Icon } from '../Icon/Icon';
 import { MILESTONE_TYPE_LABEL } from '../MilestoneChip/MilestoneChip';
 import { Popup } from '../Popup/Popup';
 import { Select, SelectItem } from '../Select/Select';
+import { Skeleton, SkeletonGroup } from '../Skeleton/Skeleton';
 import { TextAreaField } from '../TextAreaField/TextAreaField';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
 import styles from './TaskCreatePopup.module.css';
@@ -77,6 +79,12 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dragKey, setDragKey] = useState<string | null>(null);
+  /** AI로 만드는 중인 칸. waiting은 첫 글자가 오기 전 (그동안 스켈레톤) */
+  const [ai, setAi] = useState<{ kind: AiTaskKind; waiting: boolean } | null>(null);
+  /** AI가 채운 뒤 사용자가 아직 안 고친 칸 ('AI 생성' 뱃지) */
+  const [aiMade, setAiMade] = useState<Record<AiTaskKind, boolean>>({ description: false, subtasks: false });
+  const [aiError, setAiError] = useState<Partial<Record<AiTaskKind, string>>>({});
+  const aiAbort = useRef<AbortController | null>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const focusKey = useRef<string | null>(null);
 
@@ -84,6 +92,9 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
   const members = useMemo(() => (teamId ? getTeamMembers(teamId) : []), [teamId]);
   const assignee = members.find((m) => m.id === assigneeId);
   const milestone = milestones.find((m) => m.id === milestoneId);
+
+  // 팝업이 닫히면 만들던 것을 멈춰요
+  useEffect(() => () => aiAbort.current?.abort(), []);
 
   const errors = {
     title: !title.trim(),
@@ -99,18 +110,81 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
     setMilestoneSuggested(true);
   };
 
+  /** 사용자가 세부 태스크를 직접 고치면 'AI 생성' 뱃지를 떼요 */
+  const editSubtasks = (update: (list: SubtaskDraft[]) => SubtaskDraft[]) => {
+    setSubtasks(update);
+    setAiMade((made) => ({ ...made, subtasks: false }));
+  };
+
   const updateSubtask = (key: string, patch: Partial<SubtaskDraft>) =>
-    setSubtasks((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
+    editSubtasks((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
+
+  /**
+   * 설명 · 세부 태스크를 AI로 만들어 칸을 덮어써요 (Edge Function ai-task, Claude Haiku 5.5).
+   * 첫 글자가 오기 전까지 스켈레톤을 보이고, 그다음엔 오는 대로 글자를 채워요. 실패하면 원래 내용으로 되돌려요.
+   */
+  const generate = async (kind: AiTaskKind) => {
+    if (ai) return;
+    if (!title.trim()) {
+      setAiError((e) => ({ ...e, [kind]: '태스크 제목을 먼저 입력해 주세요.' }));
+      return;
+    }
+    const controller = new AbortController();
+    aiAbort.current = controller;
+    const before = { description, subtasks };
+    setAi({ kind, waiting: true });
+    setAiError((e) => ({ ...e, [kind]: undefined }));
+    setAiMade((made) => ({ ...made, [kind]: false }));
+    if (kind === 'description') setDescription('');
+    else setSubtasks([]);
+
+    const keys: string[] = [];
+    const input = {
+      title: title.trim(),
+      team: teams.find((team) => team.id === teamId)?.name,
+      assignee: assignee?.name,
+      milestone: milestone?.name,
+    };
+    try {
+      await streamAiTask(
+        kind,
+        input,
+        (text) => {
+          setAi({ kind, waiting: false });
+          if (kind === 'description') {
+            setDescription(text.trimStart());
+            return;
+          }
+          const names = parseSubtaskLines(text);
+          while (keys.length < names.length) keys.push(crypto.randomUUID());
+          setSubtasks(names.map((name, i) => ({ key: keys[i], title: name, detail: '' })));
+        },
+        controller.signal,
+      );
+      if (kind === 'description') setDescription((text) => text.trim());
+      setAiMade((made) => ({ ...made, [kind]: true }));
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (kind === 'description') setDescription(before.description);
+      else setSubtasks(before.subtasks);
+      setAiError((e) => ({ ...e, [kind]: error instanceof Error ? error.message : 'AI로 만들지 못했어요.' }));
+    } finally {
+      if (aiAbort.current === controller) {
+        aiAbort.current = null;
+        setAi(null);
+      }
+    }
+  };
 
   const addSubtask = () => {
     const item = newSubtask();
     focusKey.current = item.key;
-    setSubtasks((list) => [...list, item]);
+    editSubtasks((list) => [...list, item]);
   };
 
   const moveSubtask = (from: string, to: string) => {
     if (from === to) return;
-    setSubtasks((list) => {
+    editSubtasks((list) => {
       const next = [...list];
       const fromIndex = next.findIndex((s) => s.key === from);
       const [item] = next.splice(fromIndex, 1);
@@ -329,23 +403,46 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
           </div>
         </div>
 
-        <TextAreaField
-          id={ids.description}
-          label="설명"
-          // TODO(AI): 제목·마일스톤을 보고 설명 초안을 AI로 써 넣기
-          action={aiAction('설명 AI로 생성')}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="어떤 일을 하는 태스크인지 적어 주세요"
-        />
+        <div className={styles.aiField}>
+          <TextAreaField
+            id={ids.description}
+            label="설명"
+            badge={aiMade.description ? 'AI 생성' : undefined}
+            action={aiAction('설명 AI로 생성', () => generate('description'), !!ai)}
+            value={description}
+            onChange={(event) => {
+              setDescription(event.target.value);
+              setAiMade((made) => ({ ...made, description: false }));
+            }}
+            readOnly={ai?.kind === 'description'}
+            aria-busy={ai?.kind === 'description' || undefined}
+            placeholder={ai?.kind === 'description' ? '' : '어떤 일을 하는 태스크인지 적어 주세요'}
+            status={aiError.description ? 'error' : 'default'}
+            error={aiError.description}
+          />
+          {ai?.kind === 'description' && ai.waiting && (
+            <SkeletonGroup label="설명을 만드는 중" className={styles.descriptionSkeleton}>
+              <Skeleton height={14} />
+              <Skeleton height={14} />
+              <Skeleton width="60%" height={14} />
+            </SkeletonGroup>
+          )}
+        </div>
 
         <div className={styles.field}>
           <FieldHeader
             label={<span id={ids.subtasks}>세부 태스크</span>}
             htmlFor={`${ids.subtasks}-first`}
-            // TODO(AI): 제목·설명을 보고 세부 태스크 목록을 AI로 만들어 채우기
-            action={aiAction('세부 태스크 AI로 생성')}
+            badge={aiMade.subtasks ? 'AI 생성' : undefined}
+            action={aiAction('세부 태스크 AI로 생성', () => generate('subtasks'), !!ai)}
           />
+          {ai?.kind === 'subtasks' && ai.waiting && (
+            <SkeletonGroup label="세부 태스크를 만드는 중" className={styles.subtasks}>
+              <Skeleton height={56} radius={10} />
+              <Skeleton height={56} radius={10} />
+              <Skeleton height={56} radius={10} />
+            </SkeletonGroup>
+          )}
           {subtasks.length > 0 && (
             <ul className={styles.subtasks} aria-labelledby={ids.subtasks}>
               {subtasks.map((s, index) => (
@@ -401,7 +498,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
                   <button
                     type="button"
                     className={styles.remove}
-                    onClick={() => setSubtasks((list) => list.filter((item) => item.key !== s.key))}
+                    onClick={() => editSubtasks((list) => list.filter((item) => item.key !== s.key))}
                     aria-label={`세부 태스크 ${index + 1} 삭제`}
                   >
                     삭제
@@ -410,7 +507,10 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
               ))}
             </ul>
           )}
-          <button type="button" className={styles.add} onClick={addSubtask}>
+          <FieldError id={`${ids.subtasks}-ai-error`} show={!!aiError.subtasks}>
+            {aiError.subtasks}
+          </FieldError>
+          <button type="button" className={styles.add} onClick={addSubtask} disabled={ai?.kind === 'subtasks'}>
             + 세부 태스크 추가
           </button>
         </div>
@@ -422,15 +522,15 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated }: Tas
 /**
  * 필드 라벨 오른쪽 AI 생성 버튼 (FieldHeader action). AI 색(그라디언트 배경 · 글자 · 아이콘)을 입혀요.
  * 아이콘은 currentColor라 그라디언트를 못 받아서, 같은 AI 아이콘 모양(mask)에 그라디언트를 채워 그려요.
- * TODO(AI): AI 기능이 아직 없어 누르면 아무것도 안 해요. onClick을 받아 연결하기
  */
-function aiAction(ariaLabel: string, onClick?: () => void): FieldAction {
+function aiAction(ariaLabel: string, onClick?: () => void, disabled?: boolean): FieldAction {
   return {
     label: <span className={styles.aiLabel}>생성</span>,
     icon: <span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />,
     className: styles.aiButton,
     'aria-label': ariaLabel,
     onClick,
+    disabled,
   };
 }
 

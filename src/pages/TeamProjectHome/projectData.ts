@@ -1,5 +1,5 @@
-import { getCurrentUser, getMilestone, getMyTeams, getTeamActivities, getTeamEvents, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
-import type { ActivityKind, Milestone, Task } from '../../mocks/types';
+import { getCurrentUser, getMilestone, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
+import type { ActivityKind, Milestone, Task, User } from '../../mocks/types';
 
 export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
 /** 팀·일정 색 (colors.css accent 색 + 색 없음 black) */
@@ -13,6 +13,7 @@ export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
   recentReport?: string;
   milestone?: Pick<Milestone, 'type' | 'name'>;
   assignee: string;
+  assigneeId?: string;
   progress: number;
   comments: number;
   files: number;
@@ -43,6 +44,7 @@ export type Project = {
   color: ProjectColor;
   description: string;
   tasks: BoardTask[];
+  members?: Pick<User, 'id' | 'name' | 'avatarUrl'>[];
   history?: ProjectActivity[];
   schedule: ProjectEvent[];
   notice?: string;
@@ -111,6 +113,7 @@ export function getHomeProjects(): Project[] {
       author: (activity.actorId && getUser(activity.actorId)?.name) || '팀원',
       time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
     })),
+    members: getTeamMembers(team.id),
     tasks: getTeamTasks(team.id).map((task) => ({
       ...task, milestone: getMilestone(task.milestoneId), assignee: getUser(task.assigneeId)?.name ?? '',
       comments: task.commentCount ?? 0, files: task.fileCount ?? 0,

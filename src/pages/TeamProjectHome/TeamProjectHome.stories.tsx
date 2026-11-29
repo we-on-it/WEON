@@ -93,3 +93,6 @@ export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initia
 
 export const Library: Story = { args: { ...Figma.args, tab: '자료실' } };
 export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [] }], tab: '자료실' } };
+
+export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects } };
+export const TeamTaskManagementList: Story = { args: { ...TeamTaskManagementBoard.args, initialView: 'list' } };

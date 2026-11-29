@@ -8,8 +8,11 @@ import styles from './MilestoneBar.module.css';
 export const MILESTONE_BAR_STATES = ['default', 'hover', 'editing', 'dragging', 'critical'] as const;
 export type MilestoneBarState = (typeof MILESTONE_BAR_STATES)[number];
 
-/** 툴팁이 보이는 상태. state=default는 실제 마우스 hover 때 보여요 */
-const TOOLTIP_STATES: readonly MilestoneBarState[] = ['hover', 'dragging', 'critical'];
+export const MILESTONE_BAR_SIZES = ['md', 'sm'] as const;
+export type MilestoneBarSize = (typeof MILESTONE_BAR_SIZES)[number];
+
+/** 툴팁이 보이는 상태: hover(neutral) · critical(critical)만. default · editing · dragging에서는 숨겨요 */
+const TOOLTIP_STATES: readonly MilestoneBarState[] = ['hover', 'critical'];
 
 export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   ref?: Ref<HTMLDivElement>;
@@ -19,15 +22,22 @@ export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
    * dragging = 테두리 focus + shadow-normal · critical = 배경 fill/critical-weak + 테두리 critical (끝 날짜 > 최종 마감일)
    */
   state?: MilestoneBarState;
+  /**
+   * Figma `size` (기본 md).
+   * md = 높이 58 · padding 12 · 깃발 24 · 이름 Title 18 SemiBold · ←/→ 버튼 32 ·
+   * sm = 높이 49 · padding 12/10 · 깃발 16 · 이름 Body2 15 SemiBold · ←/→ 버튼 24 (아이콘 16) · 상태 칩 없음 (showStatus · status를 넘겨도 무시).
+   * 색 · 테두리 · 그림자(state · disabled · placeholder)는 두 크기가 같아요
+   */
+  size?: MilestoneBarSize;
   /** Figma `disabled`. opacity 40%, hover 효과 없음. 켜면 state는 default로 보여요 (기본 false) */
   disabled?: boolean;
   /** Figma `label`. 마일스톤 이름 (Title 18 SemiBold). 없으면 placeholder "입력하세요" (Figma has-value=false) */
   label?: string;
   /** Figma `show-flag`. 이름 앞 Icon/flag 24 (기본 true) */
   showFlag?: boolean;
-  /** Figma `show-status`. 상태 칩. 처음 팀 만들 때(온보딩)는 끔 — 전부 시작 전이라 (기본 true) */
+  /** Figma `show-status`. 상태 칩. 처음 팀 만들 때(온보딩)는 끔 — 전부 시작 전이라 (기본 true). size=sm에서는 무시하고 항상 숨겨요 */
   showStatus?: boolean;
-  /** 상태 칩에 보일 값 (기본 todo) */
+  /** 상태 칩에 보일 값 (기본 todo). size=sm에서는 상태 칩을 그리지 않아 무시돼요 */
   status?: TaskStatusValue;
   /** Figma `overflow-start`. 막대가 화면 왼쪽 밖으로 이어질 때 ← 버튼 (기본 false) */
   overflowStart?: boolean;
@@ -37,7 +47,8 @@ export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
   onOverflowEndClick?: MouseEventHandler<HTMLButtonElement>;
   /**
    * Figma `tooltip`. 막대 위에 띄우는 말풍선 { text, type }.
-   * hover·dragging = neutral (예: 11/20 (금) – 11/25 (수)) · critical = critical (예: 최종 마감일(12/3) 뒤로는 옮길 수 없어요)
+   * state=hover와 state=critical일 때만 보여요: hover = neutral (예: 11/20 (금) – 11/25 (수)) · critical = critical (예: 최종 마감일(12/3) 뒤로는 옮길 수 없어요).
+   * default(실제 마우스 hover 포함) · editing · dragging에서는 숨겨요 (스크린리더용 설명으로는 계속 연결돼요)
    */
   tooltip?: { text: string; type?: TooltipType };
   /**
@@ -61,6 +72,7 @@ export type MilestoneBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'>
 export function MilestoneBar({
   ref,
   state = 'default',
+  size = 'md',
   disabled = false,
   label,
   showFlag = true,
@@ -82,14 +94,18 @@ export function MilestoneBar({
   const shownState: MilestoneBarState = disabled ? 'default' : state;
   const hasValue = label !== undefined && label !== '';
   const tooltipVisible = TOOLTIP_STATES.includes(shownState);
+  const small = size === 'sm';
 
-  const classes = [styles.bar, styles[shownState], disabled && styles.disabled, className].filter(Boolean).join(' ');
+  const classes = [styles.bar, styles[shownState], small && styles.sm, disabled && styles.disabled, className]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div
       ref={ref}
       className={classes}
       data-state={shownState}
+      data-size={size}
       aria-disabled={disabled || undefined}
       aria-describedby={[tooltip ? tooltipId : undefined, ariaDescribedBy].filter(Boolean).join(' ') || undefined}
       {...rest}
@@ -105,6 +121,7 @@ export function MilestoneBar({
             <Button
               variant="neutral-weak"
               size="xsmall"
+              className={styles.arrowButton}
               icon={<Icon name="arrow-left" size={16} className={styles.arrow} />}
               aria-label="앞쪽 기간 보기"
               disabled={disabled}
@@ -113,7 +130,7 @@ export function MilestoneBar({
           )}
           <div className={styles.content}>
             <div className={styles.title}>
-              {showFlag && <Icon name="flag" size={24} className={styles.flag} />}
+              {showFlag && <Icon name="flag" size={small ? 16 : 24} className={styles.flag} />}
               {shownState === 'editing' ? (
                 <NameInput
                   initial={label ?? ''}
@@ -123,7 +140,9 @@ export function MilestoneBar({
               ) : onRenameStart && !disabled ? (
                 <button
                   type="button"
-                  className={[styles.label, styles.labelButton, !hasValue && styles.placeholder].filter(Boolean).join(' ')}
+                  className={[styles.label, styles.labelButton, !hasValue && styles.placeholder]
+                    .filter(Boolean)
+                    .join(' ')}
                   aria-label={`${hasValue ? label : '이름 없음'}, 이름 수정`}
                   onClick={onRenameStart}
                 >
@@ -135,7 +154,7 @@ export function MilestoneBar({
                 </span>
               )}
             </div>
-            {showStatus && (
+            {showStatus && !small && (
               <span className={styles.status}>
                 <StatusChip status={status} />
                 {/* 임시 칩은 스크린리더에서 숨겨져 있어 상태를 글자로 알려요 */}
@@ -148,6 +167,7 @@ export function MilestoneBar({
           <Button
             variant="neutral-weak"
             size="xsmall"
+            className={styles.arrowButton}
             icon={<Icon name="arrow-left" size={16} className={`${styles.arrow} ${styles.arrowEnd}`} />}
             aria-label="뒤쪽 기간 보기"
             disabled={disabled}

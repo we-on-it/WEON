@@ -1,0 +1,2 @@
+.main { display: grid; gap: 36px; padding-top: 32px; margin-inline: -3px 23px; }
+.main h1 { font-size: 28px; line-height: var(--line-height-heading); font-weight: var(--font-weight-semibold); letter-spacing: -.02em; }

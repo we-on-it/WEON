@@ -62,3 +62,6 @@ export const ScheduleCalendar: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '캘린더' }));
   },
 };
+
+export const AllProjectsBoard: Story = { args: { projectId: 'all', projects } };
+export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initialView: 'list' } };

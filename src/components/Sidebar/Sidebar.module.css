@@ -130,8 +130,10 @@
   outline-offset: 2px;
 }
 /* 항목에 마우스를 올리거나 키보드로 들어오면 보여요. 안 보일 때도 자리는 그대로 */
-.projectCreate {
+/* 항목 배경(background-color 120ms ease)과 같은 속도로 나타나요. Button의 원래 전환(배경·press 축소)은 그대로 둬요 */
+.item .projectCreate {
   opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease, transform 100ms ease;
 }
 .item:hover .projectCreate,
 .item:focus-within .projectCreate {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Button } from '../../components/Button/Button';
 import { MilestoneBar, type MilestoneBarState } from '../../components/MilestoneBar/MilestoneBar';
-import { ToastBar } from '../../components/ToastBar/ToastBar';
 import type { GeneratedMilestone } from './generateMilestones';
+import { BodyToastBar } from './BodyToastBar';
 import { DayHeader } from './DayHeader';
 import { MilestoneNamePopover } from './MilestoneNamePopover';
 import { formatSummaryDate } from './ProjectSummaryBar';
@@ -452,8 +452,8 @@ export function MilestoneTimeline({
         />
       )}
 
-      {/* 단계 삭제 토스트 (되돌리기). 마일스톤 영역 밖에 둬야 하단 버튼 영역에 가리지 않아요 */}
-      <ToastBar
+      {/* 단계 삭제 토스트 (되돌리기). 팝업 안이라 body에 그려서 화면 가운데 아래에 한 줄로 (BodyToastBar) */}
+      <BodyToastBar
         key={toast?.key}
         open={toast !== null}
         message="단계를 삭제했어요"

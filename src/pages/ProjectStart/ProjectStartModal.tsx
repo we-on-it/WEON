@@ -3,12 +3,12 @@ import { Button } from '../../components/Button/Button';
 import { Popup } from '../../components/Popup/Popup';
 import { TextAreaField } from '../../components/TextAreaField/TextAreaField';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
-import { ToastBar } from '../../components/ToastBar/ToastBar';
 import {
   generateMilestones as defaultGenerateMilestones,
   type GenerateMilestones,
   type GeneratedMilestone,
 } from './generateMilestones';
+import { BodyToastBar } from './BodyToastBar';
 import { MilestoneLoading } from './MilestoneLoading';
 import { MilestoneErrorBox, MilestoneTimeline } from './MilestoneTimeline';
 import { ProjectSummaryBar, formatSummaryDate } from './ProjectSummaryBar';
@@ -133,7 +133,8 @@ export function ProjectStartModal({ open, draft: draftProp, onClose, onComplete,
           onFinish={finish}
         />
       )}
-      <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
+      {/* 팝업을 닫은 뒤에 뜨지만, 쓰는 화면 구조와 상관없이 화면 기준으로 뜨게 body에 그려요 */}
+      <BodyToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </>
   );
 }

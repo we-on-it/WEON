@@ -2,6 +2,9 @@
 import { CURRENT_USER_ID, MOCK_NOW } from '../../mocks/db';
 import { getMyTeams, getTeamMembers } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
+// 시연용 첨부 파일 (내용이 든 짧은 PDF). 받으면 진짜 파일이 내려가요
+import feedbackPdfUrl from './files/midterm-feedback.pdf?url';
+import guidePdfUrl from './files/midterm-guide.pdf?url';
 
 /** 공지에 붙은 첨부 파일 */
 export type NoticeFile = {
@@ -79,7 +82,7 @@ export const demoNotices: Notice[] = [
     requestConfirm: true,
     // 지금 보는 사람(이시은)은 아직 확인 전
     confirmedBy: memberIds.filter((id) => id !== CURRENT_USER_ID),
-    files: [{ id: 'f1', name: '중간발표_피드백정리.pdf', size: 2.4 * 1024 * 1024 }],
+    files: [{ id: 'f1', name: '중간발표_피드백정리.pdf', size: 100274, url: feedbackPdfUrl }],
   },
   {
     id: 'n2',
@@ -90,7 +93,7 @@ export const demoNotices: Notice[] = [
     pinned: false,
     requestConfirm: true,
     confirmedBy: memberIds,
-    files: [{ id: 'f2', name: '중간발표_가이드.pdf', size: 820 * 1024 }],
+    files: [{ id: 'f2', name: '중간발표_가이드.pdf', size: 102648, url: guidePdfUrl }],
   },
   {
     id: 'n1',

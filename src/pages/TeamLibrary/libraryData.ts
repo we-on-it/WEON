@@ -2,6 +2,7 @@
 import { MOCK_NOW } from '../../mocks/db';
 import { getTeamMembers } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
+import feedbackPdfUrl from '../TeamNotice/files/midterm-feedback.pdf?url';
 
 /** 추천 양식 (WEON이 기본으로 주는 양식) */
 export type RecommendedTemplate = {
@@ -62,7 +63,7 @@ const MB = 1024 * 1024;
 export const demoLibraryFiles: LibraryFile[] = [
   { id: 'lf1', name: '최종 발표자료.pptx', size: 12.8 * MB, uploadedBy: m1, updatedAt: '2026-11-09T18:20:00+09:00' },
   { id: 'lf2', name: '11월 2주차 주간 회의록.docx', size: 0.4 * MB, uploadedBy: leader, updatedAt: '2026-11-10T21:40:00+09:00' },
-  { id: 'lf3', name: '중간발표_피드백정리.pdf', size: 2.4 * MB, uploadedBy: leader, updatedAt: '2026-11-10T22:02:00+09:00' },
+  { id: 'lf3', name: '중간발표_피드백정리.pdf', size: 100274, url: feedbackPdfUrl, uploadedBy: leader, updatedAt: '2026-11-10T22:02:00+09:00' },
   { id: 'lf4', name: '사용자 인터뷰 결과.docx', size: 1.1 * MB, uploadedBy: m2, updatedAt: '2026-11-07T13:05:00+09:00' },
   { id: 'lf5', name: '메인 화면 와이어프레임.png', size: 3.6 * MB, uploadedBy: m1, updatedAt: '2026-11-05T16:45:00+09:00' },
   { id: 'lf6', name: '경쟁 서비스 분석.xlsx', size: 0.8 * MB, uploadedBy: m3, updatedAt: '2026-11-03T11:10:00+09:00' },

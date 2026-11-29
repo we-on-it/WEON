@@ -107,6 +107,9 @@
 .status[data-status='saving'] .dot {
   background: var(--palette-gray-500);
 }
+.status[data-status='error'] .dot {
+  background: var(--fill-critical);
+}
 
 /* 툴바는 좌우 32 안쪽, 상단 바 → 툴바 8 */
 .editor {

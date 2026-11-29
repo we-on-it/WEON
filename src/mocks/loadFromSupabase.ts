@@ -4,6 +4,7 @@
 import { supabase } from '../lib/supabase';
 import {
   activities,
+  CURRENT_USER_ID,
   events,
   milestones,
   notifications,
@@ -32,11 +33,66 @@ type Row = Record<string, any>;
 /** Supabase에서 받아온 데이터로 보고 있는지. 아니면(로컬 더미 · Storybook) DB에 쓰지 않는다 */
 let loadedFromSupabase = false;
 
+/** Supabase 데이터로 보고 있으면 true. 이때만 화면의 저장이 DB에 들어가요 */
+export const isLoadedFromSupabase = () => loadedFromSupabase;
+
 /** 알림을 읽음으로 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다 */
 export async function saveNotificationsRead(ids: string[]): Promise<void> {
   if (!loadedFromSupabase || ids.length === 0) return;
   const { error } = await supabase.from('notifications').update({ read: true }).in('id', ids);
   if (error) console.error('[WEON] 알림 읽음 표시를 저장하지 못했어요.', error);
+}
+
+/** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
+export type DocumentSave = {
+  /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */
+  id: string;
+  teamId: string;
+  title: string;
+  templateName?: string;
+  html: string;
+  /** 자료실에 올릴 때만. 안 넘기면 자동 저장(임시 문서)이에요 */
+  library?: { format: 'docx' | 'pdf' | 'online' };
+};
+
+export type TemplateSave = { teamId: string; name: string; description: string; html: string };
+
+/**
+ * 문서를 DB에 저장한다 (자동 저장 · 자료실에 저장하기).
+ * 로컬 더미 데이터로 보고 있으면(Storybook 등) 아무것도 안 하고 'skipped'를 돌려준다.
+ * 자료실에 한 번 올린 문서는 자동 저장으로 다시 임시 문서가 되지 않는다.
+ */
+export async function saveDocument(doc: DocumentSave): Promise<'saved' | 'skipped'> {
+  if (!loadedFromSupabase) return 'skipped';
+  const row: Row = {
+    id: doc.id,
+    team_id: doc.teamId,
+    title: doc.title.trim() || '제목 없는 문서',
+    template_name: doc.templateName || null,
+    content_html: doc.html,
+    created_by: CURRENT_USER_ID,
+  };
+  if (doc.library) {
+    row.in_library = true;
+    row.format = doc.library.format;
+  }
+  const { error } = await supabase.from('documents').upsert(row, { onConflict: 'id' });
+  if (error) throw new Error(`문서를 저장하지 못했어요: ${error.message}`);
+  return 'saved';
+}
+
+/** 팀 양식을 DB에 추가한다 (양식으로 저장하기). 로컬 더미 데이터면 'skipped' */
+export async function saveDocTemplate(t: TemplateSave): Promise<'saved' | 'skipped'> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { error } = await supabase.from('doc_templates').insert({
+    team_id: t.teamId,
+    name: t.name.trim(),
+    description: t.description.trim(),
+    content_html: t.html,
+    created_by: CURRENT_USER_ID,
+  });
+  if (error) throw new Error(`양식을 저장하지 못했어요: ${error.message}`);
+  return 'saved';
 }
 
 async function fetchAll(table: string): Promise<Row[]> {

@@ -3,6 +3,7 @@ import { Button } from '../../components/Button/Button';
 import { DocumentEditor, type DocumentStats } from '../../components/DocumentEditor/DocumentEditor';
 import { Icon } from '../../components/Icon/Icon';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
+import { isLoadedFromSupabase, saveDocTemplate, saveDocument } from '../../mocks/loadFromSupabase';
 import { demoDocProjects, demoWeeklyMinutes, type DocProject } from './documentData';
 import { outlineOf } from './DocPreview';
 import {
@@ -22,6 +23,11 @@ export type DocumentEditorViewProps = {
   content?: string;
   /** 이 문서가 속한 프로젝트 */
   projectId?: string;
+  /**
+   * DB(documents)의 문서 id. 이어서 편집할 문서면 넘기세요.
+   * 없으면 새 문서로 보고 id를 만들어요 (autosaveKey가 있으면 다시 열어도 같은 id)
+   */
+  documentId?: string;
   projects?: DocProject[];
   /** ‹ 또는 경로의 프로젝트 이름을 눌렀을 때 */
   onBack?: () => void;
@@ -29,7 +35,7 @@ export type DocumentEditorViewProps = {
   onOpenLibrary?: () => void;
   /**
    * 자동 저장 키. 넘기면 타자를 멈추고 1초 뒤 이 브라우저(localStorage)에 저장하고, 다시 열면 이어서 보여줘요.
-   * 서버 저장은 onAutosave로 연결하세요
+   * Supabase 데이터로 보고 있으면 autosaveKey가 없어도 DB에 임시 문서로 자동 저장해요
    */
   autosaveKey?: string;
   /** 자동 저장 시점마다 HTML을 알려줘요 (서버 저장 연결용) */
@@ -39,7 +45,7 @@ export type DocumentEditorViewProps = {
   className?: string;
 };
 
-type SaveState = { status: 'idle' } | { status: 'saving' } | { status: 'saved'; at: number };
+type SaveState = { status: 'idle' } | { status: 'saving' } | { status: 'saved'; at: number } | { status: 'error' };
 
 const readDraft = (key?: string) => {
   if (!key) return null;
@@ -55,6 +61,24 @@ const writeDraft = (key: string, html: string) => {
   } catch {
     /* 저장소를 못 쓰는 환경이면 조용히 넘어가요 */
   }
+};
+
+/** 문서 id. autosaveKey가 있으면 브라우저에 기억해서 다시 열어도 같은 DB 행에 저장해요 */
+const resolveDocumentId = (key?: string) => {
+  const storageKey = key ? `weon-doc-id:${key}` : null;
+  try {
+    const saved = storageKey ? window.localStorage.getItem(storageKey) : null;
+    if (saved) return saved;
+  } catch {
+    /* 저장소를 못 쓰면 새로 만들어요 */
+  }
+  const id = crypto.randomUUID();
+  try {
+    if (storageKey) window.localStorage.setItem(storageKey, id);
+  } catch {
+    /* 조용히 넘어가요 */
+  }
+  return id;
 };
 
 function savedLabel(at: number, now: number) {
@@ -73,6 +97,7 @@ export function DocumentEditorView({
   templateName = demoWeeklyMinutes.templateName,
   content = demoWeeklyMinutes.html,
   projectId = demoWeeklyMinutes.projectId,
+  documentId,
   projects = demoDocProjects,
   onBack,
   onOpenLibrary,
@@ -93,7 +118,9 @@ export function DocumentEditorView({
   // 에디터가 처음 그려질 때 알려주는 내용(=수정 전 기준). 이것과 같으면 수정이 아니에요
   const baseline = useRef<string | null>(null);
 
-  const autosave = Boolean(autosaveKey || onAutosave);
+  const docId = useMemo(() => documentId ?? resolveDocumentId(autosaveKey), [documentId, autosaveKey]);
+  const toDb = isLoadedFromSupabase();
+  const autosave = Boolean(autosaveKey || onAutosave || toDb);
   const projectName = projects.find((p) => p.id === projectId)?.name ?? '프로젝트';
   const outline = useMemo(() => outlineOf(html, title), [html, title]);
 
@@ -111,10 +138,16 @@ export function DocumentEditorView({
     if (next === baseline.current || !autosave) return;
     setSave({ status: 'saving' });
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
+    timer.current = window.setTimeout(async () => {
       if (autosaveKey) writeDraft(autosaveKey, next);
       onAutosave?.(next);
-      setSave({ status: 'saved', at: Date.now() });
+      try {
+        await saveDocument({ id: docId, teamId: projectId, title, templateName, html: next });
+        setSave({ status: 'saved', at: Date.now() });
+      } catch (err) {
+        console.error('[WEON]', err);
+        setSave({ status: 'error' });
+      }
       setNow(Date.now());
     }, 1000);
   };
@@ -148,7 +181,11 @@ export function DocumentEditorView({
         {autosave && save.status !== 'idle' && (
           <p className={styles.status} role="status" data-status={save.status}>
             <span className={styles.dot} aria-hidden />
-            {save.status === 'saving' ? '저장 중…' : `자동 저장됨 · ${savedLabel(save.at, now)}`}
+            {save.status === 'saving'
+              ? '저장 중…'
+              : save.status === 'error'
+                ? '저장하지 못했어요'
+                : `자동 저장됨 · ${savedLabel(save.at, now)}`}
           </p>
         )}
 
@@ -174,13 +211,23 @@ export function DocumentEditorView({
         projects={projects}
         defaultProjectId={projectId}
         outline={outline}
-        onSave={(result) => {
+        onSave={async (result) => {
           setDialog(null);
           onSaveToLibrary?.({ ...result, html });
-          const where = result.location === 'library'
-            ? `${projects.find((p) => p.id === result.projectId)?.name ?? ''} 자료실에 저장했어요`
-            : '내 컴퓨터 저장은 준비 중이에요';
-          showToast(where.trim());
+          if (result.location !== 'library') {
+            showToast('내 컴퓨터 저장은 준비 중이에요');
+            return;
+          }
+          const teamId = result.projectId ?? projectId;
+          try {
+            await saveDocument({
+              id: docId, teamId, title: result.fileName, templateName, html, library: { format: result.format },
+            });
+            showToast(`${projects.find((p) => p.id === teamId)?.name ?? ''} 자료실에 저장했어요`.trim());
+          } catch (err) {
+            console.error('[WEON]', err);
+            showToast('자료실에 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+          }
         }}
       />
       <SaveAsTemplateDialog
@@ -191,10 +238,16 @@ export function DocumentEditorView({
         projects={projects}
         defaultProjectId={projectId}
         outline={outline}
-        onSave={(result) => {
+        onSave={async (result) => {
           setDialog(null);
           onSaveAsTemplate?.({ ...result, html });
-          showToast('팀 양식으로 저장했어요');
+          try {
+            await saveDocTemplate({ teamId: result.projectId, name: result.name, description: result.description, html });
+            showToast('팀 양식으로 저장했어요');
+          } catch (err) {
+            console.error('[WEON]', err);
+            showToast('양식을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+          }
         }}
       />
 

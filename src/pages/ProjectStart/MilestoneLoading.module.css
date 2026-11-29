@@ -21,16 +21,16 @@
   width: var(--viewport-width, 100%);
 }
 
-/* 막대 영역: 마지막 막대 아래까지 (top 72 × 3 + 막대 53 = 269). AI 박스 기준점 */
+/* 막대 영역: 마지막 막대 아래까지 (top 64 × 3 + 막대 49 = 241). AI 박스 기준점 */
 .bars {
-  --bar-step: 72px;
-  --bar-height: 53px;
+  --bar-step: 64px;
+  --bar-height: 49px;
 
   position: relative;
   height: calc(var(--bar-step) * 3 + var(--bar-height));
 }
 
-/* 막대 틀: 흰 배경 · 1px border/weak · radius 10 · padding 12 · 높이 53. 깃발 자리 + 제목 자리 (gap 4) */
+/* 막대 틀: 결과 화면 MilestoneBar size=sm과 같은 크기 (흰 배경 · 1px border/weak · radius 10 · padding 12/10 · 높이 49). 깃발 자리 16 + 제목 자리 (gap 4) */
 .bar {
   position: absolute;
   top: calc(var(--bar-index) * var(--bar-step));
@@ -41,7 +41,7 @@
   gap: var(--gap-4);
   width: 58%;
   height: var(--bar-height);
-  padding: var(--padding-12);
+  padding: var(--padding-12) var(--padding-10);
   border: 1px solid var(--border-weak);
   border-radius: var(--round-10);
   background: var(--fill-white);

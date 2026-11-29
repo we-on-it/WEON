@@ -314,8 +314,8 @@ function ProjectStartForm({
               today={today}
               milestones={view === 'result' ? milestones : []}
               onChange={setMilestones}
-              // 실패 안내는 로딩 안내 박스와 같은 자리에 오도록 로딩 막대 영역 높이(72 × 3 + 53)를 둬요
-              minBarsHeight={view === 'error' ? 72 * 3 + 53 : 0}
+              // 실패 안내는 로딩 안내 박스와 같은 자리에 오도록 로딩 막대 영역 높이(64 × 3 + 49)를 둬요
+              minBarsHeight={view === 'error' ? 64 * 3 + 49 : 0}
               overlay={
                 view === 'error' && info ? (
                   <MilestoneErrorBox

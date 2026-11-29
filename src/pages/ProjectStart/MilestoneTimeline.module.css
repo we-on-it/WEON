@@ -52,7 +52,7 @@
   list-style: none;
 }
 
-/* 막대 자리: 가로 위치 · 너비는 기간, 세로는 72 간격 계단식. 끌기 중엔 맨 위로 */
+/* 막대 자리: 가로 위치 · 너비는 기간, 세로는 64 간격 계단식. 끌기 중엔 맨 위로 */
 .barSlot {
   position: absolute;
   /* 새 막대로 스크롤할 때 Popup 하단 버튼 영역 · 제목 아래 흰 띠에 가리지 않게 (Popup의 --popup-action-height 106) */
@@ -70,7 +70,7 @@
   cursor: ew-resize;
 }
 
-/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대 안쪽 여백 12보다 좁아 ← → 버튼과 안 겹쳐요) */
+/* 기간 조절 잡는 영역: 막대 양 끝 안쪽 8px (MilestoneBar 위에 겹쳐요, 막대(sm) 좌우 안쪽 여백 10보다 좁아 ← → 버튼과 안 겹쳐요) */
 .handle {
   position: absolute;
   top: 0;

@@ -35,12 +35,13 @@ export function MilestoneLoading({ startDate, endDate, today }: MilestoneLoading
             className={styles.stage}
             style={{ '--viewport-width': grid.viewport.width ? `${grid.viewport.width}px` : '100%' } as CSSProperties}
           >
-            {/* 막대 자리: 너비 58% · left 0/14/28/42% · top 72 간격 (오른쪽 밖으로 넘치지 않게) */}
+            {/* 막대 자리: 너비 58% · left 0/14/28/42% · top 64 간격 (오른쪽 밖으로 넘치지 않게) */}
             <div className={styles.bars}>
               {Array.from({ length: BAR_COUNT }, (_, i) => (
                 <div key={i} className={styles.bar} style={{ '--bar-index': i } as CSSProperties} aria-hidden>
-                  <Skeleton width={24} height={24} radius={6} />
-                  <Skeleton width={160} height={18} radius="pill" />
+                  {/* sm 막대 안 크기: 깃발 16 · 이름 15px 줄 */}
+                  <Skeleton width={16} height={16} radius={4} />
+                  <Skeleton width={160} height={15} radius="pill" />
                 </div>
               ))}
 

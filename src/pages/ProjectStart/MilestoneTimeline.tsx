@@ -10,9 +10,9 @@ import { dayNumber, useDayGrid } from './useDayGrid';
 import styles from './MilestoneTimeline.module.css';
 
 /** 막대 세로 간격 (로딩 화면과 같음) */
-const BAR_STEP = 72;
-/** MilestoneBar 높이 */
-const BAR_HEIGHT = 58;
+const BAR_STEP = 64;
+/** MilestoneBar size=sm 높이 */
+const BAR_HEIGHT = 49;
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요. 덜 움직이면 클릭(이름 편집 팝오버) */
 const DRAG_THRESHOLD = 4;
 
@@ -59,11 +59,11 @@ type Drag = {
 /** 보이는 폭에 따라 막대 안에 보여줄 것: 전부(버튼 · 깃발 · 이름) / ← → 버튼만 / 없음 */
 type BarContent = 'full' | 'arrows' | 'none';
 
-/** MilestoneBar 안쪽 여백(12 × 2) + 테두리(1 × 2) */
-const BAR_INSET = 26;
-/** ← / → 버튼 32, 버튼 · 내용 사이 4, 깃발 24 + 4, 이름이 보일 최소 폭 24 */
-const ARROW = 32;
-const FULL_EXTRA = 4 + 24 + 4 + 24;
+/** MilestoneBar(sm) 좌우 안쪽 여백(10 × 2) + 테두리(1 × 2) */
+const BAR_INSET = 22;
+/** sm 기준: ← / → 버튼 24, 버튼 · 내용 사이 4, 깃발 16 + 4, 이름이 보일 최소 폭 24 */
+const ARROW = 24;
+const FULL_EXTRA = 4 + 16 + 4 + 24;
 
 /**
  * "시작하기" 01 마일스톤 설정 · AI 생성 결과의 마일스톤 영역.
@@ -380,6 +380,7 @@ export function MilestoneTimeline({
                       data-content={content}
                     >
                       <MilestoneBar
+                        size="sm"
                         label={m.title}
                         showStatus={false}
                         state={state}

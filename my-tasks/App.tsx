@@ -8,7 +8,7 @@ import { MY_TASKS_TABS, MyTasks, type MyTasksTab } from '../src/pages/MyTasks/My
 
 const user = getCurrentUser();
 const teams = getMyTeams();
-const projects = teams.map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const projects = teams.map((t) => ({ id: t.id, name: t.name }));
 const URL_KEYS = ['tab'] as const;
 const URL_DEFAULTS = { tab: 'home' };
 

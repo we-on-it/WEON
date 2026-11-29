@@ -3,7 +3,6 @@ import { useState, type CSSProperties } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import {
   ALL_PROJECTS_ID,
-  PROJECT_COLORS,
   Sidebar,
   SIDEBAR_MENUS,
   SidebarMenuItem,
@@ -13,9 +12,9 @@ import {
 } from './Sidebar';
 
 const PROJECTS: SidebarProject[] = [
-  { id: 'midu', name: 'MIDU', color: 'teal' },
-  { id: 'jjw', name: '졸준위', color: 'orange' },
-  { id: 'capstone', name: '캡스톤', color: 'purple' },
+  { id: 'midu', name: 'MIDU' },
+  { id: 'jjw', name: '졸준위' },
+  { id: 'capstone', name: '캡스톤' },
 ];
 
 const meta = {
@@ -49,7 +48,7 @@ type Story = StoryObj<typeof meta>;
 /** Controls에서 현재 메뉴·프로젝트를 바꿔볼 수 있어요 */
 export const Playground: Story = {};
 
-/** 팀 프로젝트 메뉴에 마우스를 올리면 오른쪽에 + 버튼이 나와요 (새 팀 만들기) */
+/** 팀 프로젝트 메뉴에 마우스를 올리면 항목 배경 안 오른쪽에 + 버튼이 나와요 (새 팀 만들기) */
 export const WithProjectCreate: Story = {
   args: { onProjectCreate: () => {} },
 };
@@ -119,13 +118,9 @@ export const Items: Story = {
         <span />
         <span style={label}>selected=false</span>
         <span style={label}>selected=true</span>
-        {PROJECT_COLORS.map((color) => (
-          <div key={color} style={{ display: 'contents' }}>
-            <span style={label}>ProjectItem · {color}</span>
-            <SidebarProjectItem label="프로젝트" color={color} />
-            <SidebarProjectItem label="프로젝트" color={color} selected />
-          </div>
-        ))}
+        <span style={label}>ProjectItem</span>
+        <SidebarProjectItem label="프로젝트" />
+        <SidebarProjectItem label="프로젝트" selected />
       </div>
     </div>
   ),

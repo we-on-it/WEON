@@ -6,7 +6,7 @@ import { getCurrentUser, getMyTeams } from '../../mocks/queries';
 import { MY_TASKS_TABS, MyTasks } from './MyTasks';
 
 const user = getCurrentUser();
-const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent }));
+const projects = getMyTeams().map((t) => ({ id: t.id, name: t.name }));
 
 const meta = {
   title: 'Pages/MyTasks',

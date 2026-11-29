@@ -109,25 +109,39 @@
   }
 }
 
-/* ── 팀 프로젝트 줄 + 버튼 (Figma `projectCreate`, 기존 Button neutral-ghost · xsmall · icon-only) ── */
-/* 줄에 마우스를 올리거나 키보드로 들어오면 보여요. 안 보일 때도 자리는 그대로 둬요 */
-.menuRow {
+/* ── MenuItem + 버튼 (Figma `projectCreate`, 기존 Button neutral-ghost · xsmall · icon-only) ── */
+/* 바깥 .item이 배경(필)·hover·press를 맡고, 안의 메뉴 버튼은 글자·아이콘만 그려요 */
+.itemMain {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-8);
+  gap: var(--gap-12);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
+.itemMain:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+/* 항목에 마우스를 올리거나 키보드로 들어오면 보여요. 안 보일 때도 자리는 그대로 */
 .projectCreate {
   opacity: 0;
 }
-.menuRow:hover .projectCreate,
-.menuRow:focus-within .projectCreate {
+.item:hover .projectCreate,
+.item:focus-within .projectCreate {
   opacity: 1;
 }
 
 /* ── Item (MenuItem · ProjectItem 공통) ─────────────────── */
 .item {
   /* 상태·색별로 아래 변수만 바꿔 끼웁니다 */
+  --item-bg: var(--fill-transparent);
   --item-bg-hover: var(--fill-transparent-hover);
   --item-bg-pressed: var(--fill-transparent-pressed);
   --item-fg: var(--foreground-quaternary);
@@ -142,7 +156,7 @@
   padding: var(--padding-10) var(--padding-16) var(--padding-10) var(--padding-12);
   border: none;
   border-radius: var(--round-pill);
-  background: var(--fill-transparent);
+  background: var(--item-bg);
   color: var(--item-fg);
   font-family: inherit;
   font-size: var(--font-size-title); /* Figma Title/Title 18 */
@@ -227,40 +241,14 @@
   visibility: visible;
 }
 
-.teal {
-  --project-bg-hover: var(--accent-background-teal-hover);
-  --project-bg-pressed: var(--accent-background-teal-press);
-  --project-fg: var(--accent-foreground-teal);
-}
-.orange {
-  --project-bg-hover: var(--accent-background-orange-hover);
-  --project-bg-pressed: var(--accent-background-orange-press);
-  --project-fg: var(--accent-foreground-orange);
-}
-.purple {
-  --project-bg-hover: var(--accent-background-purple-hover);
-  --project-bg-pressed: var(--accent-background-purple-press);
-  --project-fg: var(--accent-foreground-purple);
-}
-.pink {
-  --project-bg-hover: var(--accent-background-pink-hover);
-  --project-bg-pressed: var(--accent-background-pink-press);
-  --project-fg: var(--accent-foreground-pink);
-}
-/* "전체"처럼 프로젝트 색이 없는 항목: 선택돼도 회색 hover·press, 글자는 primary */
-.black {
-  --project-bg-hover: var(--fill-transparent-hover);
-  --project-bg-pressed: var(--fill-transparent-pressed);
-  --project-fg: var(--foreground-primary);
-}
-
-/* 선택 안 됨: 회색 hover·press (MenuItem과 같음). 선택됨: 프로젝트 색 */
+/* 선택 안 됨: 회색 글자 · 회색 hover·press (MenuItem과 같음).
+ * 선택됨: primary 글자 · 흰색 계열 배경 (기본 white · hover white-hover · press white-pressed). 프로젝트 색 구분 없음 */
 .project.selected {
-  --item-bg-hover: var(--project-bg-hover);
-  --item-bg-pressed: var(--project-bg-pressed);
-  --item-fg: var(--project-fg);
+  --item-bg: var(--fill-white);
+  --item-bg-hover: var(--fill-white-hover);
+  --item-bg-pressed: var(--fill-white-pressed);
+  --item-fg: var(--foreground-primary);
 }
-
 
 /* ── loading: 프로젝트 이름 자리. 글자와 같은 위치(왼쪽 52) · 같은 높이(48) ── */
 .skeletonItem {

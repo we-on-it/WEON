@@ -15,7 +15,7 @@ import {
   teams,
   users,
 } from './db';
-import type { Activity, Milestone, Notification, ScheduleEvent, Task, Team, TeamMember, User } from './types';
+import type { Activity, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamMember, User } from './types';
 
 /** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 한서윤) */
 const DEMO_USER_EMAIL = 'seoyun@weon.test';
@@ -42,6 +42,26 @@ export async function saveNotificationsRead(ids: string[]): Promise<void> {
   if (!loadedFromSupabase || ids.length === 0) return;
   const { error } = await supabase.from('notifications').update({ read: true }).in('id', ids);
   if (error) console.error('[WEON] 알림 읽음 표시를 저장하지 못했어요.', error);
+}
+
+/** 새 태스크와 세부 태스크를 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다 */
+export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[]): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('tasks').insert({
+    id: task.id, team_id: task.teamId, milestone_id: task.milestoneId, title: task.title,
+    status: task.status, progress: task.progress, siren: task.siren, is_core: task.core ?? false,
+    assignee_id: task.assigneeId, due_at: task.dueAt, created_by: task.createdBy,
+    description: task.description ?? '',
+  });
+  if (error) {
+    console.error('[WEON] 새 태스크를 저장하지 못했어요.', error);
+    return;
+  }
+  if (subtasks.length === 0) return;
+  const { error: subError } = await supabase.from('subtasks').insert(subtasks.map((s) => ({
+    id: s.id, task_id: task.id, title: s.title, detail: s.detail, position: s.position, done: s.done,
+  })));
+  if (subError) console.error('[WEON] 세부 태스크를 저장하지 못했어요.', subError);
 }
 
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */

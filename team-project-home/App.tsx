@@ -32,6 +32,7 @@ export function App() {
       onOpenHome={() => window.location.assign('../')}
       onOpenMyTasks={() => window.location.assign('../my-tasks/')}
       onOpenNotifications={() => window.location.assign('../notifications/')}
+      onOpenSettings={() => window.location.assign('../settings/')}
     />
   );
 }

@@ -1,0 +1,395 @@
+/* Figma: Setting (node 1131:36690) — 사이드바 오른쪽 '메인' 영역 (gap 24) */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  min-width: 0;
+}
+
+/* 타이틀: 제목 + 설명 (gap 4). 제목 크기는 다른 화면(나의 태스크)과 같은 Heading1 토큰 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading1);
+}
+/* Heading4 SemiBold · tertiary */
+.subtitle {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+/* ── 설정 카드: 흰 바탕 · round 32 · 위아래 40 · 좌우 48 ───────────── */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+  padding: 40px 48px;
+  border-radius: var(--round-32);
+  background: var(--fill-white);
+}
+/* 참여 프로젝트 · 계정: 줄 사이 20 */
+.cardList {
+  gap: var(--gap-20, 20px);
+}
+.sectionTitle {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+/* 섹션 사이 '여백' 12 (+ gap 20) */
+.sectionGap {
+  margin-top: 12px;
+}
+.divider {
+  height: 1px;
+  background: var(--border-weak);
+  list-style: none;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-20, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── 한 줄: 글자 + 오른쪽 컨트롤 (gap 16) ───────────────────────────── */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+  min-width: 0;
+}
+/* 알림 설정 · 비밀번호 줄: 위아래 14 + 아래 선 */
+.rowLine {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-weak);
+}
+.rowClickable {
+  cursor: pointer;
+}
+.rowStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+}
+.rowText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.list .rowText,
+.cardList > .row .rowText {
+  gap: var(--gap-4);
+}
+.rowTitleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+/* Body1 Medium */
+.rowTitle {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.rowTitleEnded {
+  color: var(--foreground-secondary);
+}
+.rowTitleCritical {
+  color: var(--foreground-critical);
+}
+/* Caption1 Medium · tertiary */
+.rowDesc {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── 내 정보 ──────────────────────────────────────────────────────── */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-16);
+}
+.profileText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.profileText strong {
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.profileText span {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-20, 20px);
+}
+
+/* ── 참여 프로젝트 ────────────────────────────────────────────────── */
+.more {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--foreground-primary);
+  cursor: pointer;
+}
+.more:hover,
+.more[data-state='open'] {
+  background: var(--fill-transparent-hover, var(--fill-neutral-weak));
+}
+.more:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.menuCritical,
+.menuCritical span {
+  color: var(--foreground-critical);
+}
+.emptyCard {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+/* 빈 화면: H 288 · 가운데 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 288px;
+  text-align: center;
+  color: var(--fill-neutral);
+}
+.empty h2 {
+  margin: var(--gap-16) 0 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.empty p {
+  margin: var(--gap-8) 0 var(--gap-24);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* ── 알림 설정 ───────────────────────────────────────────────────── */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+.groupHead p {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 표: 테두리 weak · round 16 · 칸 폭 100 */
+.table {
+  width: 100%;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-16);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.table th,
+.table td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: center;
+  vertical-align: middle;
+}
+.table thead th {
+  width: 100px;
+  height: 42px;
+  background: var(--background-floated-subtle);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+.table thead th:first-child {
+  width: auto;
+  padding-left: 20px;
+  text-align: left;
+}
+.table thead th:last-child,
+.table tbody td:last-child {
+  padding-right: 16px;
+  width: 116px;
+}
+.table tbody th,
+.table tbody td {
+  border-top: 1px solid var(--border-weak);
+  background: var(--fill-white);
+}
+.table tbody th {
+  padding: 14px 0 14px 20px;
+  text-align: left;
+}
+.table td > * {
+  vertical-align: middle;
+}
+.kindTitle {
+  display: flex;
+  gap: 2px;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+.required {
+  color: var(--foreground-critical);
+}
+.kindDesc {
+  display: block;
+  margin-top: 2px;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.lock {
+  display: inline-flex;
+  color: var(--foreground-secondary);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.chips {
+  display: flex;
+  flex: none;
+  gap: var(--gap-8);
+}
+.timeRange {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+}
+/* '~' 대신 8 × 1.5 짧은 선 */
+.tilde {
+  width: 8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--foreground-tertiary);
+}
+.timeMenu {
+  max-height: 158px;
+  overflow-y: auto;
+}
+
+/* ── 계정 · 탈퇴 팝업 (폭 720) ───────────────────────────────────── */
+.withdraw {
+  width: 720px;
+}
+.withdrawBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+  padding-top: 4px;
+}
+.withdrawBody header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.withdrawBody h2 {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+.withdrawBody header p {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.withdrawList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-10);
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: var(--round-16);
+  background: var(--background-floated-subtle);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  list-style: none;
+}
+.withdrawList li::before {
+  content: '• ';
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}

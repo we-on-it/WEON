@@ -1,6 +1,8 @@
 import { AppLayout } from '../src/components/AppLayout/AppLayout';
 import { Avatar } from '../src/components/Avatar/Avatar';
 import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
+import { useState } from 'react';
+import { TaskCreatePopup } from '../src/components/TaskCreatePopup/TaskCreatePopup';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
 import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
@@ -18,6 +20,9 @@ export function App() {
   const [params, setParams] = useUrlState(URL_KEYS, URL_DEFAULTS);
   const teamCreate = useTeamCreate();
   const tab = (MY_TASKS_TABS as readonly string[]).includes(params.tab ?? '') ? (params.tab as MyTasksTab) : 'home';
+  const [creating, setCreating] = useState(false);
+  // 새 태스크를 만들면 화면을 다시 그려 목록에 바로 보이게 해요
+  const [version, setVersion] = useState(0);
 
   return (
     <AppLayout
@@ -31,6 +36,7 @@ export function App() {
             if (menu === 'home') window.location.href = '../';
             if (menu === 'team-project') window.location.href = '../team-project-all/';
             if (menu === 'notifications') window.location.href = '../notifications/';
+            if (menu === 'settings') window.location.href = '../settings/';
           }}
           onProjectSelect={(id) => {
             const slug = teams.find((t) => t.id === id)?.slug;
@@ -42,7 +48,15 @@ export function App() {
         />
       }
     >
-      <MyTasks tab={tab} onTabChange={(next) => setParams({ tab: next })} />
+      <MyTasks
+        key={version}
+        tab={tab}
+        onTabChange={(next) => setParams({ tab: next })}
+        onCreateTask={() => setCreating(true)}
+      />
+      {creating && (
+        <TaskCreatePopup open onClose={() => setCreating(false)} onCreated={() => setVersion((v) => v + 1)} />
+      )}
       {teamCreate.modal}
     </AppLayout>
   );

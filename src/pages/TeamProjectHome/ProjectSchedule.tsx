@@ -7,8 +7,7 @@ import { MilestoneBar } from '../../components/MilestoneBar/MilestoneBar';
 import { Icon } from '../../components/Icon/Icon';
 import { Popup } from '../../components/Popup/Popup';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
-import { TaskEditor } from './TaskBoard';
-import type { BoardTask, ProjectEvent } from './projectData';
+import type { ProjectEvent } from './projectData';
 import styles from './ProjectSchedule.module.css';
 
 const DAY = 86400000;
@@ -83,22 +82,23 @@ type Props = {
   events: ProjectEvent[];
   initialView?: 'timeline' | 'calendar';
   onAdd: (event: ProjectEvent) => void;
-  onSaveTask: (task: BoardTask) => void;
+  /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
+  onCreateTask: () => void;
 };
 
-export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd, onSaveTask }: Props) {
+export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd, onCreateTask }: Props) {
   const current = dayNumber(today);
   const [view, setView] = useState(initialView);
   const [anchor, setAnchor] = useState(current);
   const [type, setType] = useState('모든 유형');
-  const [editor, setEditor] = useState<'event' | 'task' | null>(null);
+  const [editor, setEditor] = useState<'event' | null>(null);
   const month = monthStart(anchor);
   const calendar = view === 'calendar';
   const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
   const shift = (step: number) => setAnchor(monthStart(anchor, step));
   return <section className={styles.schedule} data-schedule-view={view} aria-label="전체 일정">
     <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
-      <Button size="small" icon="plus" onClick={() => setEditor('task')}>새 태스크</Button></header>
+      <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>
     <div className={styles.panel}><div className={styles.tools}>
       <strong>{date(anchor).getUTCFullYear()}년 {date(anchor).getUTCMonth() + 1}월</strong>
       {calendar && <div className={styles.navigation}>{([-1, 1] as const).map(step => <button key={step}
@@ -120,8 +120,6 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
     {calendar ? <Calendar month={month} today={current} events={visible} /> :
       <Timeline first={anchor - 5} today={current} events={visible} onJump={setAnchor} onCreate={() => setEditor('event')} />}
     </div>
-    {editor === 'task' && <TaskEditor task={{ id: '', title: '', status: 'todo', assignee: '', dueAt: null, progress: 0, comments: 0, files: 0 }}
-      onSave={onSaveTask} onClose={() => setEditor(null)} />}
     {editor === 'event' && <Popup open title="새로 만들기" onClose={() => setEditor(null)}>
       <form className={styles.form} onSubmit={e => {
         e.preventDefault();

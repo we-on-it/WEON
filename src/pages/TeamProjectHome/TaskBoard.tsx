@@ -25,6 +25,8 @@ type Props = {
   initialView?: 'board' | 'list';
   onSave: (task: BoardTask) => void;
   onDelete: (task: BoardTask) => void;
+  /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
+  onCreate: () => void;
 };
 
 function TaskProgress({ task }: { task: BoardTask }) {
@@ -142,7 +144,7 @@ export function TaskEditor({ task, onSave, onClose, projects, members }: { membe
   );
 }
 
-export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', onSave, onDelete }: Props) {
+export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', onSave, onDelete, onCreate }: Props) {
   const [view, setView] = useState(initialView);
   const [deleting, setDeleting] = useState<BoardTask | null>(null);
   const [editing, setEditing] = useState<BoardTask | null>(null);
@@ -151,10 +153,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
   const members = projects[0]?.members ?? [];
   const selectedMember = members.find(member => member.id === assigneeId);
   const visible = management && selectedMember ? tasks.filter(task => task.assigneeId === selectedMember.id) : tasks;
-  const newTask = <Button size="small" disabled={!projects.length} icon="plus" onClick={() => setEditing({
-    id: '', title: '', status: 'todo', assignee: selectedMember?.name ?? '', assigneeId: selectedMember?.id,
-    dueAt: null, progress: 0, comments: 0, files: 0,
-  })}>새 태스크</Button>;
+  const newTask = <Button size="small" disabled={!projects.length} icon="plus" onClick={onCreate}>새 태스크</Button>;
   return (
     <div className={management ? styles.management : undefined}>
       {management && <header className={styles.managementHeading}><div><h2>팀 태스크 관리</h2>

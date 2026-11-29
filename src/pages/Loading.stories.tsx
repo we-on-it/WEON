@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { HomeSkeleton } from './Home/HomeSkeleton';
 import { MyTasksSkeleton } from './MyTasks/MyTasksSkeleton';
 import { NotificationCenterSkeleton } from './Notifications/NotificationCenterSkeleton';
+import { SettingsSkeleton } from './Settings/SettingsSkeleton';
 import { TeamProjectHomeSkeleton } from './TeamProjectHome/TeamProjectHomeSkeleton';
 
 /**
@@ -20,3 +21,7 @@ export const Home: Story = { render: () => <HomeSkeleton /> };
 export const MyTasks: Story = { render: () => <MyTasksSkeleton /> };
 export const Notifications: Story = { render: () => <NotificationCenterSkeleton /> };
 export const TeamProjectHome: Story = { render: () => <TeamProjectHomeSkeleton /> };
+export const Settings: Story = { render: () => <SettingsSkeleton /> };
+export const SettingsProjects: Story = { render: () => <SettingsSkeleton tab="projects" /> };
+export const SettingsNotifications: Story = { render: () => <SettingsSkeleton tab="notifications" /> };
+export const SettingsAccount: Story = { render: () => <SettingsSkeleton tab="account" /> };

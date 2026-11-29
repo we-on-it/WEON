@@ -1,0 +1,305 @@
+/* Figma: 개인 -> 새 태스크 (node 893:29239). 폭 760 · 좌우 32 · 항목 사이 20(→ gap-24 토큰) */
+
+.popup {
+  width: 760px;
+  min-width: min(720px, 100%);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-24);
+}
+
+/* ── 제목: Heading1 28 SemiBold ─────────────────────── */
+.titleField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+
+.title {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foreground-primary);
+  font: var(--font-weight-semibold) var(--font-size-heading1) / var(--line-height-heading) var(--font-sans);
+  letter-spacing: var(--letter-spacing-heading1);
+}
+.title::placeholder {
+  color: var(--foreground-disabled);
+}
+
+/* ── 두 칸짜리 줄 (팀·담당자 / 마감일·핵심) ────────────── */
+.row {
+  display: flex;
+  gap: var(--gap-16);
+}
+.row > .field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+/* AI 생성 버튼: 배경 fill/ai-gradient · 글자 · 아이콘 foreground/ai-gradient */
+.aiButton {
+  --btn-bg: var(--fill-ai-gradient);
+  --btn-bg-hover: var(--fill-ai-gradient);
+  --btn-bg-pressed: var(--fill-ai-gradient);
+}
+
+.aiLabel {
+  background: var(--foreground-ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aiIcon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--foreground-ai-gradient);
+  -webkit-mask: var(--ai-icon) center / contain no-repeat;
+  mask: var(--ai-icon) center / contain no-repeat;
+}
+
+/* Select를 칸 폭에 맞게 */
+.control {
+  width: 100%;
+}
+
+/* 담당자: 프로필 사진과 이름 사이를 6으로 좁혀요 (Select gap 12 · MenuItem gap 10) */
+.assignee > :first-child {
+  margin-inline-end: calc(var(--gap-6) - var(--gap-12));
+}
+.assigneeItem {
+  gap: var(--gap-6);
+}
+
+/* Select와 같은 상자 (마감일 날짜) */
+.box {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  height: 40px;
+  margin: 0;
+  padding: 0 var(--padding-16);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-10);
+  background: var(--fill-white);
+  color: var(--foreground-secondary);
+  font: var(--font-weight-medium) var(--font-size-body2) / var(--line-height-text) var(--font-sans);
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+}
+.box:focus-visible {
+  border-color: var(--border-focus);
+}
+.box.invalid {
+  border-color: var(--border-critical);
+}
+
+/* ── 마감일: 날짜 + 시각 ───────────────────────────── */
+.dueInputs {
+  position: relative;
+  display: flex;
+  gap: var(--gap-8);
+}
+
+.date {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: space-between;
+}
+
+.value {
+  color: var(--foreground-secondary);
+}
+.placeholder {
+  color: var(--foreground-quaternary);
+}
+
+/* 달력은 브라우저 기본 날짜 선택기를 써요. 입력칸 자체는 날짜 버튼 밑에 숨겨 둬요 */
+.hiddenDate {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.time {
+  flex: 0 0 auto;
+  width: 120px;
+}
+
+/* ── 핵심 체크박스: 20 · radius 4 · border weak ───────── */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  height: 40px;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+
+.checkbox input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.checkboxBox {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-4);
+  background: var(--fill-transparent);
+  color: transparent;
+}
+
+.checkbox input:checked + .checkboxBox {
+  border-color: var(--fill-neutral);
+  background: var(--fill-neutral);
+  color: var(--foreground-inverted);
+}
+
+.checkbox input:focus-visible + .checkboxBox {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── 세부 태스크 ───────────────────────────────────── */
+.subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subtask {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  padding: var(--padding-10) var(--padding-12);
+  border-radius: var(--round-10);
+  background: var(--background-floated-subtle);
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.handle {
+  flex-shrink: 0;
+  color: var(--foreground-disabled);
+  font-size: var(--font-size-caption2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+  cursor: grab;
+  user-select: none;
+}
+
+.subtaskText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-width: 0;
+}
+
+.subtaskTitle,
+.subtaskDetail {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.subtaskTitle {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+}
+.subtaskDetail {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+}
+.subtaskTitle::placeholder,
+.subtaskDetail::placeholder {
+  color: var(--foreground-quaternary);
+}
+
+.remove,
+.add {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  cursor: pointer;
+}
+.remove {
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption2);
+}
+.add {
+  align-self: flex-start;
+  color: var(--foreground-brand);
+  font-size: var(--font-size-body2);
+}
+.remove:focus-visible,
+.add:focus-visible {
+  border-radius: var(--round-4);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 설명 칸: AI가 첫 글자를 보내기 전까지 입력칸 안에 스켈레톤을 겹쳐요 (입력칸은 비어 있어 최소 높이 100px) */
+.aiField {
+  position: relative;
+}
+
+.descriptionSkeleton {
+  position: absolute;
+  top: calc(100% - 100px + var(--padding-16));
+  right: var(--padding-16);
+  left: var(--padding-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  pointer-events: none;
+}

@@ -9,6 +9,7 @@ import { createMockTeam, type CreateTeam, type CreatedTeam, type TeamCreateValue
 import { TeamColorPicker, type TeamColor } from './TeamColorPicker';
 import { TeamCreatedStep } from './TeamCreatedStep';
 import styles from './TeamCreateModal.module.css';
+import { track } from '../../lib/analytics';
 
 export type { CreateTeam, CreatedTeam, TeamCreateValues } from './team';
 
@@ -97,6 +98,12 @@ function TeamCreateFlow({
   const set = <K extends keyof TeamCreateDraft>(key: K, value: TeamCreateDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
+  // GA: 열었을 때. 닫을 때 어느 단계였는지와 비교해 이탈 지점을 봐요
+  useEffect(() => {
+    track('team_create_open');
+    // 열 때 한 번만
+  }, []);
+
   const values = toValues(draft);
 
   const changeStartDate = (startDate: Date) =>
@@ -109,12 +116,26 @@ function TeamCreateFlow({
 
   const next = () => {
     if (!values) return;
+    // 팀 이름 · 과목명은 보내지 않고 인원 · 기간만
+    track('team_create_complete', {
+      edit: !!team,
+      member_count: values.memberCount,
+      period_days: Math.round((values.endDate.getTime() - values.startDate.getTime()) / 86_400_000) + 1,
+    });
     // 이미 만든 팀이면 정보만 고쳐요 (id · 초대 링크는 그대로, 이미 공유한 링크가 깨지지 않게)
     setTeam((t) => (t ? { ...t, ...values } : createTeam(values)));
     setStep('created');
   };
 
-  const close = () => onClose(team ?? undefined);
+  const close = () => {
+    track('team_create_close', { step, created: !!team });
+    onClose(team ?? undefined);
+  };
+
+  const start = (created: CreatedTeam) => {
+    track('team_create_start_project');
+    onStart(created);
+  };
 
   if (step === 'created' && team) {
     return (
@@ -128,7 +149,7 @@ function TeamCreateFlow({
             <Button variant="neutral-weak" onClick={() => setStep('info')}>
               이전
             </Button>
-            <Button variant="neutral-solid" onClick={() => onStart(team)}>
+            <Button variant="neutral-solid" onClick={() => start(team)}>
               프로젝트 시작하기
             </Button>
           </>

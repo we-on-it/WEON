@@ -17,7 +17,8 @@
 | `migrations/20261129000011_documents.sql` | 문서 편집기용 자료실 문서 `documents` · 팀 양식 `doc_templates` 테이블. 자료실에 처음 저장하면 히스토리에 '문서 등록' 자동 기록 (⚠️ 시연용 로그인 없이 읽기·추가·수정 포함) |
 | `migrations/20261129000012_team_create.sql` | 새 팀 프로젝트 모달용 팀 칸 (수업/소속 `course` · 기간 `start_date`·`end_date` · 인원 수 `member_count` · 초대 코드 `invite_code`) (⚠️ 시연용 로그인 없이 팀 추가·수정 포함) |
 | `migrations/20261129000013_ai_usage.sql` | 새 태스크 팝업 AI 생성의 하루 호출 횟수 `ai_usage` (전체 합계, 한국 시간 기준). 브라우저는 못 건드리고 Edge Function `ai-task`만 씀 |
-| `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용) |
+| `migrations/20261130000000_demo_dates_dec1.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 날짜를 시연 기준일 12/1에 맞춰 20일 뒤로 옮기기 (빈 DB·이미 옮긴 DB에서는 아무것도 안 함) |
+| `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용. 날짜만 시연 기준일 12/1 09:00에 맞춰 20일 뒤) |
 
 ## 적용 방법
 

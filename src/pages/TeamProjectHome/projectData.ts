@@ -1,5 +1,5 @@
 import { libraryFiles, type LibraryFile } from './libraryData';
-import { getCurrentUser, getMilestone, getMyMilestones, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, MOCK_NOW } from '../../mocks/queries';
+import { getCurrentUser, getMilestone, getMyMilestones, getMyTeams, getTeamActivities, getTeamEvents, getTeamMembers, getTeamTasks, getUser, NOW } from '../../mocks/queries';
 import type { ActivityKind, Milestone, Task, User } from '../../mocks/types';
 
 export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as const;
@@ -143,7 +143,8 @@ export function getHomeProjects(): Project[] {
 }
 
 export const homeUser = getCurrentUser();
-export const demoToday = MOCK_NOW.slice(0, 10);
+/** 화면의 '오늘' (KST 날짜). 실제 페이지는 연 날짜, Storybook은 MOCK_NOW 날짜 */
+export const demoToday = NOW.slice(0, 10);
 
 /** WEON 데모의 마감 시각은 KST로 저장됩니다. */
 export function deadline(dueAt: string | null, today: string) {

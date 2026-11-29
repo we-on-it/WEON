@@ -21,6 +21,12 @@ export const setCurrentUserId = (id: string) => {
 /** 가짜 '오늘'. 화면에서 new Date() 대신 이 값을 기준으로 쓰면 데모가 항상 같은 모습이 됨 */
 export const MOCK_NOW = '2026-11-11T09:00:00+09:00';
 
+/** 화면이 기준으로 쓰는 '오늘'. Storybook은 MOCK_NOW 그대로 두고, 실제 페이지는 loadFromSupabase가 페이지를 연 시각으로 바꾼다 */
+export let NOW: string = MOCK_NOW;
+export const setNow = (iso: string) => {
+  NOW = iso;
+};
+
 // ── 유저 ──────────────────────────────────────────────
 export const users: User[] = [
   { id: 'u1', name: '한서윤', email: 'seoyun@weon.test', avatarUrl: null, createdAt: '2026-09-01T10:00:00+09:00' },

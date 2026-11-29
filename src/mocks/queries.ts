@@ -4,6 +4,7 @@ import {
   activities,
   CURRENT_USER_ID,
   MOCK_NOW,
+  NOW,
   events,
   milestones,
   notifications,
@@ -16,7 +17,7 @@ import { saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
-export { MOCK_NOW };
+export { MOCK_NOW, NOW };
 
 export const getUser = (id: ID): User | undefined => users.find((u) => u.id === id);
 
@@ -110,10 +111,10 @@ export const getMyMilestones = (): Milestone[] => {
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.endAt) - Date.parse(b.endAt));
 };
 
-/** 내 팀의 마일스톤 중 지금(MOCK_NOW) 기간 안에 있는 것. 끝나는 날 → 시작한 날 순 */
+/** 내 팀의 마일스톤 중 지금(NOW) 기간 안에 있는 것. 끝나는 날 → 시작한 날 순 */
 export const getMyActiveMilestones = (): Milestone[] => {
   const ids = myTeamIds();
-  const now = Date.parse(MOCK_NOW);
+  const now = Date.parse(NOW);
   return milestones
     .filter((m) => ids.has(m.teamId) && Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))
     .sort((a, b) => Date.parse(a.endAt) - Date.parse(b.endAt) || Date.parse(a.startAt) - Date.parse(b.startAt));

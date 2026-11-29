@@ -9,6 +9,7 @@ import {
   milestones,
   notifications,
   setCurrentUserId,
+  setNow,
   tasks,
   teamMembers,
   teams,
@@ -126,6 +127,8 @@ const replace = <T>(target: T[], rows: T[]) => {
 };
 
 export async function loadFromSupabase(): Promise<boolean> {
+  // 실제 페이지는 '오늘'을 페이지를 연 시각(KST)으로 써요. 받아오기에 실패해 더미 데이터를 보여줘도 마찬가지예요
+  setNow(kst(new Date().toISOString()));
   try {
     const [p, t, tm, e, m, k, n] = await Promise.all(
       ['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchAll),

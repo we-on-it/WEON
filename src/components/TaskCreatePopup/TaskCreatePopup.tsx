@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { parseSubtaskLines, streamAiTask, type AiTaskKind } from '../../lib/aiTask';
-import { createTask, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, MOCK_NOW } from '../../mocks/queries';
+import { createTask, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, NOW } from '../../mocks/queries';
 import type { ID, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
@@ -45,9 +45,9 @@ function formatDate(date: string) {
 /** KST 문자열 → '11/9' */
 const monthDay = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 
-/** 지금(MOCK_NOW) 기간 안에 있는 마일스톤. 없으면 비워 둬요 */
+/** 지금(NOW) 기간 안에 있는 마일스톤. 없으면 비워 둬요 */
 function currentMilestoneId(teamId: ID) {
-  const now = Date.parse(MOCK_NOW);
+  const now = Date.parse(NOW);
   return getTeamMilestones(teamId).find((m) => Date.parse(m.startAt) <= now && now <= Date.parse(m.endAt))?.id ?? '';
 }
 

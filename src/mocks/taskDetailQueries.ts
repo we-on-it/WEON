@@ -210,21 +210,28 @@ export async function setSubtaskDone(subtaskId: ID, done: boolean): Promise<void
 
 /** 세부 태스크 맨 아래에 추가 */
 export async function addSubtask(taskId: ID, title: string): Promise<Subtask> {
+  const [subtask] = await addSubtasks(taskId, [{ title }]);
+  return subtask;
+}
+
+/** 세부 태스크 여러 개를 맨 아래에 한 번에 추가 (AI 추천). 한 번에 저장해서 중간에 일부만 들어가지 않아요 */
+export async function addSubtasks(taskId: ID, items: { title: string; detail?: string | null }[]): Promise<Subtask[]> {
   const task = findTask(taskId);
   const list = getSubtasks(taskId);
-  const subtask: Subtask = {
+  let position = list.length ? list[list.length - 1].position + 1 : 0;
+  const added: Subtask[] = items.map((item) => ({
     id: crypto.randomUUID(),
     taskId,
-    title: title.trim(),
-    detail: null,
-    position: list.length ? list[list.length - 1].position + 1 : 0,
+    title: item.title.trim(),
+    detail: item.detail?.trim() || null,
+    position: position++,
     done: false,
     createdAt: stamp(),
-  };
-  await saveSubtaskChanges({ added: [subtask] });
-  subtasks.push(subtask);
+  }));
+  await saveSubtaskChanges({ added });
+  subtasks.push(...added);
   refreshProgress(task);
-  return subtask;
+  return added;
 }
 
 /** 댓글 달기. 수정 요청이면 담당자에게 수정 요청 알림이 가요 (DB 트리거) */

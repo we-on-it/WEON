@@ -742,3 +742,86 @@
   align-items: flex-start;
   gap: var(--gap-16);
 }
+
+/* ── 세부 태스크 AI 추천 (새 태스크 팝업의 AI 생성 버튼과 같은 색) ─────── */
+.aiButton {
+  --btn-bg: var(--fill-ai-gradient);
+  --btn-bg-hover: var(--fill-ai-gradient);
+  --btn-bg-pressed: var(--fill-ai-gradient);
+  flex: none;
+}
+
+.aiLabel {
+  background: var(--foreground-ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 아이콘은 currentColor라 그라디언트를 못 받아서, 같은 모양(mask)에 그라디언트를 채워요 */
+.aiIcon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--foreground-ai-gradient);
+  -webkit-mask: var(--ai-icon) center / contain no-repeat;
+  mask: var(--ai-icon) center / contain no-repeat;
+}
+
+.aiBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  padding: var(--padding-16);
+  border-radius: var(--round-12);
+  background: var(--fill-ai-gradient);
+}
+
+.aiBoxHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.aiBoxHead .aiLabel {
+  font-size: var(--font-size-body2);
+}
+
+.aiSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  padding: var(--padding-8) 0;
+}
+
+.aiError {
+  margin: 0;
+  color: var(--foreground-critical);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-medium);
+}
+
+.aiActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-8);
+  padding-top: var(--padding-4);
+}
+
+.aiActionsEnd {
+  display: flex;
+  gap: var(--gap-8);
+}
+
+/* 추천 목록의 체크는 '고름'이라 완료처럼 흐리게 하지 않아요 */
+.aiBox .checkRow[aria-checked='true'] .subtaskTitle {
+  color: var(--foreground-primary);
+}

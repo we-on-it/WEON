@@ -1,60 +1,24 @@
 /* "시작하기" 01 마일스톤 설정 · AI 생성 중 */
 
-/*
- * 마일스톤 영역: 흰 배경 · padding 24 · radius 24 · 세로 gap 8.
- * isolation으로 안쪽(막대 · 오늘 선 · 툴팁 · 안내 박스)의 쌓임 순서를 이 영역 안에 가둬요.
- * 그래야 Popup 하단 버튼 영역(흰 그라데이션)이 늘 내용 위에 와요 (결과 화면도 composes로 같이 씀)
- */
+/* 마일스톤 영역 틀 · 월 · 날짜 줄은 결과 화면과 같아요 (MilestoneArea · DayHeader) */
 .area {
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-8);
-  padding: var(--padding-24);
-  /* Figma radius 24 (숫자 토큰에 24가 없어 직접 씀) */
-  border-radius: 24px;
-  background: var(--fill-white);
+  composes: area from './MilestoneArea.module.css';
+}
+.scroller {
+  composes: scroller from './MilestoneArea.module.css';
+}
+.track {
+  composes: track from './MilestoneArea.module.css';
 }
 
-/* 월 표시 "2026년 11월": Body1 SemiBold · primary */
-.month {
-  margin: 0;
-  color: var(--foreground-primary);
-  font-size: var(--font-size-body1);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-text);
-}
-
-/* 날짜 숫자: 16 Medium · letter-spacing -0.011em · secondary */
-.day {
-  color: var(--foreground-secondary);
-  font-size: var(--font-size-body1);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-text);
-  letter-spacing: -0.011em;
-}
-
-/* 날짜 줄 + 막대 영역 (gap 24) */
-.milestone {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-24);
-}
-
-/* 날짜 줄: 시작일부터 하루씩, 영역 너비에 맞게 space-between */
-.days {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.day {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+/*
+ * 스켈레톤 막대 · AI 안내 박스는 가로 스크롤과 상관없이 지금 보이는 범위에 그대로 있어요 (날짜 줄만 스크롤).
+ * 너비는 보이는 범위(--viewport-width)를 따라요
+ */
+.stage {
+  position: sticky;
+  left: 0;
+  width: var(--viewport-width, 100%);
 }
 
 /* 막대 영역: 마지막 막대 아래까지 (top 72 × 3 + 막대 53 = 269). AI 박스 기준점 */

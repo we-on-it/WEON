@@ -1,20 +1,12 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Button } from '../../components/Button/Button';
 import { MilestoneBar, type MilestoneBarState } from '../../components/MilestoneBar/MilestoneBar';
 import type { GeneratedMilestone } from './generateMilestones';
+import { DayHeader } from './DayHeader';
 import { formatSummaryDate } from './ProjectSummaryBar';
+import { addDays, dayNumber, useDayGrid } from './useDayGrid';
 import styles from './MilestoneTimeline.module.css';
 
-/** 하루 칸 최소 너비. 이보다 좁아지면 32로 고정하고 가로 스크롤 */
-const MIN_DAY_WIDTH = 32;
 /** 막대 세로 간격 (로딩 화면과 같음) */
 const BAR_STEP = 72;
 /** MilestoneBar 높이 */
@@ -22,10 +14,6 @@ const BAR_HEIGHT = 58;
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (이름 클릭과 구분) */
 const DRAG_THRESHOLD = 4;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-/** 그날 0시 기준 날짜 수 (서머타임 영향 없이) */
-const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const formatPeriod = (start: Date, end: Date) => `${formatSummaryDate(start)} – ${formatSummaryDate(end)}`;
 
 export type MilestoneTimelineProps = {
@@ -61,7 +49,7 @@ type Drag = {
 /**
  * "시작하기" 01 마일스톤 설정 · AI 생성 결과의 마일스톤 영역.
  * 월 · 날짜 줄(시작일~최종 마감일) + 오늘 표시 + 단계 막대(MilestoneBar, 계단식) + "+ 새로 만들기".
- * 하루 칸이 32보다 좁아지면 32로 고정하고 이 영역 안에서만 가로 스크롤해요 (날짜 줄과 막대가 같이).
+ * 하루 칸이 44보다 좁아지면 44로 고정하고 이 영역 안에서만 가로 스크롤해요 (날짜 줄과 막대가 같이).
  * 막대는 끌어서 옮기고(프로젝트 기간 안으로 제한), 이름을 눌러 바꿀 수 있어요.
  */
 export function MilestoneTimeline({
@@ -74,27 +62,9 @@ export function MilestoneTimeline({
   overlay,
   minBarsHeight = 0,
 }: MilestoneTimelineProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [viewport, setViewport] = useState({ width: 0, scrollLeft: 0 });
-
-  /* ── 영역 너비를 재서 하루 칸 너비를 정해요 ── */
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const measure = () => setViewport({ width: el.clientWidth, scrollLeft: el.scrollLeft });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const first = dayNumber(startDate);
-  const dayCount = Math.max(1, dayNumber(endDate) - first + 1);
-  const dayWidth = viewport.width ? Math.max(MIN_DAY_WIDTH, viewport.width / dayCount) : MIN_DAY_WIDTH;
-  const trackWidth = dayWidth * dayCount;
-  const days = Array.from({ length: dayCount }, (_, i) => addDays(startDate, i));
-  const todayIndex = dayNumber(today) - first;
-  const showToday = todayIndex >= 0 && todayIndex < dayCount;
+  const grid = useDayGrid({ startDate, endDate, today });
+  const { scrollRef, viewport, first, dayCount, dayWidth, trackWidth, days, todayIndex } = grid;
+  const showToday = grid.todayInRange;
   const lastLabel = formatSummaryDate(endDate).split('(')[0];
   const firstLabel = formatSummaryDate(startDate).split('(')[0];
 
@@ -170,57 +140,17 @@ export function MilestoneTimeline({
 
   const barsHeight = Math.max(minBarsHeight, milestones.length ? (milestones.length - 1) * BAR_STEP + BAR_HEIGHT : 0);
 
-  /* ── 왼쪽 위 월 표시(고정): 지금 화면 왼쪽 끝에 보이는 날짜의 월 ── */
-  const leftIndex = Math.min(dayCount - 1, Math.max(0, Math.floor(viewport.scrollLeft / dayWidth + 0.001)));
-  const leftDay = days[leftIndex];
-  const stickyMonthRef = useRef<HTMLSpanElement>(null);
-  const stickyMonthWidth = stickyMonthRef.current?.offsetWidth ?? 0;
-
   return (
     <div className={styles.area}>
-      <div
-        ref={scrollRef}
-        className={styles.scroller}
-        onScroll={(e) => {
-          // 이벤트 대상은 핸들러가 끝나면 비워지므로 값을 먼저 읽어 둬요
-          const scrollLeft = e.currentTarget.scrollLeft;
-          setViewport((v) => ({ ...v, scrollLeft }));
-        }}
-      >
-        <div className={styles.track} style={{ width: trackWidth, '--day-width': `${dayWidth}px` } as CSSProperties}>
-          {/*
-            월: 왼쪽 위 "2026년 11월"은 가로 스크롤해도 고정되고, 화면 왼쪽 끝 날짜의 월로 바뀌어요.
-            월이 바뀌는 칸 위에는 작은 "12월" (해가 바뀌면 "2027년 1월"). 고정 표시와 겹치는 건 숨겨요
-          */}
-          <div className={styles.months} aria-hidden>
-            <span ref={stickyMonthRef} className={styles.stickyMonth}>
-              {leftDay.getFullYear()}년 {leftDay.getMonth() + 1}월
-            </span>
-            {days.map((d, i) => {
-              if (i === 0 || d.getDate() !== 1) return null;
-              const left = i * dayWidth;
-              if (left < viewport.scrollLeft + stickyMonthWidth + 8) return null;
-              return (
-                <span key={i} className={styles.month} style={{ left }}>
-                  {d.getMonth() === 0 ? `${d.getFullYear()}년 ` : ''}
-                  {d.getMonth() + 1}월
-                </span>
-              );
-            })}
-          </div>
-
-          <ol className={styles.days} aria-label={`프로젝트 기간 ${firstLabel} ~ ${lastLabel}`}>
-            {days.map((d, i) => (
-              <li key={i} className={styles.dayCell}>
-                <span
-                  className={[styles.day, i === todayIndex && styles.today].filter(Boolean).join(' ')}
-                  aria-current={i === todayIndex ? 'date' : undefined}
-                >
-                  {d.getDate()}
-                </span>
-              </li>
-            ))}
-          </ol>
+      <div ref={scrollRef} className={styles.scroller} onScroll={grid.onScroll}>
+        <div className={styles.track} style={{ width: trackWidth }}>
+          <DayHeader
+            days={days}
+            dayWidth={dayWidth}
+            scrollLeft={viewport.scrollLeft}
+            todayIndex={showToday ? todayIndex : -1}
+            aria-label={`프로젝트 기간 ${firstLabel} ~ ${lastLabel}`}
+          />
 
           <div className={styles.bars} style={{ height: barsHeight }}>
             {/* 오늘 세로선: 오늘 칸 가운데, 위 지름 12 원 + 2px 선, 막대 영역 끝까지 */}

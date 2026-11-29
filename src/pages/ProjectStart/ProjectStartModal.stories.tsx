@@ -145,6 +145,21 @@ export const ResultLongPeriod: Story = {
   },
 };
 
+/** 오늘이 기간 중간(12/20)이면 처음 열 때 가로 스크롤이 오늘 쪽으로 맞춰져 있어요 (최종 마감일 2027-01-31) */
+export const ResultTodayLater: Story = {
+  args: {
+    team: { ...TEAM, endDate: new Date(2027, 0, 31) },
+    today: new Date(2026, 11, 20),
+    initialValues: { deliverable: '중간 발표', overview: OVERVIEW },
+    initialView: 'loading',
+    generateMilestones: fn(instantGenerate),
+  },
+  play: async () => {
+    const page = within(document.body);
+    await expect(await page.findByRole('list', { name: '프로젝트 단계' })).toBeVisible();
+  },
+};
+
 /** 생성 실패: 막대 영역 가운데 "단계를 만들지 못했어요" + [다시 시도] / [직접 만들기], [다음] 비활성 */
 export const GenerateError: Story = {
   // 내보내는 이름이 Error면 전역 Error를 가려서 이름만 Error로 보여요

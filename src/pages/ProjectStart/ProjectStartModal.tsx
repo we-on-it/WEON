@@ -163,6 +163,8 @@ function ProjectStartForm({
           </>
         }
       >
+        {/* 세로 스크롤하면 내용이 제목 바로 아래로 올라오지 않게 덮는 흰 띠 (Popup 내용 위쪽 여백 자리) */}
+        <div className={styles.topMask} aria-hidden />
         <div className={styles.body}>
           <StepChips current={1} />
           <div className={styles.intro}>
@@ -170,7 +172,7 @@ function ProjectStartForm({
             <p className={styles.subheading}>추천 틀에서 시작해 우리 팀 상황에 맞게 단계와 기간을 조정해 보세요.</p>
           </div>
           <ProjectSummaryBar items={summary} />
-          {view === 'loading' && <MilestoneLoading startDate={team.startDate} />}
+          {view === 'loading' && <MilestoneLoading startDate={team.startDate} endDate={team.endDate} today={today} />}
           {(view === 'result' || view === 'error') && (
             <MilestoneTimeline
               startDate={team.startDate}
@@ -216,6 +218,8 @@ function ProjectStartForm({
         </>
       }
     >
+      {/* 세로 스크롤하면 내용이 제목 바로 아래로 올라오지 않게 덮는 흰 띠 (Popup 내용 위쪽 여백 자리) */}
+      <div className={styles.topMask} aria-hidden />
       <div className={styles.body}>
         <StepChips current={1} />
 

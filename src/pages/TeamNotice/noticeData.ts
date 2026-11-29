@@ -1,6 +1,6 @@
 // ⚠️ 디미버스 시연용 더미 데이터입니다. 공지 테이블이 Supabase에 생기면 이 파일의 타입을 그대로 옮겨 쓰고 데이터는 교체합니다.
 import { CURRENT_USER_ID, MOCK_NOW } from '../../mocks/db';
-import { getTeamMembers } from '../../mocks/queries';
+import { getMyTeams, getTeamMembers } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
 
 /** 공지에 붙은 첨부 파일 */
@@ -40,7 +40,12 @@ export type NoticeMember = {
   role: 'leader' | 'member';
 };
 
-export const NOTICE_TEAM_ID = 't1';
+/**
+ * 시연 공지를 붙일 팀. 더미 데이터는 't1', Supabase로 받으면 id가 uuid라 이름(MIDU)으로 찾아요.
+ * 둘 다 없으면 't1' (팀원이 없어도 화면이 멈추지 않게 아래에서 기본값을 써요)
+ */
+const demoTeam = getMyTeams().find((t) => t.id === 't1') ?? getMyTeams().find((t) => t.name === 'MIDU');
+export const NOTICE_TEAM_ID = demoTeam?.id ?? 't1';
 
 export const demoNoticeMembers: NoticeMember[] = getTeamMembers(NOTICE_TEAM_ID)
   // 팀장을 맨 앞에
@@ -48,11 +53,13 @@ export const demoNoticeMembers: NoticeMember[] = getTeamMembers(NOTICE_TEAM_ID)
   .map(({ id, name, avatarUrl, role }) => ({ id, name, avatarUrl, role }));
 
 const leader = demoNoticeMembers.find((m) => m.role === 'leader') ?? demoNoticeMembers[0];
+/** 팀원을 못 찾았을 때도 멈추지 않게 지금 사용자를 작성자로 써요 */
+const leaderId = leader?.id ?? CURRENT_USER_ID;
 const memberIds = demoNoticeMembers.map((m) => m.id);
 
 export const demoNoticeNow = MOCK_NOW;
 export const demoNoticeUserId = CURRENT_USER_ID;
-export const demoNoticeLeaderId = leader.id;
+export const demoNoticeLeaderId = leaderId;
 
 export const demoNotices: Notice[] = [
   {
@@ -65,7 +72,7 @@ export const demoNotices: Notice[] = [
       '• 프로토타입: 알림센터 흐름 다시 확인하기 (최수아)',
       '수정한 파일은 해당 태스크에 수정된 파일 올려주시고, 진행 보고 남겨주세요.',
     ].join('\n'),
-    authorId: leader.id,
+    authorId: leaderId,
     createdAt: '2026-11-10T21:10:00+09:00',
     updatedAt: '2026-11-10T22:02:00+09:00',
     pinned: true,
@@ -78,7 +85,7 @@ export const demoNotices: Notice[] = [
     id: 'n2',
     title: '중간 발표 일정 안내',
     body: ['중간 발표가 11/7(금) 14:00로 확정됐어요.', '발표 자료는 11/6(목)까지 자료실 › 파일에 올려주세요.'].join('\n'),
-    authorId: leader.id,
+    authorId: leaderId,
     createdAt: '2026-11-03T15:20:00+09:00',
     pinned: false,
     requestConfirm: true,
@@ -89,7 +96,7 @@ export const demoNotices: Notice[] = [
     id: 'n1',
     title: '그라운드 룰이 정해졌어요',
     body: ['• 회의 시작 10분 전까지 입장하기', '• 맡은 태스크는 마감 하루 전까지 진행 보고하기', '• 피드백은 24시간 안에 확인하고 답하기'].join('\n'),
-    authorId: leader.id,
+    authorId: leaderId,
     createdAt: '2026-10-27T20:05:00+09:00',
     pinned: false,
     requestConfirm: true,

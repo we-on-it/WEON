@@ -129,6 +129,8 @@ npm run tokens   # JSON → colors.css, numbers.css 재생성
 2. `vite.config.ts`의 `input`에 `'<경로>/index.html'` 추가
 3. 사이드바 메뉴에 해당하는 화면이면 각 진입점 `App.tsx`의 메뉴 이동에 경로 추가
 
+Google Analytics(측정 ID `G-YTSXR6JDY7`)는 `vite.config.ts`의 플러그인이 빌드할 때 `input`에 있는 모든 화면에 자동으로 넣어요. 그래서 새 화면을 추가할 때 따로 할 일은 없어요. `npm run dev`로 띄운 로컬 화면에는 들어가지 않아요.
+
 ```bash
 npm run build                     # dist/ 로 빌드
 npx vite preview                  # http://localhost:4173 에서 배포본 확인

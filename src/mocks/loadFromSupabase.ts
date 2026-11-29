@@ -4,6 +4,7 @@
 import { supabase } from '../lib/supabase';
 import {
   activities,
+  DEMO_AVATARS,
   CURRENT_USER_ID,
   events,
   milestones,
@@ -33,7 +34,7 @@ import type {
   User,
 } from './types';
 
-/** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 한서윤) */
+/** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 이시은) */
 const DEMO_USER_EMAIL = 'seoyun@weon.test';
 
 /** DB는 UTC로 돌려주므로, 화면이 기대하는 KST 문자열('2026-11-11T09:00:00+09:00')로 바꾼다 */
@@ -296,7 +297,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
 
     replace<User>(users, p.map((r) => ({
-      id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url, createdAt: kst(r.created_at),
+      id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url ?? DEMO_AVATARS[r.email] ?? null, createdAt: kst(r.created_at),
     })));
     replace<Team>(teams, t.map((r) => ({
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요

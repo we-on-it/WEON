@@ -55,7 +55,7 @@ export const Playground: Story = {
 
 /** 되돌리기=false (홈 찌르기 등) */
 export const Default: Story = {
-  args: { message: '최수아님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요' },
+  args: { message: '김민지님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요' },
   render: (args) => (
     <div style={{ minHeight: 260 }}>
       <ToastBar {...args} onClose={() => {}} />

@@ -4,7 +4,7 @@ import { DocumentEditor } from './DocumentEditor';
 
 const SAMPLE = `
 <h1>MIDU 3주차 회의록</h1>
-<p><b>일시</b> 2026년 11월 11일 18:00 · <b>참석</b> 한서윤, 박지유, 이하린, 최수아</p>
+<p><b>일시</b> 2026년 11월 11일 18:00 · <b>참석</b> 이시은, 구유경, 이지은, 김민지</p>
 <h2>논의 내용</h2>
 <ul>
   <li><p>홈 화면 캘린더 디자인 <mark data-color="var(--fill-brand-weak)" style="background-color: var(--fill-brand-weak)">최종 확정</mark></p></li>

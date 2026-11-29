@@ -12,17 +12,22 @@
   background: var(--fill-white);
 }
 
-/* 월 · 날짜 숫자: 16 Medium · letter-spacing -0.011em · tertiary (Figma #7C8490) */
-.month,
+/* 월 표시 "2026년 11월": Body1 SemiBold · primary */
+.month {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* 날짜 숫자: 16 Medium · letter-spacing -0.011em · secondary */
 .day {
-  color: var(--foreground-tertiary);
+  color: var(--foreground-secondary);
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
   letter-spacing: -0.011em;
-}
-.month {
-  margin: 0;
 }
 
 /* 날짜 줄 + 막대 영역 (gap 24) */

@@ -44,10 +44,19 @@ export const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'] 
 
 /* ── 인사말 ──────────────────────────────────────────── */
 
-/** "아침" · "오후" · "저녁" (KST 시각 기준) */
-export const greetingTime = (now: string = MOCK_NOW): string => {
+/** 시간대별 인사 문구 (KST 시각 기준) */
+const greetingPhrase = (hour: number): string => {
+  if (hour >= 6 && hour < 11) return '좋은 아침입니다.'; // 06:00–10:59
+  if (hour >= 11 && hour < 14) return '점심은 챙기셨나요?'; // 11:00–13:59
+  if (hour >= 14 && hour < 18) return '오후도 힘내봐요.'; // 14:00–17:59
+  if (hour >= 18 && hour < 22) return '오늘 하루도 수고했어요!'; // 18:00–21:59
+  return '늦은 시간까지 고생 많아요.'; // 22:00–05:59
+};
+
+/** "홍길동 님, 점심은 챙기셨나요?" */
+export const greetingMessage = (name: string, now: string = MOCK_NOW): string => {
   const hour = new Date(Date.parse(now) + KST_OFFSET_MS).getUTCHours();
-  return hour < 12 ? '아침' : hour < 18 ? '오후' : '저녁';
+  return `${name} 님, ${greetingPhrase(hour)}`;
 };
 
 /* ── 주간 캘린더 ─────────────────────────────────────── */

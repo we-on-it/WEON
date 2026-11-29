@@ -209,7 +209,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
           />
           <HistoryPanel history={data.history} />
           <div className={styles.actionsRow}>
-            <Button variant="neutral-outlined" onClick={() => setEditing(true)}>
+            <Button variant="neutral-weak" onClick={() => setEditing(true)}>
               태스크 수정
             </Button>
             <Button variant="critical-weak" onClick={() => setDeleting(true)}>

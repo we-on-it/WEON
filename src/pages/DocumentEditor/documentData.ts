@@ -6,7 +6,9 @@ export type DocProject = { id: string; name: string };
 /** 저장 팝업의 '저장 프로젝트' 목록 */
 export const demoDocProjects: DocProject[] = getMyTeams().map((t) => ({ id: t.id, name: t.name }));
 
-const midu = getTeamMembers('t1');
+// 더미 데이터는 't1', Supabase로 받으면 id가 uuid라 이름(MIDU)으로 찾아요
+const miduTeam = getMyTeams().find((t) => t.id === 't1') ?? getMyTeams().find((t) => t.name === 'MIDU');
+const midu = getTeamMembers(miduTeam?.id ?? 't1');
 const leader = midu.find((m) => m.role === 'leader') ?? midu[0];
 const attendees = midu.map((m) => m.name).join(' · ');
 
@@ -14,10 +16,10 @@ const attendees = midu.map((m) => m.name).join(' · ');
 export const demoWeeklyMinutes = {
   title: '11월 2주차 주간 회의록',
   templateName: '주간 회의록',
-  projectId: 't1',
+  projectId: miduTeam?.id ?? 't1',
   html: `
 <h1>11월 2주차 주간 회의록</h1>
-<p><span style="font-size: 13px; color: var(--palette-gray-500)">작성자&nbsp;&nbsp;${leader.name}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일시&nbsp;&nbsp;2026.11.10 (화) 19:00&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;참석자&nbsp;&nbsp;${attendees}</span></p>
+<p><span style="font-size: 13px; color: var(--palette-gray-500)">작성자&nbsp;&nbsp;${leader?.name ?? '팀장'}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일시&nbsp;&nbsp;2026.11.10 (화) 19:00&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;참석자&nbsp;&nbsp;${attendees}</span></p>
 <hr>
 <h2>1. 안건</h2>
 <ul>

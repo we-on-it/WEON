@@ -154,6 +154,11 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .titleLink:hover {
   text-decoration: underline;
 }
+/* 제목 링크가 ::after로 칸반 카드·목록 줄 전체를 덮어요 (나의 태스크와 같은 방식) */
+.task, .taskRow { position: relative; }
+.titleLink::after { content: ''; position: absolute; inset: 0; }
+.task .iconButton, .taskRow .iconButton { position: relative; z-index: 1; }
+.taskRow:hover { background: var(--fill-transparent-hover); }
 .titleLink:focus-visible {
   border-radius: var(--round-4);
   outline: 2px solid var(--border-focus);

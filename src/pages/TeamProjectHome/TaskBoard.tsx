@@ -31,6 +31,9 @@ type Props = {
   onCreate: () => void;
 };
 
+/** 태스크 상세 주소 (팀 프로젝트에서 들어왔다고 남겨서 사이드바가 이 팀을 켜요) */
+const taskHref = (id: string) => `../task/?id=${encodeURIComponent(id)}&from=team`;
+
 function TaskProgress({ task }: { task: BoardTask }) {
   return (
     <div className={styles.progressRow}>
@@ -50,12 +53,13 @@ function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit, onDe
       const project = projects.find(item => item.id === task.projectId) ?? projects[0];
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
-      return <tr key={task.id}>
+      return <tr key={task.id} className={styles.taskRow}>
         <td><DDay days={due.days} done={homeList && task.status === 'done'} /></td>
         <td><Badge size="large" style={{ background: 'var(--accent-background-' + project.color + ')',
           color: 'var(--accent-foreground-' + project.color + ')' }}>{project.name}</Badge></td>
         <td>{day} <span className={styles.time}>{time}</span></td>
-        <td><strong data-done={task.status === 'done'}>{task.title}</strong>
+        {/* 제목 링크가 ::after로 줄 전체를 덮어서, 줄 아무 데나 눌러도 태스크 상세로 가요 */}
+        <td><strong data-done={task.status === 'done'}><a className={styles.titleLink} href={taskHref(task.id)}>{task.title}</a></strong>
           <div className={styles.rowMeta}>
             {(homeList || allProjects) && task.milestone && <MilestoneChip type={task.milestone.type} name={task.milestone.name} />}
             <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
@@ -85,9 +89,9 @@ function TaskCard({ task, today, onEdit, onDelete, onDrag }: { onDelete: () => v
         <TaskMoreMenu title={task.title} onEdit={onEdit} onDelete={onDelete} />
       </div>
       <div>
-        {/* 제목을 누르면 태스크 상세로 가요 (팀 프로젝트에서 들어왔다고 남겨서 사이드바가 이 팀을 켜요) */}
+        {/* 제목 링크가 ::after로 카드 전체를 덮어서, 카드 아무 데나 눌러도 태스크 상세로 가요 */}
         <h4 className="typo-title">
-          <a className={styles.titleLink} href={`../task/?id=${encodeURIComponent(task.id)}&from=team`} draggable={false}>{task.title}</a>
+          <a className={styles.titleLink} href={taskHref(task.id)} draggable={false}>{task.title}</a>
         </h4>
         <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>{task.assignee || '미지정'}</strong></div>
       </div>

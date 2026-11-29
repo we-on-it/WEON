@@ -271,6 +271,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
               취소
             </Button>
             <Button
+              variant="critical-solid"
               onClick={async () => {
                 try {
                   await deleteTask(task.id);

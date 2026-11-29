@@ -1,13 +1,16 @@
 import { useId, useState } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { Icon } from '../../components/Icon/Icon';
+import { MilestoneChip } from '../../components/MilestoneChip/MilestoneChip';
 import { Popup } from '../../components/Popup/Popup';
 import { Select, SelectItem } from '../../components/Select/Select';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TextInputField } from '../../components/TextInputField/TextInputField';
+import { TaskMoreMenu } from './MoreMenu';
 import { deadline, type BoardTask, type Project } from './projectData';
 import styles from './TeamProjectHome.module.css';
 
@@ -16,8 +19,11 @@ type Props = {
   today: string;
   projects: Project[];
   allProjects?: boolean;
+  management?: boolean;
+  homeList?: boolean;
   initialView?: 'board' | 'list';
   onSave: (task: BoardTask) => void;
+  onDelete: (task: BoardTask) => void;
 };
 
 function TaskProgress({ task }: { task: BoardTask }) {
@@ -29,10 +35,10 @@ function TaskProgress({ task }: { task: BoardTask }) {
   );
 }
 
-function TaskTable({ tasks, today, projects, onEdit }: Pick<Props, 'tasks' | 'today' | 'projects'> & {
+function TaskTable({ tasks, today, projects, homeList, onEdit, onDelete }: Pick<Props, 'tasks' | 'today' | 'projects' | 'homeList' | 'onDelete'> & {
   onEdit: (task: BoardTask) => void;
 }) {
-  return <table className={styles.taskTable} aria-label="프로젝트 태스크 목록">
+  return <table className={styles.taskTable} data-home-list={homeList} aria-label="프로젝트 태스크 목록">
     <thead><tr>{['남은 일수', '프로젝트', '마감', '태스크', '진행률', '상태', ''].map(label =>
       <th key={label} scope="col" aria-label={label || '작업'}>{label}</th>)}</tr></thead>
     <tbody>{tasks.map(task => {
@@ -40,35 +46,42 @@ function TaskTable({ tasks, today, projects, onEdit }: Pick<Props, 'tasks' | 'to
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
       return <tr key={task.id}>
-        <td><DDay days={due.days} /></td>
+        <td><DDay days={due.days} done={homeList && task.status === 'done'} /></td>
         <td><Badge size="large" style={{ background: 'var(--accent-background-' + project.color + ')',
           color: 'var(--accent-foreground-' + project.color + ')' }}>{project.name}</Badge></td>
         <td>{day} <span className={styles.time}>{time}</span></td>
         <td><strong data-done={task.status === 'done'}>{task.title}</strong>
-          <div className={styles.rowMeta}><span>담당자 {task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
+          <div className={styles.rowMeta}>
+            {homeList && task.milestone && <MilestoneChip className={styles.milestoneLabel} type={task.milestone.type} name={task.milestone.name} />}
+            <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
         <td aria-label={STATUS_LABEL[task.status]}><StatusChip status={task.status} /></td>
-        <td><button className={styles.iconButton} aria-label={task.title + ' 편집'} onClick={() => onEdit(task)}><Icon name="more" /></button></td>
+        <td><TaskMoreMenu title={task.title} onEdit={() => onEdit(task)} onDelete={() => onDelete(task)} /></td>
       </tr>;
     })}{tasks.length === 0 && <tr><td colSpan={7}>태스크가 없습니다.</td></tr>}</tbody>
   </table>;
 }
 
-function TaskCard({ task, today, onEdit }: { task: BoardTask; today: string; onEdit: () => void }) {
+function TaskCard({ task, today, onEdit, onDelete, onDrag }: { onDelete: () => void; onDrag?: (id?: string) => void; task: BoardTask; today: string; onEdit: () => void }) {
   const due = deadline(task.dueAt, today);
   return (
-    <article className={styles.task}>
+    <article className={styles.task} draggable={Boolean(onDrag)} onDragStart={event => {
+      if (!onDrag) return;
+      event.dataTransfer.setData('text/plain', task.id);
+      event.dataTransfer.effectAllowed = 'move';
+      onDrag(task.id);
+    }} onDragEnd={() => onDrag?.()}>
       <div className={styles.row}>
         <strong className={styles.inline}>
           {task.siren && <Icon name="siren" size={16} className={styles.siren} title="사이렌" />}
           <DDay days={due.days} />
         </strong>
-        <button className={styles.iconButton} aria-label={task.title + ' 편집'} onClick={onEdit}><Icon name="more" /></button>
+        <TaskMoreMenu title={task.title} onEdit={onEdit} onDelete={onDelete} />
       </div>
       <div>
         <h4 className="typo-title">{task.title}</h4>
-        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>담당자 {task.assignee}</strong></div>
+        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>{task.assignee || '미지정'}</strong></div>
       </div>
       <TaskProgress task={task} />
       <footer className={styles.taskFooter}>
@@ -79,7 +92,15 @@ function TaskCard({ task, today, onEdit }: { task: BoardTask; today: string; onE
   );
 }
 
-export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Project[]; task: BoardTask; onSave: Props['onSave']; onClose: () => void }) {
+function changeStatus(task: BoardTask, status: BoardTask['status']): BoardTask {
+  if (task.status === status) return task;
+  const progress = status === 'done' ? 100 : status === 'todo' || task.progress === 100 ? 0 : task.progress;
+  return { ...task, status, progress };
+}
+
+export function TaskEditor({ task, onSave, onClose, projects, members }: { members?: Project['members']; projects?: Project[]; task: BoardTask; onSave: Props['onSave']; onClose: () => void }) {
+  const [assigneeId, setAssigneeId] = useState(task.assigneeId ?? '');
+  const [status, setStatus] = useState(task.status);
   const [title, setTitle] = useState(task.title);
   const [important, setImportant] = useState(task.siren ?? false);
   const [attempted, setAttempted] = useState(false);
@@ -93,7 +114,8 @@ export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Pro
       <form id={formId} onSubmit={(event) => {
         event.preventDefault();
         if (!title.trim()) { setAttempted(true); return; }
-        onSave({ ...task, projectId, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
+        const assignee = members?.find(member => member.id === assigneeId);
+        onSave({ ...changeStatus(task, status), ...(members ? { assigneeId, assignee: assignee?.name ?? '' } : {}), projectId, id: task.id || crypto.randomUUID(), title: title.trim(), siren: important });
         onClose();
       }}>
         {projects && !task.id && <Select aria-label="프로젝트" value={projectId} onValueChange={setProjectId}>
@@ -102,6 +124,15 @@ export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Pro
         <TextInputField label="태스크 이름" indicator="required" value={title} placeholder="태스크 이름을 입력하세요"
           status={attempted && !title.trim() ? 'error' : 'default'} error="이름을 입력해 주세요."
           onChange={(event) => setTitle(event.target.value)} />
+        {members && <label className={styles.statusField}>담당자
+          <select aria-label="담당자" value={assigneeId} onChange={event => setAssigneeId(event.target.value)}>
+            <option value="">미지정</option>
+            {members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+          </select></label>}
+        {members && <label className={styles.statusField}>상태
+          <select aria-label="상태" value={status} onChange={event => setStatus(event.target.value as BoardTask['status'])}>
+            {TASK_STATUSES.map(value => <option key={value} value={value}>{STATUS_LABEL[value]}</option>)}
+          </select></label>}
         <label className={styles.important}><input type="checkbox" checked={important} onChange={event => setImportant(event.target.checked)} />
           중요 태스크</label>
       </form>
@@ -109,13 +140,34 @@ export function TaskEditor({ task, onSave, onClose, projects }: { projects?: Pro
   );
 }
 
-export function TaskBoard({ tasks, today, projects, allProjects = false, initialView = 'board', onSave }: Props) {
+export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', onSave, onDelete }: Props) {
   const [view, setView] = useState(initialView);
+  const [deleting, setDeleting] = useState<BoardTask | null>(null);
   const [editing, setEditing] = useState<BoardTask | null>(null);
+  const [assigneeId, setAssigneeId] = useState<string>();
+  const [dragging, setDragging] = useState<string>();
+  const members = projects[0]?.members ?? [];
+  const selectedMember = members.find(member => member.id === assigneeId);
+  const visible = management && selectedMember ? tasks.filter(task => task.assigneeId === selectedMember.id) : tasks;
+  const newTask = <Button size="small" disabled={!projects.length} icon="plus" onClick={() => setEditing({
+    id: '', title: '', status: 'todo', assignee: selectedMember?.name ?? '', assigneeId: selectedMember?.id,
+    dueAt: null, progress: 0, comments: 0, files: 0,
+  })}>새 태스크</Button>;
   return (
+    <div className={management ? styles.management : undefined}>
+      {management && <header className={styles.managementHeading}><div><h2>팀 태스크 관리</h2>
+        <p>태스크 카드를 움직여서 상태를 변경할 수 있어요</p></div>{newTask}</header>}
     <section className={styles.board} aria-label="팀 태스크 현황">
       <header className={styles.boardHeader}>
-        {!allProjects && <h2 className={styles.boardTitle}>전체 <Badge shape="pill">{tasks.length}</Badge></h2>}
+        {!allProjects && <h2 className={styles.boardTitle}>{selectedMember?.name ?? '전체'} <Badge shape="pill">{visible.length}</Badge></h2>}
+        {management && <div className={styles.memberFilters} role="group" aria-label="담당자 필터">
+          {members.map(member => <button type="button" key={member.id} aria-label={member.name}
+            title={member.name} aria-pressed={member.id === assigneeId}
+            onClick={() => setAssigneeId(member.id === assigneeId ? undefined : member.id)}>
+            <Avatar size="large" initial={member.name.charAt(0)} src={member.avatarUrl ?? undefined}
+              state={member.id === assigneeId ? 'selected' : assigneeId ? 'dimmed' : 'default'} />
+          </button>)}
+        </div>}
         <div className={styles.boardActions} data-all={allProjects}>
           <SegmentedControl
             variant="icon-only"
@@ -127,26 +179,37 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, initial
             value={view}
             onValueChange={setView}
           />
-          <Button size="small" disabled={!projects.length} icon="plus" onClick={() => setEditing({
-            id: '', title: '', status: 'todo', assignee: '', dueAt: null, progress: 0, comments: 0, files: 0,
-          })}>새 태스크</Button>
+          {!management && newTask}
         </div>
       </header>
-      {view === 'list' ? <TaskTable tasks={tasks} today={today} projects={projects} onEdit={setEditing} /> : <div className={styles.columns}>
+      {view === 'list' ? <TaskTable homeList={homeList || management} tasks={visible} today={today} projects={projects} onEdit={setEditing} onDelete={setDeleting} /> : <div className={styles.columns}>
         {TASK_STATUSES.map((status) => {
-          const group = tasks.filter((task) => task.status === status);
+          const group = visible.filter((task) => task.status === status);
           return (
-            <section key={status} className={styles.column} aria-label={STATUS_LABEL[status]}>
+            <section key={status} className={styles.column} aria-label={STATUS_LABEL[status]}
+              onDragOver={event => { if (management && dragging) event.preventDefault(); }}
+              onDrop={event => {
+                if (!management || !dragging) return;
+                event.preventDefault();
+                const task = visible.find(item => item.id === dragging);
+                if (task && task.status !== status) onSave(changeStatus(task, status));
+                setDragging(undefined);
+              }}>
               <h3 aria-label={STATUS_LABEL[status] + ' ' + group.length + '개'}>
                 <StatusChip status={status} /><span>{group.length}</span>
               </h3>
-              {group.map((task) => <TaskCard key={task.id} task={task} today={today} onEdit={() => setEditing(task)} />)}
+              {group.map(task => <TaskCard key={task.id} task={task} today={today} onEdit={() => setEditing(task)} onDelete={() => setDeleting(task)}
+                onDrag={management ? setDragging : undefined} />)}
               {group.length === 0 && <p className={styles.muted}>태스크가 없습니다.</p>}
             </section>
           );
         })}
       </div>}
-      {editing && <TaskEditor projects={allProjects ? projects : undefined} task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
-    </section>
+      {deleting && <Popup open size="small" title="태스크 삭제" onClose={() => setDeleting(null)} actions={<>
+        <Button variant="neutral-weak" onClick={() => setDeleting(null)}>취소</Button>
+        <Button onClick={() => { onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
+      </>}>‘{deleting.title}’ 태스크를 삭제할까요?</Popup>}
+      {editing && <TaskEditor members={management ? members : undefined} projects={allProjects ? projects : undefined} task={editing} onClose={() => setEditing(null)} onSave={onSave} />}
+    </section></div>
   );
 }

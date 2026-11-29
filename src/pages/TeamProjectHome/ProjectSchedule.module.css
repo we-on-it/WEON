@@ -20,7 +20,12 @@ html:has(.schedule) { overflow-y: scroll; }
 .dates { position: absolute; inset: 0; border-right: 1px solid var(--border-weak); }
 .dates time { border-left: 1px solid var(--border-weak); padding: var(--padding-8) var(--padding-10); font-size: var(--font-size-body2); }
 .dates time[data-outside=true] { color: var(--foreground-quaternary); }
-.dates time[aria-current=date] { background: var(--fill-brand-weak); color: var(--foreground-brand); }
+.dates time[aria-current=date] {
+  background: var(--fill-neutral-weak);
+  color: var(--palette-blue-700);
+  font-size: var(--font-size-caption1);
+  font-weight: var(--font-weight-semibold);
+}
 .bars { position: relative; padding: var(--padding-28) 0 var(--padding-4); grid-auto-flow: row dense; gap: var(--gap-2) 0; pointer-events: none; }
 .bar { display: flex; align-items: center; gap: var(--gap-4); box-sizing: border-box; min-width: 0; height: 20px; padding: 0 var(--padding-8); margin: 0 4px; border-radius: var(--round-6, 6px); font-size: var(--font-size-caption2); }
 .bar svg { flex: none; }

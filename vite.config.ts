@@ -28,5 +28,5 @@ function googleAnalytics(id: string): Plugin {
 
 export default defineConfig({
   plugins: [react(), googleAnalytics(GA_MEASUREMENT_ID)],
-  build: { rollupOptions: { input: ['index.html', 'team-project-home/index.html', 'team-project-all/index.html', 'my-tasks/index.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'team-project-home/index.html', 'team-project-all/index.html', 'my-tasks/index.html', 'notifications/index.html'] } },
 });

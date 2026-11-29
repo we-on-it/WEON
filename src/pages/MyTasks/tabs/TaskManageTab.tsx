@@ -1,18 +1,15 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { DDay } from '../../../components/DDay/DDay';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
+import { Icon } from '../../../components/Icon/Icon';
+import type { IconName } from '../../../components/Icon/icons';
 import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
-import attachmentIcon from '../assets/attachment.svg';
-import commentIcon from '../assets/comment.svg';
-import moreIcon from '../assets/more.svg';
-import viewBoard from '../assets/view-board.svg';
-import viewList from '../assets/view-list.svg';
 import {
   daysUntil,
   formatMonthDay,
@@ -172,10 +169,10 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         )}
 
         <div className={styles.viewToggle} role="radiogroup" aria-label="보기 방식">
-          <ViewToggleButton selected={view === 'list'} icon={viewList} onClick={() => setView('list')}>
+          <ViewToggleButton selected={view === 'list'} icon="list-bullet" onClick={() => setView('list')}>
             목록
           </ViewToggleButton>
-          <ViewToggleButton selected={view === 'board'} icon={viewBoard} onClick={() => setView('board')}>
+          <ViewToggleButton selected={view === 'board'} icon="kanban" onClick={() => setView('board')}>
             보드
           </ViewToggleButton>
         </div>
@@ -191,24 +188,10 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   );
 }
 
-/**
- * 피그마에서 받은 SVG를 모양으로만 쓰고 색은 글자 색(currentColor)을 따라요.
- * SVG 안에 박힌 회색 대신 토큰 색(foreground/*)이 적용돼요.
- */
-function MaskIcon({ src, size, className }: { src: string; size: number; className?: string }) {
-  return (
-    <span
-      className={[styles.maskIcon, className].filter(Boolean).join(' ')}
-      style={{ '--icon-url': `url("${src}")`, '--icon-size': `${size}px` } as CSSProperties}
-      aria-hidden
-    />
-  );
-}
-
-function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: string; onClick: () => void; children: string }) {
+function ViewToggleButton({ selected, icon, onClick, children }: { selected: boolean; icon: IconName; onClick: () => void; children: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} className={styles.viewButton} onClick={onClick}>
-      <MaskIcon src={icon} size={20} />
+      <Icon name={icon as never} size={20} />
       {children}
     </button>
   );
@@ -276,11 +259,10 @@ function Progress({ row, label }: { row: Row; label: ReactNode }) {
   );
 }
 
-function Count({ icon, label, value }: { icon: string; label: string; value: number | undefined }) {
+function Count({ icon, label, value }: { icon: ReactNode; label: string; value: number | undefined }) {
   return (
     <span className={styles.count} aria-label={`${label} ${value ?? 0}개`}>
-      {/* SVG 원본 색 대신 글자 색(foreground/tertiary)으로 칠하려고 mask로 그려요 */}
-      <MaskIcon src={icon} size={14} />
+      {icon}
       {value ?? 0}
     </span>
   );
@@ -315,7 +297,7 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
               <Title row={row} actions={actions} className={styles.rowTitle} />
               <span className={styles.meta}>
                 {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
-                <Count icon={commentIcon} label="댓글" value={row.commentCount} />
+                <Count icon={<Icon name="chat-text" size={16} />} label="댓글" value={row.commentCount} />
                 <span>{updated ? `최근 업데이트 ${updated}` : '업데이트 없음'}</span>
               </span>
             </span>
@@ -352,7 +334,7 @@ function MoreMenu({ row, actions }: { row: Row; actions: RowActions }) {
       width={200}
       trigger={
         <button type="button" className={styles.iconButton} aria-label={`${row.title} 더보기`}>
-          <MaskIcon src={moreIcon} size={24} className={styles.moreIcon} />
+          <Icon name="more" size={24} className={styles.moreIcon} />
         </button>
       }
     >
@@ -417,8 +399,8 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
         <Progress row={row} label={`${row.percent}%`} />
       </div>
       <div className={styles.cardFooter}>
-        <Count icon={commentIcon} label="댓글" value={row.commentCount} />
-        <Count icon={attachmentIcon} label="첨부 파일" value={row.fileCount} />
+        <Count icon={<Icon name="chat-text" size={16} />} label="댓글" value={row.commentCount} />
+        <Count icon={<Icon name="link" size={16} />} label="첨부 파일" value={row.fileCount} />
         <span className={styles.spacer} />
         <span className={styles.cardUpdated}>{updated ? `${updated} 업데이트` : '업데이트 없음'}</span>
       </div>

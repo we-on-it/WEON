@@ -15,6 +15,7 @@ import {
   taskAttachments,
   taskComments,
   tasks,
+  teamDocuments,
   teamMembers,
   teams,
   users,
@@ -30,6 +31,7 @@ import type {
   TaskAttachment,
   TaskComment,
   Team,
+  TeamDocument,
   TeamMember,
   User,
 } from './types';
@@ -180,7 +182,10 @@ export async function saveReport(input: {
 /** 결과물 제출 (submit_task_result) */
 export async function saveSubmission(input: {
   taskId: string;
-  resultUrl: string;
+  /** 외부 링크로 낼 때. 자료실 문서로 내면 null */
+  resultUrl: string | null;
+  /** 자료실 문서로 낼 때. 외부 링크로 내면 null */
+  documentId: string | null;
   summary: string;
   aiUse: AiUseLevel;
   aiTools: string | null;
@@ -189,7 +194,7 @@ export async function saveSubmission(input: {
   if (!loadedFromSupabase) return 'skipped';
   const { error } = await supabase.rpc('submit_task_result', {
     p_task_id: input.taskId, p_result_url: input.resultUrl, p_summary: input.summary, p_ai_use: input.aiUse,
-    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID,
+    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID, p_document_id: input.documentId,
   });
   if (error) fail('제출하지 못했어요.', error);
   return 'saved';
@@ -358,9 +363,9 @@ export async function loadFromSupabase(): Promise<boolean> {
       return null;
     });
     // 모두 받은 다음에 한꺼번에 갈아끼워요. 중간에 시간이 넘으면 아무것도 안 바뀐 채로 더미 데이터를 써요
-    const [[p, t, tm, e, m, k, n], [subtaskRows, activityRows, commentRows, attachmentRows]] = await Promise.all([
+    const [[p, t, tm, e, m, k, n], [subtaskRows, activityRows, commentRows, attachmentRows, documentRows]] = await Promise.all([
       Promise.all(['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchTable)),
-      Promise.all(['subtasks', 'activities', 'task_comments', 'task_attachments'].map(optional)),
+      Promise.all(['subtasks', 'activities', 'task_comments', 'task_attachments', 'documents'].map(optional)),
     ]);
     const me = p.find((r) => r.email === DEMO_USER_EMAIL);
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
@@ -434,8 +439,13 @@ export async function loadFromSupabase(): Promise<boolean> {
       id: r.id, taskId: r.task_id, authorId: r.author_id, kind: r.kind, body: r.body, createdAt: kst(r.created_at),
     })));
     replace<TaskAttachment>(taskAttachments, (attachmentRows ?? []).map((r) => ({
-      id: r.id, taskId: r.task_id, addedBy: r.added_by, source: r.source, url: r.url, label: r.label,
-      createdAt: kst(r.created_at),
+      id: r.id, taskId: r.task_id, addedBy: r.added_by, source: r.source, url: r.url, documentId: r.document_id ?? null,
+      label: r.label, createdAt: kst(r.created_at),
+    })));
+    // 자료실 문서 (migrations/20261129000011). 자동 저장된 임시 문서는 빼요
+    replace<TeamDocument>(teamDocuments, (documentRows ?? []).filter((r) => r.in_library).map((r) => ({
+      id: r.id, teamId: r.team_id, title: r.title, format: r.format, contentHtml: r.content_html, createdBy: r.created_by,
+      updatedAt: kst(r.updated_at),
     })));
     setCurrentUserId(me.id);
     loadedFromSupabase = true;

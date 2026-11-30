@@ -11,6 +11,7 @@ import type {
   TaskAttachment,
   TaskComment,
   Team,
+  TeamDocument,
   TeamMember,
   User,
 } from './types';
@@ -236,8 +237,21 @@ export const taskComments: TaskComment[] = [
 ];
 
 export const taskAttachments: TaskAttachment[] = [
-  { id: 'f1', taskId: 'k15', addedBy: 'u1', source: 'report', url: 'https://www.figma.com/file/hifi-mockup', label: null, createdAt: '2026-11-10T14:20:00+09:00' },
-  { id: 'f2', taskId: 'k15', addedBy: 'u5', source: 'request', url: 'https://www.notion.so/weon/IA-v2', label: 'IA_v2', createdAt: '2026-11-09T11:00:00+09:00' },
+  { id: 'f1', taskId: 'k15', addedBy: 'u1', source: 'report', url: 'https://www.figma.com/file/hifi-mockup', documentId: null, label: null, createdAt: '2026-11-10T14:20:00+09:00' },
+  { id: 'f2', taskId: 'k15', addedBy: 'u5', source: 'request', url: 'https://www.notion.so/weon/IA-v2', documentId: null, label: 'IA_v2', createdAt: '2026-11-09T11:00:00+09:00' },
+];
+
+// ── 자료실 문서 (문서 편집기에서 '자료실에 저장하기'한 것) ──
+// 결과물 제출에서 링크 대신 고를 수 있어요. Supabase로 보면 documents(in_library) 행으로 갈아끼워요
+export const teamDocuments: TeamDocument[] = [
+  {
+    id: 'd1', teamId: 't2', title: '사용자 리서치', format: 'online', createdBy: 'u2', updatedAt: '2026-11-08T16:10:00+09:00',
+    contentHtml: '<h1>사용자 리서치</h1><h2>1. 조사 목적</h2><p>하이파이 목업 전에 주요 사용자의 탐색 습관을 확인해요.</p><h2>2. 결과</h2><ul><li>필터를 먼저 쓰는 사용자가 많았어요</li><li>상단 고정 버튼을 더 빨리 찾았어요</li></ul>',
+  },
+  {
+    id: 'd2', teamId: 't2', title: '주간 회의록 11월 2주차', format: 'online', createdBy: 'u1', updatedAt: '2026-11-10T21:30:00+09:00',
+    contentHtml: '<h1>주간 회의록</h1><h2>1. 안건</h2><p>하이파이 목업 리뷰 일정</p><h2>2. 결정 사항</h2><p>버튼은 상단 고정으로 맞춰요.</p><h2>3. 다음 할 일</h2><p>리뷰 반영 후 공유</p>',
+  },
 ];
 
 // 세부 태스크 개수 · 댓글 수 · 첨부 수는 위 줄에서 센다 (DB 트리거와 같음)

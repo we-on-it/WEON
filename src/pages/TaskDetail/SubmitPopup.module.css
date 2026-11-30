@@ -35,6 +35,20 @@
   gap: var(--gap-8);
 }
 
+/* 링크 · 자료실 문서 고르기 (내용 폭만큼) */
+.resultKind {
+  align-self: flex-start;
+}
+
+/* 자료실이 비었을 때 안내: Body2/Medium · tertiary */
+.emptyDocs {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
 /* AI 활용도: 같은 폭 4칸 · gap 8 */
 .aiOptions {
   display: flex;

@@ -7,13 +7,14 @@ import { FieldFooter, FieldHeader } from '../../components/Field/Field';
 import { Icon } from '../../components/Icon/Icon';
 import { MilestoneChip } from '../../components/MilestoneChip/MilestoneChip';
 import { Popup } from '../../components/Popup/Popup';
+import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
+import { Select, SelectItem } from '../../components/Select/Select';
 import { TextAreaField } from '../../components/TextAreaField/TextAreaField';
 import { TextInput } from '../../components/TextInput/TextInput';
-import { TextInputField } from '../../components/TextInputField/TextInputField';
 import { track } from '../../lib/analytics';
 import { checkLinks } from '../../lib/checkLinks';
 import { AI_USE_LABEL, isHttpUrl, type SubmissionInput } from '../../mocks/taskDetailQueries';
-import type { AiUseLevel, Milestone, Task, Team } from '../../mocks/types';
+import type { AiUseLevel, Milestone, Task, Team, TeamDocument } from '../../mocks/types';
 import { daysUntil } from '../MyTasks/myTasksOverview';
 import { formatDue } from './format';
 import styles from './SubmitPopup.module.css';
@@ -28,12 +29,29 @@ type SourceDraft = { key: string; url: string; ok?: boolean | 'checking' | 'unkn
 
 const newSource = (): SourceDraft => ({ key: crypto.randomUUID(), url: '' });
 
+/** 결과물을 내는 방법: 외부 링크 · 자료실 문서 */
+type ResultKind = 'link' | 'document';
+const RESULT_KINDS = [
+  { value: 'link', label: '링크' },
+  { value: 'document', label: '자료실 문서' },
+] as const;
+
+const FORMAT_LABEL: Record<TeamDocument['format'], string> = { docx: 'Word', pdf: 'PDF', online: 'WEON 문서' };
+
+/** '2026-11-10T21:30:00+09:00' → '11/10 수정' */
+const editedOn = (iso: string) => {
+  const d = new Date(Date.parse(iso) + 9 * 3_600_000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} 수정`;
+};
+
 export type SubmitPopupProps = {
   open: boolean;
   onClose: () => void;
   task: Task;
   team: Team | undefined;
   milestone: Milestone | undefined;
+  /** 같은 팀 자료실 문서. 결과물로 고를 수 있어요 (최근 수정 순) */
+  documents: TeamDocument[];
   /** 세부 태스크 완료 수 / 전체 수 */
   subtasks: { done: number; total: number };
   now: string;
@@ -42,17 +60,19 @@ export type SubmitPopupProps = {
 };
 
 /**
- * 결과물 제출 팝업 (Figma 454:20384). 결과물은 링크로만 받아요 (파일 업로드 없음).
+ * 결과물 제출 팝업 (Figma 454:20384). 결과물은 외부 링크나 WEON 자료실 문서로 받아요 (파일 업로드 없음).
  * 핵심 요약은 붙여넣기를 막고 직접 쓰게 해요. 출처 링크는 Edge Function `check-link`로 열리는지 확인하고,
  * 리서치 마일스톤의 태스크는 확인된 출처가 1개 이상 있어야 제출돼요 (Figma MilestoneChip 설명).
  * 제출하면 남은 세부 태스크가 함께 완료되고 태스크가 '완료'로 바뀌어요.
  */
-export function SubmitPopup({ open, onClose, task, team, milestone, subtasks, now, onSubmit }: SubmitPopupProps) {
+export function SubmitPopup({ open, onClose, task, team, milestone, documents, subtasks, now, onSubmit }: SubmitPopupProps) {
   const formId = useId();
-  const ids = { result: useId(), summary: useId(), ai: useId(), sources: useId() };
+  const ids = { result: useId(), resultLabel: useId(), summary: useId(), ai: useId(), sources: useId() };
   const sourceRequired = milestone?.type === 'research';
 
+  const [resultKind, setResultKind] = useState<ResultKind>('link');
   const [resultUrl, setResultUrl] = useState('');
+  const [documentId, setDocumentId] = useState('');
   const [summary, setSummary] = useState('');
   const [aiUse, setAiUse] = useState<AiUseLevel | null>(null);
   const [aiTools, setAiTools] = useState('');
@@ -66,7 +86,7 @@ export function SubmitPopup({ open, onClose, task, team, milestone, subtasks, no
 
   const filled = sources.filter((s) => s.url.trim());
   const errors = {
-    result: !isHttpUrl(resultUrl),
+    result: resultKind === 'link' ? !isHttpUrl(resultUrl) : !documents.some((d) => d.id === documentId),
     summary: !summary.trim() || summary.length > SUMMARY_MAX,
     ai: aiUse === null,
     sourceFormat: filled.some((s) => !isHttpUrl(s.url)),
@@ -124,8 +144,9 @@ export function SubmitPopup({ open, onClose, task, team, milestone, subtasks, no
       const list = filled.map((s) => ({ url: s.url.trim(), ok: checked[s.url.trim()] === true }));
       if (sourceRequired && !list.some((s) => s.ok)) return;
 
-      await onSubmit({ taskId: task.id, resultUrl, summary, aiUse: aiUse!, aiTools, sources: list });
-      track('task_submit', { ai_use: aiUse!, sources: list.length, research: sourceRequired });
+      const result = resultKind === 'link' ? { kind: 'link' as const, url: resultUrl } : { kind: 'document' as const, documentId };
+      await onSubmit({ taskId: task.id, result, summary, aiUse: aiUse!, aiTools, sources: list });
+      track('task_submit', { ai_use: aiUse!, sources: list.length, research: sourceRequired, result: resultKind });
       onClose();
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : '제출하지 못했어요. 다시 시도해 주세요.');
@@ -172,20 +193,68 @@ export function SubmitPopup({ open, onClose, task, team, milestone, subtasks, no
           {milestone && <MilestoneChip type={milestone.type} name={milestone.name} />}
         </div>
 
-        <TextInputField
-          id={ids.result}
-          label="결과물 링크"
-          indicator="required"
-          type="url"
-          inputMode="url"
-          value={resultUrl}
-          onChange={(event) => setResultUrl(event.target.value)}
-          placeholder="https://  피그마 · 노션 · 드라이브 링크"
-          description="파일은 드라이브 등에 올린 뒤 링크로 붙여 주세요."
-          status={show(errors.result) ? 'error' : 'default'}
-          error={resultUrl.trim() ? '링크는 http:// 또는 https://로 시작해야 해요.' : '결과물 링크를 붙여 주세요.'}
-          autoFocus
-        />
+        <div className={styles.field}>
+          <FieldHeader label={<span id={ids.resultLabel}>결과물</span>} htmlFor={ids.result} indicator="required" />
+          <SegmentedControl
+            className={styles.resultKind}
+            options={RESULT_KINDS}
+            value={resultKind}
+            onValueChange={setResultKind}
+            aria-label="결과물 내는 방법"
+          />
+          {resultKind === 'link' ? (
+            <TextInput
+              id={ids.result}
+              type="url"
+              inputMode="url"
+              value={resultUrl}
+              onChange={(event) => setResultUrl(event.target.value)}
+              placeholder="https://  피그마 · 노션 · 드라이브 링크"
+              aria-labelledby={ids.resultLabel}
+              aria-describedby={`${ids.result}-${show(errors.result) ? 'error' : 'description'}`}
+              invalid={show(errors.result)}
+              autoFocus
+            />
+          ) : documents.length > 0 ? (
+            <Select
+              id={ids.result}
+              value={documentId}
+              onValueChange={setDocumentId}
+              placeholder="자료실 문서를 고르세요"
+              aria-labelledby={ids.resultLabel}
+              aria-describedby={`${ids.result}-${show(errors.result) ? 'error' : 'description'}`}
+              invalid={show(errors.result)}
+            >
+              {documents.map((d) => (
+                <SelectItem key={d.id} value={d.id} description={`${FORMAT_LABEL[d.format]} · ${editedOn(d.updatedAt)}`}>
+                  {d.title}
+                </SelectItem>
+              ))}
+            </Select>
+          ) : (
+            <p id={ids.result} className={styles.emptyDocs}>
+              {team?.name ?? '팀'} 자료실에 저장된 문서가 없어요. 팀 프로젝트 홈에서 문서를 쓰고 ‘자료실에 저장하기’를 눌러 주세요.
+            </p>
+          )}
+          <FieldFooter
+            description={
+              resultKind === 'link'
+                ? '파일은 드라이브 등에 올린 뒤 링크로 붙여 주세요.'
+                : 'WEON 문서 편집기에서 쓰고 자료실에 저장한 문서를 연결해요.'
+            }
+            descriptionId={`${ids.result}-description`}
+            hasDescription={!show(errors.result)}
+            error={
+              resultKind === 'document'
+                ? '연결할 자료실 문서를 골라 주세요.'
+                : resultUrl.trim()
+                  ? '링크는 http:// 또는 https://로 시작해야 해요.'
+                  : '결과물 링크를 붙여 주세요.'
+            }
+            errorId={`${ids.result}-error`}
+            hasError={show(errors.result)}
+          />
+        </div>
 
         <TextAreaField
           id={ids.summary}

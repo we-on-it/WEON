@@ -81,7 +81,8 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
 export async function deleteTeamInDb(id: string): Promise<void> {
   if (!isLoadedFromSupabase()) throw new Error('서버에 연결한 뒤 팀을 삭제해 주세요.');
   const { data, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError || !data.session) throw new Error('팀을 삭제하려면 팀장 계정으로 로그인해 주세요.');
+  if (sessionError) throw new Error('로그인 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  if (!data.session) throw new Error('시연용 프로필로는 팀을 삭제할 수 없어요.');
 
   const { data: deleted, error } = await supabase.from('teams').delete().eq('id', id).select('id').maybeSingle();
   if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');

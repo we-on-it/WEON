@@ -53,6 +53,8 @@ export const createTeamInDb: CreateTeam = async (values) => {
     description: values.course,
     color: data.color,
     accent: data.accent,
+    startDate: toDateString(values.startDate),
+    endDate: toDateString(values.endDate),
     createdAt: data.created_at,
   });
   teamMembers.push({ teamId: data.id, userId: CURRENT_USER_ID, role: 'leader', joinedAt: data.created_at });
@@ -70,5 +72,7 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
 
   const local = teams.find((t) => t.id === team.id);
   // 2단계에서 [이전]으로 돌아가 수업/소속을 고쳐도 한 줄 소개에 바로 반영되게 description도 같이
-  if (local) Object.assign(local, { name: row.name, description: row.course, color: row.color, accent: row.accent });
+  if (local) Object.assign(local, {
+    name: row.name, description: row.course, color: row.color, accent: row.accent, startDate: row.start_date, endDate: row.end_date,
+  });
 };

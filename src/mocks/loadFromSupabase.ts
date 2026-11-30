@@ -387,6 +387,7 @@ export async function loadFromSupabase(): Promise<boolean> {
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요
       // 한 줄 소개: 새 팀 모달의 수업/소속(course)이 있으면 그걸, 없으면 기존 데모 description
       id: r.id, slug: r.slug ?? r.id, name: r.name, description: r.course || r.description, color: r.color, accent: r.accent,
+      startDate: r.start_date ?? undefined, endDate: r.end_date ?? undefined,
       createdAt: kst(r.created_at),
     })));
     replace<TeamMember>(teamMembers, tm.map((r) => ({

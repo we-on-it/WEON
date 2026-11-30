@@ -228,8 +228,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
   const shift = (step: number) => setAnchor(monthStart(anchor, step));
   return <section className={styles.schedule} data-schedule-view={view} aria-label="전체 일정">
-    <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
-      {onCreateTask && <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button>}</header>
+    {onCreateTask && <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
+      <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>}
     <Calendar
       className={styles.panel}
       title={formatYearMonth(calendar ? anchor : visibleDay)}

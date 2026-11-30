@@ -101,7 +101,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
   };
 
   return (
-    <section className={styles.panel} aria-labelledby="comment-title">
+    <section id="comments" className={styles.panel} aria-labelledby="comment-title">
       <div className={styles.panelHead}>
         <h2 id="comment-title" className={styles.panelTitle}>
           댓글

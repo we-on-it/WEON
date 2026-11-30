@@ -17,6 +17,7 @@ const projects = teams.map((t) => ({ id: t.id, name: t.name }));
 const params = new URLSearchParams(window.location.search);
 const taskId = params.get('id') ?? '';
 const fromTeam = params.get('from') === 'team';
+const fromNotifications = params.get('from') === 'notifications';
 const openSubmit = params.get('submit') === '1';
 const teamId = getTaskDetail(taskId)?.task.teamId;
 
@@ -36,14 +37,16 @@ export function App() {
       params.delete('submit');
       window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
     }
-    if (window.location.hash === '#report') document.getElementById('report')?.scrollIntoView({ block: 'start' });
+    // #report(진행 상황 보고) · #comments(댓글)로 들어오면 그 칸으로 내려가요
+    const section = window.location.hash.slice(1);
+    if (section === 'report' || section === 'comments') document.getElementById(section)?.scrollIntoView({ block: 'start' });
   }, []);
 
   return (
     <AppLayout
       sidebar={
         <Sidebar
-          activeMenu={fromTeam ? 'team-project' : 'my-tasks'}
+          activeMenu={fromTeam ? 'team-project' : fromNotifications ? 'notifications' : 'my-tasks'}
           projects={projects}
           activeProjectId={fromTeam ? teamId : undefined}
           userName={user.name}

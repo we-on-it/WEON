@@ -96,8 +96,18 @@ export const markNotificationsRead = (ids: ID[]): void => {
   notifications.forEach((n) => {
     if (set.has(n.id)) n.read = true;
   });
-  void saveNotificationsRead(ids);
+  pendingRead = Promise.all([pendingRead, saveNotificationsRead(ids)]).then(() => undefined);
 };
+
+/** 아직 DB에 저장 중인 읽음 표시 */
+let pendingRead: Promise<void> = Promise.resolve();
+
+/**
+ * 읽음 표시 저장이 끝날 때까지 기다려요 (최대 1.5초). 알림을 누르자마자 다른 화면으로 가면
+ * 저장 요청이 끊겨 다시 안 읽음으로 보여서, 이동하기 전에 기다려요
+ */
+export const whenNotificationsSaved = (): Promise<void> =>
+  Promise.race([pendingRead, new Promise<void>((resolve) => setTimeout(resolve, 1500))]);
 
 /** 나에게 온 요청 중 안 읽은 것, 최신순 */
 export const getMyUnreadRequests = (): Notification[] => getMyRequests().filter((n) => !n.read);

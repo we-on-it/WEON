@@ -101,7 +101,12 @@ export function MyTasks({
 
       <div role="tabpanel" aria-label={TAB_LABEL[tab]}>
         {tab === 'home' && (
-          <HomeTab overview={overview} onTaskSelect={onTaskSelect} onRequestSelect={onRequestSelect} />
+          <HomeTab
+            overview={overview}
+            onTaskSelect={onTaskSelect}
+            // 요청을 눌러 열면 읽음으로 바꿔요
+            onRequestSelect={onRequestSelect && ((id) => { markRead([id]); onRequestSelect(id); })}
+          />
         )}
         {tab === 'schedule' && <ScheduleTab />}
         {tab === 'manage' && <TaskManageTab onTaskSelect={onTaskSelect} onRequestSubmit={onRequestSubmit} />}

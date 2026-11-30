@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Icon } from '../../components/Icon/Icon';
 import { MILESTONE_TYPE_LABEL } from '../../components/MilestoneChip/MilestoneChip';
 import { StatusChip, type TaskStatusValue } from '../../components/StatusChip/StatusChip';
 import { shortLink } from '../../mocks/taskDetailQueries';
-import type { Activity, AttachmentSource, ID, Milestone, TaskAttachment } from '../../mocks/types';
+import type { Activity, AttachmentSource, ID, Milestone, TaskAttachment, TeamDocument } from '../../mocks/types';
+import { DocumentViewPopup } from './DocumentViewPopup';
 import { formatMonthDay } from '../MyTasks/myTasksOverview';
 import { formatStamp } from './format';
 import styles from './TaskDetail.module.css';
@@ -64,8 +66,12 @@ const SOURCE_LABEL: Record<AttachmentSource, string> = {
   request: '요청자 첨부',
 };
 
-/** 첨부 파일 패널 (Figma 893:23220). 링크만 있어요 (파일 업로드 없음). 새 탭으로 열려요 */
-export function AttachmentPanel({ attachments }: { attachments: TaskAttachment[] }) {
+/**
+ * 첨부 파일 패널 (Figma 893:23220). 파일 업로드는 없어요.
+ * 외부 링크는 새 탭으로, 자료실 문서는 이 화면에서 읽기 전용으로 열려요.
+ */
+export function AttachmentPanel({ attachments, documents }: { attachments: TaskAttachment[]; documents: TeamDocument[] }) {
+  const [viewing, setViewing] = useState<TeamDocument | null>(null);
   return (
     <section className={styles.panel} aria-labelledby="attachment-title">
       <div className={styles.panelHead}>
@@ -77,17 +83,38 @@ export function AttachmentPanel({ attachments }: { attachments: TaskAttachment[]
         <p className={styles.empty}>진행 상황을 보고할 때 링크를 넣으면 여기에 모여요.</p>
       ) : (
         <ul className={styles.links}>
-          {attachments.map((f) => (
-            <li key={f.id}>
-              <a className={styles.link} href={f.url} target="_blank" rel="noreferrer noopener">
-                <Icon name="arrow-up-right" size={16} />
-                <span className={styles.linkText}>{f.label ?? shortLink(f.url)}</span>
-                <span className={styles.linkSource}>({SOURCE_LABEL[f.source]})</span>
-              </a>
-            </li>
-          ))}
+          {attachments.map((f) => {
+            const source = <span className={styles.linkSource}>({SOURCE_LABEL[f.source]})</span>;
+            if (f.url !== null)
+              return (
+                <li key={f.id}>
+                  <a className={styles.link} href={f.url} target="_blank" rel="noreferrer noopener">
+                    <Icon name="arrow-up-right" size={16} />
+                    <span className={styles.linkText}>{f.label ?? shortLink(f.url)}</span>
+                    {source}
+                  </a>
+                </li>
+              );
+            const doc = documents.find((d) => d.id === f.documentId);
+            return (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  className={`${styles.link} ${styles.docLink}`}
+                  onClick={() => doc && setViewing(doc)}
+                  disabled={!doc}
+                  title={doc ? undefined : '자료실에서 찾을 수 없는 문서예요'}
+                >
+                  <Icon name="document" size={16} />
+                  <span className={styles.linkText}>{doc?.title ?? f.label ?? '자료실 문서'}</span>
+                  {source}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
+      <DocumentViewPopup document={viewing} onClose={() => setViewing(null)} />
     </section>
   );
 }

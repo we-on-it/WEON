@@ -248,7 +248,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
               refresh();
             }}
           />
-          <AttachmentPanel attachments={data.attachments} />
+          <AttachmentPanel attachments={data.attachments} documents={data.documents} />
           {data.teamMilestones.length > 0 && (
             <MilestonePanel milestones={data.teamMilestones} currentId={task.milestoneId} now={now} />
           )}
@@ -261,6 +261,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
         task={task}
         team={team}
         milestone={milestone}
+        documents={data.documents}
         subtasks={task.subtasks ?? { done: 0, total: 0 }}
         now={now}
         onSubmit={async (input) => {

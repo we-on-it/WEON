@@ -45,7 +45,7 @@ export const Default: Story = {};
 /** 리서치 마일스톤 태스크. 결과물 제출에서 확인된 출처가 1개 이상 필요해요 */
 export const Research: Story = { args: { taskId: 'k14' } };
 
-/** 결과물 제출 팝업 (Figma 454:20384)을 연 상태. 결과물은 링크로만 받아요 */
+/** 결과물 제출 팝업 (Figma 454:20384)을 연 상태. 결과물은 외부 링크나 자료실 문서로 받아요 */
 export const Submit: Story = { args: { openSubmit: true } };
 
 /** 세부 태스크 · 댓글 · 첨부가 없는 태스크 */

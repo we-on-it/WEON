@@ -647,6 +647,22 @@
   text-decoration: underline;
 }
 
+/* 자료실 문서: 링크와 같은 모양의 버튼 */
+.docLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.docLink:disabled {
+  color: var(--foreground-disabled);
+  text-decoration: none;
+  cursor: default;
+}
+
 .linkText {
   min-width: 0;
   overflow: hidden;

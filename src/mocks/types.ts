@@ -197,16 +197,31 @@ export interface TaskComment {
 /** 첨부 링크를 붙인 곳: 진행 보고 · 결과물 제출 · 요청자 */
 export type AttachmentSource = 'report' | 'submission' | 'request';
 
-/** 태스크 상세의 첨부 링크 (DB task_attachments). 파일 업로드는 없고 링크만 있어요 */
+/** 태스크 상세의 첨부 (DB task_attachments). 파일 업로드는 없고, 외부 링크나 자료실 문서 중 하나예요 */
 export interface TaskAttachment {
   id: ID;
   taskId: ID;
   addedBy: ID | null;
   source: AttachmentSource;
-  url: string;
-  /** 보여줄 이름. 없으면 주소를 보여줘요 */
+  /** 외부 링크. 자료실 문서면 null */
+  url: string | null;
+  /** 연결한 자료실 문서 (DB documents). 외부 링크면 null */
+  documentId: ID | null;
+  /** 보여줄 이름. 없으면 주소(문서면 문서 제목)를 보여줘요 */
   label: string | null;
   createdAt: string;
+}
+
+/** 자료실에 저장된 WEON 문서 (DB documents 중 in_library = true). 문서 편집기에서 써요 */
+export interface TeamDocument {
+  id: ID;
+  teamId: ID;
+  title: string;
+  format: 'docx' | 'pdf' | 'online';
+  /** 편집기 HTML 그대로 */
+  contentHtml: string;
+  createdBy: ID;
+  updatedAt: string;
 }
 
 /** 결과물 제출의 AI 활용도 (DB ai_use_level) */

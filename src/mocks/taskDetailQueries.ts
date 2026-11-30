@@ -11,6 +11,7 @@ import {
   taskAttachments,
   taskComments,
   tasks,
+  teamDocuments,
 } from './db';
 import {
   isLoadedFromSupabase,
@@ -34,6 +35,7 @@ import type {
   TaskComment,
   TaskStatus,
   Team,
+  TeamDocument,
   User,
 } from './types';
 
@@ -74,6 +76,8 @@ export type TaskDetailData = {
   attachments: TaskAttachment[];
   /** 진행 기록. 최신 순 */
   history: Activity[];
+  /** 같은 팀 자료실 문서. 최근 수정 순 (결과물 제출 · 첨부 문서 열기) */
+  documents: TeamDocument[];
 };
 
 /** 태스크 상세에 필요한 것 한 번에. 없는 태스크면 undefined */
@@ -99,6 +103,9 @@ export function getTaskDetail(taskId: ID): TaskDetailData | undefined {
     comments: newest(taskComments.filter((c) => c.taskId === taskId)),
     attachments: newest(taskAttachments.filter((f) => f.taskId === taskId)),
     history: newest(activities.filter((a) => a.taskId === taskId)),
+    documents: teamDocuments
+      .filter((d) => d.teamId === task.teamId)
+      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
   };
 }
 
@@ -279,7 +286,7 @@ export async function reportProgress(input: ReportInput): Promise<number> {
   refreshProgress(task);
   const now = stamp();
   if (link) {
-    taskAttachments.push({ id: crypto.randomUUID(), taskId: task.id, addedBy: CURRENT_USER_ID, source: 'report', url: link, label: null, createdAt: now });
+    taskAttachments.push({ id: crypto.randomUUID(), taskId: task.id, addedBy: CURRENT_USER_ID, source: 'report', url: link, documentId: null, label: null, createdAt: now });
     task.fileCount = (task.fileCount ?? 0) + 1;
   }
   const parts = [
@@ -291,9 +298,12 @@ export async function reportProgress(input: ReportInput): Promise<number> {
   return task.progress;
 }
 
+/** 결과물: 외부 링크 또는 같은 팀 자료실 문서 */
+export type SubmissionResult = { kind: 'link'; url: string } | { kind: 'document'; documentId: ID };
+
 export type SubmissionInput = {
   taskId: ID;
-  resultUrl: string;
+  result: SubmissionResult;
   summary: string;
   aiUse: AiUseLevel;
   aiTools: string;
@@ -303,9 +313,15 @@ export type SubmissionInput = {
 /** 결과물 제출. 남은 세부 태스크를 함께 완료하고 태스크를 '완료'로 바꿔요 */
 export async function submitResult(input: SubmissionInput): Promise<void> {
   const task = findTask(input.taskId);
+  const url = input.result.kind === 'link' ? input.result.url.trim() : null;
+  const doc = input.result.kind === 'document' ? input.result.documentId : null;
+  const document = doc ? teamDocuments.find((d) => d.id === doc && d.teamId === task.teamId) : undefined;
+  if (url !== null && !isHttpUrl(url)) throw new Error('결과물 링크를 확인해 주세요.');
+  if (doc && !document) throw new Error('이 팀 자료실의 문서만 연결할 수 있어요.');
   await saveSubmission({
     taskId: task.id,
-    resultUrl: input.resultUrl.trim(),
+    resultUrl: url,
+    documentId: doc,
     summary: input.summary.trim(),
     aiUse: input.aiUse,
     aiTools: input.aiTools.trim() || null,
@@ -315,7 +331,7 @@ export async function submitResult(input: SubmissionInput): Promise<void> {
   task.status = 'done';
   refreshProgress(task);
   task.submittedAt = stamp();
-  taskAttachments.push({ id: crypto.randomUUID(), taskId: task.id, addedBy: CURRENT_USER_ID, source: 'submission', url: input.resultUrl.trim(), label: null, createdAt: task.submittedAt });
+  taskAttachments.push({ id: crypto.randomUUID(), taskId: task.id, addedBy: CURRENT_USER_ID, source: 'submission', url, documentId: doc, label: document?.title.slice(0, 100) ?? null, createdAt: task.submittedAt });
   task.fileCount = (task.fileCount ?? 0) + 1;
   logActivity(task, 'task_submitted', `AI 활용도 ${AI_USE_LABEL[input.aiUse]}`, 100);
 }

@@ -1,8 +1,7 @@
 // 새 팀 프로젝트 모달이 팀을 DB(teams, migrations/20261129000012)에 만들고 고치는 함수.
 // Supabase 데이터로 보고 있을 때만 DB에 쓰고, 로컬 더미 데이터(Storybook 등)면 목 데이터로 대신해요.
-import { createClient } from '@supabase/supabase-js';
-import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
-import { CURRENT_USER_ID, teamMembers, teams, users } from '../../mocks/db';
+import { supabase } from '../../lib/supabase';
+import { CURRENT_USER_ID, teamMembers, teams } from '../../mocks/db';
 import { isLoadedFromSupabase } from '../../mocks/loadFromSupabase';
 import {
   createMockTeam,
@@ -34,16 +33,23 @@ function toRow(v: TeamCreateValues) {
   };
 }
 
+const creatorKey = (teamId: string) => `weon:team-creator:${CURRENT_USER_ID}:${teamId}`;
+
 /** 팀을 DB에 만들어요. 만든 사람(지금 유저)은 DB 트리거가 팀장으로 넣어요 */
 export const createTeamInDb: CreateTeam = async (values) => {
   if (!isLoadedFromSupabase()) return createMockTeam(values);
 
+  const proof = crypto.randomUUID();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const { data, error } = await supabase
     .from('teams')
-    .insert({ ...toRow(values), created_by: CURRENT_USER_ID })
+    .insert({ ...toRow(values), created_by: CURRENT_USER_ID, creator_proof_hash: hash })
     .select('id, slug, color, accent, invite_code, created_at')
     .single();
   if (error) throw new Error(`팀을 만들지 못했어요: ${error.message}`);
+
+  try { localStorage.setItem(creatorKey(data.id), proof); } catch { /* 저장소가 차단되면 인증된 팀장 세션으로 삭제해요. */ }
 
   // 지금 화면의 로컬 데이터에도 넣어, 다시 그릴 때 사이드바 등에 보이게
   teams.push({
@@ -78,24 +84,25 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
   });
 };
 
-/** 삭제는 DB의 delete_team()이 해요 (migrations/20261201000013). 로그인 세션이 그 팀 팀장인지 함수가 검사하고, 태스크를 먼저 지운 뒤 팀을 지워요 */
-export async function deleteTeamInDb(id: string, password?: string): Promise<void> {
+/** 로그인한 팀장은 RLS, 시연 프로필은 팀 생성 브라우저의 증명과 서버 팀장 역할을 확인해요. */
+export async function deleteTeamInDb(id: string): Promise<void> {
   if (!isLoadedFromSupabase()) throw new Error('서버에 연결한 뒤 팀을 삭제해 주세요.');
-  let client = supabase;
-  if (password) {
-    const email = users.find(user => user.id === CURRENT_USER_ID)?.email;
-    if (!email) throw new Error('선택한 프로필의 이메일을 확인할 수 없어요.');
-    // 시연 프로필의 일반 조회 세션과 삭제용 인증을 분리해요.
-    client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { storageKey: 'weon-team-delete', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  let proof: string | null = null;
+  try { proof = localStorage.getItem(creatorKey(id)); } catch { /* 로그인 세션 경로를 사용해요. */ }
+  if (proof) {
+    const { data, error } = await supabase.rpc('delete_team_as_creator', {
+      p_team: id, p_profile: CURRENT_USER_ID, p_proof: proof,
     });
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw new Error('팀장 계정 인증에 실패했어요. 등록된 계정과 비밀번호를 확인해 주세요.');
+    if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    if (data === id) {
+      try { localStorage.removeItem(creatorKey(id)); } catch { /* 서버에서는 이미 삭제됐어요. */ }
+      return;
+    }
   }
-  const { data: actor, error: identityError } = await client.rpc('current_profile_id');
-  if (identityError || actor !== CURRENT_USER_ID) throw new Error('선택한 팀장 프로필에 연결된 계정으로 인증해 주세요.');
+  const { data: actor, error: identityError } = await supabase.rpc('current_profile_id');
+  if (identityError || actor !== CURRENT_USER_ID) throw new Error('이 브라우저에서 팀 생성 기록을 확인할 수 없어요. 이 팀에 연결된 팀장 계정의 인증이 필요해요.');
 
-  const { error } = await client.rpc('delete_team', { p_team_id: id });
+  const { error } = await supabase.rpc('delete_team', { p_team_id: id });
   if (error?.message === '팀을 찾지 못했어요') throw new Error('팀이 이미 삭제되었어요. 새로고침해 확인해 주세요.');
   if (error?.message === '팀장만 팀을 삭제할 수 있어요') throw new Error('팀장만 팀을 삭제할 수 있어요.');
   if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');

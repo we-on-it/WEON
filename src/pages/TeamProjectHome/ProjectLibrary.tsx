@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
@@ -43,6 +44,9 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
   const [limit, setLimit] = useState(6);
   const [toast, setToast] = useState<{ name: string; key: number } | null>(null);
   const files = project.files ?? [];
+  // 자료·양식 데이터에는 등록자 이름만 있어서, 팀원 목록에서 같은 이름을 찾아 프로필 이미지를 붙여요
+  const avatarOf = (name: string) => <Avatar size="small" initial={name.charAt(0)}
+    src={project.members?.find(m => m.name === name)?.avatarUrl ?? undefined} />;
   const results = files.filter(file => (type === '모든 유형' || file.type.toUpperCase() === type)
     && (author === '등록자 전체' || file.author === author)
     && file.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -72,7 +76,7 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
               }} />
             </DropdownMenu></div>
           <p>{item.source}</p></div></header>
-        <footer><div className={styles.attribution}><span>{item.by}</span>
+        <footer><div className={styles.attribution}><span className={styles.byline}>{item.by !== project.name && avatarOf(item.by)}{item.by}</span>
           {item.date && <time dateTime={item.date}>{addedDate.format(new Date(item.date))} 추가</time>}</div>
           <Button size="small" onClick={() => onEdit?.(item.name)}>양식 열기</Button></footer>
       </article>)}</div>{!teamTemplates.length && <p>사용 중인 팀 양식이 없습니다.</p>}</Shelf>
@@ -85,7 +89,7 @@ export function ProjectLibrary({ project, onUse, onEdit, removed = [], onRemove,
         <a key={file.name} href={file.url} download={file.name} className={styles.file}>
           <div className={styles.thumb}><Icon name="document" size={28} />{file.type.toUpperCase()}</div>
           <div className={styles.info}><strong>{file.name}</strong><span>{file.type} · {file.size}</span>
-            <span>{file.author} {file.days}일 전 마지막으로 수정됨</span></div>
+            <span className={styles.byline}>{avatarOf(file.author)}<span className={styles.bylineText}>{file.author} {file.days}일 전 마지막으로 수정됨</span></span></div>
         </a>)}</div>
       {!results.length && <p className={styles.empty}>{files.length ? '조건에 맞는 파일이 없습니다.' : '등록된 파일이 없습니다.'}</p>}
       {results.length > limit && <Button variant="neutral-weak" onClick={() => setLimit(n => n + 6)}>파일 더보기</Button>}

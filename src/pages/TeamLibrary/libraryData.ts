@@ -36,11 +36,11 @@ export type LibraryFile = {
   url?: string;
 };
 
-export type LibraryMember = { id: ID; name: string };
+export type LibraryMember = { id: ID; name: string; avatarUrl: string | null };
 
 export const LIBRARY_TEAM_ID = 't1';
 
-export const demoLibraryMembers: LibraryMember[] = getTeamMembers(LIBRARY_TEAM_ID).map(({ id, name }) => ({ id, name }));
+export const demoLibraryMembers: LibraryMember[] = getTeamMembers(LIBRARY_TEAM_ID).map(({ id, name, avatarUrl }) => ({ id, name, avatarUrl }));
 
 const [leader, m1, m2, m3] = getTeamMembers(LIBRARY_TEAM_ID)
   .sort((a, b) => (a.role === b.role ? 0 : a.role === 'leader' ? -1 : 1))

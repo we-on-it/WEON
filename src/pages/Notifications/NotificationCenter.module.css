@@ -106,6 +106,24 @@
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
+/* 아바타 배경 = 팀 색 (Avatar 기본 회색보다 우선하도록 .item 아래로). 리마인드는 기본 회색 */
+.item .teal {
+  background: var(--accent-background-teal);
+  color: var(--accent-foreground-teal);
+}
+.item .orange {
+  background: var(--accent-background-orange);
+  color: var(--accent-foreground-orange);
+}
+.item .purple {
+  background: var(--accent-background-purple);
+  color: var(--accent-foreground-purple);
+}
+.item .pink {
+  background: var(--accent-background-pink);
+  color: var(--accent-foreground-pink);
+}
+
 .itemBody {
   display: flex;
   flex: 1 1 0;

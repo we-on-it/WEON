@@ -10,8 +10,10 @@
 .group li:not(:last-child)::after { content: ''; position: absolute; top: 44px; bottom: 20px; left: 17px; width: 2px; background: var(--border-weak); }
 .icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--fill-neutral-weak); color: var(--foreground-secondary); }
 .content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.summary { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-16); color: var(--foreground-secondary); font-size: 14px; }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-16); color: var(--foreground-secondary); font-size: 14px; }
 .summary time { white-space: nowrap; }
+/* 한 사람: 아바타(22) + 문구 */
+.byline { display: inline-flex; align-items: center; gap: var(--gap-6); }
 .content strong { display: block; margin-top: var(--gap-8); font-size: var(--font-size-body1); }
 .content p { margin-top: var(--gap-4); color: var(--foreground-secondary); font-size: var(--font-size-body2); }
 .empty { min-height: 286px; display: grid; align-content: center; justify-items: center; gap: var(--gap-12); text-align: center; }

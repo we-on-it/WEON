@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { StatusChip } from '../../components/StatusChip/StatusChip';
@@ -50,8 +51,11 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
       <span className={[styles.text, styles.title].join(' ')} title={task.title}>
         {task.title}
       </span>
-      <span className={[styles.text, styles.assignee].join(' ')} title={task.assignee?.name}>
-        {task.assignee?.name ?? '미정'}
+      <span className={styles.assignee} title={task.assignee?.name}>
+        {task.assignee && (
+          <Avatar size="small" initial={task.assignee.name.charAt(0)} src={task.assignee.avatarUrl ?? undefined} />
+        )}
+        <span className={styles.text}>{task.assignee?.name ?? '미정'}</span>
       </span>
       {task.dueAt && (
         <>

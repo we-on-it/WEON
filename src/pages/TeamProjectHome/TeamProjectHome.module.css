@@ -75,6 +75,8 @@
   font-size: var(--font-size-body2);
   line-height: var(--line-height-text);
 }
+/* 담당자: 아바타(22) + 이름 */
+.assignee { display: inline-flex; align-items: center; gap: var(--gap-6); min-width: 0; }
 .siren { color: var(--foreground-critical); }
 .task strong { font-weight: var(--font-weight-semibold); }
 .progressRow { display: flex; gap: var(--gap-4); align-items: center; color: var(--foreground-secondary); }

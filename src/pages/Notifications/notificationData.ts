@@ -1,4 +1,4 @@
-import { getMyNotifications, getMyTeams, getTeam, MOCK_NOW } from '../../mocks/queries';
+import { getMyNotifications, getMyTeams, getTeam, getUser, MOCK_NOW } from '../../mocks/queries';
 import type { Notification, NotificationType, TeamAccent } from '../../mocks/types';
 
 /* ── 탭(알림 종류) ──────────────────────────────────────────────────── */
@@ -39,6 +39,8 @@ export type NotificationEntry = {
   category: NotificationCategory;
   /** 팀 배지. 팀이 없는 알림이면 null */
   team: { id: string; name: string; accent: TeamAccent } | null;
+  /** 알림을 보낸 사람 (아바타). 마감 리마인드처럼 시스템이 보낸 알림이면 null */
+  actor: { name: string; avatarUrl: string | null } | null;
   message: string;
   read: boolean;
   createdAt: string;
@@ -50,10 +52,12 @@ export type ProjectOption = { id: string; name: string };
 
 export function toEntry(n: Notification): NotificationEntry {
   const team = n.teamId ? getTeam(n.teamId) : undefined;
+  const actor = n.actorId ? getUser(n.actorId) : undefined;
   return {
     id: n.id,
     category: CATEGORY_OF[n.type],
     team: team ? { id: team.id, name: team.name, accent: team.accent } : null,
+    actor: actor ? { name: actor.name, avatarUrl: actor.avatarUrl } : null,
     message: n.message,
     read: n.read,
     createdAt: n.createdAt,

@@ -13,6 +13,8 @@ export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'core'> & {
   recentReport?: string;
   milestone?: Pick<Milestone, 'type' | 'name'>;
   assignee: string;
+  /** 담당자 프로필 이미지. 없으면 이름 첫 글자 아바타 */
+  assigneeAvatarUrl?: string | null;
   assigneeId?: string;
   progress: number;
   comments: number;
@@ -49,6 +51,8 @@ export type ProjectActivity = {
   kind: '태스크 삭제' | '태스크 추가' | '태스크 수정' | '상태 변경' | '진행 보고' | '결과물 제출' | '일정 추가' | '마일스톤 추가' | '역할 변경 수락' | '문서 등록';
   title: string;
   author: string;
+  /** 한 사람 프로필 이미지. 없으면 이름 첫 글자 아바타 */
+  authorAvatarUrl?: string | null;
   time: number;
   detail?: string;
 };
@@ -90,7 +94,8 @@ const referenceHomeSettings = {
 
 /** DB 태스크 → 보드 카드 한 장 */
 export function toBoardTask(task: Task): BoardTask {
-  return { ...task, milestone: getMilestone(task.milestoneId), assignee: getUser(task.assigneeId)?.name ?? '', comments: task.commentCount ?? 0, files: task.fileCount ?? 0 };
+  const assignee = getUser(task.assigneeId);
+  return { ...task, milestone: getMilestone(task.milestoneId), assignee: assignee?.name ?? '', assigneeAvatarUrl: assignee?.avatarUrl ?? null, comments: task.commentCount ?? 0, files: task.fileCount ?? 0 };
 }
 
 const teamSettings: Partial<Record<string, typeof referenceHomeSettings & { files?: LibraryFile[] }>> = {
@@ -146,12 +151,15 @@ export function getHomeProjects(): Project[] {
         ...getTeamEvents(team.id).map(event => ({ ...event, color: team.accent })),
       ],
       // DB activities 테이블 (로컬 더미면 db.ts의 activities)
-      history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({
+      history: getTeamActivities(team.id).map<ProjectActivity>((activity) => {
+        const actor = activity.actorId ? getUser(activity.actorId) : undefined;
+        return {
         id: activity.id, kind: ACTIVITY_LABEL[activity.kind], title: activity.title,
         // 로그인 없이 사이트에서 바꾸면 DB가 누가 했는지 몰라요(actor_id null) → '알 수 없음' (히스토리는 이름 없이 써요)
-        author: (activity.actorId && getUser(activity.actorId)?.name) || UNKNOWN_AUTHOR,
+        author: actor?.name || UNKNOWN_AUTHOR, authorAvatarUrl: actor?.avatarUrl ?? null,
         time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
-      })),
+        };
+      }),
       members: getTeamMembers(team.id),
       tasks: getTeamTasks(team.id).map(toBoardTask),
     };

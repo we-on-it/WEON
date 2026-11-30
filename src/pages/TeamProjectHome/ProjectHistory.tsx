@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
@@ -90,7 +91,8 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
           {(day === today || day === yesterday) && <small>{dayFormat.format(items[0].time)}</small>}</h3>
         <ol>{items.map(a => <li key={a.id}>
           <span className={styles.icon} data-kind={a.kind}>{a.kind === '문서 등록' ? <Icon name="document" size={20} /> : <Icon name={activityIcons[a.kind]} size={20} />}</span>
-          <div className={styles.content}><div className={styles.summary}><span>{a.author === UNKNOWN_AUTHOR ? passive[a.kind] : `${a.author}님이 ${actions[a.kind]}`}</span>
+          <div className={styles.content}><div className={styles.summary}>{a.author === UNKNOWN_AUTHOR ? <span>{passive[a.kind]}</span> : <span className={styles.byline}>
+            <Avatar size="small" initial={a.author.charAt(0)} src={a.authorAvatarUrl ?? undefined} />{`${a.author}님이 ${actions[a.kind]}`}</span>}
             <time dateTime={new Date(a.time).toISOString()}>{timeLabel(a.time, now)}</time></div>
             <strong>{a.title}</strong>{a.detail && <p>{a.detail}</p>}
           </div>

@@ -19,7 +19,8 @@ export type ScheduleTabProps = {
 
 /**
  * 나의 태스크 > 나의 일정 탭 (Figma 454:18407).
- * 내 팀들의 마일스톤을 월간 캘린더에 기간 막대로 보여줘요. 막대에 팀 이름을 붙이고, 색은 팀 accent 색이에요.
+ * 내 팀들의 마일스톤과 팀 일정(회의 · 마감 등)을 월간 캘린더에 막대로 보여줘요. 막대에 팀 이름을 붙이고, 색은 팀 accent 색이에요.
+ * '마일스톤 표시'를 끄면 일정만 남아요.
  */
 export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
   const today = kstDay(now);
@@ -31,8 +32,6 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
   /** 추가 · 수정 · 옮기기 · 삭제 뒤 다시 그려요 (가짜 DB 배열을 다시 읽어요) */
   const [version, setVersion] = useState(0);
   const refresh = () => setVersion((v) => v + 1);
-  /** 여기서 새로 만든 일정 id. 나의 일정은 원래 마일스톤만 보여서, 새로 만든 일정만 같이 보여줘요 */
-  const [addedIds, setAddedIds] = useState<string[]>([]);
   const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
   const notify = (message: string) => setToast({ message, key: Date.now() });
 
@@ -49,7 +48,8 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
             event: { id: m.id, kind: 'milestone', title: m.name, milestoneType: m.type, startAt: kstDateString(m.startAt), endAt: kstDateString(m.endAt), allDay: true, color: team.accent } });
         }
       }
-      for (const e of getTeamEvents(team.id).filter((x) => addedIds.includes(x.id))) {
+      // 팀 일정 (회의 · 마감 · 발표일 등). 홈 주간 캘린더 · 팀 프로젝트 전체 일정과 같은 일정이에요
+      for (const e of getTeamEvents(team.id)) {
         list.push({ teamId: team.id,
           bar: { id: e.id, start: kstDay(e.startAt), end: kstDay(e.endAt ?? e.startAt), label: e.title, team: team.name, style: accentStyle(team.accent), movable: true },
           event: { ...e, kind: 'event', color: team.accent } });
@@ -58,7 +58,7 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
     return list;
     // version: 추가 · 수정 · 옮기기 · 삭제 뒤 가짜 DB를 다시 읽어요
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, project, showMilestones, addedIds, version]);
+  }, [teams, project, showMilestones, version]);
   const bars = useMemo(() => items.map((item) => item.bar), [items]);
   const teamInfo = (teamId: string) => {
     const t = teams.find((x) => x.id === teamId);
@@ -74,7 +74,7 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
     milestoneTasks: (id) => getMilestoneTasks(id).map((t) => `${t.title} · ${getUser(t.assigneeId)?.name ?? '담당자 없음'}`),
     onAdd: async (teamId, input) => {
       const created = await createEvent(teamId, input);
-      setAddedIds((ids) => [...ids, created.id]);
+      refresh();
       setMonth(monthStart(kstDay(created.startAt)));
       notify(`${teamInfo(teamId)?.name ?? ''}에 일정을 추가했어요`);
     },

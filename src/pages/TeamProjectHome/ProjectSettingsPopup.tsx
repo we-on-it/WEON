@@ -37,7 +37,7 @@ export type ProjectSettingsPopupProps = {
   onRemoveMember?: (memberId: string) => void;
   /** 팀 나가기. 팀장이면 넘겨받을 팀원 id가 같이 와요 */
   onLeave?: (delegateId?: string) => void;
-  onDeleteTeam?: () => void;
+  onDeleteTeam: () => Promise<void>;
 };
 
 const NAME_MAX = 30;
@@ -269,16 +269,30 @@ function LeavePopup({ projectName, members, currentUserId, onClose, onLeave }: {
   );
 }
 
-function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; onClose: () => void; onDelete: () => void }) {
+function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; onClose: () => void; onDelete: () => Promise<void> }) {
   const [typed, setTyped] = useState('');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  async function submit() {
+    if (pending || typed.trim() !== projectName) return;
+    setPending(true);
+    setError('');
+    try {
+      await onDelete();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '팀을 삭제하지 못했어요. 다시 시도해 주세요.');
+      setPending(false);
+    }
+  }
   return (
-    <Popup open onClose={onClose} title={`${projectName} 팀을 삭제할까요?`} actions={<>
-      <Button variant="neutral-outlined" size="medium" onClick={onClose}>취소</Button>
-      <Button variant="critical-solid" size="medium" disabled={typed.trim() !== projectName} onClick={onDelete}>삭제하기</Button>
+    <Popup open onClose={() => { if (!pending) onClose(); }} title={`${projectName} 팀을 삭제할까요?`} actions={<>
+      <Button variant="neutral-outlined" size="medium" disabled={pending} onClick={onClose}>취소</Button>
+      <Button variant="critical-solid" size="medium" disabled={pending || typed.trim() !== projectName} onClick={submit}>{pending ? '삭제 중…' : '삭제하기'}</Button>
     </>}>
       <div className={styles.confirm}>
         <p className={styles.confirmDesc}>태스크, 자료, 공지가 모두 삭제되고 되돌릴 수 없어요.</p>
-        <TextInputField label={`확인을 위해 팀 이름 '${projectName}'을 입력해 주세요`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={projectName} />
+        <TextInputField label={`확인을 위해 팀 이름 '${projectName}'을 입력해 주세요`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={projectName} disabled={pending} />
+        {error && <p role="alert" className={styles.confirmDesc}>{error}</p>}
       </div>
     </Popup>
   );
@@ -343,7 +357,7 @@ export function ProjectSettingsPopup({
           onLeave={(delegateId) => { setConfirm(null); onClose(); onLeave?.(delegateId); }} />
       )}
       {open && confirm?.kind === 'delete' && (
-        <DeletePopup projectName={projectName} onClose={() => setConfirm(null)} onDelete={() => { setConfirm(null); onClose(); onDeleteTeam?.(); }} />
+        <DeletePopup projectName={projectName} onClose={() => setConfirm(null)} onDelete={async () => { await onDeleteTeam(); setConfirm(null); }} />
       )}
     </>
   );

@@ -45,8 +45,8 @@ export type HomeProps = {
   /** '할 일' 표 ↗ */
   onOpenTasks?: () => void;
   /**
-   * 할 일 표에서 완료된 태스크의 '확인하기'를 눌렀을 때.
-   * TODO(팀원 결과물 화면): 화면이 나오면 연결해 주세요. 없으면 "준비 중" 토스트를 띄워요
+   * 할 일 표에서 완료된 태스크의 '확인하기'를 눌렀을 때. 실제 페이지(home/App.tsx)는 그 태스크 상세로 가요
+   * (결과물 · 첨부는 태스크 상세에 있어요). 안 넘기면(스토리) "준비 중" 토스트
    */
   onConfirmTask?: (taskId: ID) => void;
 };
@@ -222,7 +222,6 @@ export function Home({
                           showToast(`${t.assignee?.name ?? '담당자'}님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요`);
                         }}
                         onConfirm={() =>
-                          // TODO(팀원 결과물 화면): onConfirmTask가 연결되면 이 임시 토스트는 지워 주세요
                           onConfirmTask ? onConfirmTask(t.id) : showToast('결과물 확인 화면은 준비 중이에요')
                         }
                       />

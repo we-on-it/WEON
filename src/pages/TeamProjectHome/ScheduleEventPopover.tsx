@@ -118,24 +118,25 @@ export function ScheduleEventPopover({ event, anchor, point, teamName, teamAccen
         </button>
       </div>
       <div className={styles.content}>
+        {/* 팀 칩이 색 표시를 대신해요 (팀 색 배경). 마일스톤은 이름 앞에 깃발 */}
         <div className={styles.titleRow}>
-          {milestone ? (
-            <Icon name="flag" size={16} fill className={styles.flag} />
+          {teamName ? (
+            <span className={styles.team} style={{ background: accent.background }}>
+              {teamName}
+            </span>
           ) : (
-            <span className={styles.swatch} style={{ background: accent.color }} aria-hidden />
+            !milestone && <span className={styles.swatch} style={{ background: accent.color }} aria-hidden />
           )}
-          <h3 className={styles.title}>{title}</h3>
+          <h3 className={styles.title}>
+            {milestone && <Icon name="flag" size={16} fill className={styles.flag} />}
+            {title}
+          </h3>
         </div>
         <p className={styles.when}>
           <Icon name={milestone ? 'calendar' : 'time'} size={14} />
           <span>{when}</span>
           {time && <span>{time}</span>}
         </p>
-        {teamName && (
-          <span className={styles.team} style={{ background: accent.background }}>
-            {teamName}
-          </span>
-        )}
         {!milestone && event.memo && <p className={styles.memo}>{event.memo}</p>}
       </div>
     </div>,

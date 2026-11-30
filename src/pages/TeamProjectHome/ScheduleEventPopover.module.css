@@ -64,6 +64,8 @@
 }
 .flag {
   flex: none;
+  margin-right: var(--gap-4);
+  vertical-align: -2px;
   color: var(--foreground-brand);
 }
 .title {
@@ -89,6 +91,7 @@
 }
 
 .team {
+  flex: none;
   padding: 2px var(--padding-8);
   border-radius: var(--round-4);
   color: var(--foreground-secondary);

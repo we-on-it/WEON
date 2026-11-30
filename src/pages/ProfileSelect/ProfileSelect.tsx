@@ -1,4 +1,3 @@
-import logoMark from '../../assets/logo-mark.svg?raw';
 import styles from './ProfileSelect.module.css';
 
 export type ProfileOption = {
@@ -23,7 +22,6 @@ export function ProfileSelect({ profiles, onSelect }: ProfileSelectProps) {
   return (
     <main className={styles.page}>
       <div className={styles.inner}>
-        <span className={styles.logo} aria-hidden dangerouslySetInnerHTML={{ __html: logoMark }} />
         <h1 className={styles.title}>누구로 들어갈까요?</h1>
         <p className={styles.subtitle}>MIDU 팀원 중 한 명을 골라 WEON을 시작해요</p>
         <ul className={styles.list}>

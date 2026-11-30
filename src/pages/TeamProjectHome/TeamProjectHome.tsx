@@ -104,7 +104,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
     {setup.status !== 'done' && !project.tasks.length && !milestones.length && <ProjectSetupBanner className={styles.setupBanner} status={setup.status} onAction={() => setOpen(true)} />}
     <ProjectStartModal open={open} onClose={() => setOpen(false)} team={team} today={new Date(today + 'T00:00:00')} onComplete={onSetupComplete} />
     <button className={styles.notice} onClick={onOpenNotice}>
-      <Badge shape="pill" type="neutral-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
+      <Badge shape="pill" type="brand-weak">공지</Badge><strong>{notice || '등록된 공지가 없어요.'}</strong><Icon name="chevron-right" />
     </button>
     <section>
       <h2><button className={styles.fold} aria-expanded={expanded} aria-controls={settingsId} onClick={() => setExpanded(!expanded)}>

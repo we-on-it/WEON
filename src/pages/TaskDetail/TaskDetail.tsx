@@ -273,6 +273,7 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
         <TaskCreatePopup
           open
           task={task}
+          savedSubtasks={subtasks}
           onClose={() => setEditing(false)}
           onSaved={() => {
             setToast('태스크를 수정했어요.');

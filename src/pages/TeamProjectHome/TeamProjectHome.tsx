@@ -297,6 +297,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     })));
   }
 
+  const showTabAction = tab === '전체 일정' || tab === '팀 태스크 관리';
   const savedSchedule = project ? [...project.schedule, ...(addedEvents[project.id] ?? [])] : [];
   // DB 저장을 도입하기 전에 브라우저에만 저장한 온보딩 단계도 표시해요.
   for (const stage of setup.result?.milestones ?? []) {
@@ -334,7 +335,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     }>
       {projectId === ALL_PROJECTS_ID ? <TeamProjectAll projects={projects} tasksByProject={changedTasks}
         today={today} initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} /> : project ? <main className={styles.main}>
-        <header className={styles.header}>
+        <header className={styles.header} data-tab-action={showTabAction}>
           <div className={styles.titleBlock}>
           <div className={styles.heading}><h1 className="typo-heading1">{project.name}</h1>
             <MoreMenu label={project.name}>
@@ -343,12 +344,13 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
               <MenuItem label="프로젝트 설정" onSelect={() => openSettings('team')} />
             </MoreMenu>
           </div>
-          {project.description && <p className={styles.subtitle}>{project.description}</p>}
+          {!showTabAction && project.description && <p className={styles.subtitle}>{project.description}</p>}
           </div>
           <div className={styles.tabScroll}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴">
               {tabs.map((name) => <TabItem value={name} key={name}>{name}</TabItem>)}
             </Tabs>
+            {showTabAction && <Button icon="plus" onClick={() => setCreating(true)}>새 태스크</Button>}
           </div>
         </header>
         {noticeOpen && <TeamNotice key={'notice-' + project.id} notices={projectNotices} members={noticeMembersFor(project)}
@@ -363,7 +365,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           initialAssigneeId={tab === '팀 태스크 관리' && memberFilter?.projectId === project.id ? memberFilter.memberId : undefined} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
-          events={schedule} onCreateTask={() => setCreating(true)} onMoveMilestone={moveMilestone}
+          events={schedule} onMoveMilestone={moveMilestone}
           onAdd={async event => {
             if (event.kind === 'milestone') {
               // 마일스톤은 DB에 저장 (다른 화면에도 보이게)

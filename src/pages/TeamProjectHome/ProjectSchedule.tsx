@@ -42,7 +42,7 @@ function MonthView({ month, today, events, onAddDay }: { month: number; today: n
   const bars: MonthGridBar[] = inPeriod(events, month - 7, 50).map(({ event, start, end }, i) => ({
     id: String(i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
   }));
-  return <MonthGrid month={month} today={today} bars={bars} onAddDay={onAddDay} />;
+  return <MonthGrid month={month} today={today} bars={bars} reserveAddButtonSpace onAddDay={onAddDay} />;
 }
 
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (시작하기 마일스톤 설정과 같음) */
@@ -163,9 +163,8 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
         <div className={styles.marker} style={{ left: (today - first + .5) * dayWidth }} />
         <div className={styles.tracks}>{inPeriod(events, first, length).map(({ event, start, end, columns }, i) => {
           if (event.kind !== 'milestone') {
-            const time = !event.allDay && event.startAt.includes('T') ? event.startAt.slice(11, 16) + ' ' : '';
             return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
-              className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
+              className={styles.event} style={columns} title={event.title}>{event.title}</Badge></div>;
           }
           const active = drag?.active && drag.id === event.id ? drag : null;
           const shownStart = active ? active.start : start, shownEnd = active ? active.end : end;
@@ -205,7 +204,7 @@ type Props = {
   /** 새로 만들기 [저장]. 마일스톤은 DB에 저장해요. 실패하면 Promise가 실패해 팝업에 알려요 */
   onAdd: (event: ProjectEvent) => void | Promise<void>;
   /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
-  onCreateTask: () => void;
+  onCreateTask?: () => void;
   /** 타임라인에서 마일스톤을 끌어 날짜를 바꿨을 때 (한국 날짜 'YYYY-MM-DD'). 없으면 끌 수 없어요 */
   onMoveMilestone?: (event: ProjectEvent, startAt: string, endAt: string) => void;
 };
@@ -228,8 +227,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const visible = events.filter(event => type === '모든 유형' || (event.kind === 'milestone' ? '마일스톤' : '일정') === type);
   const shift = (step: number) => setAnchor(monthStart(anchor, step));
   return <section className={styles.schedule} data-schedule-view={view} aria-label="전체 일정">
-    <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
-      <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>
+    {onCreateTask && <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
+      <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>}
     <Calendar
       className={styles.panel}
       title={formatYearMonth(calendar ? anchor : visibleDay)}

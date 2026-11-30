@@ -108,7 +108,7 @@
   border: 0;
   border-radius: var(--round-4);
   background: var(--fill-neutral-weak);
-  color: var(--foreground-secondary);
+  color: var(--foreground-primary);
   cursor: pointer;
   opacity: 0;
 }
@@ -117,8 +117,10 @@
   opacity: 1;
 }
 .add:hover {
-  background: var(--fill-neutral-hover);
-  color: var(--foreground-primary);
+  background: var(--fill-neutral-weak-hover);
+}
+.add:active {
+  background: var(--fill-neutral-weak-pressed);
 }
 .add:focus-visible {
   outline: 2px solid var(--border-focus);
@@ -187,4 +189,23 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.cell[data-large-add] {
+  position: relative;
+}
+.cell[data-active] {
+  outline: 2px solid var(--border-weak);
+  outline-offset: -1px;
+}
+.projectAdd {
+  position: absolute;
+  top: var(--padding-8);
+  right: var(--padding-8);
+  opacity: 0;
+  pointer-events: none;
+}
+.cell[data-active] .projectAdd {
+  opacity: 1;
+  pointer-events: auto;
 }

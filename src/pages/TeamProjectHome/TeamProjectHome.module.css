@@ -22,6 +22,18 @@
 [role="menu"].moreMenu { border-radius: var(--round-10); }
 .heading .iconButton { color: var(--foreground-tertiary); }
 .tabScroll { overflow-x: auto; padding: 3px; margin: -3px; }
+.header[data-tab-action='true'] { gap: 20px; }
+.header[data-tab-action='true'] .heading { gap: var(--gap-16); }
+.header[data-tab-action='true'] h1 { font-size: 2.125rem; letter-spacing: normal; }
+.header[data-tab-action='true'] .tabScroll {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-16);
+}
+.header[data-tab-action='true'] [role='tablist'] { gap: var(--gap-40); }
+.header[data-tab-action='true'] [role='tab'] { font-size: var(--font-size-heading2); }
+.header[data-tab-action='true'] [role='tab'][aria-selected='false']:not(:hover) { color: var(--foreground-tertiary); }
 .notice, .settingsGrid article, .milestone, .board, .panel { background: var(--background-floated); }
 .notice { display: flex; align-items: center; gap: var(--gap-16); min-height: 58px; padding: var(--padding-12) var(--padding-16); border-radius: var(--round-16); margin-bottom: -12px; }
 .notice strong { flex: 1; font-weight: var(--font-weight-semibold); }
@@ -85,8 +97,6 @@
 .muted { color: var(--foreground-tertiary); font-size: var(--font-size-body2); }
 .boardActions[data-all="true"] { width: 100%; justify-content: space-between; }
 
-.important { display: inline-flex; gap: var(--gap-8); align-items: center; margin-top: var(--gap-16); cursor: pointer; }
-.important input { width: 16px; height: 16px; accent-color: var(--fill-brand); }
 .taskTable { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
 .taskTable th, .taskTable td { padding: 0 var(--padding-12) 0 var(--padding-4); border-bottom: 1px solid var(--border-weak); text-align: start; }
 .taskTable th { padding-bottom: var(--padding-10); color: var(--foreground-tertiary); font-size: var(--font-size-caption1); font-weight: var(--font-weight-medium); }
@@ -116,17 +126,12 @@
 .taskTable[data-home-list="true"] td:first-child [data-tone="warning"] { color: var(--foreground-critical); }
 
 .management { display: grid; min-width: 0; gap: 32px; margin-left: -5px; }
-.managementHeading { display: flex; justify-content: space-between; align-items: center; }
-.managementHeading h2 { font-size: var(--font-size-heading2); line-height: var(--line-height-heading); }
-.managementHeading p { margin-top: var(--gap-4); font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
 .management .boardHeader { height: auto; min-height: 48px; }
 .management .boardTitle { font-size: 24px; }
 .memberFilters { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: center; }
 .memberFilters button { border: 0; background: transparent; cursor: pointer; border-radius: 50%; padding: 0; display: inline-flex; }
 .memberFilters button + button { margin-left: -4px; }
 .memberFilters button:is(:focus-visible, [aria-pressed=true]) { position: relative; z-index: 1; }
-.statusField { display: grid; gap: var(--gap-4); margin-top: var(--gap-12); }
-.statusField select { font: inherit; padding: var(--padding-8); border: 1px solid var(--border-weak); border-radius: var(--round-10); }
 
 /* 프로젝트 홈 (587:11347). 제목·탭 위치는 다른 탭과 같게 두어 탭을 바꿔도 헤더가 움직이지 않게 한다. */
 .page[data-home='true'] .header { margin-bottom: -20px; }

@@ -21,7 +21,7 @@ export type MonthGridBar = {
   title?: string;
   /** 색 (accentStyle) */
   style?: CSSProperties;
-  /** onBarMove를 넘겼을 때, 끌어서 다른 날로 옮길 수 있는 막대인지 (일정만 · 마일스톤은 타임라인에서) */
+  /** onBarMove를 넘겼을 때, 끌어서 다른 날로 옮길 수 있는 막대인지 (일정 · 마일스톤. 기간 길이는 그대로) */
   movable?: boolean;
 };
 

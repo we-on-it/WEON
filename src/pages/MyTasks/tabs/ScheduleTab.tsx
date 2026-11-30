@@ -5,7 +5,7 @@ import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../..
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../../lib/accentColor';
-import { NOW, createEvent, deleteEvent, deleteMilestone, getMilestoneTasks, getMyTeams, getTeamEvents, getTeamMilestones, getUser, kstDateString, moveEvent, updateEvent } from '../../../mocks/queries';
+import { NOW, createEvent, deleteEvent, deleteMilestone, getMilestoneTasks, getMyTeams, getTeamEvents, getTeamMilestones, getUser, kstDateString, moveEvent, updateEvent, updateMilestoneDates } from '../../../mocks/queries';
 import type { ProjectEvent } from '../../TeamProjectHome/projectData';
 import { useScheduleOverlays } from '../../TeamProjectHome/useScheduleOverlays';
 import { ToastBar } from '../../../components/ToastBar/ToastBar';
@@ -45,7 +45,7 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
         for (const m of getTeamMilestones(team.id)) {
           // 여러 팀이 섞이니 "팀이름 / 유형 / 이름"으로 팀 이름까지 보여줘요 (막대 색도 팀 accent)
           list.push({ teamId: team.id,
-            bar: { id: m.id, start: kstDay(m.startAt), end: kstDay(m.endAt), label: milestoneLabel(m), team: team.name, flag: true, style: accentStyle(team.accent) },
+            bar: { id: m.id, start: kstDay(m.startAt), end: kstDay(m.endAt), label: milestoneLabel(m), team: team.name, flag: true, style: accentStyle(team.accent), movable: true },
             event: { id: m.id, kind: 'milestone', title: m.name, milestoneType: m.type, startAt: kstDateString(m.startAt), endAt: kstDateString(m.endAt), allDay: true, color: team.accent } });
         }
       }
@@ -135,12 +135,21 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
           if (item) openItem(item.event, element, point);
         }}
         onBarMove={async (id, days) => {
+          const item = items.find((x) => x.bar.id === id);
           try {
-            const pending = moveEvent(id, days);
-            refresh();
-            await pending;
+            if (item?.event.kind === 'milestone') {
+              // 마일스톤은 시작 · 끝을 같은 날 수만큼 (타임라인에서 끈 것과 같아요)
+              const shift = (iso: string) => dayToIso(kstDay(iso + 'T12:00:00+09:00') + days);
+              const pending = updateMilestoneDates(id, shift(item.event.startAt), shift(item.event.endAt ?? item.event.startAt));
+              refresh();
+              await pending;
+            } else {
+              const pending = moveEvent(id, days);
+              refresh();
+              await pending;
+            }
           } catch {
-            notify('일정을 옮기지 못했어요. 다시 시도해 주세요.');
+            notify(item?.event.kind === 'milestone' ? '마일스톤 기간을 저장하지 못했어요. 다시 시도해 주세요.' : '일정을 옮기지 못했어요. 다시 시도해 주세요.');
           }
           refresh();
         }}

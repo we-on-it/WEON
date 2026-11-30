@@ -327,8 +327,9 @@ export const createTask = async (input: NewTaskInput): Promise<Task> => {
   const subtasks: Omit<Subtask, 'taskId'>[] = input.subtasks.map((s, position) => ({
     id: crypto.randomUUID(), title: s.title, detail: s.detail, position, done: false, createdAt: now,
   }));
+  // DB에 먼저 저장하고, 성공했을 때만 화면 데이터에 넣어요 (실패하면 팝업이 에러를 보여 줘요)
+  await saveNewTask(task, subtasks);
   tasks.push(task);
   subtaskRows.push(...subtasks.map((s) => ({ ...s, taskId: task.id })));
-  await saveNewTask(task, subtasks);
   return task;
 };

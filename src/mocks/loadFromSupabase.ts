@@ -61,7 +61,11 @@ export async function saveNotificationsRead(ids: string[]): Promise<void> {
   if (error) console.error('[WEON] 알림 읽음 표시를 저장하지 못했어요.', error);
 }
 
-/** 새 태스크와 세부 태스크를 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다 */
+/**
+ * 새 태스크와 세부 태스크를 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다.
+ * 실패하면 팝업에 보여 줄 문구를 담은 Error를 던져요. 세부 태스크만 실패하면 방금 넣은 태스크를 지워
+ * 다시 저장해도 태스크가 두 개 생기지 않게 해요.
+ */
 export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[]): Promise<void> {
   if (!loadedFromSupabase) return;
   const { error } = await supabase.from('tasks').insert({
@@ -70,15 +74,15 @@ export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[
     assignee_id: task.assigneeId, due_at: task.dueAt, created_by: task.createdBy,
     description: task.description ?? '',
   });
-  if (error) {
-    console.error('[WEON] 새 태스크를 저장하지 못했어요.', error);
-    return;
-  }
+  if (error) fail('태스크를 저장하지 못했어요.', error);
   if (subtasks.length === 0) return;
   const { error: subError } = await supabase.from('subtasks').insert(subtasks.map((s) => ({
     id: s.id, task_id: task.id, title: s.title, detail: s.detail, position: s.position, done: s.done,
   })));
-  if (subError) console.error('[WEON] 세부 태스크를 저장하지 못했어요.', subError);
+  if (subError) {
+    await supabase.from('tasks').delete().eq('id', task.id);
+    fail('세부 태스크를 저장하지 못했어요.', subError);
+  }
 }
 
 // ── 태스크 상세 (migrations/20261201000001) ──────────────

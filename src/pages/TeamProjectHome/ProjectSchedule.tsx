@@ -163,9 +163,8 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
         <div className={styles.marker} style={{ left: (today - first + .5) * dayWidth }} />
         <div className={styles.tracks}>{inPeriod(events, first, length).map(({ event, start, end, columns }, i) => {
           if (event.kind !== 'milestone') {
-            const time = !event.allDay && event.startAt.includes('T') ? event.startAt.slice(11, 16) + ' ' : '';
             return <div className={styles.track} key={i}><Badge size="large" shape="pill" type="brand-weak"
-              className={styles.event} style={columns} title={event.title}>{time}{event.title}</Badge></div>;
+              className={styles.event} style={columns} title={event.title}>{event.title}</Badge></div>;
           }
           const active = drag?.active && drag.id === event.id ? drag : null;
           const shownStart = active ? active.start : start, shownEnd = active ? active.end : end;

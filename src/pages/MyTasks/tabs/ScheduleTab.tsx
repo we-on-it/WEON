@@ -3,7 +3,6 @@ import { Calendar, MonthGrid, type MonthGridBar } from '../../../components/Cale
 import { dayToIso, formatYearMonth, monthStart } from '../../../components/Calendar/calendarDay';
 import { CheckboxIcon, DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
-import { milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../../lib/accentColor';
 import { NOW, createEvent, deleteEvent, deleteMilestone, getMilestoneTasks, getMyTeams, getTeamEvents, getTeamMilestones, getUser, kstDateString, moveEvent, updateEvent, updateMilestoneDates } from '../../../mocks/queries';
 import type { ProjectEvent } from '../../TeamProjectHome/projectData';
@@ -42,9 +41,9 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
       if (project !== 'all' && project !== team.id) continue;
       if (showMilestones) {
         for (const m of getTeamMilestones(team.id)) {
-          // 여러 팀이 섞이니 "팀이름 / 유형 / 이름"으로 팀 이름까지 보여줘요 (막대 색도 팀 accent)
+          // 여러 팀이 섞이니 "팀이름 / 이름"으로 팀 이름까지 보여줘요 (막대 색도 팀 accent)
           list.push({ teamId: team.id,
-            bar: { id: m.id, start: kstDay(m.startAt), end: kstDay(m.endAt), label: milestoneLabel(m), team: team.name, flag: true, style: accentStyle(team.accent), movable: true },
+            bar: { id: m.id, start: kstDay(m.startAt), end: kstDay(m.endAt), label: m.name, team: team.name, flag: true, style: accentStyle(team.accent), movable: true },
             event: { id: m.id, kind: 'milestone', title: m.name, milestoneType: m.type, startAt: kstDateString(m.startAt), endAt: kstDateString(m.endAt), allDay: true, color: team.accent } });
         }
       }

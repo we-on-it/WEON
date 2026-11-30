@@ -6,7 +6,6 @@ import { formatYearMonth } from '../../components/Calendar/calendarDay';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { MilestoneBar } from '../../components/MilestoneBar/MilestoneBar';
-import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../lib/accentColor';
 import { milestonePhase } from '../../mocks/queries';
 import { Icon } from '../../components/Icon/Icon';
@@ -34,10 +33,6 @@ function inPeriod(events: ProjectEvent[], first: number, length: number) {
   }).sort((a, b) => a.start - b.start || Number(b.event.kind === 'milestone') - Number(a.event.kind === 'milestone'));
 }
 
-/** 막대에 쓰는 이름. 마일스톤은 모든 화면 공통 표기 "유형 / 이름" */
-const eventLabel = (event: ProjectEvent) =>
-  event.kind === 'milestone' && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
-
 /** 월간 보기: 일정 · 마일스톤을 공통 MonthGrid 막대로 (나의 태스크 > 나의 일정과 같은 모양) */
 function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent, onMoveMilestone }: {
   month: number; today: number; events: ProjectEvent[]; onAddDay: (day: number) => void;
@@ -51,7 +46,7 @@ function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent, onMove
   const shown = inPeriod(events, month - 7, 50);
   const key = (event: ProjectEvent, i: number) => event.id ?? 'i' + i;
   const bars: MonthGridBar[] = shown.map(({ event, start, end }, i) => ({
-    id: key(event, i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
+    id: key(event, i), start, end, label: event.title, flag: event.kind === 'milestone', style: accentStyle(event.color),
     movable: !!event.id && (event.kind === 'milestone' ? !!onMoveMilestone : !!onMoveEvent),
   }));
   // id가 있는 일정 · 마일스톤만 열고 옮길 수 있어요
@@ -225,15 +220,15 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
           return <div className={styles.track} key={event.id ?? i}>
             <div className={styles.barSlot} style={slot} data-dragging={active ? true : undefined} data-draggable={draggable || undefined}>
               {/* 끄는 동안엔 이름 옆에 바뀔 기간을 보여줘요 */}
-              <MilestoneBar label={active ? `${eventLabel(event)} · ${period}` : eventLabel(event)}
-                title={eventLabel(event)} size={shownStart === shownEnd ? 'sm' : 'md'}
+              <MilestoneBar label={active ? `${event.title} · ${period}` : event.title}
+                title={event.title} size={shownStart === shownEnd ? 'sm' : 'md'}
                 status={milestonePhase({ startAt: isoDate(shownStart), endAt: isoDate(shownEnd) }, isoDate(today))}
                 state={active ? 'dragging' : 'default'}
                 overflowStart={cutStart} overflowEnd={cutEnd}
                 onOverflowStartClick={() => onJump(start)} onOverflowEndClick={() => onJump(end)}
                 {...(draggable ? {
                   tabIndex: 0,
-                  'aria-label': `${eventLabel(event)}, ${period}. 끌어서 옮기거나 양 끝을 끌어 기간을 바꿔요. 좌우 화살표로 하루씩 옮기고, Shift+좌우 화살표로 종료일을 바꾸고, Enter로 자세히 봐요`,
+                  'aria-label': `${event.title}, ${period}. 끌어서 옮기거나 양 끝을 끌어 기간을 바꿔요. 좌우 화살표로 하루씩 옮기고, Shift+좌우 화살표로 종료일을 바꾸고, Enter로 자세히 봐요`,
                   onKeyDown: (e: KeyboardEvent<HTMLElement>) => onBarKeyDown(e, event),
                   ...dragProps(event, 'move'),
                 } : {})} />

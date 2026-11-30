@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Icon/Icon';
-import { MILESTONE_TYPE_LABEL } from '../../components/MilestoneChip/MilestoneChip';
 import { StatusChip, type TaskStatusValue } from '../../components/StatusChip/StatusChip';
 import { shortLink } from '../../mocks/taskDetailQueries';
 import type { Activity, AttachmentSource, ID, Milestone, TaskAttachment, TeamDocument } from '../../mocks/types';
@@ -147,14 +146,11 @@ export function MilestonePanel({ milestones, currentId, now }: { milestones: Mil
             <li key={m.id} className={styles.milestone} data-current={current || undefined} aria-current={current || undefined}>
               <div className={styles.milestoneHead}>
                 <span className={styles.dot} aria-hidden />
-                <span className={styles.milestoneType}>{MILESTONE_TYPE_LABEL[m.type]}</span>
+                <span className={styles.milestoneName}>{m.name}</span>
                 {current && <StatusChip status={milestonePhase(m, now)} />}
               </div>
               <div className={styles.milestoneDetail}>
-                <span className={styles.milestoneDates}>
-                  {formatMonthDay(m.startAt)} — {formatMonthDay(m.endAt)}
-                </span>
-                <span>{m.name}</span>
+                {formatMonthDay(m.startAt)} — {formatMonthDay(m.endAt)}
               </div>
             </li>
           );

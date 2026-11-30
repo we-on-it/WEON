@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/Icon/Icon';
-import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { accentStyle } from '../../lib/accentColor';
 import type { ProjectEvent } from './projectData';
 import styles from './ScheduleEventPopover.module.css';
@@ -92,14 +91,12 @@ export function ScheduleEventPopover({ event, anchor, point, teamName, teamAccen
     };
   }, [anchor, onClose]);
 
-  const title = milestone && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
-
   return createPortal(
     <div
       ref={ref}
       className={styles.popover}
       role="dialog"
-      aria-label={`${title} ${milestone ? '마일스톤' : '일정'}`}
+      aria-label={`${event.title} ${milestone ? '마일스톤' : '일정'}`}
       style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
     >
       <div className={styles.actions}>
@@ -129,7 +126,7 @@ export function ScheduleEventPopover({ event, anchor, point, teamName, teamAccen
           )}
           <h3 className={styles.title}>
             {milestone && <Icon name="flag" size={16} fill className={styles.flag} />}
-            {title}
+            {event.title}
           </h3>
         </div>
         <p className={styles.when}>

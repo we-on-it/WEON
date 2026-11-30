@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { DDay } from '../../../components/DDay/DDay';
 import { Icon } from '../../../components/Icon/Icon';
-import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
+import { MilestoneChip } from '../../../components/MilestoneChip/MilestoneChip';
 import type { ID, Milestone, Notification } from '../../../mocks/types';
 import { TeamBadge } from '../TeamBadge';
 import {
@@ -63,7 +63,7 @@ function UpcomingGroup({
       <ul className={styles.taskList}>
         {tasks.map((t) => {
           const meta = [
-            t.milestone && milestoneLabel(t.milestone),
+            t.milestone?.name,
             `${t.progress}%`,
           ].filter(Boolean);
           return (

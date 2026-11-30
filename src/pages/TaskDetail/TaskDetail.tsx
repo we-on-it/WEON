@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
@@ -175,7 +176,14 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
           <div className={styles.metaItem}>
             <dt className={styles.metaLabel}>담당자</dt>
             <dd className={styles.metaValue}>
-              {assignee ? (assignee.id === getCurrentUser().id ? `${assignee.name} (나)` : assignee.name) : '팀원'}
+              {assignee ? (
+                <>
+                  <Avatar size="small" initial={assignee.name.charAt(0)} src={assignee.avatarUrl ?? undefined} />
+                  {assignee.id === getCurrentUser().id ? `${assignee.name} (나)` : assignee.name}
+                </>
+              ) : (
+                '팀원'
+              )}
             </dd>
           </div>
         </dl>

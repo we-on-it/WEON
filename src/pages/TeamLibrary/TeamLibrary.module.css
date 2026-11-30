@@ -143,6 +143,7 @@
 /* 추가한 사람(primary) + 날짜(secondary) · Body2/SemiBold */
 .added {
   display: flex;
+  align-items: center;
   gap: var(--gap-4);
   margin: 0;
   font-size: var(--font-size-body2);
@@ -239,11 +240,18 @@
   font-weight: var(--font-weight-medium);
 }
 .fileBy {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-6);
+  min-width: 0;
   margin-top: 6px;
-  overflow: hidden;
   color: var(--foreground-tertiary);
   font-size: var(--font-size-caption2);
   font-weight: var(--font-weight-medium);
+}
+.fileByText {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

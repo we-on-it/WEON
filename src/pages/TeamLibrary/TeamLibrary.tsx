@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dropdown/Dropdown';
@@ -126,6 +127,10 @@ export function TeamLibrary({
   const [query, setQuery] = useState('');
 
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? '알 수 없음';
+  const avatarOf = (id: string) => {
+    const name = nameOf(id);
+    return <Avatar size="small" initial={name.charAt(0)} src={members.find((m) => m.id === id)?.avatarUrl ?? undefined} />;
+  };
   const typeOptions = [TYPE_ALL, ...new Set(files.map((f) => typeOf(f.name)))];
   const authorOptions = [AUTHOR_ALL, ...new Set(files.map((f) => nameOf(f.uploadedBy)))];
 
@@ -183,6 +188,7 @@ export function TeamLibrary({
                 </div>
                 <div className={styles.cardFoot}>
                   <p className={styles.added}>
+                    {avatarOf(t.addedBy)}
                     <strong>{nameOf(t.addedBy)}</strong>
                     <span>{monthDay.format(new Date(t.addedAt))} 추가</span>
                   </p>
@@ -223,7 +229,10 @@ export function TeamLibrary({
                       <strong className={styles.fileName}>{f.name}</strong>
                       <span className={styles.fileMeta}>{ext || '파일'} · {fileSize(f.size)}</span>
                       <span className={styles.fileBy}>
-                        {nameOf(f.uploadedBy)} {ago(f.updatedAt, now)} 마지막으로 수정됨
+                        {avatarOf(f.uploadedBy)}
+                        <span className={styles.fileByText}>
+                          {nameOf(f.uploadedBy)} {ago(f.updatedAt, now)} 마지막으로 수정됨
+                        </span>
                       </span>
                     </span>
                   </>

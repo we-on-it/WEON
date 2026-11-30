@@ -236,6 +236,7 @@ function LeavePopup({ projectName, members, currentUserId, onClose, onLeave }: {
   const isLeader = members.find((m) => m.id === currentUserId)?.role === 'leader';
   const others = members.filter((m) => m.id !== currentUserId);
   const [delegate, setDelegate] = useState<string>();
+  const delegatee = others.find((m) => m.id === delegate);
   const [agreed, setAgreed] = useState(false);
   const ready = agreed && (!isLeader || Boolean(delegate));
   return (
@@ -250,8 +251,10 @@ function LeavePopup({ projectName, members, currentUserId, onClose, onLeave }: {
         {isLeader && (
           <label className={styles.field}>
             <span>팀장 권한을 넘겨받을 팀원</span>
-            <Select value={delegate} onValueChange={setDelegate} placeholder="팀원을 골라 주세요" aria-label="팀장 권한을 넘겨받을 팀원">
-              {others.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+            <Select value={delegate} onValueChange={setDelegate} placeholder="팀원을 골라 주세요" aria-label="팀장 권한을 넘겨받을 팀원"
+              leading={delegatee && <Avatar size="small" initial={delegatee.name.charAt(0)} src={delegatee.avatarUrl ?? undefined} />}>
+              {others.map((m) => <SelectItem key={m.id} value={m.id}
+                leading={<Avatar size="small" initial={m.name.charAt(0)} src={m.avatarUrl ?? undefined} />}>{m.name}</SelectItem>)}
             </Select>
           </label>
         )}

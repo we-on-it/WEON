@@ -265,7 +265,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const historyStart = today === NOW.slice(0, 10) ? Date.parse(NOW) : Date.parse(today + 'T09:00:00+09:00');
   const historyNow = historyStart + (Date.now() - openedAt);
   function recordActivity(ownerId: string, kind: ProjectActivity['kind'], title: string, detail?: string) {
-    const activity = { id: crypto.randomUUID(), kind, title, detail, author: profile.name, time: historyNow };
+    const activity = { id: crypto.randomUUID(), kind, title, detail, author: profile.name, authorAvatarUrl: profile.avatarUrl, time: historyNow };
     setChanges(previous => ({ ...previous, [ownerId]: [activity, ...(previous[ownerId] ?? [])] }));
   }
 
@@ -298,7 +298,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     if (!team) return;
     const card = toBoardTask(task);
     setChangedTasks((previous) => ({ ...previous, [team.id]: [...(previous[team.id] ?? team.tasks), card] }));
-    const activity: ProjectActivity = { id: crypto.randomUUID(), kind: '태스크 추가', title: task.title, author: profile.name, time: historyNow };
+    const activity: ProjectActivity = { id: crypto.randomUUID(), kind: '태스크 추가', title: task.title, author: profile.name, authorAvatarUrl: profile.avatarUrl, time: historyNow };
     setChanges((previous) => ({ ...previous, [team.id]: [activity, ...(previous[team.id] ?? [])] }));
   }
 
@@ -468,7 +468,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           patch(project.id, { removed: [...(override.removed ?? []), memberId] });
           // 내보낸 팀원이 맡던 태스크는 담당자 없음으로
           setChangedTasks(previous => ({ ...previous, [project.id]: (previous[project.id] ?? project.tasks).map(task =>
-            task.assigneeId === memberId ? { ...task, assigneeId: undefined, assignee: '' } : task) }));
+            task.assigneeId === memberId ? { ...task, assigneeId: undefined, assignee: '', assigneeAvatarUrl: null } : task) }));
           notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님을 내보냈어요');
         }}
         onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); removeProjectFromView(project.id, project.name + '에서 나갔어요'); }}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { Chip } from '../../components/Chip/Chip';
@@ -42,10 +43,29 @@ export type NotificationCenterProps = {
   onOpenSettings?: () => void;
 };
 
+/**
+ * 왼쪽 아바타. 보낸 사람이 있으면 그 사람 사진(없으면 첫 글자, 배경은 팀 색),
+ * 보낸 사람이 없으면 팀 첫 글자, 마감 리마인드(시스템 알림)는 ⏰ (내 태스크 > 요청 탭과 같은 규칙)
+ */
+function ItemAvatar({ item }: { item: NotificationEntry }) {
+  // 보낸 사람 없는 리마인드 = 시스템이 보낸 마감 알림
+  const system = !item.actor && item.category === 'reminder';
+  const initial = system ? '⏰' : (item.actor?.name ?? item.team?.name ?? '?').slice(0, 1);
+  return (
+    <Avatar
+      size="medium"
+      initial={initial}
+      src={!system ? (item.actor?.avatarUrl ?? undefined) : undefined}
+      className={!system && item.team ? styles[item.team.accent] : undefined}
+    />
+  );
+}
+
 function Item({ item, onOpen }: { item: NotificationEntry; onOpen: () => void }) {
   return (
     <li>
       <button type="button" className={styles.item} data-read={item.read || undefined} onClick={onOpen}>
+        <ItemAvatar item={item} />
         <span className={styles.itemBody}>
           <span className={styles.meta}>
             {item.team && (

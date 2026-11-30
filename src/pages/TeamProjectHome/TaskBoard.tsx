@@ -34,6 +34,15 @@ type Props = {
 /** 태스크 상세 주소 (팀 프로젝트에서 들어왔다고 남겨서 사이드바가 이 팀을 켜요) */
 const taskHref = (id: string) => `../task/?id=${encodeURIComponent(id)}&from=team`;
 
+/** 담당자 아바타 + 이름. 담당자가 없으면 '미지정'만 */
+function TaskAssignee({ task }: { task: BoardTask }) {
+  if (!task.assignee) return <>미지정</>;
+  return <span className={styles.assignee}>
+    <Avatar size="small" initial={task.assignee.charAt(0)} src={task.assigneeAvatarUrl ?? undefined} />
+    {task.assignee}
+  </span>;
+}
+
 function TaskProgress({ task }: { task: BoardTask }) {
   return (
     <div className={styles.progressRow}>
@@ -62,7 +71,7 @@ function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit, onDe
         <td><strong data-done={task.status === 'done'}><a className={styles.titleLink} href={taskHref(task.id)}>{task.title}</a></strong>
           <div className={styles.rowMeta}>
             {(homeList || allProjects) && task.milestone && <MilestoneChip type={task.milestone.type} name={task.milestone.name} />}
-            <span>{task.assignee || '미지정'} · 최근 보고 {task.recentReport || '없음'}</span>
+            <span className={styles.assignee}><TaskAssignee task={task} /> · 최근 보고 {task.recentReport || '없음'}</span>
             <span aria-label={'댓글 ' + task.comments + '개'}><Icon name="chat-text" size={16} /> {task.comments}</span></div></td>
         <td><TaskProgress task={task} /></td>
         <td aria-label={STATUS_LABEL[task.status]}><StatusChip status={task.status} /></td>
@@ -88,7 +97,7 @@ function TaskCard({ task, today, onEdit, onDelete }: { onDelete: () => void; tas
         <h4 className="typo-title">
           <a className={styles.titleLink} href={taskHref(task.id)} draggable={false}>{task.title}</a>
         </h4>
-        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong>{task.assignee || '미지정'}</strong></div>
+        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong><TaskAssignee task={task} /></strong></div>
       </div>
       <TaskProgress task={task} />
       <footer className={styles.taskFooter}>

@@ -29,7 +29,10 @@
 .downloads { display: grid; gap: var(--gap-12); }
 .downloads a { color: var(--foreground-primary); padding: var(--padding-12); background: var(--fill-neutral-weak); border-radius: var(--round-10); }
 
-.attribution { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-4); font-size: var(--font-size-body1); color: var(--foreground-primary); }
+.attribution { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-4); font-size: var(--font-size-body1); color: var(--foreground-primary); }
+/* 등록자: 아바타(22) + 이름 */
+.byline { display: flex; align-items: center; gap: var(--gap-6); min-width: 0; }
+.bylineText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .attribution time { font-size: var(--font-size-body2); font-weight: var(--font-weight-semibold); color: var(--foreground-secondary); }
 
 /* 팀 양식 카드 제목 줄: 제목 + ⋯ (16) 양 끝 정렬 */

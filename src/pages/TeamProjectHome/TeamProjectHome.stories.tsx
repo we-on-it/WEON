@@ -82,7 +82,7 @@ const referenceProjects = projects.map((project) => {
       return {
         id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, core: i === 0 || i >= 3,
         dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
-        assignee: member?.name ?? '', assigneeId: member?.id,
+        assignee: member?.name ?? '', assigneeAvatarUrl: member?.avatarUrl ?? null, assigneeId: member?.id,
         progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,
       };
     }) };

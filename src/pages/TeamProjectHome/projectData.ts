@@ -144,9 +144,8 @@ export function getHomeProjects(): Project[] {
       // DB activities 테이블 (로컬 더미면 db.ts의 activities)
       history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({
         id: activity.id, kind: ACTIVITY_LABEL[activity.kind], title: activity.title,
-        // 로그인 없이 사이트에서 바꾸면 DB에 누가 했는지가 비어요(actor_id null).
-        // 사이트는 누가 쓰든 지금 계정(getCurrentUser) 하나로 동작하니 그 이름으로 보여줘요. 그마저 없으면 '알 수 없음'
-        author: (activity.actorId && getUser(activity.actorId)?.name) || getCurrentUser()?.name || UNKNOWN_AUTHOR,
+        // 로그인 없이 사이트에서 바꾸면 DB가 누가 했는지 몰라요(actor_id null) → '알 수 없음' (히스토리는 이름 없이 써요)
+        author: (activity.actorId && getUser(activity.actorId)?.name) || UNKNOWN_AUTHOR,
         time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
       })),
       members: getTeamMembers(team.id),

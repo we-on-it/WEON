@@ -61,7 +61,11 @@ export async function saveNotificationsRead(ids: string[]): Promise<void> {
   if (error) console.error('[WEON] 알림 읽음 표시를 저장하지 못했어요.', error);
 }
 
-/** 새 태스크와 세부 태스크를 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다 */
+/**
+ * 새 태스크와 세부 태스크를 DB에 저장한다. 로컬 더미 데이터로 보고 있으면 아무것도 안 한다.
+ * 실패하면 팝업에 보여 줄 문구를 담은 Error를 던져요. 세부 태스크만 실패하면 방금 넣은 태스크를 지워
+ * 다시 저장해도 태스크가 두 개 생기지 않게 해요.
+ */
 export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[]): Promise<void> {
   if (!loadedFromSupabase) return;
   const { error } = await supabase.from('tasks').insert({
@@ -70,15 +74,15 @@ export async function saveNewTask(task: Task, subtasks: Omit<Subtask, 'taskId'>[
     assignee_id: task.assigneeId, due_at: task.dueAt, created_by: task.createdBy,
     description: task.description ?? '',
   });
-  if (error) {
-    console.error('[WEON] 새 태스크를 저장하지 못했어요.', error);
-    return;
-  }
+  if (error) fail('태스크를 저장하지 못했어요.', error);
   if (subtasks.length === 0) return;
   const { error: subError } = await supabase.from('subtasks').insert(subtasks.map((s) => ({
     id: s.id, task_id: task.id, title: s.title, detail: s.detail, position: s.position, done: s.done,
   })));
-  if (subError) console.error('[WEON] 세부 태스크를 저장하지 못했어요.', subError);
+  if (subError) {
+    await supabase.from('tasks').delete().eq('id', task.id);
+    fail('세부 태스크를 저장하지 못했어요.', subError);
+  }
 }
 
 // ── 태스크 상세 (migrations/20261201000001) ──────────────
@@ -91,6 +95,10 @@ const fail = (what: string, error: { message: string }): never => {
   console.error(`[WEON] ${what}`, error);
   throw new Error(`${what} 다시 시도해 주세요.`);
 };
+
+/** 아직 그 칸을 만드는 SQL을 실행하지 않은 DB인지 (그러면 그 칸만 빼고 다시 보내요) */
+const isMissingColumn = (error: { code?: string; message: string } | null, column: string) =>
+  error?.code === 'PGRST204' && error.message.includes(`'${column}'`);
 
 /** 태스크 칸 고치기 (상태 · 핵심 · 수정 팝업). 바꾼 칸만 넘겨요 */
 export async function saveTaskPatch(
@@ -107,7 +115,13 @@ export async function saveTaskPatch(
   if (patch.milestoneId !== undefined) row.milestone_id = patch.milestoneId;
   if (patch.dueAt !== undefined) row.due_at = patch.dueAt;
   if (patch.description !== undefined) row.description = patch.description;
-  const { error } = await supabase.from('tasks').update(row).eq('id', taskId);
+  // 히스토리에 고른 프로필 이름이 남게 고친 사람도 보내요 (migrations/20261201000010)
+  row.updated_by = CURRENT_USER_ID;
+  let { error } = await supabase.from('tasks').update(row).eq('id', taskId);
+  if (isMissingColumn(error, 'updated_by')) {
+    delete row.updated_by;
+    ({ error } = await supabase.from('tasks').update(row).eq('id', taskId));
+  }
   if (error) fail('태스크를 저장하지 못했어요.', error);
   return 'saved';
 }
@@ -195,10 +209,15 @@ export async function saveTaskDelete(taskId: string): Promise<SaveResult> {
  */
 export async function saveNewMilestones(items: Milestone[]): Promise<void> {
   if (!loadedFromSupabase || items.length === 0) return;
-  const { error } = await supabase.from('milestones').insert(items.map((m) => ({
+  // 히스토리에 고른 프로필 이름이 남게 만든 사람도 보내요 (migrations/20261201000010)
+  const rows: Row[] = items.map((m) => ({
     id: m.id, team_id: m.teamId, type: m.type, name: m.name,
-    start_at: m.startAt, end_at: m.endAt, progress: m.progress,
-  })));
+    start_at: m.startAt, end_at: m.endAt, progress: m.progress, created_by: CURRENT_USER_ID,
+  }));
+  let { error } = await supabase.from('milestones').insert(rows);
+  if (isMissingColumn(error, 'created_by')) {
+    ({ error } = await supabase.from('milestones').insert(rows.map(({ created_by: _, ...r }) => r)));
+  }
   if (error) {
     console.error('[WEON] 마일스톤을 저장하지 못했어요.', error);
     throw new Error(`마일스톤을 저장하지 못했어요: ${error.message}`);
@@ -314,8 +333,11 @@ export async function saveDocTemplate(t: TemplateSave): Promise<'saved' | 'skipp
   return 'saved';
 }
 
-async function fetchAll(table: string): Promise<Row[]> {
-  const { data, error } = await supabase.from(table).select('*');
+/** 처음 받아오기를 기다리는 최대 시간. 넘으면 멈추고 로컬 더미 데이터로 보여줘요 (스켈레톤이 끝없이 떠 있지 않게) */
+const LOAD_TIMEOUT_MS = 10_000;
+
+async function fetchAll(table: string, signal: AbortSignal): Promise<Row[]> {
+  const { data, error } = await supabase.from(table).select('*').abortSignal(signal);
   if (error) throw new Error(`${table}: ${error.message}`);
   return data ?? [];
 }
@@ -327,31 +349,36 @@ const replace = <T>(target: T[], rows: T[]) => {
 export async function loadFromSupabase(): Promise<boolean> {
   // 실제 페이지는 '오늘'을 페이지를 연 시각(KST)으로 써요. 받아오기에 실패해 더미 데이터를 보여줘도 마찬가지예요
   setNow(kst(new Date().toISOString()));
+  const signal = AbortSignal.timeout(LOAD_TIMEOUT_MS);
+  const fetchTable = (table: string) => fetchAll(table, signal);
   try {
-    const [p, t, tm, e, m, k, n] = await Promise.all(
-      ['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchAll),
-    );
-    // 세부 태스크 (migrations/20261129000007). 테이블이 아직 없으면 예전 개수 칸(subtask_done·subtask_total)을 써요
-    const subtaskCount = new Map<string, { done: number; total: number }>();
-    const hasSubtaskTable = await fetchAll('subtasks').then(
-      (rows) => {
-        replace<Subtask>(subtasks, rows.map((r) => ({
-          id: r.id, taskId: r.task_id, title: r.title, detail: r.detail, position: r.position, done: r.done,
-          createdAt: kst(r.created_at),
-        })));
-        for (const r of rows) {
-          const c = subtaskCount.get(r.task_id) ?? { done: 0, total: 0 };
-          c.total += 1;
-          if (r.done) c.done += 1;
-          subtaskCount.set(r.task_id, c);
-        }
-        return true;
-      },
-      () => false,
-    );
-
+    // 아직 없을 수 있는 테이블은 없으면 null (시간 초과는 삼키지 않고 실패로 넘겨요)
+    const optional = (table: string) => fetchTable(table).catch((err) => {
+      if (signal.aborted) throw err;
+      return null;
+    });
+    // 모두 받은 다음에 한꺼번에 갈아끼워요. 중간에 시간이 넘으면 아무것도 안 바뀐 채로 더미 데이터를 써요
+    const [[p, t, tm, e, m, k, n], [subtaskRows, activityRows, commentRows, attachmentRows]] = await Promise.all([
+      Promise.all(['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchTable)),
+      Promise.all(['subtasks', 'activities', 'task_comments', 'task_attachments'].map(optional)),
+    ]);
     const me = p.find((r) => r.email === DEMO_USER_EMAIL);
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
+    // 세부 태스크 (migrations/20261129000007). 테이블이 아직 없으면 예전 개수 칸(subtask_done·subtask_total)을 써요
+    const subtaskCount = new Map<string, { done: number; total: number }>();
+    const hasSubtaskTable = subtaskRows !== null;
+    if (subtaskRows) {
+      replace<Subtask>(subtasks, subtaskRows.map((r) => ({
+        id: r.id, taskId: r.task_id, title: r.title, detail: r.detail, position: r.position, done: r.done,
+        createdAt: kst(r.created_at),
+      })));
+      for (const r of subtaskRows) {
+        const c = subtaskCount.get(r.task_id) ?? { done: 0, total: 0 };
+        c.total += 1;
+        if (r.done) c.done += 1;
+        subtaskCount.set(r.task_id, c);
+      }
+    }
 
     replace<User>(users, p.map((r) => ({
       id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url ?? DEMO_AVATARS[r.email] ?? null, createdAt: kst(r.created_at),
@@ -392,7 +419,6 @@ export async function loadFromSupabase(): Promise<boolean> {
       message: r.message, detail: r.detail ?? null, read: r.read, createdAt: kst(r.created_at),
     })));
     // 히스토리 활동 기록 (migrations/20261129000010). 테이블이 아직 없으면 태스크마다 '태스크 추가'만 만들어요
-    const activityRows = await fetchAll('activities').catch(() => null);
     replace<Activity>(activities, activityRows
       ? activityRows.map((r) => ({
         id: r.id, teamId: r.team_id, actorId: r.actor_id, taskId: r.task_id, kind: r.kind,
@@ -403,14 +429,10 @@ export async function loadFromSupabase(): Promise<boolean> {
         kind: 'task_created', title: task.title, detail: null, createdAt: task.createdAt,
       })));
     // 태스크 상세의 댓글 · 첨부 링크 (migrations/20261201000001). 테이블이 아직 없으면 비워 둬요
-    const [commentRows, attachmentRows] = await Promise.all([
-      fetchAll('task_comments').catch(() => []),
-      fetchAll('task_attachments').catch(() => []),
-    ]);
-    replace<TaskComment>(taskComments, commentRows.map((r) => ({
+    replace<TaskComment>(taskComments, (commentRows ?? []).map((r) => ({
       id: r.id, taskId: r.task_id, authorId: r.author_id, kind: r.kind, body: r.body, createdAt: kst(r.created_at),
     })));
-    replace<TaskAttachment>(taskAttachments, attachmentRows.map((r) => ({
+    replace<TaskAttachment>(taskAttachments, (attachmentRows ?? []).map((r) => ({
       id: r.id, taskId: r.task_id, addedBy: r.added_by, source: r.source, url: r.url, label: r.label,
       createdAt: kst(r.created_at),
     })));

@@ -177,6 +177,12 @@ export const notifications: Notification[] = [
   { id: 'n8', userId: 'u1', teamId: 't3', taskId: 'k10', type: 'deadline_reminder', actorId: null, message: '‘전시 포스터 시안 공유하기’ 마감이 내일이에요', detail: '제출 항목: 결과물 · 핵심 요약 · AI 활용도', read: false, createdAt: '2026-11-11T00:00:00+09:00' },
   { id: 'n9', userId: 'u1', teamId: 't1', taskId: 'k16', type: 'deadline_extension', actorId: 'u2', message: '구유경님이 ‘발표 스크립트 초안’ 마감 연기를 승인했어요', detail: '마감이 11/15 → 11/17로 바뀌었어요.', read: true, createdAt: '2026-11-09T16:20:00+09:00' },
   { id: 'n10', userId: 'u1', teamId: 't2', taskId: 'k15', type: 'comment', actorId: 'u6', message: '강나은님이 ‘하이파이 목업 제작하기’에 댓글을 남겼어요', detail: '필터 영역 좋습니다!', read: true, createdAt: '2026-11-10T14:05:00+09:00' },
+  // 구유경 · 김민지 (프로필 선택으로 들어가도 알림이 보이게)
+  { id: 'n11', userId: 'u2', teamId: 't1', taskId: 'k2', type: 'comment', actorId: 'u4', message: '김민지님이 ‘중간 발표 자료 3~5장 작성’에 댓글을 남겼어요', detail: '3장까지 정리했어요. 나머지는 오늘 저녁까지 올릴게요.', read: false, createdAt: '2026-11-11T08:55:00+09:00' },
+  { id: 'n12', userId: 'u2', teamId: 't1', taskId: 'k3', type: 'comment', actorId: 'u3', message: '이지은님이 ‘프로토타입 플로우 수정’에 댓글을 남겼어요', detail: '플로우 수정 방향 한 번 봐 주실 수 있나요?', read: true, createdAt: '2026-11-10T16:40:00+09:00' },
+  { id: 'n13', userId: 'u4', teamId: 't1', taskId: 'k2', type: 'nudge', actorId: 'u2', message: '구유경님이 ‘중간 발표 자료 3~5장 작성’에 찌르기를 보냈어요', detail: '발표 전에 한 번 같이 맞춰 봐요!', read: false, createdAt: '2026-11-11T08:30:00+09:00' },
+  { id: 'n14', userId: 'u4', teamId: 't1', taskId: 'k2', type: 'deadline_reminder', actorId: null, message: '‘중간 발표 자료 3~5장 작성’ 마감이 오늘이에요', detail: '제출 항목: 결과물 · 핵심 요약 · AI 활용도', read: false, createdAt: '2026-11-11T00:00:00+09:00' },
+  { id: 'n15', userId: 'u4', teamId: 't1', taskId: 'k4', type: 'task_assigned', actorId: 'u2', message: 'MIDU에서 ‘발표 대본 작성’ 태스크가 배정됐어요', detail: null, read: true, createdAt: '2026-11-08T14:05:00+09:00' },
 ];
 
 // ── 활동 기록 (히스토리 탭) ─────────────────────────────

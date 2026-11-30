@@ -10,7 +10,7 @@
   color: var(--foreground-primary);
 }
 
-/* 상단: 핀 · 공지 · 최신 · 더보기 (gap 8) */
+/* 상단: 핀 · 최신 · 더보기 (gap 8) */
 .top {
   display: flex;
   align-items: center;

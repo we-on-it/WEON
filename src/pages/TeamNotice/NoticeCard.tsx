@@ -42,27 +42,28 @@ export function NoticeCard({
 
   return (
     <article className={styles.card} data-pinned={notice.pinned || undefined} aria-labelledby={titleId}>
-      <div className={styles.top}>
-        {notice.pinned && <Icon name="pin" fill size={24} className={styles.pin} aria-label="상단 고정" role="img" />}
-        <Badge type="neutral-weak">공지</Badge>
-        {latest && <Badge type="brand-weak">최신</Badge>}
-        <span className={styles.spacer} />
-        {canManage && (
-          <DropdownMenu
-            width={180}
-            align="end"
-            trigger={
-              <button type="button" className={styles.more} aria-label={`'${notice.title}' 공지 더보기`}>
-                <Icon name="more" size={24} />
-              </button>
-            }
-          >
-            <MenuItem label="수정하기" onSelect={() => onEdit?.(notice)} />
-            <MenuItem label={notice.pinned ? '상단 고정 해제' : '상단에 고정'} onSelect={() => onTogglePin?.(notice)} />
-            <MenuItem label={<span className={styles.danger}>삭제하기</span>} onSelect={() => onDelete?.(notice)} />
-          </DropdownMenu>
-        )}
-      </div>
+      {(notice.pinned || latest || canManage) && (
+        <div className={styles.top}>
+          {notice.pinned && <Icon name="pin" fill size={24} className={styles.pin} aria-label="상단 고정" role="img" />}
+          {latest && <Badge type="brand-weak">최신</Badge>}
+          <span className={styles.spacer} />
+          {canManage && (
+            <DropdownMenu
+              width={180}
+              align="end"
+              trigger={
+                <button type="button" className={styles.more} aria-label={`'${notice.title}' 공지 더보기`}>
+                  <Icon name="more" size={24} />
+                </button>
+              }
+            >
+              <MenuItem label="수정하기" onSelect={() => onEdit?.(notice)} />
+              <MenuItem label={notice.pinned ? '상단 고정 해제' : '상단에 고정'} onSelect={() => onTogglePin?.(notice)} />
+              <MenuItem label={<span className={styles.danger}>삭제하기</span>} onSelect={() => onDelete?.(notice)} />
+            </DropdownMenu>
+          )}
+        </div>
+      )}
 
       <h3 id={titleId} className={styles.title}>
         {notice.title}

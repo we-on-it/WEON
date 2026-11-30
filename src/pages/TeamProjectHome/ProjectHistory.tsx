@@ -63,9 +63,7 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
   }
   const today = dayKey(now);
   const yesterday = dayKey(now - 86400000);
-  return <section className={styles.history} aria-labelledby="project-history-heading">
-    <header><h2 id="project-history-heading" className="typo-heading3">프로젝트 히스토리</h2>
-      <p>{projectName} 팀의 작업 과정과 변경 사항을 시간순으로 확인하세요.</p></header>
+  return <section className={styles.history} aria-label={`${projectName} 프로젝트 히스토리`}>
     <div className={styles.panel}>
       <div className={styles.tools}>
         <Filter value={kind} options={['모든 유형', ...Object.keys(actions)]} onChange={v => {setKind(v); setLimit(pageSize);}} />

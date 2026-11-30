@@ -95,7 +95,7 @@
   margin: 0;
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-medium);
-  line-height: 1.875; /* 줄 사이 6px (16 × 1.5 + 6) */
+  line-height: var(--line-height-text);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }

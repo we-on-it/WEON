@@ -47,7 +47,7 @@
   justify-content: center;
 }
 
-/* 16 Medium · letter-spacing -0.011em · secondary */
+/* 16 Medium · secondary */
 .day {
   display: grid;
   place-items: center;
@@ -58,7 +58,6 @@
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
-  letter-spacing: -0.011em;
 }
 /* 오늘: 빨간 원 32 · 흰 숫자 */
 .today {

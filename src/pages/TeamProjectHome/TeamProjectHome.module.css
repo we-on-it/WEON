@@ -73,7 +73,7 @@
   margin-top: var(--gap-8);
   color: var(--foreground-secondary);
   font-size: var(--font-size-body2);
-  line-height: round(up, calc(1em * var(--line-height-text)), 1px);
+  line-height: var(--line-height-text);
 }
 .siren { color: var(--foreground-critical); }
 .task strong { font-weight: var(--font-weight-semibold); }
@@ -81,7 +81,7 @@
 .progressRow, .taskFooter {
   font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-semibold);
-  line-height: round(up, calc(1em * var(--line-height-text)), 1px);
+  line-height: var(--line-height-text);
 }
 .progressRow span { min-width: 34px; text-align: center; }
 .progressRow progress { appearance: none; flex: 1; min-width: 0; height: 6px; border: 0; border-radius: var(--round-4); background: var(--fill-neutral-weak); overflow: hidden; --progress-color: var(--fill-brand); }

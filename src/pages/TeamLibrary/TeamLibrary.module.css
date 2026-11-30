@@ -215,7 +215,7 @@
   background: var(--fill-neutral-weak);
   color: var(--foreground-tertiary);
   font-size: var(--font-size-heading3);
-  font-weight: 700; /* Pretendard Bold (bold 토큰 없음) */
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-text);
 }
 /* 정보: padding 16/18 · gap 8 */

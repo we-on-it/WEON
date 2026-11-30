@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client';
 // 전역 스타일을 화면 스타일보다 먼저 불러와요 (스켈레톤이 화면 CSS를 함께 불러오므로 순서가 중요)
 import '../src/styles/global.css';
-import { loadFromSupabase } from '../src/mocks/loadFromSupabase';
-import { chooseProfile } from '../src/pages/ProfileSelect/chooseProfile';
+import { startPage } from '../src/pages/PageLoadError/startPage';
 import { SettingsSkeleton } from '../src/pages/Settings/SettingsSkeleton';
 import { SETTINGS_TABS, type SettingsTab } from '../src/pages/Settings/settingsTabs';
 
@@ -13,9 +12,4 @@ const tabParam = new URLSearchParams(window.location.search).get('tab') ?? '';
 const tab = (SETTINGS_TABS as readonly string[]).includes(tabParam) ? (tabParam as SettingsTab) : 'profile';
 root.render(<SettingsSkeleton tab={tab} />);
 
-loadFromSupabase()
-  .then(() => chooseProfile(root))
-  .then(() => import('./App'))
-  .then(({ App }) => {
-    root.render(<App />);
-  });
+startPage(root, () => import('./App'));

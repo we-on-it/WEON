@@ -78,7 +78,7 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
   });
 };
 
-/** 삭제 권한은 teams_delete 정책이 로그인 세션의 실제 팀장 여부로 검사해요. */
+/** 삭제는 DB의 delete_team()이 해요 (migrations/20261201000013). 로그인 세션이 그 팀 팀장인지 함수가 검사하고, 태스크를 먼저 지운 뒤 팀을 지워요 */
 export async function deleteTeamInDb(id: string, password?: string): Promise<void> {
   if (!isLoadedFromSupabase()) throw new Error('서버에 연결한 뒤 팀을 삭제해 주세요.');
   let client = supabase;
@@ -95,7 +95,8 @@ export async function deleteTeamInDb(id: string, password?: string): Promise<voi
   const { data: actor, error: identityError } = await client.rpc('current_profile_id');
   if (identityError || actor !== CURRENT_USER_ID) throw new Error('선택한 팀장 프로필에 연결된 계정으로 인증해 주세요.');
 
-  const { data: deleted, error } = await client.from('teams').delete().eq('id', id).select('id').maybeSingle();
+  const { error } = await client.rpc('delete_team', { p_team_id: id });
+  if (error?.message === '팀을 찾지 못했어요') throw new Error('팀이 이미 삭제되었어요. 새로고침해 확인해 주세요.');
+  if (error?.message === '팀장만 팀을 삭제할 수 있어요') throw new Error('팀장만 팀을 삭제할 수 있어요.');
   if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
-  if (deleted?.id !== id) throw new Error('팀이 이미 삭제되었거나 팀장 권한이 없어요. 새로고침해 확인해 주세요.');
 }

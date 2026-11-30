@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, forgetTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import { editedEvent, movedEvent } from './scheduleEdit';
@@ -474,6 +474,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
         onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); removeProjectFromView(project.id, project.name + '에서 나갔어요'); }}
         onDeleteTeam={async password => {
           await deleteTeamInDb(project.id, password);
+          forgetTeam(project.id);
           if (!controlled) setSettingsOpenState(false);
           removeProjectFromView(project.id, project.name + ' 팀을 삭제했어요');
         }} />}

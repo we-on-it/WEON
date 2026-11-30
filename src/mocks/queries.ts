@@ -272,6 +272,24 @@ export const deleteMilestone = async (id: ID): Promise<void> => {
   if (i >= 0) milestones.splice(i, 1);
 };
 
+/** 배열에서 조건에 맞는 항목을 그 자리에서 빼요 (db.ts 배열은 다른 화면도 같이 봐요) */
+const removeWhere = <T,>(list: T[], hit: (x: T) => boolean) => {
+  for (let i = list.length - 1; i >= 0; i--) if (hit(list[i])) list.splice(i, 1);
+};
+
+/** 지운 팀을 가짜 DB에서도 빼요 (DB 삭제는 teamApi의 deleteTeamInDb가 해요). 다른 화면에 그 팀 것이 남지 않게 */
+export const forgetTeam = (id: ID): void => {
+  const goneTasks = new Set(tasks.filter((t) => t.teamId === id).map((t) => t.id));
+  removeWhere(subtaskRows, (s) => goneTasks.has(s.taskId));
+  removeWhere(tasks, (t) => t.teamId === id);
+  removeWhere(milestones, (m) => m.teamId === id);
+  removeWhere(events, (e) => e.teamId === id);
+  removeWhere(activities, (a) => a.teamId === id);
+  removeWhere(notifications, (n) => n.teamId === id);
+  removeWhere(teamMembers, (m) => m.teamId === id);
+  removeWhere(teams, (t) => t.id === id);
+};
+
 /**
  * 마일스톤 기간을 바꾼다 (한국 날짜 'YYYY-MM-DD', 시작일 0시 ~ 끝나는 날 23:59).
  * 가짜 DB에 바로 반영하고 DB에도 저장해요. 저장에 실패하면 되돌리고 에러를 던져요

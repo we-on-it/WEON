@@ -6,7 +6,7 @@
 .page :where(h1,h2,h3,h4,p,ol,ul) { margin: 0; }
 .page :where(button, a):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .main { display: grid; align-content: start; min-width: 0; gap: var(--gap-40); padding-bottom: var(--padding-4); }
-.header { display: grid; gap: var(--gap-24); margin: 0 0 -15px; }
+.header { display: grid; gap: var(--gap-24); margin: 0 0 -20px; }
 .heading, .fold, .inline, .boardActions, .boardTitle, .taskFooter, .taskFooter span, .column h3 {
   display: flex; align-items: center;
 }
@@ -22,18 +22,15 @@
 [role="menu"].moreMenu { border-radius: var(--round-10); }
 .heading .iconButton { color: var(--foreground-tertiary); }
 .tabScroll { overflow-x: auto; padding: 3px; margin: -3px; }
-.header[data-tab-action='true'] { gap: 20px; }
-.header[data-tab-action='true'] .heading { gap: var(--gap-16); }
-.header[data-tab-action='true'] h1 { font-size: 2.125rem; letter-spacing: normal; }
 .header[data-tab-action='true'] .tabScroll {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-16);
+  overflow: visible;
 }
-.header[data-tab-action='true'] [role='tablist'] { gap: var(--gap-40); }
-.header[data-tab-action='true'] [role='tab'] { font-size: var(--font-size-heading2); }
-.header[data-tab-action='true'] [role='tab'][aria-selected='false']:not(:hover) { color: var(--foreground-tertiary); }
+/* 새 태스크 버튼(40px)이 탭 줄(28px)을 키우지 않게 해서 홈과 탭 위치를 같게 둔다 */
+.header[data-tab-action='true'] .tabScroll > button { margin-block: -6px; }
 .notice, .settingsGrid article, .milestone, .board, .panel { background: var(--background-floated); }
 .notice { display: flex; align-items: center; gap: var(--gap-16); min-height: 58px; padding: var(--padding-12) var(--padding-16); border-radius: var(--round-16); margin-bottom: -12px; }
 .notice strong { flex: 1; font-weight: var(--font-weight-semibold); }
@@ -133,8 +130,7 @@
 .memberFilters button + button { margin-left: -4px; }
 .memberFilters button:is(:focus-visible, [aria-pressed=true]) { position: relative; z-index: 1; }
 
-/* 프로젝트 홈 (587:11347). 제목·탭 위치는 다른 탭과 같게 두어 탭을 바꿔도 헤더가 움직이지 않게 한다. */
-.page[data-home='true'] .header { margin-bottom: -20px; }
+/* 프로젝트 홈 (587:11347). 헤더(제목·설명·탭)는 모든 탭이 같은 규격이라 탭을 바꿔도 움직이지 않는다. */
 .page[data-home='true'] .notice { margin-bottom: -14px; }
 /* 프로젝트 준비 배너 → 공지 줄: .main gap 40 대신 24 */
 .setupBanner { margin-bottom: calc(var(--gap-24) - var(--gap-40)); }

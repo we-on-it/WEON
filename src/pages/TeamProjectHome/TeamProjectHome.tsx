@@ -344,7 +344,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
               <MenuItem label="프로젝트 설정" onSelect={() => openSettings('team')} />
             </MoreMenu>
           </div>
-          {!showTabAction && project.description && <p className={styles.subtitle}>{project.description}</p>}
+          {project.description && <p className={styles.subtitle}>{project.description}</p>}
           </div>
           <div className={styles.tabScroll}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as TeamProjectTab)} aria-label="프로젝트 메뉴">

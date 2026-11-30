@@ -6,6 +6,26 @@ import { getHomeProjects, miduHistory } from './projectData';
 import { tasks, milestones, subtasks, activities, CURRENT_USER_ID, MOCK_NOW } from '../../mocks/db';
 import avatar from './reference-avatar.png';
 
+const previewDetails: Record<string, { description: string; steps: [string, string][] }> = {
+  '인터뷰 3명': {
+    description: '사용자 인터뷰 대상자 3명을 섭외하고 인터뷰를 진행합니다. 인터뷰 결과를 정리해 공유합니다.',
+    steps: [
+      ['인터뷰 대상 정하기', '인터뷰에 응해 줄 사용자 3명을 섭외 기준에 맞게 고릅니다.'],
+      ['질문지 준비', '불편 경험과 사용 맥락을 파악할 질문을 순서대로 정리합니다.'],
+      ['인터뷰 진행', '세 사람을 차례로 만나 응답을 녹음하거나 메모합니다.'],
+      ['인터뷰 내용 정리', '응답에서 반복되는 불편과 요구를 항목별로 묶습니다.'],
+    ],
+  },
+  '전시 포스터 시안 공유하기': {
+    description: '전시 포스터 시안을 팀에 공유하고 피드백을 모읍니다.',
+    steps: [['시안 정리', '검토할 포스터 시안을 정리합니다.'], ['공유 링크 전달', '팀원이 열 수 있는 링크를 공유합니다.']],
+  },
+  '인터뷰 결과 요약': {
+    description: '인터뷰에서 확인한 주요 의견을 정리해 팀에 공유합니다.',
+    steps: [['응답 분류', '유사한 응답을 묶습니다.'], ['핵심 의견 요약', '주요 의견을 문서로 정리합니다.']],
+  },
+};
+
 const meta = {
   title: 'Pages/TeamProjectHome',
   component: TeamProjectHome,
@@ -18,12 +38,17 @@ const meta = {
       for (const card of project.tasks) {
         if (tasks.some(task => task.id === card.id) || !phases.length || !card.dueAt) continue;
         fixtureIds.add(card.id);
+        const detail = previewDetails[card.title];
         tasks.push({
           id: card.id, teamId: project.id, title: card.title, status: card.status, progress: card.progress,
           milestoneId: (phases.find(m => m.name === card.milestone?.name) ?? phases[0]).id,
           dueAt: card.dueAt, assigneeId: card.assigneeId ?? CURRENT_USER_ID, siren: !!card.siren,
-          createdBy: CURRENT_USER_ID, createdAt: MOCK_NOW,
+          description: detail?.description, createdBy: CURRENT_USER_ID, createdAt: MOCK_NOW,
         });
+        detail?.steps.forEach(([title, text], position) => subtasks.push({
+          id: card.id + '-step-' + position, taskId: card.id, title, detail: text,
+          position, done: card.status === 'done', createdAt: MOCK_NOW,
+        }));
       }
     }
     return () => {
@@ -138,7 +163,18 @@ export const AllProjectsList: Story = { args: { ...AllProjectsBoard.args, initia
 export const Library: Story = { args: { ...Figma.args, tab: '자료실' } };
 export const LibraryEmpty: Story = { args: { projects: [{ ...projects[0], name: '새 프로젝트', templates: [], files: [] }], tab: '자료실' } };
 
-export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects } };
+export const TeamTaskManagementBoard: Story = { args: { tab: '팀 태스크 관리', projects: projects.map((project, i) => i ? project : {
+  ...project, tasks: [...project.tasks, {
+    ...project.tasks[0], id: 'preview-interview-three', title: '인터뷰 3명', status: 'todo', progress: 0,
+  }],
+}) } };
+export const EditSavedTaskFromBoard: Story = {
+  args: TeamTaskManagementBoard.args,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: '인터뷰 3명 더보기' }));
+    await userEvent.click(await within(document.body).findByRole('menuitem', { name: '수정하기' }));
+  },
+};
 export const TeamTaskManagementList: Story = { args: { ...TeamTaskManagementBoard.args, initialView: 'list' } };
 /** 그라운드 룰이 3개보다 많으면 홈 카드에는 3개만 보이고, 'N개 더 보기'로 전체를 팝업에서 봐요 */
 export const ManyGroundRules: Story = { args: { ...Figma.args, projects: [{

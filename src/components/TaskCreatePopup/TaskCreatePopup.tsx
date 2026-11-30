@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormE
 import { parseSubtaskLines, streamAiTask, type AiTaskKind } from '../../lib/aiTask';
 import { createTask, getCurrentTeamMilestone, getCurrentUser, getMyTeams, getTeamMembers, getTeamMilestones, kstDateString, NOW } from '../../mocks/queries';
 import { getSubtasks, updateTask } from '../../mocks/taskDetailQueries';
-import type { ID, Task } from '../../mocks/types';
+import type { ID, Subtask, Task } from '../../mocks/types';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
@@ -31,6 +31,7 @@ export type TaskCreatePopupProps = {
    * 원래 값을 채워 두고, 팀은 바꿀 수 없고, 버튼이 '저장'이 돼요
    */
   task?: Task;
+  savedSubtasks?: Subtask[];
   /** 수정 모드에서 저장이 끝났을 때. 고친 태스크를 넘겨요 */
   onSaved?: (task: Task) => void;
 };
@@ -73,7 +74,7 @@ const splitDue = (iso: string): [string, string] => [iso.slice(0, 10), iso.slice
  * 팀을 고르기 전에는 담당자 · 마일스톤이 비활성이에요.
  * '프로젝트 핵심 태스크예요'는 팀 공통 값(tasks.is_core)으로 저장돼요.
  */
-export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task: editing, onSaved }: TaskCreatePopupProps) {
+export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task: editing, savedSubtasks, onSaved }: TaskCreatePopupProps) {
   const me = getCurrentUser();
   const teams = getMyTeams();
   const formId = useId();
@@ -93,7 +94,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
   const [description, setDescription] = useState(editing?.description ?? '');
   const [subtasks, setSubtasks] = useState<SubtaskDraft[]>(() =>
     editing
-      ? getSubtasks(editing.id).map((s) => ({ key: s.id, id: s.id, title: s.title, detail: s.detail ?? '' }))
+      ? (savedSubtasks ?? getSubtasks(editing.id)).map((s) => ({ key: s.id, id: s.id, title: s.title, detail: s.detail ?? '' }))
       : [],
   );
   const [saveError, setSaveError] = useState('');

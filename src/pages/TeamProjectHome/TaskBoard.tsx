@@ -7,8 +7,7 @@ import { Icon } from '../../components/Icon/Icon';
 import { MilestoneChip } from '../../components/MilestoneChip/MilestoneChip';
 import { Popup } from '../../components/Popup/Popup';
 import { TaskCreatePopup } from '../../components/TaskCreatePopup/TaskCreatePopup';
-import { getTaskDetail } from '../../mocks/taskDetailQueries';
-import type { Task } from '../../mocks/types';
+import { getTaskDetail, type TaskDetailData } from '../../mocks/taskDetailQueries';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TaskMoreMenu } from './MoreMenu';
@@ -103,11 +102,11 @@ function TaskCard({ task, today, onEdit, onDelete }: { onDelete: () => void; tas
 export function TaskBoard({ tasks, today, projects, allProjects = false, management = false, homeList = false, initialView = 'board', initialAssigneeId, onSave, onDelete, onCreate }: Props) {
   const [view, setView] = useState(initialView);
   const [deleting, setDeleting] = useState<BoardTask | null>(null);
-  const [editing, setEditing] = useState<Task | null>(null);
+  const [editing, setEditing] = useState<TaskDetailData | null>(null);
   const [missingTask, setMissingTask] = useState(false);
   function openEditor(card: BoardTask) {
-    const task = getTaskDetail(card.id)?.task;
-    if (task) setEditing(task);
+    const detail = getTaskDetail(card.id);
+    if (detail) setEditing(detail);
     else setMissingTask(true);
   }
   const [assigneeId, setAssigneeId] = useState<string | undefined>(initialAssigneeId);
@@ -162,7 +161,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
         <Button variant="neutral-weak" onClick={() => setDeleting(null)}>취소</Button>
         <Button variant="critical-solid" onClick={() => { track('task_delete', { status: deleting.status }); onDelete(deleting); setDeleting(null); }}>삭제하기</Button>
       </>}>‘{deleting.title}’ 태스크를 삭제할까요?</Popup>}
-      {editing && <TaskCreatePopup open task={editing} onClose={() => setEditing(null)}
+      {editing && <TaskCreatePopup open task={editing.task} savedSubtasks={editing.subtasks} onClose={() => setEditing(null)}
         onSaved={task => onSave({ ...toBoardTask(task), projectId: task.teamId })} />}
       {missingTask && <Popup open size="small" title="태스크를 찾을 수 없어요" onClose={() => setMissingTask(false)}>
         태스크 목록을 새로고침해 주세요.

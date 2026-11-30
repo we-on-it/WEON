@@ -35,19 +35,31 @@ export const setNow = (iso: string) => {
 };
 
 // ── 유저 ──────────────────────────────────────────────
+/**
+ * 시연 계정 이메일을 이름에 맞춰 바꿨어요 (2026-11-30). DB를 바꾸기 전 · 후 어느 쪽이어도 같은 사람으로 보이게,
+ * 예전 이메일로 들어오면 새 이메일로 바꿔 읽어요 (loadFromSupabase · 프로필 선택 기억)
+ */
+export const RENAMED_EMAILS: Record<string, string> = {
+  'seoyun@weon.test': 'sieun@weon.test',
+  'jiyu@weon.test': 'yugyeong@weon.test',
+  'harin@weon.test': 'jieun@weon.test',
+  'sua@weon.test': 'minji@weon.test',
+};
+export const currentEmail = (email: string) => RENAMED_EMAILS[email] ?? email;
+
 /** MIDU 4명의 시연용 프로필 사진. Supabase 프로필에 avatar_url이 없으면 이메일로 찾아 이 사진을 써요 (loadFromSupabase.ts) */
 export const DEMO_AVATARS: Record<string, string> = {
-  'seoyun@weon.test': avatarU1,
-  'jiyu@weon.test': avatarU2,
-  'harin@weon.test': avatarU3,
-  'sua@weon.test': avatarU4,
+  'sieun@weon.test': avatarU1,
+  'yugyeong@weon.test': avatarU2,
+  'jieun@weon.test': avatarU3,
+  'minji@weon.test': avatarU4,
 };
 
 export const users: User[] = [
-  { id: 'u1', name: '이시은', email: 'seoyun@weon.test', avatarUrl: DEMO_AVATARS['seoyun@weon.test'], createdAt: '2026-09-01T10:00:00+09:00' },
-  { id: 'u2', name: '구유경', email: 'jiyu@weon.test', avatarUrl: DEMO_AVATARS['jiyu@weon.test'], createdAt: '2026-09-01T10:05:00+09:00' },
-  { id: 'u3', name: '이지은', email: 'harin@weon.test', avatarUrl: DEMO_AVATARS['harin@weon.test'], createdAt: '2026-09-02T14:20:00+09:00' },
-  { id: 'u4', name: '김민지', email: 'sua@weon.test', avatarUrl: DEMO_AVATARS['sua@weon.test'], createdAt: '2026-09-03T09:12:00+09:00' },
+  { id: 'u1', name: '이시은', email: 'sieun@weon.test', avatarUrl: DEMO_AVATARS['sieun@weon.test'], createdAt: '2026-09-01T10:00:00+09:00' },
+  { id: 'u2', name: '구유경', email: 'yugyeong@weon.test', avatarUrl: DEMO_AVATARS['yugyeong@weon.test'], createdAt: '2026-09-01T10:05:00+09:00' },
+  { id: 'u3', name: '이지은', email: 'jieun@weon.test', avatarUrl: DEMO_AVATARS['jieun@weon.test'], createdAt: '2026-09-02T14:20:00+09:00' },
+  { id: 'u4', name: '김민지', email: 'minji@weon.test', avatarUrl: DEMO_AVATARS['minji@weon.test'], createdAt: '2026-09-03T09:12:00+09:00' },
   { id: 'u5', name: '정예린', email: 'yerin@weon.test', avatarUrl: null, createdAt: '2026-09-03T21:40:00+09:00' },
   { id: 'u6', name: '강나은', email: 'naeun@weon.test', avatarUrl: null, createdAt: '2026-09-05T11:00:00+09:00' },
   { id: 'u7', name: '윤소희', email: 'sohee@weon.test', avatarUrl: null, createdAt: '2026-09-08T16:30:00+09:00' },

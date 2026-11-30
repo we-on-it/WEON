@@ -18,10 +18,10 @@ const meta = {
   args: {
     onSelect: fn(),
     profiles: [
-      { email: 'jiyu@weon.test', name: '구유경', role: 'MIDU 팀장', avatarUrl: DEMO_AVATARS['jiyu@weon.test'] },
-      { email: 'seoyun@weon.test', name: '이시은', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['seoyun@weon.test'] },
-      { email: 'harin@weon.test', name: '이지은', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['harin@weon.test'] },
-      { email: 'sua@weon.test', name: '김민지', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['sua@weon.test'] },
+      { email: 'yugyeong@weon.test', name: '구유경', role: 'MIDU 팀장', avatarUrl: DEMO_AVATARS['yugyeong@weon.test'] },
+      { email: 'sieun@weon.test', name: '이시은', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['sieun@weon.test'] },
+      { email: 'jieun@weon.test', name: '이지은', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['jieun@weon.test'] },
+      { email: 'minji@weon.test', name: '김민지', role: 'MIDU 팀원', avatarUrl: DEMO_AVATARS['minji@weon.test'] },
     ],
   },
 } satisfies Meta<typeof ProfileSelect>;

@@ -99,7 +99,7 @@
   color: var(--foreground-tertiary);
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
-  line-height: 36px;
+  line-height: var(--line-height-text);
 }
 .checked .sentence {
   color: var(--foreground-primary);

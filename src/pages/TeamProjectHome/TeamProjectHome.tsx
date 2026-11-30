@@ -81,10 +81,13 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   const settingsId = useId();
   const setup = useProjectSetupDraft(project.id);
   const [open, setOpen] = useState(false);
+  // 프로젝트 기간: 팀을 만들 때 정한 기간을 쓰고, 기간이 없는 예전 팀만 오늘 · 일정 · 태스크 마감으로 짐작해요
+  // (새 팀은 일정이 없어서 짐작하면 시작일 = 마감일 = 오늘이 되고, 마일스톤 날짜가 전부 같아져요)
   const days = [today, ...project.schedule.flatMap(event => [event.startAt, event.endAt ?? event.startAt]),
     ...project.tasks.flatMap(task => task.dueAt ? [task.dueAt] : [])].map(value => value.slice(0, 10)).sort();
-  const team = { id: project.id, name: project.name, startDate: new Date(days[0] + 'T00:00:00'),
-    endDate: new Date(days[days.length - 1] + 'T00:00:00') };
+  const team = { id: project.id, name: project.name,
+    startDate: new Date((project.startDate ?? days[0]) + 'T00:00:00'),
+    endDate: new Date((project.endDate ?? days[days.length - 1]) + 'T00:00:00') };
   // 단계는 시작일 순, 지금 단계는 모든 화면과 같은 기준(날짜)으로
   const steps = [...milestones].sort((a, b) => a.startAt.localeCompare(b.startAt) || (a.endAt ?? '').localeCompare(b.endAt ?? ''));
   const current = currentMilestoneIndex(steps, today);

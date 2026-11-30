@@ -21,6 +21,9 @@ export interface Team {
   color: string; // 캘린더·태그 구분용 semantic 변수명 (예: 'var(--fill-brand)')
   /** 팀 배지·사이드바 프로젝트 색. accent 토큰(--accent-*-{색}) 이름 */
   accent: TeamAccent;
+  /** 프로젝트 기간 (새 팀 모달에서 정한 값, 한국 날짜 'YYYY-MM-DD'). 기간이 없는 예전 팀은 undefined */
+  startDate?: string;
+  endDate?: string;
   createdAt: string;
 }
 

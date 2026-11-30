@@ -60,6 +60,9 @@ export type Project = {
   name: string;
   color: ProjectColor;
   description: string;
+  /** 프로젝트 기간 (DB teams.start_date · end_date, 'YYYY-MM-DD'). 없으면 undefined */
+  startDate?: string;
+  endDate?: string;
   tasks: BoardTask[];
   members?: Pick<User, 'id' | 'name' | 'avatarUrl'>[];
   history?: ProjectActivity[];
@@ -134,6 +137,7 @@ export function getHomeProjects(): Project[] {
     return {
       // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
       id: team.id, myRole: team.myRole, name: team.name, description: team.description, color: team.accent,
+      startDate: team.startDate, endDate: team.endDate,
       rules: [], templates: [],
       ...teamSettings[slug],
       // 마일스톤은 모두 DB milestones에서 (홈 탭 단계 목록 · 전체 일정이 같은 데이터)

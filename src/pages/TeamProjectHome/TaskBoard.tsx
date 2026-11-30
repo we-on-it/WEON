@@ -162,7 +162,7 @@ export function TaskBoard({ tasks, today, projects, allProjects = false, managem
   return (
     <div className={management ? styles.management : undefined}>
       {management && <header className={styles.managementHeading}><div><h2>팀 태스크 관리</h2>
-        <p>담당자를 선택하면 해당 팀원의 태스크를 볼 수 있어요</p></div>{newTask}</header>}
+        <p>담당자를 선택하면 해당 팀원의 태스크를 볼 수 있어요</p></div></header>}
     <section className={styles.board} aria-label="팀 태스크 현황">
       <header className={styles.boardHeader}>
         {!allProjects && <h2 className={styles.boardTitle}>{selectedMember?.name ?? '전체'} <Badge shape="pill">{visible.length}</Badge></h2>}

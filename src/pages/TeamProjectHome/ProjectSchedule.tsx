@@ -205,7 +205,7 @@ type Props = {
   /** 새로 만들기 [저장]. 마일스톤은 DB에 저장해요. 실패하면 Promise가 실패해 팝업에 알려요 */
   onAdd: (event: ProjectEvent) => void | Promise<void>;
   /** 새 태스크 버튼. 새 태스크 팝업은 TeamProjectHome이 띄워요 */
-  onCreateTask: () => void;
+  onCreateTask?: () => void;
   /** 타임라인에서 마일스톤을 끌어 날짜를 바꿨을 때 (한국 날짜 'YYYY-MM-DD'). 없으면 끌 수 없어요 */
   onMoveMilestone?: (event: ProjectEvent, startAt: string, endAt: string) => void;
 };
@@ -229,7 +229,7 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', onAdd
   const shift = (step: number) => setAnchor(monthStart(anchor, step));
   return <section className={styles.schedule} data-schedule-view={view} aria-label="전체 일정">
     <header className={styles.heading}><div><h2>전체 일정</h2><p>마일스톤을 포함한 전체일정을 확인하세요</p></div>
-      <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button></header>
+      {onCreateTask && <Button size="small" icon="plus" onClick={onCreateTask}>새 태스크</Button>}</header>
     <Calendar
       className={styles.panel}
       title={formatYearMonth(calendar ? anchor : visibleDay)}

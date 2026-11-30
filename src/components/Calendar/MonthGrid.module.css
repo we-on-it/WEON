@@ -108,7 +108,7 @@
   border: 0;
   border-radius: var(--round-4);
   background: var(--fill-neutral-weak);
-  color: var(--foreground-secondary);
+  color: var(--foreground-primary);
   cursor: pointer;
   opacity: 0;
 }
@@ -117,8 +117,10 @@
   opacity: 1;
 }
 .add:hover {
-  background: var(--fill-neutral-hover);
-  color: var(--foreground-primary);
+  background: var(--fill-neutral-weak-hover);
+}
+.add:active {
+  background: var(--fill-neutral-weak-pressed);
 }
 .add:focus-visible {
   outline: 2px solid var(--border-focus);

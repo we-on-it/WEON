@@ -89,6 +89,8 @@ export function Home({
   const teamCreate = useTeamCreate();
   const now = nowProp ?? NOW;
   const user = getCurrentUser();
+  /** 오늘 일정 수. 0이면 인사말을 '오늘은 일정이 없어요.'로 */
+  const todayEvents = countTodayEvents(now);
   const projects = useMemo(() => getMyTeams().map((t) => ({ id: t.id, name: t.name, color: t.accent })), []);
 
   const requests = useMemo(() => getRequests(), []);
@@ -134,7 +136,7 @@ export function Home({
             {greetingMessage(user.name, now)}
           </h1>
           <p className={['typo-title', styles.subtitle].join(' ')}>
-            오늘 {countTodayEvents(now)}개의 일정이 있으시네요.
+            {todayEvents > 0 ? `오늘 ${todayEvents}개의 일정이 있으시네요.` : '오늘은 일정이 없어요.'}
           </p>
         </header>
 

@@ -24,14 +24,16 @@ export function useUrlState<K extends string>(keys: readonly K[], defaults: Part
   }, []);
 
   const update = useCallback(
-    (next: Partial<Record<K, string | undefined>>, path?: string) => {
+    (next: Partial<Record<K, string | undefined>>, path?: string, options?: { replace?: boolean }) => {
       const url = new URL(path ?? window.location.href, window.location.href);
       for (const [k, v] of Object.entries(next) as [K, string | undefined][]) {
         if (v === undefined || v === defaults[k]) url.searchParams.delete(k);
         else url.searchParams.set(k, v);
       }
       if (url.href === window.location.href) return;
-      window.history.pushState(null, '', url);
+      // replace: 방문 기록을 쌓지 않고 지금 칸만 바꿔요 (팝업 안 탭 바꾸기 · 팝업 닫기)
+      if (options?.replace) window.history.replaceState(null, '', url);
+      else window.history.pushState(null, '', url);
       setParams(read(keys) as Partial<Record<K, string>>);
     },
     [],

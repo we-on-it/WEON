@@ -153,13 +153,20 @@ export type TeamProjectHomeProps = {
   onNavigate?: (next: { projectId: string; tab: TeamProjectTab }) => void;
   /** 처음부터 프로젝트 설정 팝업을 열어 둘지 (설정 > 참여 프로젝트 ⋯ > 설정에서 들어올 때) */
   initialSettingsOpen?: boolean;
+  /**
+   * 넘기면 프로젝트 설정 팝업을 주소로 관리해요 (null = 닫힘, 탭 이름 = 그 탭으로 열림).
+   * 뒤로 가기로 팝업이 다시 열려요 (팀원 관리 > 태스크 보기 → 뒤로 가기). 없으면 화면 안에서만 열고 닫아요 (스토리)
+   */
+  settings?: ProjectSettingsTab | null;
+  /** 팝업을 열고 닫거나 탭을 바꿀 때. replace = 방문 기록을 쌓지 않음 (탭 바꾸기 · 닫기) */
+  onSettingsChange?: (tab: ProjectSettingsTab | null, options?: { replace?: boolean }) => void;
 };
 
 /** 프로젝트 설정에서 바꾼 것. DB 연결 전이라 이 화면 안에서만 유지돼요 */
 type ProjectOverride = { name?: string; rules?: string[]; leaderId?: string; removed?: string[] };
 
 export function TeamProjectHome({ projects: projectsProp = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
-  projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false }: TeamProjectHomeProps) {
+  projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false, settings, onSettingsChange }: TeamProjectHomeProps) {
   const [overrides, setOverrides] = useState<Record<string, ProjectOverride>>({});
   const [goneProjects, setGoneProjects] = useState<string[]>([]);
   // 설정에서 바꾼 이름 · 내보낸 팀원 · 나간/삭제한 팀을 반영한 목록
@@ -187,8 +194,13 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
   const [creating, setCreating] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(initialSettingsOpen);
-  const [settingsTab, setSettingsTab] = useState<ProjectSettingsTab>('team');
+  const [settingsOpenState, setSettingsOpenState] = useState(initialSettingsOpen);
+  const [settingsTabState, setSettingsTabState] = useState<ProjectSettingsTab>('team');
+  // 주소로 관리하면(settings를 넘기면) 그 값을, 아니면 화면 안 상태를 써요
+  const controlled = settings !== undefined;
+  const settingsOpen = controlled ? settings !== null : settingsOpenState;
+  const settingsTab = controlled ? settings ?? 'team' : settingsTabState;
+  const closeSettings = () => (controlled ? onSettingsChange?.(null, { replace: true }) : setSettingsOpenState(false));
   // 팀원 관리에서 프로필을 누르면 팀 태스크 관리에서 그 사람 태스크만 보여요
   const [memberFilter, setMemberFilter] = useState<{ projectId: string; memberId: string } | null>(null);
   const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
@@ -219,7 +231,10 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     .map(m => ({ id: m.id, name: m.name, email: m.email, avatarUrl: m.avatarUrl,
       role: override.leaderId ? (m.id === override.leaderId ? 'leader' : 'member') : m.role })) : [];
   const patch = (id: string, next: Partial<ProjectOverride>) => setOverrides(previous => ({ ...previous, [id]: { ...previous[id], ...next } }));
-  const openSettings = (tab: ProjectSettingsTab = 'team') => { setSettingsTab(tab); setSettingsOpen(true); };
+  const openSettings = (tab: ProjectSettingsTab = 'team') => {
+    if (controlled) onSettingsChange?.(tab);
+    else { setSettingsTabState(tab); setSettingsOpenState(true); }
+  };
   function leaveProject(id: string, message: string) {
     setGoneProjects(previous => [...previous, id]);
     navigate(ALL_PROJECTS_ID, '홈');
@@ -433,11 +448,17 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
       {creating && <TaskCreatePopup open defaultTeamId={projectId === ALL_PROJECTS_ID ? undefined : project?.id}
         onClose={() => setCreating(false)} onCreated={addCreatedTask} />}
       {teamCreate.modal}
-      {project && <ProjectSettingsPopup key={'settings-' + project.id} open={settingsOpen} onClose={() => setSettingsOpen(false)} initialTab={settingsTab}
+      {project && <ProjectSettingsPopup key={'settings-' + project.id} open={settingsOpen} onClose={closeSettings} initialTab={settingsTab}
+        onTabChange={t => controlled ? onSettingsChange?.(t, { replace: true }) : setSettingsTabState(t)}
         projectName={project.name} rules={effectiveRules} members={settingsMembers} currentUserId={me}
         onRename={name => { patch(project.id, { name }); notify('팀 이름을 바꿨어요'); }}
         onSaveRules={rules => { if (setup.saveRules(rules)) notify('그라운드 룰을 저장했어요'); }}
-        onShowTasks={memberId => { navigate(project.id, '팀 태스크 관리'); setMemberFilter({ projectId: project.id, memberId }); }}
+        onShowTasks={memberId => {
+          // 주소로 관리하면 화면 이동(설정 없이 새 기록)이 팝업을 닫아요. 뒤로 가기 → 팀원 관리 탭이 다시 열려요
+          if (!controlled) setSettingsOpenState(false);
+          navigate(project.id, '팀 태스크 관리');
+          setMemberFilter({ projectId: project.id, memberId });
+        }}
         onTransferLeader={memberId => { patch(project.id, { leaderId: memberId }); notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님이 팀장이 됐어요'); }}
         onRemoveMember={memberId => {
           patch(project.id, { removed: [...(override.removed ?? []), memberId] });

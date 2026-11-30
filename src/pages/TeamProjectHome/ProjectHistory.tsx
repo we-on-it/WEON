@@ -69,7 +69,7 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
         <Filter value={kind} options={['모든 유형', ...Object.keys(actions)]} onChange={v => {setKind(v); setLimit(pageSize);}} />
         <Filter value={author} options={['등록자 전체', ...new Set(activities.map(a => a.author))]} onChange={v => {setAuthor(v); setLimit(pageSize);}} />
         <Filter value={sort} options={['최신 순', '오래된 순']} onChange={v => {setSort(v); setLimit(pageSize);}} />
-        <SearchField className={styles.search} placeholder="파일 이름으로 검색" value={query}
+        <SearchField className={styles.search} placeholder="활동 검색" aria-label="활동 검색 (이름 · 내용 · 등록자)" value={query}
           onChange={e => {setQuery(e.target.value); setLimit(pageSize);}} />
       </div>
       {Array.from(groups, ([day, items]) => <section key={day} className={styles.group}>

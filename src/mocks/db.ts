@@ -182,6 +182,8 @@ export const notifications: Notification[] = [
 // ── 활동 기록 (히스토리 탭) ─────────────────────────────
 // supabase/seed.sql의 activities와 같은 값. '태스크 추가'는 태스크마다 하나씩 자동으로 붙어요 (DB 트리거와 같음)
 export const activities: Activity[] = [
+  // 로그인 없이 사이트에서 바꾼 기록처럼 누가 했는지 모르는 활동 (히스토리에 '태스크가 수정됐어요.'로)
+  { id: 'a0', teamId: 't1', actorId: null, taskId: 'k14', kind: 'task_updated', title: '인터뷰 결과 요약', detail: '설명 수정', createdAt: '2026-11-11T09:10:00+09:00' },
   { id: 'a1', teamId: 't1', actorId: 'u4', taskId: 'k2', kind: 'task_status_changed', title: '중간 발표 자료 3~5장 작성', detail: '시작 전 → 진행 중', createdAt: '2026-11-11T08:50:00+09:00' },
   { id: 'a2', teamId: 't1', actorId: 'u2', taskId: null, kind: 'role_change_accepted', title: '이지은 역할 변경', detail: '개발 → 디자인', createdAt: '2026-11-11T08:40:00+09:00' },
   { id: 'a3', teamId: 't1', actorId: 'u1', taskId: 'k14', kind: 'document_uploaded', title: '사용자 인터뷰 정리.docx', detail: '사용자 리서치 · 첨부파일 1개 추가', createdAt: '2026-11-10T09:00:00+09:00' },

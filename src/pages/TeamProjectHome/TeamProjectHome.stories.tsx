@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { within, userEvent } from 'storybook/test';
 import { TeamProjectHome } from './TeamProjectHome';
-import { getHomeProjects, miduHistory } from './projectData';
+import { getHomeProjects, miduHistory, UNKNOWN_AUTHOR } from './projectData';
 import { tasks, milestones, subtasks, activities, CURRENT_USER_ID, MOCK_NOW } from '../../mocks/db';
 import avatar from './reference-avatar.png';
 
@@ -150,6 +150,8 @@ export const HistoryMixed: Story = {
     projects: [{ ...projects[0], history: [
       { id: 'edit', kind: '태스크 수정', author: '김민지', title: '전시 포스터 제작', detail: '마감일을 11월 20일로 수정', time: Date.parse('2026-11-18T08:55:00+09:00') },
       { id: 'status', kind: '상태 변경', author: '문가영', title: '전시용 썸네일 제작', detail: '시작 전 → 진행 중', time: Date.parse('2026-11-18T08:40:00+09:00') },
+      // 로그인 없이 사이트에서 바꾼 기록 (누가 했는지 몰라요)
+      { id: 'unknown', kind: '태스크 수정', author: UNKNOWN_AUTHOR, title: '전시 포스터 제작', detail: '설명 수정', time: Date.parse('2026-11-18T08:35:00+09:00') },
       { id: 'meeting', kind: '일정 추가', author: '김민지', title: '포스터 시안 리뷰 회의', time: Date.parse('2026-11-18T08:30:00+09:00') },
       { id: 'milestone', kind: '마일스톤 추가', author: '문가영', title: '전시 홍보물 최종 납품', time: Date.parse('2026-11-17T14:00:00+09:00') },
       { id: 'task', kind: '태스크 추가', author: '김민지', title: '전시 포스터 제작', time: Date.parse('2026-11-17T10:00:00+09:00') },

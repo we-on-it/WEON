@@ -19,6 +19,9 @@ export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'core'> & {
   files: number;
 };
 
+/** 히스토리에서 누가 했는지 모를 때 (등록자 필터에 보이는 이름) */
+export const UNKNOWN_AUTHOR = '알 수 없음';
+
 export type ProjectEvent = {
   id?: string;
   title: string;
@@ -141,7 +144,8 @@ export function getHomeProjects(): Project[] {
       // DB activities 테이블 (로컬 더미면 db.ts의 activities)
       history: getTeamActivities(team.id).map<ProjectActivity>((activity) => ({
         id: activity.id, kind: ACTIVITY_LABEL[activity.kind], title: activity.title,
-        author: (activity.actorId && getUser(activity.actorId)?.name) || '팀원',
+        // 로그인 없이 사이트에서 바꾸면 DB가 누가 했는지 몰라요(actor_id null) → '알 수 없음' (히스토리는 이름 없이 써요)
+        author: (activity.actorId && getUser(activity.actorId)?.name) || UNKNOWN_AUTHOR,
         time: Date.parse(activity.createdAt), detail: activity.detail ?? undefined,
       })),
       members: getTeamMembers(team.id),

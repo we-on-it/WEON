@@ -4,7 +4,7 @@ import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dr
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Icon, type IconProps } from '../../components/Icon/Icon';
 import { SearchField } from '../../components/SearchField/SearchField';
-import type { ProjectActivity } from './projectData';
+import { UNKNOWN_AUTHOR, type ProjectActivity } from './projectData';
 import styles from './ProjectHistory.module.css';
 
 const actions = {
@@ -19,6 +19,19 @@ const actions = {
   '일정 추가': '일정을 추가했어요.',
   '마일스톤 추가': '마일스톤을 추가했어요.',
 };
+/** 누가 했는지 모를 때: 이름 없이 '…됐어요' */
+const passive = {
+  '태스크 삭제': '태스크가 삭제됐어요.',
+  '태스크 추가': '태스크가 추가됐어요.',
+  '태스크 수정': '태스크가 수정됐어요.',
+  '상태 변경': '태스크 상태가 바뀌었어요.',
+  '진행 보고': '진행 상황이 보고됐어요.',
+  '결과물 제출': '결과물이 제출됐어요.',
+  '역할 변경 수락': '역할 변경이 수락됐어요',
+  '문서 등록': '문서가 등록됐어요',
+  '일정 추가': '일정이 추가됐어요.',
+  '마일스톤 추가': '마일스톤이 추가됐어요.',
+} satisfies Record<keyof typeof actions, string>;
 const activityIcons = {
   '태스크 삭제': 'trash',
   '상태 변경': 'refresh', '태스크 수정': 'refresh', '태스크 추가': 'plus', '진행 보고': 'send', '결과물 제출': 'check-circle',
@@ -67,7 +80,7 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
     <div className={styles.panel}>
       <div className={styles.tools}>
         <Filter value={kind} options={['모든 유형', ...Object.keys(actions)]} onChange={v => {setKind(v); setLimit(pageSize);}} />
-        <Filter value={author} options={['등록자 전체', ...new Set(activities.map(a => a.author))]} onChange={v => {setAuthor(v); setLimit(pageSize);}} />
+        <Filter value={author} options={['등록자 전체', ...[...new Set(activities.map(a => a.author))].sort((x, y) => Number(x === UNKNOWN_AUTHOR) - Number(y === UNKNOWN_AUTHOR))]} onChange={v => {setAuthor(v); setLimit(pageSize);}} />
         <Filter value={sort} options={['최신 순', '오래된 순']} onChange={v => {setSort(v); setLimit(pageSize);}} />
         <SearchField className={styles.search} placeholder="활동 검색" aria-label="활동 검색 (이름 · 내용 · 등록자)" value={query}
           onChange={e => {setQuery(e.target.value); setLimit(pageSize);}} />
@@ -77,7 +90,7 @@ export function ProjectHistory({ projectName, activities, now }: { projectName: 
           {(day === today || day === yesterday) && <small>{dayFormat.format(items[0].time)}</small>}</h3>
         <ol>{items.map(a => <li key={a.id}>
           <span className={styles.icon} data-kind={a.kind}>{a.kind === '문서 등록' ? <Icon name="document" size={20} /> : <Icon name={activityIcons[a.kind]} size={20} />}</span>
-          <div className={styles.content}><div className={styles.summary}><span>{a.author}님이 {actions[a.kind]}</span>
+          <div className={styles.content}><div className={styles.summary}><span>{a.author === UNKNOWN_AUTHOR ? passive[a.kind] : `${a.author}님이 ${actions[a.kind]}`}</span>
             <time dateTime={new Date(a.time).toISOString()}>{timeLabel(a.time, now)}</time></div>
             <strong>{a.title}</strong>{a.detail && <p>{a.detail}</p>}
           </div>

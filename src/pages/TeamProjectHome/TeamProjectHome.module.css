@@ -97,8 +97,6 @@
 .muted { color: var(--foreground-tertiary); font-size: var(--font-size-body2); }
 .boardActions[data-all="true"] { width: 100%; justify-content: space-between; }
 
-.important { display: inline-flex; gap: var(--gap-8); align-items: center; margin-top: var(--gap-16); cursor: pointer; }
-.important input { width: 16px; height: 16px; accent-color: var(--fill-brand); }
 .taskTable { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
 .taskTable th, .taskTable td { padding: 0 var(--padding-12) 0 var(--padding-4); border-bottom: 1px solid var(--border-weak); text-align: start; }
 .taskTable th { padding-bottom: var(--padding-10); color: var(--foreground-tertiary); font-size: var(--font-size-caption1); font-weight: var(--font-weight-medium); }
@@ -134,8 +132,6 @@
 .memberFilters button { border: 0; background: transparent; cursor: pointer; border-radius: 50%; padding: 0; display: inline-flex; }
 .memberFilters button + button { margin-left: -4px; }
 .memberFilters button:is(:focus-visible, [aria-pressed=true]) { position: relative; z-index: 1; }
-.statusField { display: grid; gap: var(--gap-4); margin-top: var(--gap-12); }
-.statusField select { font: inherit; padding: var(--padding-8); border: 1px solid var(--border-weak); border-radius: var(--round-10); }
 
 /* 프로젝트 홈 (587:11347). 제목·탭 위치는 다른 탭과 같게 두어 탭을 바꿔도 헤더가 움직이지 않게 한다. */
 .page[data-home='true'] .header { margin-bottom: -20px; }

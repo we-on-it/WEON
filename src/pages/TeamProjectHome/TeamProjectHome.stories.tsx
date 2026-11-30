@@ -3,12 +3,41 @@ import { useArgs } from 'storybook/preview-api';
 import { within, userEvent } from 'storybook/test';
 import { TeamProjectHome } from './TeamProjectHome';
 import { getHomeProjects, miduHistory } from './projectData';
+import { tasks, milestones, subtasks, activities, CURRENT_USER_ID, MOCK_NOW } from '../../mocks/db';
 import avatar from './reference-avatar.png';
 
 const meta = {
   title: 'Pages/TeamProjectHome',
   component: TeamProjectHome,
   parameters: { layout: 'fullscreen' },
+  // 시안용 카드도 상세 화면과 같은 태스크 저장소를 통해 편집해요.
+  beforeEach({ args }) {
+    const fixtureIds = new Set<string>();
+    for (const project of args.projects ?? []) {
+      const phases = milestones.filter(m => m.teamId === project.id);
+      for (const card of project.tasks) {
+        if (tasks.some(task => task.id === card.id) || !phases.length || !card.dueAt) continue;
+        fixtureIds.add(card.id);
+        tasks.push({
+          id: card.id, teamId: project.id, title: card.title, status: card.status, progress: card.progress,
+          milestoneId: (phases.find(m => m.name === card.milestone?.name) ?? phases[0]).id,
+          dueAt: card.dueAt, assigneeId: card.assigneeId ?? CURRENT_USER_ID, siren: !!card.siren,
+          createdBy: CURRENT_USER_ID, createdAt: MOCK_NOW,
+        });
+      }
+    }
+    return () => {
+      for (const table of [activities, subtasks]) {
+        for (let i = table.length - 1; i >= 0; i--) {
+          const id = table[i].taskId;
+          if (id && fixtureIds.has(id)) table.splice(i, 1);
+        }
+      }
+      for (let i = tasks.length - 1; i >= 0; i--) {
+        if (fixtureIds.has(tasks[i].id)) tasks.splice(i, 1);
+      }
+    };
+  },
   render: function NavigableProject(args) {
     const [, updateArgs] = useArgs();
     return <TeamProjectHome {...args} onNavigate={({ projectId, tab }) => updateArgs({ projectId, tab })} />;

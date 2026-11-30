@@ -76,3 +76,14 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
     name: row.name, description: row.course, color: row.color, accent: row.accent, startDate: row.start_date, endDate: row.end_date,
   });
 };
+
+/** 삭제 권한은 teams_delete 정책이 로그인 세션의 실제 팀장 여부로 검사해요. */
+export async function deleteTeamInDb(id: string): Promise<void> {
+  if (!isLoadedFromSupabase()) throw new Error('서버에 연결한 뒤 팀을 삭제해 주세요.');
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !data.session) throw new Error('팀을 삭제하려면 팀장 계정으로 로그인해 주세요.');
+
+  const { data: deleted, error } = await supabase.from('teams').delete().eq('id', id).select('id').maybeSingle();
+  if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  if (deleted?.id !== id) throw new Error('팀이 이미 삭제되었거나 팀장 권한이 없어요. 새로고침해 확인해 주세요.');
+}

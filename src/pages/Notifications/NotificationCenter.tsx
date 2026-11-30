@@ -147,10 +147,12 @@ export function NotificationCenter({
             {NOTIFICATION_TABS.map((t) => (
               <TabItem key={t} value={t}>
                 {NOTIFICATION_TAB_LABEL[t]}
-                {/* 지금 탭은 빨간 배지, 나머지는 회색 배지. 0도 보여줘요 (Figma) */}
-                <Badge size="small" shape="pill" type={t === tab ? 'critical-solid' : 'neutral-weak'}>
-                  {formatCount(unreadCount(t))}
-                </Badge>
+                {/* 지금 탭은 빨간 배지, 나머지는 회색 배지. 안 읽은 알림이 없으면(0) 숨겨요 (다른 화면 탭과 같게 · Figma는 0도 표시) */}
+                {unreadCount(t) > 0 && (
+                  <Badge size="small" shape="pill" type={t === tab ? 'critical-solid' : 'neutral-weak'}>
+                    {formatCount(unreadCount(t))}
+                  </Badge>
+                )}
               </TabItem>
             ))}
           </Tabs>

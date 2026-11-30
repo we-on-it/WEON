@@ -1,13 +1,17 @@
 import type { Root } from 'react-dom/client';
-import { DEMO_AVATARS, setCurrentUserId, teamMembers, teams, users } from '../../mocks/db';
+import { currentEmail, DEMO_AVATARS, setCurrentUserId, teamMembers, teams, users } from '../../mocks/db';
 import { ProfileSelect, type ProfileOption } from './ProfileSelect';
 
 // 시연용 '누구로 들어갈지' 고르기. 로그인이 생기면 이 파일과 ProfileSelect 화면을 지워요.
 // 기억은 이메일로 해요 (로컬 더미는 u1, Supabase는 uuid라 id가 달라서)
 const STORAGE_KEY = 'weon:demo-profile';
 
+/** 기억해 둔 이메일. 예전 이메일(seoyun@ 등)로 기억했으면 새 이메일로 읽어요 */
 const read = () => {
-  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+  try {
+    const email = localStorage.getItem(STORAGE_KEY);
+    return email && currentEmail(email);
+  } catch { return null; }
 };
 
 /** 고른 사람을 잊어요. 다음에 화면을 열면 다시 고르는 화면이 떠요 (설정 > 로그아웃) */

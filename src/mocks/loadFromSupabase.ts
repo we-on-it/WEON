@@ -4,6 +4,7 @@
 import { supabase } from '../lib/supabase';
 import {
   activities,
+  currentEmail,
   DEMO_AVATARS,
   CURRENT_USER_ID,
   events,
@@ -34,8 +35,8 @@ import type {
   User,
 } from './types';
 
-/** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 이시은) */
-const DEMO_USER_EMAIL = 'seoyun@weon.test';
+/** 시연용: 로그인 없이 이 유저로 본다 (seed.sql의 u1 이시은). 예전 이메일(seoyun@)도 currentEmail로 같은 사람 */
+const DEMO_USER_EMAIL = 'sieun@weon.test';
 
 /** DB는 UTC로 돌려주므로, 화면이 기대하는 KST 문자열('2026-11-11T09:00:00+09:00')로 바꾼다 */
 const KST_MS = 9 * 60 * 60 * 1000;
@@ -362,7 +363,7 @@ export async function loadFromSupabase(): Promise<boolean> {
       Promise.all(['profiles', 'teams', 'team_members', 'events', 'milestones', 'tasks', 'notifications'].map(fetchTable)),
       Promise.all(['subtasks', 'activities', 'task_comments', 'task_attachments'].map(optional)),
     ]);
-    const me = p.find((r) => r.email === DEMO_USER_EMAIL);
+    const me = p.find((r) => currentEmail(r.email) === DEMO_USER_EMAIL);
     if (!me) throw new Error(`profiles에 ${DEMO_USER_EMAIL} 유저가 없어요`);
     // 세부 태스크 (migrations/20261129000007). 테이블이 아직 없으면 예전 개수 칸(subtask_done·subtask_total)을 써요
     const subtaskCount = new Map<string, { done: number; total: number }>();
@@ -381,7 +382,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     }
 
     replace<User>(users, p.map((r) => ({
-      id: r.id, name: r.name, email: r.email, avatarUrl: r.avatar_url ?? DEMO_AVATARS[r.email] ?? null, createdAt: kst(r.created_at),
+      id: r.id, name: r.name, email: currentEmail(r.email), avatarUrl: r.avatar_url ?? DEMO_AVATARS[currentEmail(r.email)] ?? null, createdAt: kst(r.created_at),
     })));
     replace<Team>(teams, t.map((r) => ({
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요

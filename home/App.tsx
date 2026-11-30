@@ -25,6 +25,8 @@ export function App() {
       onOpenRequests={() => window.location.assign('./my-tasks/?tab=requests')}
       onOpenTodos={() => window.location.assign('./my-tasks/')}
       onOpenTasks={() => window.location.assign('./team-project-all/')}
+      // 완료된 태스크의 '확인하기' → 그 태스크 상세 (올린 결과물 · 첨부를 거기서 봐요). 팀 태스크라 사이드바는 팀 프로젝트
+      onConfirmTask={id => window.location.assign(`./task/?id=${encodeURIComponent(id)}&from=team`)}
     />
   );
 }

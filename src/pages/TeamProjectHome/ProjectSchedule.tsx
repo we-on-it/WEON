@@ -39,24 +39,34 @@ const eventLabel = (event: ProjectEvent) =>
   event.kind === 'milestone' && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
 
 /** 월간 보기: 일정 · 마일스톤을 공통 MonthGrid 막대로 (나의 태스크 > 나의 일정과 같은 모양) */
-function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent }: {
+function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent, onMoveMilestone }: {
   month: number; today: number; events: ProjectEvent[]; onAddDay: (day: number) => void;
   /** 막대를 눌렀을 때 (일정 팝오버) */
   onOpen?: (event: ProjectEvent, element: HTMLElement, point?: { x: number; y: number }) => void;
   /** 일정 막대를 끌어 다른 날에 놓았을 때 (옮긴 날 수) */
   onMoveEvent?: (event: ProjectEvent, days: number) => void;
+  /** 마일스톤 막대를 끌어 다른 날에 놓았을 때 (기간 길이는 그대로, 한국 날짜) */
+  onMoveMilestone?: (event: ProjectEvent, startAt: string, endAt: string) => void;
 }) {
   const shown = inPeriod(events, month - 7, 50);
   const key = (event: ProjectEvent, i: number) => event.id ?? 'i' + i;
   const bars: MonthGridBar[] = shown.map(({ event, start, end }, i) => ({
     id: key(event, i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
-    movable: !!event.id && event.kind !== 'milestone',
+    movable: !!event.id && (event.kind === 'milestone' ? !!onMoveMilestone : !!onMoveEvent),
   }));
   // id가 있는 일정 · 마일스톤만 열고 옮길 수 있어요
   const find = (id: string) => shown.find(({ event }, i) => key(event, i) === id)?.event;
   return <MonthGrid month={month} today={today} bars={bars} reserveAddButtonSpace onAddDay={onAddDay}
     onBarClick={onOpen && ((id, element, point) => { const event = find(id); if (event?.id) onOpen(event, element, point); })}
-    onBarMove={onMoveEvent && ((id, days) => { const event = find(id); if (event?.id) onMoveEvent(event, days); })} />;
+    onBarMove={(onMoveEvent || onMoveMilestone) && ((id, days) => {
+      const event = find(id);
+      if (!event?.id) return;
+      // 마일스톤은 시작 · 끝을 같은 날 수만큼 옮겨요 (타임라인에서 막대 가운데를 끈 것과 같아요)
+      if (event.kind === 'milestone') {
+        const start = dayNumber(event.startAt), end = dayNumber(event.endAt ?? event.startAt);
+        onMoveMilestone?.(event, isoDate(start + days), isoDate(end + days));
+      } else onMoveEvent?.(event, days);
+    })} />;
 }
 
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (시작하기 마일스톤 설정과 같음) */
@@ -308,7 +318,8 @@ export function ProjectSchedule({ today, events, initialView = 'timeline', team,
         ]} />
       </>}
     >
-      {calendar ? <MonthView month={month} today={current} events={visible} onAddDay={openEditor} onOpen={openItem} onMoveEvent={onMoveEvent} /> :
+      {calendar ? <MonthView month={month} today={current} events={visible} onAddDay={openEditor} onOpen={openItem} onMoveEvent={onMoveEvent}
+        onMoveMilestone={onMoveMilestone} /> :
         <Timeline focus={focus} today={current} events={visible} onJump={focusDay} onVisibleDayChange={setVisibleDay} onCreate={() => openEditor()}
           onMoveMilestone={onMoveMilestone} onMoveEvent={onMoveEvent} onOpen={openItem} />}
     </Calendar>

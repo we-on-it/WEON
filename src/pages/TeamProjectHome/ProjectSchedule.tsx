@@ -42,7 +42,7 @@ const eventLabel = (event: ProjectEvent) =>
 function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent }: {
   month: number; today: number; events: ProjectEvent[]; onAddDay: (day: number) => void;
   /** 막대를 눌렀을 때 (일정 팝오버) */
-  onOpen?: (event: ProjectEvent, element: HTMLElement) => void;
+  onOpen?: (event: ProjectEvent, element: HTMLElement, point?: { x: number; y: number }) => void;
   /** 일정 막대를 끌어 다른 날에 놓았을 때 (옮긴 날 수) */
   onMoveEvent?: (event: ProjectEvent, days: number) => void;
 }) {
@@ -55,7 +55,7 @@ function MonthView({ month, today, events, onAddDay, onOpen, onMoveEvent }: {
   // id가 있는 일정 · 마일스톤만 열고 옮길 수 있어요
   const find = (id: string) => shown.find(({ event }, i) => key(event, i) === id)?.event;
   return <MonthGrid month={month} today={today} bars={bars} reserveAddButtonSpace onAddDay={onAddDay}
-    onBarClick={onOpen && ((id, element) => { const event = find(id); if (event?.id) onOpen(event, element); })}
+    onBarClick={onOpen && ((id, element, point) => { const event = find(id); if (event?.id) onOpen(event, element, point); })}
     onBarMove={onMoveEvent && ((id, days) => { const event = find(id); if (event?.id) onMoveEvent(event, days); })} />;
 }
 
@@ -92,7 +92,7 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
   /** 일정을 끌어 옮겼을 때 (옮긴 날 수). 없으면 일정은 끌 수 없어요 */
   onMoveEvent?: (event: ProjectEvent, days: number) => void;
   /** 막대를 끌지 않고 눌렀을 때 (일정 팝오버를 그 막대 옆에) */
-  onOpen?: (event: ProjectEvent, element: HTMLElement) => void;
+  onOpen?: (event: ProjectEvent, element: HTMLElement, point?: { x: number; y: number }) => void;
 }) {
   const starts = events.map(event => dayNumber(event.startAt));
   const ends = events.map(event => dayNumber(event.endAt ?? event.startAt));
@@ -159,7 +159,7 @@ function Timeline({ focus, today, events, onCreate, onJump, onVisibleDayChange, 
       else onMoveEvent?.(event, drag.start - drag.origStart);
     }
     // 4px 넘게 움직이지 않고 뗐으면 누르기 → 일정 팝오버
-    if (commit && !drag.active && drag.mode === 'move') onOpen?.(event, e.currentTarget);
+    if (commit && !drag.active && drag.mode === 'move') onOpen?.(event, e.currentTarget, { x: e.clientX, y: e.clientY });
   };
   const dragProps = (event: ProjectEvent, mode: DragMode) => ({
     onPointerDown: (e: PointerEvent<HTMLElement>) => beginDrag(e, event, mode),

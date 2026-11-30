@@ -22,7 +22,7 @@ export type ScheduleOverlayOptions = {
   onDelete: (event: ProjectEvent) => Promise<void>;
 };
 
-type Popover = { event: ProjectEvent; anchor: HTMLElement };
+type Popover = { event: ProjectEvent; anchor: HTMLElement; point?: { x: number; y: number } };
 type Modal = { mode: 'add'; date: string; teamId?: string; key: number } | { mode: 'edit'; event: ProjectEvent; key: number };
 
 /** ProjectEvent(일정) → 수정 팝업 처음 값 */
@@ -46,8 +46,9 @@ export function useScheduleOverlays(options: ScheduleOverlayOptions) {
   const [modal, setModal] = useState<Modal | null>(null);
   const [deleting, setDeleting] = useState<ProjectEvent | null>(null);
 
-  const openItem = useCallback((event: ProjectEvent, anchor: HTMLElement) => {
-    if (event.id) setPopover({ event, anchor });
+  /** 일정 팝오버. point(누른 자리)를 넘기면 그 옆에 떠요 */
+  const openItem = useCallback((event: ProjectEvent, anchor: HTMLElement, point?: { x: number; y: number }) => {
+    if (event.id) setPopover({ event, anchor, point });
   }, []);
   /** 일정 추가 팝업. teamId를 넘기면 그 팀 칩이 골라져 있어요 (나의 일정에서 프로젝트 필터로 한 팀만 볼 때) */
   const openAdd = useCallback((date: string, teamId?: string) => {
@@ -65,6 +66,7 @@ export function useScheduleOverlays(options: ScheduleOverlayOptions) {
         <ScheduleEventPopover
           event={popover.event}
           anchor={popover.anchor}
+          point={popover.point}
           teamName={teamOf(popover.event)?.name}
           teamAccent={teamOf(popover.event)?.accent}
           onClose={closePopover}

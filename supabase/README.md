@@ -23,8 +23,15 @@
 | `migrations/20261201000001_task_detail.sql` | 태스크 상세 · 결과물 제출: 댓글 `task_comments` (수정 요청이면 담당자에게 알림) · 첨부 링크 `task_attachments` (파일 업로드 없음) · 진행 보고 `task_reports` + `submit_task_report()` · 결과물 제출 `task_submissions` + `submit_task_result()` · 진행률은 세부 태스크 완료 비율로 자동 계산 · 활동 기록 진행률 `progress` · 핵심 지정/해제 · 태스크 삭제 기록. 댓글 수·첨부 수는 실제 줄 수로 다시 셈 |
 | `migrations/20261201000002_demo_task_detail.sql` | ⚠️ 시연용: 로그인 없이 태스크 상세에서 상태·핵심·세부 태스크·수정·삭제·댓글·보고·제출을 저장할 수 있게 열기 (로그인 생기면 되돌리기) |
 | `migrations/20261201000003_demo_midu_course.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 데모 MIDU 팀 수업/소속(`course`)을 "MIDU UI/UX 소학회"로 (팀 홈 한 줄 소개). 여러 번 실행해도 같음 |
-| `migrations/20261201000005_demo_reset_no_subtask_progress.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB에서 세부 태스크가 없고 완료 전인 태스크의 진행률을 0으로 (시드에 손으로 넣은 숫자 지우기). 여러 번 실행해도 같음 |
-| `migrations/20261201000007_demo_midu_history_members.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 MIDU 히스토리에 김민지 · 이지은 활동 기록 5줄 추가 (상태 변경 · 태스크 수정 · 문서 등록). 여러 번 실행해도 같음 |
+| `migrations/20261201000004_demo_milestone_dates.sql` | ⚠️ 시연용: 로그인 없이 마일스톤 기간(`start_at`·`end_at`)만 고칠 수 있게 열기 (전체 일정 타임라인에서 끌어 옮기기). 이름·유형·팀은 못 고침 (로그인 생기면 되돌리기) |
+| `migrations/20261201000005_demo_event_create.sql` | ⚠️ 시연용: 로그인 없이 일정을 추가할 수 있게 열기 (전체 일정·나의 일정 '새로 만들기'). 팀 일정만, 만든 사람이 그 팀 팀원이어야 함 (로그인 생기면 되돌리기) |
+| `migrations/20261201000006_demo_event_edit.sql` | 일정 메모 칸 `memo` + ⚠️ 시연용: 로그인 없이 일정 고치기·지우기, 연결된 태스크가 없는 마일스톤 지우기 열기 (로그인 생기면 되돌리기) |
+| `migrations/20261201000007_demo_activity_actor.sql` | ⚠️ 시연용: 히스토리에서 비어 있는 등록자를 태스크 담당자 → 팀장으로 채우기 + 앞으로 생길 기록도 같은 규칙으로 채우는 트리거 `fill_activity_actor` |
+| `migrations/20261201000008_demo_reset_no_subtask_progress.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB에서 세부 태스크가 없고 완료 전인 태스크의 진행률을 0으로 (시드에 손으로 넣은 숫자 지우기). 여러 번 실행해도 같음 |
+| `migrations/20261201000009_demo_midu_history_members.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB의 MIDU 히스토리에 김민지 · 이지은 활동 기록 5줄 추가 (상태 변경 · 태스크 수정 · 문서 등록). 여러 번 실행해도 같음 |
+| `migrations/20261201000010_demo_actor_from_profile.sql` | ⚠️ 시연용: 히스토리에 프로필 선택에서 고른 사람을 남기기. 태스크 고친 사람 `tasks.updated_by` · 마일스톤 만든 사람 `milestones.created_by` 칸을 만들고, 트리거가 이 사람을 먼저 씀 (없으면 담당자 → 팀장). `000007` 다음에 실행 |
+| `migrations/20261201000011_demo_profile_notifications.sql` | ⚠️ 시연용: 이미 시드가 들어간 DB에 구유경(팀장) · 김민지 알림 5개 추가 (프로필 선택으로 들어가도 알림 화면이 비지 않게). 여러 번 실행해도 같음 |
+| `migrations/20261201000012_demo_cleanup.sql` | ⚠️ 시연용: 테스트하다 남은 데이터 정리 (일정 메모 · '아이디어 발표' 날짜 · '최종 발표 자료' 임시 문서 2개) + 마일스톤 진행률을 태스크 진행률 평균으로. 여러 번 실행해도 같음 |
 | `seed.sql` | 시연용 더미 데이터 (`src/mocks/db.ts`와 같은 내용. 날짜만 시연 기준일 12/1 09:00에 맞춰 20일 뒤) |
 
 ## 적용 방법

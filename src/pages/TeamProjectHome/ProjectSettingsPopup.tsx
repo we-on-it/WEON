@@ -21,6 +21,8 @@ export type ProjectSettingsPopupProps = {
   open: boolean;
   onClose: () => void;
   initialTab?: ProjectSettingsTab;
+  /** 왼쪽 탭을 바꿨을 때 (주소 ?settings=… 에 남겨서 뒤로 가기로 다시 열 수 있게) */
+  onTabChange?: (tab: ProjectSettingsTab) => void;
   projectName: string;
   rules: string[];
   members: SettingsMember[];
@@ -287,7 +289,7 @@ function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; 
  * 왼쪽 메뉴: 팀 관리 · 팀원 관리 · 그라운드 룰 변경. 저장은 콜백으로만 알려요.
  */
 export function ProjectSettingsPopup({
-  open, onClose, initialTab = 'team', projectName, rules, members, currentUserId,
+  open, onClose, initialTab = 'team', onTabChange, projectName, rules, members, currentUserId,
   onRename, onSaveRules, onShowTasks, onTransferLeader, onRemoveMember, onLeave, onDeleteTeam,
 }: ProjectSettingsPopupProps) {
   const [tab, setTab] = useState<ProjectSettingsTab>(initialTab);
@@ -302,7 +304,7 @@ export function ProjectSettingsPopup({
         <div className={styles.body}>
           <nav className={styles.nav} aria-label="프로젝트 설정 메뉴">
             {PROJECT_SETTINGS_TABS.map((t) => (
-              <button key={t} type="button" className={styles.navItem} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
+              <button key={t} type="button" className={styles.navItem} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); onTabChange?.(t); }}>
                 {TAB_LABEL[t]}
               </button>
             ))}
@@ -310,7 +312,8 @@ export function ProjectSettingsPopup({
           <div className={styles.slot}>
             {tab === 'team' && <TeamTab key={projectName} projectName={projectName} isLeader={isLeader} onRename={onRename} onDelete={() => setConfirm({ kind: 'delete' })} />}
             {tab === 'members' && <MembersTab members={members} currentUserId={currentUserId}
-              onShowTasks={(id) => { onClose(); onShowTasks?.(id); }}
+              // 팝업 닫기는 쓰는 쪽이 해요 (주소로 관리하면 화면 이동이 팝업을 닫아서, 뒤로 가기로 다시 열려요)
+              onShowTasks={(id) => (onShowTasks ? onShowTasks(id) : onClose())}
               onTransfer={(member) => setConfirm({ kind: 'transfer', member })}
               onRemove={(member) => setConfirm({ kind: 'remove', member })}
               onLeave={() => setConfirm({ kind: 'leave' })} />}

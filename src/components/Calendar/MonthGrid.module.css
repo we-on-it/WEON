@@ -188,3 +188,22 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.cell[data-large-add] {
+  position: relative;
+}
+.cell[data-active] {
+  outline: 2px solid var(--border-weak);
+  outline-offset: -1px;
+}
+.projectAdd {
+  position: absolute;
+  top: var(--padding-8);
+  right: var(--padding-8);
+  opacity: 0;
+  pointer-events: none;
+}
+.cell[data-active] .projectAdd {
+  opacity: 1;
+  pointer-events: auto;
+}

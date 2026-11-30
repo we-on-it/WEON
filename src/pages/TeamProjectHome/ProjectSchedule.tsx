@@ -42,7 +42,7 @@ function MonthView({ month, today, events, onAddDay }: { month: number; today: n
   const bars: MonthGridBar[] = inPeriod(events, month - 7, 50).map(({ event, start, end }, i) => ({
     id: String(i), start, end, label: eventLabel(event), flag: event.kind === 'milestone', style: accentStyle(event.color),
   }));
-  return <MonthGrid month={month} today={today} bars={bars} onAddDay={onAddDay} />;
+  return <MonthGrid month={month} today={today} bars={bars} reserveAddButtonSpace onAddDay={onAddDay} />;
 }
 
 /** 막대를 누르고 이만큼 움직여야 끌기로 봐요 (시작하기 마일스톤 설정과 같음) */

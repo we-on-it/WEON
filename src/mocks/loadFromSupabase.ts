@@ -96,6 +96,10 @@ const fail = (what: string, error: { message: string }): never => {
   throw new Error(`${what} 다시 시도해 주세요.`);
 };
 
+/** 아직 그 칸을 만드는 SQL을 실행하지 않은 DB인지 (그러면 그 칸만 빼고 다시 보내요) */
+const isMissingColumn = (error: { code?: string; message: string } | null, column: string) =>
+  error?.code === 'PGRST204' && error.message.includes(`'${column}'`);
+
 /** 태스크 칸 고치기 (상태 · 핵심 · 수정 팝업). 바꾼 칸만 넘겨요 */
 export async function saveTaskPatch(
   taskId: string,
@@ -111,7 +115,13 @@ export async function saveTaskPatch(
   if (patch.milestoneId !== undefined) row.milestone_id = patch.milestoneId;
   if (patch.dueAt !== undefined) row.due_at = patch.dueAt;
   if (patch.description !== undefined) row.description = patch.description;
-  const { error } = await supabase.from('tasks').update(row).eq('id', taskId);
+  // 히스토리에 고른 프로필 이름이 남게 고친 사람도 보내요 (migrations/20261201000010)
+  row.updated_by = CURRENT_USER_ID;
+  let { error } = await supabase.from('tasks').update(row).eq('id', taskId);
+  if (isMissingColumn(error, 'updated_by')) {
+    delete row.updated_by;
+    ({ error } = await supabase.from('tasks').update(row).eq('id', taskId));
+  }
   if (error) fail('태스크를 저장하지 못했어요.', error);
   return 'saved';
 }
@@ -199,10 +209,15 @@ export async function saveTaskDelete(taskId: string): Promise<SaveResult> {
  */
 export async function saveNewMilestones(items: Milestone[]): Promise<void> {
   if (!loadedFromSupabase || items.length === 0) return;
-  const { error } = await supabase.from('milestones').insert(items.map((m) => ({
+  // 히스토리에 고른 프로필 이름이 남게 만든 사람도 보내요 (migrations/20261201000010)
+  const rows: Row[] = items.map((m) => ({
     id: m.id, team_id: m.teamId, type: m.type, name: m.name,
-    start_at: m.startAt, end_at: m.endAt, progress: m.progress,
-  })));
+    start_at: m.startAt, end_at: m.endAt, progress: m.progress, created_by: CURRENT_USER_ID,
+  }));
+  let { error } = await supabase.from('milestones').insert(rows);
+  if (isMissingColumn(error, 'created_by')) {
+    ({ error } = await supabase.from('milestones').insert(rows.map(({ created_by: _, ...r }) => r)));
+  }
   if (error) {
     console.error('[WEON] 마일스톤을 저장하지 못했어요.', error);
     throw new Error(`마일스톤을 저장하지 못했어요: ${error.message}`);

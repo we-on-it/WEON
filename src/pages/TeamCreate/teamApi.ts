@@ -42,14 +42,22 @@ export const createTeamInDb: CreateTeam = async (values) => {
   const proof = crypto.randomUUID();
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof));
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-  const { data, error } = await supabase
+  const row = { ...toRow(values), created_by: CURRENT_USER_ID };
+  const insertTeam = (fields: typeof row & { creator_proof_hash?: string }) => supabase
     .from('teams')
-    .insert({ ...toRow(values), created_by: CURRENT_USER_ID, creator_proof_hash: hash })
+    .insert(fields)
     .select('id, slug, color, accent, invite_code, created_at')
     .single();
+  const first = await insertTeam({ ...row, creator_proof_hash: hash });
+  // 마이그레이션 전에는 새 칸을 모르는 요청이 저장되기 전에 거절돼요.
+  const missingProofColumn = (first.error?.code === 'PGRST204' || first.error?.code === '42703')
+    && first.error.message.includes('creator_proof_hash');
+  const { data, error } = missingProofColumn ? await insertTeam(row) : first;
   if (error) throw new Error(`팀을 만들지 못했어요: ${error.message}`);
 
-  try { localStorage.setItem(creatorKey(data.id), proof); } catch { /* 저장소가 차단되면 인증된 팀장 세션으로 삭제해요. */ }
+  if (!missingProofColumn) {
+    try { localStorage.setItem(creatorKey(data.id), proof); } catch { /* 저장소가 차단되면 인증된 팀장 세션으로 삭제해요. */ }
+  }
 
   // 지금 화면의 로컬 데이터에도 넣어, 다시 그릴 때 사이드바 등에 보이게
   teams.push({

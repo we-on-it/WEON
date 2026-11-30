@@ -1,4 +1,8 @@
+import { streamAiTask } from '../../lib/aiTask';
 import type { MilestoneType } from '../../mocks/types';
+import { parseMilestoneLines } from './milestoneLines';
+
+export { guessMilestoneType } from './milestoneLines';
 
 /** AI 마일스톤 생성에 넘기는 값 */
 export type MilestoneInput = {
@@ -26,32 +30,28 @@ export type GenerateMilestones = (
   options: { signal: AbortSignal },
 ) => Promise<GeneratedMilestone[]>;
 
-/** mock 지연 (ms) */
-const MOCK_DELAY = 2000;
+/** 'YYYY-MM-DD' (로컬 날짜. toISOString은 UTC라 하루 밀릴 수 있어서 직접 만들어요) */
+const toDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
- * AI 마일스톤 생성. API가 아직 없어서 지금은 지연 후 mock 4단계를 돌려줘요.
- * signal이 중단되면(취소 · 팝업 닫기) signal.reason으로 끝나요.
- * TODO: API가 생기면 이 함수 안쪽만 서버 호출로 바꾸기 (호출하는 쪽은 그대로)
+ * AI 마일스톤 생성. Edge Function ai-task(kind: milestones) → Claude가 프로젝트에 맞게 단계 수 · 이름 · 기간을 정해요.
+ * 읽을 수 있는 단계가 하나도 없으면 실패로 끝나요 (화면은 [다시 시도]).
+ * signal이 중단되면(취소 · 팝업 닫기) 요청도 멈춰요.
  */
-export const generateMilestones: GenerateMilestones = (input, { signal }) =>
-  new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(signal.reason);
-      return;
-    }
-    const timer = setTimeout(() => resolve(mockMilestones(input)), MOCK_DELAY);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(signal.reason);
-      },
-      { once: true },
-    );
-  });
+export const generateMilestones: GenerateMilestones = async (input, { signal }) => {
+  const text = await streamAiTask(
+    'milestones',
+    { title: input.deliverable, text: input.overview, start: toDay(input.startDate), end: toDay(input.endDate) },
+    () => {},
+    signal,
+  );
+  const steps = parseMilestoneLines(text, input.startDate, input.endDate);
+  if (!steps.length) throw new Error('AI로 만들지 못했어요. 다시 시도해 주세요.');
+  return steps;
+};
 
-/** mock 4단계 (시작일 기준 날짜 수). 끝은 null이면 최종 마감일 */
+/** mock 4단계 (Storybook · 테스트용). 시작일 기준 날짜 수. 끝은 null이면 최종 마감일 */
 const MOCK_STEPS: { title: string; type: MilestoneType; from: number; to: number | null }[] = [
   { title: '주제 정하기·자료 조사', type: 'research', from: 0, to: 5 },
   { title: '유저리서치 (인터뷰)', type: 'research', from: 4, to: 11 },
@@ -77,11 +77,4 @@ export function mockMilestones({
     startDate: clamp(day(step.from)),
     endDate: step.to === null ? last : clamp(day(step.to)),
   }));
-}
-
-/** 유형이 없는 단계(직접 추가)는 이름으로 짐작해요. 조사·리서치·인터뷰 → 리서치, 발표 → 발표, 나머지 → 제작 */
-export function guessMilestoneType(title: string): MilestoneType {
-  if (/조사|리서치|인터뷰|research/i.test(title)) return 'research';
-  if (/발표|presentation/i.test(title)) return 'presentation';
-  return 'production';
 }

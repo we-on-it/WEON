@@ -3,8 +3,8 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase';
 /** Edge Function `ai-task`가 만드는 것 (supabase/functions/ai-task). 새 태스크 팝업의 두 칸 */
 export type AiTaskKind = 'description' | 'subtasks';
 
-/** ai-task가 만드는 것 전체. comment는 태스크 상세 댓글의 말투 다듬기 */
-export type AiKind = AiTaskKind | 'comment';
+/** ai-task가 만드는 것 전체. comment는 태스크 상세 댓글의 말투 다듬기, milestones는 프로젝트 시작하기의 단계 목록 */
+export type AiKind = AiTaskKind | 'comment' | 'milestones';
 
 export type AiTaskInput = {
   title: string;
@@ -15,8 +15,11 @@ export type AiTaskInput = {
   due?: string;
   /** 프로젝트 핵심 태스크인지 */
   core?: boolean;
-  /** 다듬을 댓글 원문 (comment일 때만) */
+  /** 다듬을 댓글 원문 (comment) · 프로젝트 개요 (milestones) */
   text?: string;
+  /** 프로젝트 기간 'YYYY-MM-DD' (milestones일 때만. title은 최종 결과물) */
+  start?: string;
+  end?: string;
 };
 
 /**

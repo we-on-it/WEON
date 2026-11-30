@@ -42,7 +42,7 @@ const meta = {
         tasks.push({
           id: card.id, teamId: project.id, title: card.title, status: card.status, progress: card.progress,
           milestoneId: (phases.find(m => m.name === card.milestone?.name) ?? phases[0]).id,
-          dueAt: card.dueAt, assigneeId: card.assigneeId ?? CURRENT_USER_ID, siren: !!card.siren,
+          dueAt: card.dueAt, assigneeId: card.assigneeId ?? CURRENT_USER_ID, siren: false, core: card.core,
           description: detail?.description, createdBy: CURRENT_USER_ID, createdAt: MOCK_NOW,
         });
         detail?.steps.forEach(([title, text], position) => subtasks.push({
@@ -80,7 +80,7 @@ const referenceProjects = projects.map((project) => {
       const members = project.members ?? [];
       const member = members.length ? members[i % members.length] : undefined;
       return {
-        id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, siren: i === 0 || i >= 3,
+        id: project.id + '-poster-' + i, title: '전시 포스터 시안 공유하기', status, core: i === 0 || i >= 3,
         dueAt: status === 'done' ? '2026-11-12T18:00:00+09:00' : '2026-11-13T18:00:00+09:00',
         assignee: member?.name ?? '', assigneeId: member?.id,
         progress: status === 'done' ? 100 : status === 'in_progress' ? 20 : 0, comments: 0, files: 0,

@@ -6,11 +6,10 @@ export const PROJECT_COLORS = ['teal', 'orange', 'purple', 'pink', 'black'] as c
 /** 팀·일정 색 (colors.css accent 색 + 색 없음 black) */
 export type ProjectColor = (typeof PROJECT_COLORS)[number];
 
-export type BoardTask = Pick<Task, 'id' | 'title' | 'status'> & {
+export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'core'> & {
   /** 저장된 태스크는 마감일이 꼭 있지만, 새로 만드는 중인 빈 태스크는 아직 null이에요 */
   dueAt: string | null;
   projectId?: string;
-  siren?: boolean;
   recentReport?: string;
   milestone?: Pick<Milestone, 'type' | 'name'>;
   assignee: string;

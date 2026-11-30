@@ -78,7 +78,7 @@ function TaskCard({ task, today, onEdit, onDelete }: { onDelete: () => void; tas
     <article className={styles.task}>
       <div className={styles.row}>
         <strong className={styles.inline}>
-          {task.siren && <Icon name="siren" size={16} className={styles.siren} title="사이렌" />}
+          {task.core && <Icon name="siren" size={16} className={styles.siren} title="핵심 태스크" />}
           <DDay days={due.days} />
         </strong>
         <TaskMoreMenu title={task.title} onEdit={onEdit} onDelete={onDelete} />

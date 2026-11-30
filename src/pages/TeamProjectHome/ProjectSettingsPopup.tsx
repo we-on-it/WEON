@@ -37,7 +37,7 @@ export type ProjectSettingsPopupProps = {
   onRemoveMember?: (memberId: string) => void;
   /** 팀 나가기. 팀장이면 넘겨받을 팀원 id가 같이 와요 */
   onLeave?: (delegateId?: string) => void;
-  onDeleteTeam: () => Promise<void>;
+  onDeleteTeam: (password?: string) => Promise<void>;
 };
 
 const NAME_MAX = 30;
@@ -269,8 +269,9 @@ function LeavePopup({ projectName, members, currentUserId, onClose, onLeave }: {
   );
 }
 
-function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; onClose: () => void; onDelete: () => Promise<void> }) {
+function DeletePopup({ projectName, email, onClose, onDelete }: { projectName: string; email?: string; onClose: () => void; onDelete: (password?: string) => Promise<void> }) {
   const [typed, setTyped] = useState('');
+  const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   async function submit() {
@@ -278,7 +279,7 @@ function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; 
     setPending(true);
     setError('');
     try {
-      await onDelete();
+      await onDelete(password || undefined);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '팀을 삭제하지 못했어요. 다시 시도해 주세요.');
       setPending(false);
@@ -292,6 +293,8 @@ function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; 
       <div className={styles.confirm}>
         <p className={styles.confirmDesc}>태스크, 자료, 공지가 모두 삭제되고 되돌릴 수 없어요.</p>
         <TextInputField label={`확인을 위해 팀 이름 '${projectName}'을 입력해 주세요`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={projectName} disabled={pending} />
+        <TextInputField label="팀장 계정 비밀번호" description={`${email ?? '선택한 프로필'}에 연결된 계정으로 확인해요. 이미 인증했다면 비워 두세요.`}
+          type="password" autoComplete="current-password" value={password} disabled={pending} onChange={e => setPassword(e.target.value)} />
         {error && <p role="alert" className={styles.confirmDesc}>{error}</p>}
       </div>
     </Popup>
@@ -357,7 +360,7 @@ export function ProjectSettingsPopup({
           onLeave={(delegateId) => { setConfirm(null); onClose(); onLeave?.(delegateId); }} />
       )}
       {open && confirm?.kind === 'delete' && (
-        <DeletePopup projectName={projectName} onClose={() => setConfirm(null)} onDelete={async () => { await onDeleteTeam(); setConfirm(null); }} />
+        <DeletePopup projectName={projectName} email={members.find(m => m.id === currentUserId)?.email} onClose={() => setConfirm(null)} onDelete={async password => { await onDeleteTeam(password); setConfirm(null); }} />
       )}
     </>
   );

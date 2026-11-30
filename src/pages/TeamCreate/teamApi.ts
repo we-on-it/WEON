@@ -1,7 +1,8 @@
 // 새 팀 프로젝트 모달이 팀을 DB(teams, migrations/20261129000012)에 만들고 고치는 함수.
 // Supabase 데이터로 보고 있을 때만 DB에 쓰고, 로컬 더미 데이터(Storybook 등)면 목 데이터로 대신해요.
-import { supabase } from '../../lib/supabase';
-import { CURRENT_USER_ID, teamMembers, teams } from '../../mocks/db';
+import { createClient } from '@supabase/supabase-js';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
+import { CURRENT_USER_ID, teamMembers, teams, users } from '../../mocks/db';
 import { isLoadedFromSupabase } from '../../mocks/loadFromSupabase';
 import {
   createMockTeam,
@@ -78,12 +79,23 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
 };
 
 /** 삭제 권한은 teams_delete 정책이 로그인 세션의 실제 팀장 여부로 검사해요. */
-export async function deleteTeamInDb(id: string): Promise<void> {
+export async function deleteTeamInDb(id: string, password?: string): Promise<void> {
   if (!isLoadedFromSupabase()) throw new Error('서버에 연결한 뒤 팀을 삭제해 주세요.');
-  const { data, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError || !data.session) throw new Error('팀을 삭제하려면 팀장 계정으로 로그인해 주세요.');
+  let client = supabase;
+  if (password) {
+    const email = users.find(user => user.id === CURRENT_USER_ID)?.email;
+    if (!email) throw new Error('선택한 프로필의 이메일을 확인할 수 없어요.');
+    // 시연 프로필의 일반 조회 세션과 삭제용 인증을 분리해요.
+    client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { storageKey: 'weon-team-delete', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw new Error('팀장 계정 인증에 실패했어요. 등록된 계정과 비밀번호를 확인해 주세요.');
+  }
+  const { data: actor, error: identityError } = await client.rpc('current_profile_id');
+  if (identityError || actor !== CURRENT_USER_ID) throw new Error('선택한 팀장 프로필에 연결된 계정으로 인증해 주세요.');
 
-  const { data: deleted, error } = await supabase.from('teams').delete().eq('id', id).select('id').maybeSingle();
+  const { data: deleted, error } = await client.from('teams').delete().eq('id', id).select('id').maybeSingle();
   if (error) throw new Error('팀을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
   if (deleted?.id !== id) throw new Error('팀이 이미 삭제되었거나 팀장 권한이 없어요. 새로고침해 확인해 주세요.');
 }

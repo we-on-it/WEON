@@ -472,8 +472,8 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님을 내보냈어요');
         }}
         onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); removeProjectFromView(project.id, project.name + '에서 나갔어요'); }}
-        onDeleteTeam={async () => {
-          await deleteTeamInDb(project.id);
+        onDeleteTeam={async password => {
+          await deleteTeamInDb(project.id, password);
           if (!controlled) setSettingsOpenState(false);
           removeProjectFromView(project.id, project.name + ' 팀을 삭제했어요');
         }} />}

@@ -37,7 +37,15 @@ function Schedule({ view }: { view: 'calendar' | 'timeline' }) {
       today="2026-11-11"
       events={events}
       initialView={view}
-      onAdd={(e) => setEvents((list) => [...list, e])}
+      team={{ id: 'gallery', name: 'MIDU', accent: 'teal' }}
+      onAddEvent={async (input) =>
+        setEvents((list) => [...list, { id: crypto.randomUUID(), kind: 'event', title: input.title, memo: input.memo,
+          startAt: `${input.date}T${input.time ?? '00:00'}:00+09:00`, allDay: input.time === null }])}
+      onUpdateEvent={async (event, input) =>
+        setEvents((list) => list.map((e) => (e.id === event.id ? { ...e, title: input.title, memo: input.memo,
+          startAt: `${input.date}T${input.time ?? '00:00'}:00+09:00`, allDay: input.time === null } : e)))}
+      onDeleteItem={async (event) => setEvents((list) => list.filter((e) => e.id !== event.id))}
+      milestoneTasks={() => []}
       onCreateTask={() => {}}
     />
   );

@@ -1,0 +1,106 @@
+/* Figma Calendar / Event Popover: 폭 360 · radius 16 · padding 12 12 20 20 · border weak · 그림자 0 8 12 */
+.popover {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-12);
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  padding: var(--padding-12) var(--padding-12) var(--padding-20, 20px) var(--padding-20, 20px);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-16);
+  background: var(--fill-white);
+  box-shadow: 0 8px 12px var(--palette-black-alpha-400);
+}
+
+/* 연필 · 휴지통 · 닫기: 32 칸에 24 아이콘, 오른쪽 정렬 */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-4);
+}
+.action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--foreground-primary);
+  cursor: pointer;
+}
+.action:hover {
+  background: var(--fill-transparent-hover);
+}
+.action:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-right: var(--padding-8);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--round-4);
+}
+.flag {
+  flex: none;
+  color: var(--foreground-brand);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: 22px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.team {
+  padding: var(--padding-8) var(--padding-12);
+  border-radius: 8px;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+.memo {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  overflow-wrap: anywhere;
+}

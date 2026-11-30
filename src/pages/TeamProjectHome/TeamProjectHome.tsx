@@ -1,7 +1,8 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createMilestones, updateMilestoneDates, getCurrentUser, getTeamMembers, currentMilestoneIndex, getMyNotifications, getMyTasks, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
+import { editedEvent, movedEvent } from './scheduleEdit';
 import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
 import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -179,7 +180,9 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const [changedTasks, setChangedTasks] = useState<Record<string, BoardTask[]>>({});
   const [addedEvents, setAddedEvents] = useState<Record<string, ProjectEvent[]>>({});
   /** 전체 일정 타임라인에서 끌어 바꾼 마일스톤 기간 (마일스톤 id → 한국 날짜). 홈 단계 목록에도 같이 반영돼요 */
-  const [movedMilestones, setMovedMilestones] = useState<Record<string, { startAt: string; endAt: string }>>({});
+  const [movedMilestones, setMovedMilestones] = useState<Record<string, Partial<ProjectEvent>>>({});
+  /** 일정 팝오버 · 수정 팝업에서 지운 일정 · 마일스톤 id */
+  const [removedEvents, setRemovedEvents] = useState<string[]>([]);
   const [changes, setChanges] = useState<Record<string, ProjectActivity[]>>({});
   const teamCreate = useTeamCreate();
   const [dialog, setDialog] = useState<{ title: string; content: ReactNode } | null>(null);
@@ -307,7 +310,51 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     }
   }
   const schedule = savedSchedule
+    .filter(event => !event.id || !removedEvents.includes(event.id))
     .map(event => event.id && movedMilestones[event.id] ? { ...event, ...movedMilestones[event.id] } : event);
+
+  /** 화면에 보이는 일정 고치기 (project.schedule은 처음 불러온 값이라 고친 값을 덮어 보여줘요) */
+  const overrideEvent = (id: string, patchValue: Partial<ProjectEvent>) =>
+    setMovedMilestones(previous => ({ ...previous, [id]: { ...previous[id], ...patchValue } }));
+  /** 마일스톤에 연결된 태스크 "이름 · 담당자" (삭제할 수 없어요 팝업) */
+  const milestoneTasks = (milestoneId: string) =>
+    getMilestoneTasks(milestoneId).map(t => `${t.title} · ${getUser(t.assigneeId)?.name ?? '담당자 없음'}`);
+
+  /** 일정 추가 (DB에도 저장 · 실패하면 팝업에 알려요) */
+  async function addScheduleEvent(input: EventInput) {
+    if (!project) return;
+    const created = await createEvent(project.id, input);
+    setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), { ...created, kind: 'event', color: project.color }] }));
+    recordActivity(project.id, '일정 추가', input.title);
+    notify('일정을 추가했어요');
+  }
+  async function updateScheduleEvent(event: ProjectEvent, input: EventInput) {
+    if (!project || !event.id) return;
+    await updateEvent(event.id, input);
+    overrideEvent(event.id, editedEvent(event, input));
+    notify('일정을 수정했어요');
+  }
+  /** 캘린더 · 타임라인에서 일정을 끌어 옮기기: 화면에 먼저 반영하고 저장해요. 실패하면 되돌리고 알려요 */
+  async function moveScheduleEvent(event: ProjectEvent, days: number) {
+    if (!event.id || !days) return;
+    const id = event.id;
+    const before = { startAt: event.startAt, endAt: event.endAt };
+    overrideEvent(id, movedEvent(event, days));
+    try {
+      await moveEvent(id, days);
+    } catch {
+      overrideEvent(id, before);
+      notify('일정을 옮기지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+  async function deleteScheduleItem(event: ProjectEvent) {
+    if (!event.id) return;
+    if (event.kind === 'milestone') await deleteMilestone(event.id);
+    else await deleteEvent(event.id);
+    const id = event.id;
+    setRemovedEvents(previous => [...previous, id]);
+    notify(`${event.kind === 'milestone' ? '마일스톤' : '일정'}을 삭제했어요`);
+  }
 
   /** 마일스톤 기간 바꾸기: 화면에 먼저 반영하고 DB에 저장해요. 실패하면 원래대로 돌리고 알려요 */
   async function moveMilestone(event: ProjectEvent, startAt: string, endAt: string) {
@@ -366,16 +413,9 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}
         {tab === '전체 일정' && <ProjectSchedule key={project.id} today={today}
           events={schedule} onMoveMilestone={moveMilestone}
-          onAdd={async event => {
-            if (event.kind === 'milestone') {
-              // 마일스톤은 DB에 저장 (다른 화면에도 보이게)
-              await addMilestones(project, [{ type: event.milestoneType ?? guessMilestoneType(event.title), name: event.title,
-                startDate: event.startAt, endDate: event.endAt ?? event.startAt }]);
-              return;
-            }
-            setAddedEvents(previous => ({ ...previous, [project.id]: [...(previous[project.id] ?? []), { ...event, color: project.color }] }));
-            recordActivity(project.id, '일정 추가', event.title);
-          }} />}
+          team={{ id: project.id, name: project.name, accent: project.color }}
+          onAddEvent={addScheduleEvent} onUpdateEvent={updateScheduleEvent} onDeleteItem={deleteScheduleItem}
+          onMoveEvent={moveScheduleEvent} milestoneTasks={milestoneTasks} />}
         {tab === '히스토리' && <ProjectHistory key={project.id} projectName={project.name}
           activities={[...(changes[project.id] ?? []), ...(project.history ?? [])]} now={historyNow} />}
         {editing && <DocumentEditorView key={'editor-' + project.id + editing.templateName}

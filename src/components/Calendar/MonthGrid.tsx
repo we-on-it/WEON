@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { WEEKDAY_LABELS, dayToDate, dayToIso, monthStart, weekdayOf } from './calendarDay';
@@ -21,6 +21,8 @@ export type MonthGridBar = {
   title?: string;
   /** 색 (accentStyle) */
   style?: CSSProperties;
+  /** onBarMove를 넘겼을 때, 끌어서 다른 날로 옮길 수 있는 막대인지 (일정만 · 마일스톤은 타임라인에서) */
+  movable?: boolean;
 };
 
 export type MonthGridProps = {
@@ -36,6 +38,10 @@ export type MonthGridProps = {
   onAddDay?: (day: number) => void;
   /** 팀 전체 일정에서 큰 추가 버튼 아래로 겹치는 막대를 밀어요. */
   reserveAddButtonSpace?: boolean;
+  /** 넘기면 막대를 누를 수 있어요 (일정 팝오버). 누른 막대 id와 막대 요소(팝오버를 붙일 곳)를 줘요 */
+  onBarClick?: (id: string, element: HTMLElement) => void;
+  /** 넘기면 movable 막대를 끌어 다른 날에 놓을 수 있어요. 옮긴 날 수(+ 뒤로 · - 앞으로)를 줘요 */
+  onBarMove?: (id: string, days: number) => void;
   'aria-label'?: string;
   className?: string;
 };
@@ -87,11 +93,69 @@ function layoutWeek(bars: MonthGridBar[], first: number, addColumn: number | und
  * 요일 줄(일 빨강 · 토 파랑) + 주 단위 7칸. 일요일 날짜 빨강 · 다른 달 disabled ·
  * 오늘은 칸 배경 fill/neutral-weak + "N 오늘" SemiBold. 칸 최소 높이 128, 넘치면 그 주만 늘어나요.
  */
-export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, reserveAddButtonSpace, 'aria-label': ariaLabel, className }: MonthGridProps) {
+export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, reserveAddButtonSpace, 'aria-label': ariaLabel, className, onBarClick, onBarMove }: MonthGridProps) {
   const [hoverDay, setHoverDay] = useState<number>();
   const [focusDay, setFocusDay] = useState<number>();
   const largeAdd = !!onAddDay && reserveAddButtonSpace;
   const activeDay = hoverDay ?? focusDay;
+  /* ── 막대 끌기: 4px 넘게 움직이면 끌기, 그 전에 떼면 누르기. 놓을 칸은 손가락 아래 칸(data-day) ── */
+  const drag = useRef<{ id: string; pointerId: number; x: number; y: number; from: number; active: boolean } | null>(null);
+  const [dragging, setDragging] = useState<{ id: string; over: number } | null>(null);
+  const dayAt = (x: number, y: number) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const day = (el as HTMLElement).closest?.<HTMLElement>('[data-day]')?.dataset.day;
+      if (day) return Number(day);
+    }
+    return undefined;
+  };
+  const barHandlers = (bar: MonthGridBar) => {
+    const canMove = !!onBarMove && !!bar.movable;
+    if (!onBarClick && !canMove) return {};
+    return {
+      onPointerDown: (e: PointerEvent<HTMLElement>) => {
+        if (e.button !== 0) return;
+        const from = dayAt(e.clientX, e.clientY);
+        if (from === undefined) return;
+        drag.current = { id: bar.id, pointerId: e.pointerId, x: e.clientX, y: e.clientY, from, active: false };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      },
+      onPointerMove: (e: PointerEvent<HTMLElement>) => {
+        const d = drag.current;
+        if (!d || d.pointerId !== e.pointerId || !canMove) return;
+        if (!d.active && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+        d.active = true;
+        const over = dayAt(e.clientX, e.clientY);
+        if (over !== undefined) setDragging({ id: d.id, over });
+      },
+      onPointerUp: (e: PointerEvent<HTMLElement>) => {
+        const d = drag.current;
+        if (!d || d.pointerId !== e.pointerId) return;
+        drag.current = null;
+        setDragging(null);
+        if (d.active) {
+          const over = dayAt(e.clientX, e.clientY);
+          if (over !== undefined && over !== d.from) onBarMove?.(d.id, over - d.from);
+        } else {
+          onBarClick?.(d.id, e.currentTarget);
+        }
+      },
+      onPointerCancel: () => {
+        drag.current = null;
+        setDragging(null);
+      },
+      onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        if ((e.key === 'Enter' || e.key === ' ') && onBarClick) {
+          e.preventDefault();
+          onBarClick(bar.id, e.currentTarget);
+        }
+      },
+    };
+  };
+  /** 끄는 막대가 놓일 칸 (막대 길이만큼) */
+  const draggingBar = dragging && bars?.find((b) => b.id === dragging.id);
+  const dropFrom = draggingBar && drag.current ? draggingBar.start + (dragging.over - drag.current.from) : undefined;
+  const dropTo = draggingBar && dropFrom !== undefined ? dropFrom + (draggingBar.end - draggingBar.start) : undefined;
+
   const month = monthStart(monthDay);
   const first = month - weekdayOf(month);
   const weekCount = Math.ceil((monthStart(month, 1) - first) / 7);
@@ -138,6 +202,8 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, r
                     data-addable={onAddDay && !largeAdd ? true : undefined}
                     data-large-add={largeAdd || undefined}
                     data-active={largeAdd && day === activeDay || undefined}
+                    data-day={day}
+                    data-drop={dropFrom !== undefined && dropTo !== undefined && day >= dropFrom && day <= dropTo ? true : undefined}
                   >
                     <time dateTime={dayToIso(day)} className={styles.date} aria-current={isToday ? 'date' : undefined}>
                       <span aria-hidden>
@@ -170,6 +236,7 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, r
               })}
               {segments.map(({ bar, col, span, top, fromPrev, toNext }) => {
                 const text = bar.team ? `${bar.team} / ${bar.label}` : bar.label;
+                const interactive = !!onBarClick || (!!onBarMove && !!bar.movable);
                 return (
                   <div
                     key={bar.id}
@@ -178,6 +245,11 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, r
                     title={bar.title ?? text}
                     data-from-prev={fromPrev || undefined}
                     data-to-next={toNext || undefined}
+                    data-interactive={interactive || undefined}
+                    data-movable={(onBarMove && bar.movable) || undefined}
+                    data-dragging={dragging?.id === bar.id || undefined}
+                    {...(interactive ? { role: 'button', tabIndex: 0, 'aria-label': `${text} 열기${onBarMove && bar.movable ? ' · 끌어서 다른 날로 옮길 수 있어요' : ''}` } : {})}
+                    {...barHandlers(bar)}
                   >
                     {/* 깃발 = 마일스톤. 지난주에서 이어진 막대에는 다시 붙이지 않아요 */}
                     {bar.flag && !fromPrev && <Icon name="flag" fill size={12} className={styles.flag} />}

@@ -215,6 +215,53 @@ export async function saveMilestoneDates(id: string, startAt: string, endAt: str
   }
 }
 
+/**
+ * 새 일정을 DB에 저장한다 (전체 일정 · 나의 일정 '새로 만들기'). 로컬 더미 데이터면 아무것도 안 해요.
+ * 실패하면 에러를 던져 화면이 알 수 있게 해요
+ */
+export async function saveNewEvent(e: ScheduleEvent): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('events').insert({
+    id: e.id, team_id: e.teamId, title: e.title, start_at: e.startAt, end_at: e.endAt, all_day: e.allDay, created_by: e.createdBy,
+    // 메모 칸(migrations/20261201000006)이 아직 없는 DB에도 넣을 수 있게, 메모가 있을 때만 보내요
+    ...(e.memo ? { memo: e.memo } : {}),
+  });
+  if (error) {
+    console.error('[WEON] 일정을 저장하지 못했어요.', error);
+    throw new Error(`일정을 저장하지 못했어요: ${error.message}`);
+  }
+}
+
+/** DB 쓰기 결과 확인 (실패하면 콘솔에 남기고 화면에 보여 줄 에러를 던져요) */
+function check(error: { message: string } | null, message: string) {
+  if (!error) return;
+  console.error(`[WEON] ${message}`, error);
+  throw new Error(`${message}: ${error.message}`);
+}
+
+/** 일정 고치기 (일정 수정 팝업 · 캘린더에서 끌어 옮기기). 로컬 더미 데이터면 아무것도 안 해요 */
+export async function saveEventPatch(id: string, patch: Pick<ScheduleEvent, 'title' | 'startAt' | 'endAt' | 'allDay' | 'memo'>): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('events').update({
+    title: patch.title, start_at: patch.startAt, end_at: patch.endAt, all_day: patch.allDay, memo: patch.memo ?? null,
+  }).eq('id', id);
+  check(error, '일정을 저장하지 못했어요.');
+}
+
+/** 일정 지우기 */
+export async function deleteEventRow(id: string): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('events').delete().eq('id', id);
+  check(error, '일정을 삭제하지 못했어요.');
+}
+
+/** 마일스톤 지우기 (연결된 태스크가 없을 때만 불러요. DB 정책도 같은 조건이에요) */
+export async function deleteMilestoneRow(id: string): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('milestones').delete().eq('id', id);
+  check(error, '마일스톤을 삭제하지 못했어요.');
+}
+
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
 export type DocumentSave = {
   /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */
@@ -321,7 +368,7 @@ export async function loadFromSupabase(): Promise<boolean> {
     // 일정·할 일은 모두 팀 소속 (migrations/20261129000003에서 team_id not null)
     replace<ScheduleEvent>(events, e.map((r) => ({
       id: r.id, teamId: r.team_id, title: r.title, startAt: kst(r.start_at), endAt: kst(r.end_at),
-      allDay: r.all_day, createdBy: r.created_by,
+      allDay: r.all_day, createdBy: r.created_by, memo: r.memo ?? null,
     })));
     replace<Milestone>(milestones, m.map((r) => ({
       id: r.id, teamId: r.team_id, type: r.type, name: r.name, startAt: kst(r.start_at), endAt: kst(r.end_at),

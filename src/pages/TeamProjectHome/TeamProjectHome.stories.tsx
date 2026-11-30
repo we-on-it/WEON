@@ -128,7 +128,7 @@ export const ScheduleCalendar: Story = {
   args: { ...Figma.args, projects: referenceProjects.map(project => ({
     ...project, schedule: [
       ...project.schedule.filter(event => event.kind === 'milestone'),
-      { title: '캡스톤 · 시안 마감일', startAt: '2026-11-04', allDay: true, color: 'pink' },
+      { id: 'ev-story-1', kind: 'event', title: '캡스톤 · 시안 마감일', startAt: '2026-11-04T14:00:00+09:00', allDay: false, color: 'pink', memo: '피드백 반영본으로 올리기' },
       { title: '졸준위 · 리서치', startAt: '2026-11-12', allDay: true, color: 'orange' },
     ],
   })) },

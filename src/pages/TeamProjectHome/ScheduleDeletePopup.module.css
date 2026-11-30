@@ -1,0 +1,56 @@
+/* Figma Calendar / Milestone Delete: 폭 520 · 제목 H4 20 SemiBold · 설명 Body2 15 tertiary */
+.popup {
+  width: 520px;
+  min-width: min(480px, 100%);
+  min-height: 0;
+}
+
+.warnTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.warn {
+  flex: none;
+  color: var(--foreground-warning);
+}
+
+.desc {
+  margin: 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+
+/* 연결된 태스크: floated-subtle 배경 · padding 18 20 · radius 16 · 줄 간격 10 */
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: var(--gap-20, 20px) 0 0;
+  padding: 18px var(--padding-20);
+  border-radius: var(--round-16);
+  background: var(--background-floated-subtle);
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+  list-style: none;
+}
+.tasks li::before {
+  content: '• ';
+}
+
+.error {
+  margin: var(--gap-8) 0 0;
+  color: var(--foreground-critical);
+  font-size: var(--font-size-body2);
+}
+
+.tasks li.more {
+  color: var(--foreground-tertiary);
+}
+.tasks li.more::before {
+  content: '';
+}

@@ -14,7 +14,7 @@ import {
   teams,
   users,
 } from './db';
-import { saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { deleteEventRow, deleteMilestoneRow, saveEventPatch, saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
@@ -175,22 +175,91 @@ export const createMilestones = async (teamId: ID, items: NewMilestoneInput[]): 
   return created;
 };
 
+/** 일정 추가 · 수정 팝업에서 넘기는 값. time이 null이면 하루 종일 */
+export type EventInput = { title: string; date: string; time: string | null; memo?: string | null };
+
+/** 한국 날짜 + 시각('HH:MM' · 없으면 0시) → '2026-11-21T11:00:00+09:00' */
+const kstAt = (date: string, time: string | null) => `${date}T${time ?? '00:00'}:00+09:00`;
+const DAY_MS = 86400000;
+/** ISO 시각을 하루 단위로 옮겨요 (시각 · 시간대 표기는 그대로) */
+const shiftIso = (iso: string, days: number) => {
+  const day = new Date(Date.parse(iso.slice(0, 10) + 'T00:00:00Z') + days * DAY_MS).toISOString().slice(0, 10);
+  return day + iso.slice(10);
+};
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / DAY_MS);
+
 /**
- * 일정을 만든다 (나의 일정 · 새로 만들기). 날짜는 한국 날짜 'YYYY-MM-DD' (하루 종일).
- * 일정 테이블은 로그인한 사람만 쓸 수 있어서(RLS) 지금은 화면에만 넣어요. 새로고침하면 사라져요
+ * 일정을 만든다 (일정 추가 팝업 · 새로 만들기). 날짜 · 시각은 한국 기준.
+ * Supabase에서 받아온 데이터로 보고 있으면 DB에도 저장해요. 저장에 실패하면 넣지 않고 에러를 던져요
  */
-export const createLocalEvent = (teamId: ID, input: { title: string; startDate: string; endDate: string }): ScheduleEvent => {
-  const event: ScheduleEvent = {
-    id: crypto.randomUUID(),
-    teamId,
-    title: input.title,
-    startAt: `${input.startDate}T00:00:00+09:00`,
-    endAt: `${input.endDate}T23:59:00+09:00`,
-    allDay: true,
-    createdBy: CURRENT_USER_ID,
-  };
+export const createEvent = async (
+  teamId: ID,
+  input: EventInput | { title: string; startDate: string; endDate: string },
+): Promise<ScheduleEvent> => {
+  const simple = 'startDate' in input;
+  const event: ScheduleEvent = simple
+    ? { id: crypto.randomUUID(), teamId, title: input.title, startAt: kstAt(input.startDate, null),
+        endAt: `${input.endDate}T23:59:00+09:00`, allDay: true, createdBy: CURRENT_USER_ID, memo: null }
+    : { id: crypto.randomUUID(), teamId, title: input.title, startAt: kstAt(input.date, input.time),
+        endAt: null, allDay: input.time === null, createdBy: CURRENT_USER_ID, memo: input.memo?.trim() || null };
+  await saveNewEvent(event);
   events.push(event);
   return event;
+};
+
+/** 실패하면 되돌리는 일정 고치기 공통 */
+async function patchEvent(id: ID, change: (e: ScheduleEvent) => void) {
+  const e = events.find((x) => x.id === id);
+  if (!e) return;
+  const before = { ...e };
+  change(e);
+  try {
+    await saveEventPatch(id, e);
+  } catch (error) {
+    Object.assign(e, before);
+    throw error;
+  }
+}
+
+/**
+ * 일정 고치기 (일정 수정 팝업). 여러 날짜에 걸친 일정은 길이를 그대로 두고 함께 옮겨요
+ */
+export const updateEvent = (id: ID, input: EventInput): Promise<void> =>
+  patchEvent(id, (e) => {
+    const shift = daysBetween(e.startAt, input.date);
+    e.title = input.title;
+    e.memo = input.memo?.trim() || null;
+    e.allDay = input.time === null;
+    e.startAt = kstAt(input.date, input.time);
+    if (e.endAt) e.endAt = shiftIso(e.endAt, shift);
+  });
+
+/** 일정을 며칠 옮기기 (캘린더 · 타임라인에서 끌어 옮겼을 때). 시각과 길이는 그대로예요 */
+export const moveEvent = (id: ID, days: number): Promise<void> =>
+  patchEvent(id, (e) => {
+    e.startAt = shiftIso(e.startAt, days);
+    if (e.endAt) e.endAt = shiftIso(e.endAt, days);
+  });
+
+/** 일정 지우기. DB에서 지운 뒤 화면에서 빼요 */
+export const deleteEvent = async (id: ID): Promise<void> => {
+  await deleteEventRow(id);
+  const i = events.findIndex((x) => x.id === id);
+  if (i >= 0) events.splice(i, 1);
+};
+
+/** 그 마일스톤에 연결된 태스크 (마일스톤 삭제 팝업의 목록) */
+export const getMilestoneTasks = (id: ID): Task[] => tasks.filter((t) => t.milestoneId === id);
+
+/**
+ * 마일스톤 지우기. 태스크는 꼭 마일스톤 하나에 속해서, 연결된 태스크가 있으면 지우지 않고 에러를 던져요
+ * (화면에서도 '삭제할 수 없어요' 팝업으로 먼저 막아요)
+ */
+export const deleteMilestone = async (id: ID): Promise<void> => {
+  if (getMilestoneTasks(id).length) throw new Error('연결된 태스크가 있어 삭제할 수 없어요.');
+  await deleteMilestoneRow(id);
+  const i = milestones.findIndex((x) => x.id === id);
+  if (i >= 0) milestones.splice(i, 1);
 };
 
 /**

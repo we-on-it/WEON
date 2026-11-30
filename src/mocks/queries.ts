@@ -14,7 +14,7 @@ import {
   teams,
   users,
 } from './db';
-import { saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
@@ -176,10 +176,10 @@ export const createMilestones = async (teamId: ID, items: NewMilestoneInput[]): 
 };
 
 /**
- * 일정을 만든다 (나의 일정 · 새로 만들기). 날짜는 한국 날짜 'YYYY-MM-DD' (하루 종일).
- * 일정 테이블은 로그인한 사람만 쓸 수 있어서(RLS) 지금은 화면에만 넣어요. 새로고침하면 사라져요
+ * 일정을 만든다 (전체 일정 · 나의 일정 '새로 만들기'). 날짜는 한국 날짜 'YYYY-MM-DD' (하루 종일).
+ * Supabase에서 받아온 데이터로 보고 있으면 DB에도 저장해요. 저장에 실패하면 넣지 않고 에러를 던져요
  */
-export const createLocalEvent = (teamId: ID, input: { title: string; startDate: string; endDate: string }): ScheduleEvent => {
+export const createEvent = async (teamId: ID, input: { title: string; startDate: string; endDate: string }): Promise<ScheduleEvent> => {
   const event: ScheduleEvent = {
     id: crypto.randomUUID(),
     teamId,
@@ -189,6 +189,7 @@ export const createLocalEvent = (teamId: ID, input: { title: string; startDate: 
     allDay: true,
     createdBy: CURRENT_USER_ID,
   };
+  await saveNewEvent(event);
   events.push(event);
   return event;
 };

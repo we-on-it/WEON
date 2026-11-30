@@ -215,6 +215,21 @@ export async function saveMilestoneDates(id: string, startAt: string, endAt: str
   }
 }
 
+/**
+ * 새 일정을 DB에 저장한다 (전체 일정 · 나의 일정 '새로 만들기'). 로컬 더미 데이터면 아무것도 안 해요.
+ * 실패하면 에러를 던져 화면이 알 수 있게 해요
+ */
+export async function saveNewEvent(e: ScheduleEvent): Promise<void> {
+  if (!loadedFromSupabase) return;
+  const { error } = await supabase.from('events').insert({
+    id: e.id, team_id: e.teamId, title: e.title, start_at: e.startAt, end_at: e.endAt, all_day: e.allDay, created_by: e.createdBy,
+  });
+  if (error) {
+    console.error('[WEON] 일정을 저장하지 못했어요.', error);
+    throw new Error(`일정을 저장하지 못했어요: ${error.message}`);
+  }
+}
+
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
 export type DocumentSave = {
   /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */

@@ -45,6 +45,8 @@ export interface ScheduleEvent {
   endAt: string | null; // null이면 시각만 있는 일정(마감 등)
   allDay: boolean;
   createdBy: ID;
+  /** 일정 메모 (일정 추가 · 수정 팝업의 '메모'). 없으면 null */
+  memo?: string | null;
 }
 
 /** 마일스톤 유형. 리서치 유형만 결과물 제출 시 출처 필수 (Figma MilestoneChip 설명) */

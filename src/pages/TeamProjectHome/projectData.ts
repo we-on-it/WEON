@@ -31,6 +31,8 @@ export type ProjectEvent = {
   milestoneType?: Milestone['type'];
   /** 팀 accent 색. 없으면 중립 색으로 그려요 */
   color?: ProjectColor;
+  /** 일정 메모 (kind=event). 일정 팝오버 · 수정 팝업에 보여줘요 */
+  memo?: string | null;
 };
 
 /** DB 마일스톤 → 일정 한 줄. 날짜는 한국 날짜로 바꿔요 (DB는 UTC 시각으로 줘요) */

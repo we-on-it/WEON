@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 // 전역 스타일을 화면 스타일보다 먼저 불러와요 (스켈레톤이 화면 CSS를 함께 불러오므로 순서가 중요)
 import '../src/styles/global.css';
 import { loadFromSupabase } from '../src/mocks/loadFromSupabase';
+import { chooseProfile } from '../src/pages/ProfileSelect/chooseProfile';
 import { HomeSkeleton } from '../src/pages/Home/HomeSkeleton';
 
 // 루트 index.html(weonit.kr 첫 화면)이 불러요.
@@ -12,6 +13,7 @@ const root = createRoot(document.getElementById('root')!);
 root.render(<HomeSkeleton />);
 
 loadFromSupabase()
+  .then(() => chooseProfile(root))
   .then(() => import('./App'))
   .then(({ App }) => {
     root.render(<App />);

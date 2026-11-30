@@ -1,0 +1,111 @@
+/* 배경은 global.css의 전역 배경 그대로 (README "화면 배경") */
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--padding-28);
+  box-sizing: border-box;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  display: inline-flex;
+  margin-bottom: var(--gap-24);
+  color: var(--foreground-brand);
+}
+
+.title {
+  margin: 0;
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading1);
+}
+
+.subtitle {
+  margin: var(--gap-8) 0 0;
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
+}
+
+/* 4명 한 줄 */
+.list {
+  display: flex;
+  gap: var(--gap-24);
+  margin: var(--gap-40) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 설정 카드와 같은 흰 바탕 · round 32 */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 220px;
+  padding: var(--padding-28) var(--padding-24);
+  border: 1px solid var(--border-weak);
+  border-radius: var(--round-32);
+  background: var(--fill-white);
+  box-shadow: var(--shadow-weak);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.card:hover {
+  border-color: var(--border-default);
+  background: var(--fill-white-hover);
+  box-shadow: var(--shadow-normal);
+}
+.card:active {
+  background: var(--fill-white-pressed);
+}
+.card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.photo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--round-pill);
+  background: var(--fill-neutral-weak);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.initial {
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-heading1);
+  font-weight: var(--font-weight-semibold);
+}
+
+.name {
+  margin-top: var(--gap-16);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-heading4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+.role {
+  margin-top: var(--gap-2);
+  color: var(--foreground-tertiary);
+  font-size: var(--font-size-body2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}

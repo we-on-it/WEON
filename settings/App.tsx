@@ -3,6 +3,7 @@ import { Avatar } from '../src/components/Avatar/Avatar';
 import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
 import { useUrlState } from '../src/lib/useUrlState';
 import { getCurrentUser, getMyTeams } from '../src/mocks/queries';
+import { forgetProfile } from '../src/pages/ProfileSelect/chooseProfile';
 import { Settings } from '../src/pages/Settings/Settings';
 import { SETTINGS_TABS, type SettingsTab } from '../src/pages/Settings/settingsData';
 import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
@@ -54,6 +55,11 @@ export function App() {
           window.location.href = `../team-project-home/?${slug ? `team=${encodeURIComponent(slug)}&` : ''}settings=open`;
         }}
         onCreateProject={teamCreate.open}
+        // 시연용: 고른 사람을 잊고 첫 화면으로 → 누구로 들어갈지 다시 골라요
+        onLogout={() => {
+          forgetProfile();
+          window.location.href = '../';
+        }}
       />
       {teamCreate.modal}
     </AppLayout>

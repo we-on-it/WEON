@@ -39,7 +39,7 @@ export type MonthGridProps = {
   /** 팀 전체 일정에서 큰 추가 버튼 아래로 겹치는 막대를 밀어요. */
   reserveAddButtonSpace?: boolean;
   /** 넘기면 막대를 누를 수 있어요 (일정 팝오버). 누른 막대 id와 막대 요소(팝오버를 붙일 곳)를 줘요 */
-  onBarClick?: (id: string, element: HTMLElement) => void;
+  onBarClick?: (id: string, element: HTMLElement, point?: { x: number; y: number }) => void;
   /** 넘기면 movable 막대를 끌어 다른 날에 놓을 수 있어요. 옮긴 날 수(+ 뒤로 · - 앞으로)를 줘요 */
   onBarMove?: (id: string, days: number) => void;
   'aria-label'?: string;
@@ -136,7 +136,7 @@ export function MonthGrid({ month: monthDay, today, bars, renderDay, onAddDay, r
           const over = dayAt(e.clientX, e.clientY);
           if (over !== undefined && over !== d.from) onBarMove?.(d.id, over - d.from);
         } else {
-          onBarClick?.(d.id, e.currentTarget);
+          onBarClick?.(d.id, e.currentTarget, { x: e.clientX, y: e.clientY });
         }
       },
       onPointerCancel: () => {

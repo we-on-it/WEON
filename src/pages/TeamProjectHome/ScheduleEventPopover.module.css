@@ -1,41 +1,42 @@
-/* Figma Calendar / Event Popover: 폭 360 · radius 16 · padding 12 12 20 20 · border weak · 그림자 0 8 12 */
+/* Figma Calendar / Event Popover를 한 단계 작게: 폭 280 · radius 12 · padding 8 8 16 16 · 제목 Body1 SemiBold */
 .popover {
   position: fixed;
   z-index: 1000;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-12);
-  width: 360px;
+  gap: var(--gap-4);
+  width: 280px;
   max-width: calc(100vw - 32px);
-  padding: var(--padding-12) var(--padding-12) var(--padding-20, 20px) var(--padding-20, 20px);
+  padding: var(--padding-8) var(--padding-8) var(--padding-16) var(--padding-16);
   border: 1px solid var(--border-weak);
-  border-radius: var(--round-16);
+  border-radius: var(--round-12);
   background: var(--fill-white);
   box-shadow: 0 8px 12px var(--palette-black-alpha-400);
 }
 
-/* 연필 · 휴지통 · 닫기: 32 칸에 24 아이콘, 오른쪽 정렬 */
+/* 연필 · 휴지통 · 닫기: 28 칸에 20 아이콘, 오른쪽 정렬 */
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--gap-4);
+  gap: 2px;
 }
 .action {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--round-4);
   background: none;
-  color: var(--foreground-primary);
+  color: var(--foreground-secondary);
   cursor: pointer;
 }
 .action:hover {
   background: var(--fill-transparent-hover);
+  color: var(--foreground-primary);
 }
 .action:focus-visible {
   outline: 2px solid var(--border-focus);
@@ -45,21 +46,21 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--gap-8);
   padding-right: var(--padding-8);
 }
 
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--gap-8);
   width: 100%;
 }
 .swatch {
   flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--round-4);
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
 }
 .flag {
   flex: none;
@@ -70,28 +71,28 @@
   min-width: 0;
   margin: 0;
   color: var(--foreground-primary);
-  font-size: 22px;
-  font-weight: var(--font-weight-bold, 700);
-  line-height: 1.5;
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
   overflow-wrap: anywhere;
 }
 
 .when {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-4);
   margin: 0;
   color: var(--foreground-tertiary);
-  font-size: var(--font-size-body1);
+  font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
 }
 
 .team {
-  padding: var(--padding-8) var(--padding-12);
-  border-radius: 8px;
+  padding: 2px var(--padding-8);
+  border-radius: var(--round-4);
   color: var(--foreground-secondary);
-  font-size: var(--font-size-body1);
+  font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
 }
@@ -99,7 +100,7 @@
 .memo {
   margin: 0;
   color: var(--foreground-tertiary);
-  font-size: var(--font-size-body2);
+  font-size: var(--font-size-caption1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
   overflow-wrap: anywhere;

@@ -6,8 +6,8 @@ import { accentStyle } from '../../lib/accentColor';
 import type { ProjectEvent } from './projectData';
 import styles from './ScheduleEventPopover.module.css';
 
-const WIDTH = 360;
-const GAP = 8;
+const WIDTH = 280;
+const GAP = 12;
 const MARGIN = 16;
 
 /** '2026-11-21…' → '11/21' */
@@ -18,8 +18,10 @@ const timeOf = (event: ProjectEvent) =>
 
 export type ScheduleEventPopoverProps = {
   event: ProjectEvent;
-  /** 누른 막대. 이 옆에 붙여 띄우고, 닫히면 여기로 포커스를 돌려요 */
+  /** 누른 막대. 닫히면 여기로 포커스를 돌려요 (point가 없으면 이 막대 옆에 띄워요) */
   anchor: HTMLElement;
+  /** 누른 자리 (마우스). 있으면 그 바로 옆에 띄워요. 긴 막대에서도 누른 곳 근처에 떠요 */
+  point?: { x: number; y: number };
   teamName?: string;
   teamAccent?: string;
   onClose: () => void;
@@ -30,10 +32,10 @@ export type ScheduleEventPopoverProps = {
 };
 
 /**
- * Figma `Calendar / Event Popover` (1179:44724 일정 · 1179:44725 마일스톤).
+ * Figma `Calendar / Event Popover` (1179:44724 일정 · 1179:44725 마일스톤). 캘린더 칸에 맞게 Figma보다 한 단계 작게 (폭 280).
  * 캘린더 · 타임라인 막대를 누르면 그 옆에 떠요. 바깥을 누르거나 Esc로 닫혀요
  */
-export function ScheduleEventPopover({ event, anchor, teamName, teamAccent, onClose, onEdit, onDelete }: ScheduleEventPopoverProps) {
+export function ScheduleEventPopover({ event, anchor, point, teamName, teamAccent, onClose, onEdit, onDelete }: ScheduleEventPopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const milestone = event.kind === 'milestone';
@@ -44,18 +46,19 @@ export function ScheduleEventPopover({ event, anchor, teamName, teamAccent, onCl
     ? `${monthDay(event.startAt)} – ${monthDay(end)}`
     : monthDay(event.startAt);
 
-  // 막대 오른쪽에 (모자라면 왼쪽, 그래도 모자라면 아래) · 화면 밖으로 나가지 않게
+  // 누른 자리 오른쪽 아래에 (모자라면 왼쪽 · 위로) · 화면 밖으로 나가지 않게. 키보드로 열면 막대 아래
   useLayoutEffect(() => {
     const place = () => {
       const r = anchor.getBoundingClientRect();
-      const h = ref.current?.offsetHeight ?? 220;
-      let left = r.right + GAP;
-      if (left + WIDTH > window.innerWidth - MARGIN) left = r.left - GAP - WIDTH;
-      let top = r.top;
-      if (left < MARGIN) {
-        left = Math.min(Math.max(MARGIN, r.left), window.innerWidth - MARGIN - WIDTH);
-        top = r.bottom + GAP;
-      }
+      const w = ref.current?.offsetWidth ?? WIDTH;
+      const h = ref.current?.offsetHeight ?? 180;
+      const x = point ? point.x : r.left;
+      const below = point ? point.y + GAP : r.bottom + 4;
+      const above = (point ? point.y : r.top) - GAP - h;
+      let left = point ? x + GAP : x;
+      if (left + w > window.innerWidth - MARGIN) left = (point ? x - GAP : r.right) - w;
+      let top = below + h > window.innerHeight - MARGIN && above >= MARGIN ? above : below;
+      left = Math.min(Math.max(MARGIN, left), window.innerWidth - MARGIN - w);
       top = Math.min(Math.max(MARGIN, top), window.innerHeight - MARGIN - h);
       setPos({ left, top });
     };
@@ -66,7 +69,7 @@ export function ScheduleEventPopover({ event, anchor, teamName, teamAccent, onCl
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [anchor]);
+  }, [anchor, point]);
 
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>('button')?.focus();
@@ -102,29 +105,29 @@ export function ScheduleEventPopover({ event, anchor, teamName, teamAccent, onCl
       <div className={styles.actions}>
         {onEdit && (
           <button type="button" className={styles.action} onClick={onEdit} aria-label="수정">
-            <Icon name="edit" size={24} />
+            <Icon name="edit" size={20} />
           </button>
         )}
         {onDelete && (
           <button type="button" className={styles.action} onClick={onDelete} aria-label="삭제">
-            <Icon name="trash" size={24} />
+            <Icon name="trash" size={20} />
           </button>
         )}
         <button type="button" className={styles.action} onClick={() => { onClose(); anchor.focus(); }} aria-label="닫기">
-          <Icon name="close" size={24} />
+          <Icon name="close" size={20} />
         </button>
       </div>
       <div className={styles.content}>
         <div className={styles.titleRow}>
           {milestone ? (
-            <Icon name="flag" size={20} fill className={styles.flag} />
+            <Icon name="flag" size={16} fill className={styles.flag} />
           ) : (
             <span className={styles.swatch} style={{ background: accent.color }} aria-hidden />
           )}
           <h3 className={styles.title}>{title}</h3>
         </div>
         <p className={styles.when}>
-          <Icon name={milestone ? 'calendar' : 'time'} size={16} />
+          <Icon name={milestone ? 'calendar' : 'time'} size={14} />
           <span>{when}</span>
           {time && <span>{time}</span>}
         </p>

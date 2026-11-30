@@ -130,9 +130,9 @@ export function ScheduleTab({ now = NOW }: ScheduleTabProps) {
         today={today}
         bars={bars}
         onAddDay={(day) => openAdd(dayToIso(day), project !== 'all' ? project : undefined)}
-        onBarClick={(id, element) => {
+        onBarClick={(id, element, point) => {
           const item = items.find((x) => x.bar.id === id);
-          if (item) openItem(item.event, element);
+          if (item) openItem(item.event, element, point);
         }}
         onBarMove={async (id, days) => {
           try {

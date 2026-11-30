@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, deleteTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, forgetTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import { editedEvent, movedEvent } from './scheduleEdit';
@@ -27,6 +27,7 @@ import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, milestoneEvent, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
+import { deleteTeamInDb } from '../TeamCreate/teamApi';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import { TeamNotice } from '../TeamNotice/TeamNotice';
 import type { Notice } from '../TeamNotice/noticeData';
@@ -238,20 +239,10 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     if (controlled) onSettingsChange?.(tab);
     else { setSettingsTabState(tab); setSettingsOpenState(true); }
   };
-  function leaveProject(id: string, message: string) {
+  function removeProjectFromView(id: string, message: string) {
     setGoneProjects(previous => [...previous, id]);
     navigate(ALL_PROJECTS_ID, '홈');
     notify(message);
-  }
-  /** 팀 삭제: DB에서 지운 뒤 목록에서 빼요. 실패하면 그대로 두고 알려요 */
-  async function removeTeam(id: string, name: string) {
-    try {
-      await deleteTeam(id);
-    } catch {
-      notify('팀을 삭제하지 못했어요. 다시 시도해 주세요.');
-      return;
-    }
-    leaveProject(id, name + ' 팀을 삭제했어요');
   }
 
   function selectProject(id: string) {
@@ -480,8 +471,13 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
             task.assigneeId === memberId ? { ...task, assigneeId: undefined, assignee: '' } : task) }));
           notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님을 내보냈어요');
         }}
-        onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); leaveProject(project.id, project.name + '에서 나갔어요'); }}
-        onDeleteTeam={() => removeTeam(project.id, project.name)} />}
+        onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); removeProjectFromView(project.id, project.name + '에서 나갔어요'); }}
+        onDeleteTeam={async password => {
+          await deleteTeamInDb(project.id, password);
+          forgetTeam(project.id);
+          if (!controlled) setSettingsOpenState(false);
+          removeProjectFromView(project.id, project.name + ' 팀을 삭제했어요');
+        }} />}
       <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </AppLayout>
   );

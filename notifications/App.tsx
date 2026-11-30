@@ -2,7 +2,8 @@ import { AppLayout } from '../src/components/AppLayout/AppLayout';
 import { Avatar } from '../src/components/Avatar/Avatar';
 import { ALL_PROJECTS_ID, Sidebar } from '../src/components/Sidebar/Sidebar';
 import { useUrlState } from '../src/lib/useUrlState';
-import { getCurrentUser, getMyNotifications, getMyTeams, markNotificationsRead } from '../src/mocks/queries';
+import { notificationHref } from '../src/lib/notificationLink';
+import { getCurrentUser, getMyNotifications, getMyTeams, markNotificationsRead, whenNotificationsSaved } from '../src/mocks/queries';
 import { NotificationCenter } from '../src/pages/Notifications/NotificationCenter';
 import { NOTIFICATION_TABS, toEntry, type NotificationTab } from '../src/pages/Notifications/notificationData';
 import { useTeamCreate } from '../src/pages/TeamCreate/useTeamCreate';
@@ -52,7 +53,10 @@ export function App() {
         tab={tab}
         onTabChange={(next) => setParams({ tab: next })}
         onMarkRead={markNotificationsRead}
-        onOpen={(item) => { if (item.team) openTeam(item.team.id); }}
+        onOpen={(item) => {
+          const href = item.source && notificationHref(item.source, 'notifications');
+          if (href) void whenNotificationsSaved().then(() => { window.location.href = href; });
+        }}
         onOpenSettings={() => { window.location.href = '../settings/?tab=notifications'; }}
       />
       {teamCreate.modal}

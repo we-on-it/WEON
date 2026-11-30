@@ -281,13 +281,6 @@ export async function deleteMilestoneRow(id: string): Promise<void> {
   check(error, '마일스톤을 삭제하지 못했어요.');
 }
 
-/** 팀 지우기 (프로젝트 설정 > 팀 삭제). 팀장만 돼요. 태스크 · 일정 · 마일스톤 · 자료 · 공지도 함께 지워져요 */
-export async function deleteTeamRow(id: string): Promise<void> {
-  if (!loadedFromSupabase) return;
-  const { error } = await supabase.rpc('delete_team', { p_team_id: id, p_actor: CURRENT_USER_ID });
-  check(error, '팀을 삭제하지 못했어요.');
-}
-
 /** 문서 편집기에서 DB로 보낼 문서 한 건 (migrations/20261129000011 documents) */
 export type DocumentSave = {
   /** 편집기가 미리 만든 id. 같은 id로 다시 보내면 그 행을 덮어써요 */

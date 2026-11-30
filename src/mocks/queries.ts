@@ -14,7 +14,7 @@ import {
   teams,
   users,
 } from './db';
-import { deleteEventRow, deleteMilestoneRow, deleteTeamRow, saveEventPatch, saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { deleteEventRow, deleteMilestoneRow, saveEventPatch, saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
@@ -96,8 +96,18 @@ export const markNotificationsRead = (ids: ID[]): void => {
   notifications.forEach((n) => {
     if (set.has(n.id)) n.read = true;
   });
-  void saveNotificationsRead(ids);
+  pendingRead = Promise.all([pendingRead, saveNotificationsRead(ids)]).then(() => undefined);
 };
+
+/** 아직 DB에 저장 중인 읽음 표시 */
+let pendingRead: Promise<void> = Promise.resolve();
+
+/**
+ * 읽음 표시 저장이 끝날 때까지 기다려요 (최대 1.5초). 알림을 누르자마자 다른 화면으로 가면
+ * 저장 요청이 끊겨 다시 안 읽음으로 보여서, 이동하기 전에 기다려요
+ */
+export const whenNotificationsSaved = (): Promise<void> =>
+  Promise.race([pendingRead, new Promise<void>((resolve) => setTimeout(resolve, 1500))]);
 
 /** 나에게 온 요청 중 안 읽은 것, 최신순 */
 export const getMyUnreadRequests = (): Notification[] => getMyRequests().filter((n) => !n.read);
@@ -267,9 +277,8 @@ const removeWhere = <T,>(list: T[], hit: (x: T) => boolean) => {
   for (let i = list.length - 1; i >= 0; i--) if (hit(list[i])) list.splice(i, 1);
 };
 
-/** 팀 지우기 (프로젝트 설정 > 팀 삭제). DB에서 지운 뒤 가짜 DB에서도 그 팀 것을 빼요. 실패하면 에러를 던져요 */
-export const deleteTeam = async (id: ID): Promise<void> => {
-  await deleteTeamRow(id);
+/** 지운 팀을 가짜 DB에서도 빼요 (DB 삭제는 teamApi의 deleteTeamInDb가 해요). 다른 화면에 그 팀 것이 남지 않게 */
+export const forgetTeam = (id: ID): void => {
   const goneTasks = new Set(tasks.filter((t) => t.teamId === id).map((t) => t.id));
   removeWhere(subtaskRows, (s) => goneTasks.has(s.taskId));
   removeWhere(tasks, (t) => t.teamId === id);

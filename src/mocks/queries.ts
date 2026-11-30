@@ -14,7 +14,7 @@ import {
   teams,
   users,
 } from './db';
-import { deleteEventRow, deleteMilestoneRow, saveEventPatch, saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
+import { deleteEventRow, deleteMilestoneRow, deleteTeamRow, saveEventPatch, saveNewEvent, saveNewMilestones, saveMilestoneDates, saveNewTask, saveNotificationsRead } from './loadFromSupabase';
 import { REQUEST_TYPES } from './types';
 import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEvent, Subtask, Task, Team, TeamRole, User } from './types';
 
@@ -260,6 +260,25 @@ export const deleteMilestone = async (id: ID): Promise<void> => {
   await deleteMilestoneRow(id);
   const i = milestones.findIndex((x) => x.id === id);
   if (i >= 0) milestones.splice(i, 1);
+};
+
+/** 배열에서 조건에 맞는 항목을 그 자리에서 빼요 (db.ts 배열은 다른 화면도 같이 봐요) */
+const removeWhere = <T,>(list: T[], hit: (x: T) => boolean) => {
+  for (let i = list.length - 1; i >= 0; i--) if (hit(list[i])) list.splice(i, 1);
+};
+
+/** 팀 지우기 (프로젝트 설정 > 팀 삭제). DB에서 지운 뒤 가짜 DB에서도 그 팀 것을 빼요. 실패하면 에러를 던져요 */
+export const deleteTeam = async (id: ID): Promise<void> => {
+  await deleteTeamRow(id);
+  const goneTasks = new Set(tasks.filter((t) => t.teamId === id).map((t) => t.id));
+  removeWhere(subtaskRows, (s) => goneTasks.has(s.taskId));
+  removeWhere(tasks, (t) => t.teamId === id);
+  removeWhere(milestones, (m) => m.teamId === id);
+  removeWhere(events, (e) => e.teamId === id);
+  removeWhere(activities, (a) => a.teamId === id);
+  removeWhere(notifications, (n) => n.teamId === id);
+  removeWhere(teamMembers, (m) => m.teamId === id);
+  removeWhere(teams, (t) => t.id === id);
 };
 
 /**

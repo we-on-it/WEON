@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
+import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, deleteTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import { editedEvent, movedEvent } from './scheduleEdit';
@@ -243,6 +243,16 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
     navigate(ALL_PROJECTS_ID, '홈');
     notify(message);
   }
+  /** 팀 삭제: DB에서 지운 뒤 목록에서 빼요. 실패하면 그대로 두고 알려요 */
+  async function removeTeam(id: string, name: string) {
+    try {
+      await deleteTeam(id);
+    } catch {
+      notify('팀을 삭제하지 못했어요. 다시 시도해 주세요.');
+      return;
+    }
+    leaveProject(id, name + ' 팀을 삭제했어요');
+  }
 
   function selectProject(id: string) {
     navigate(id, '홈');
@@ -471,7 +481,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           notify((settingsMembers.find(m => m.id === memberId)?.name ?? '팀원') + '님을 내보냈어요');
         }}
         onLeave={delegateId => { if (delegateId) patch(project.id, { leaderId: delegateId }); leaveProject(project.id, project.name + '에서 나갔어요'); }}
-        onDeleteTeam={() => leaveProject(project.id, project.name + ' 팀을 삭제했어요')} />}
+        onDeleteTeam={() => removeTeam(project.id, project.name)} />}
       <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </AppLayout>
   );

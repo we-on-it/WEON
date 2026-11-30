@@ -1,5 +1,4 @@
 .history { margin-left: -5px; min-width: 0; display: grid; gap: var(--gap-24); }
-.history header p { margin-top: var(--gap-4); color: var(--foreground-secondary); font-weight: var(--font-weight-semibold); }
 .panel { padding: var(--padding-24); background: var(--background-floated); border-radius: var(--round-32); display: grid; gap: var(--gap-24); }
 .tools { display: flex; align-items: center; gap: var(--gap-12); }
 .search { margin-left: auto; }

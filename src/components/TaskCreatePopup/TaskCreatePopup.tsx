@@ -10,7 +10,6 @@ import { DatePicker } from '../DateField/DatePicker';
 import { parseIsoDate, startOfDay, toIsoDate } from '../DateField/dateUtils';
 import { FieldFooter, FieldHeader, type FieldAction } from '../Field/Field';
 import { Icon } from '../Icon/Icon';
-import { milestoneLabel } from '../MilestoneChip/MilestoneChip';
 import { Popup } from '../Popup/Popup';
 import { Select, SelectItem } from '../Select/Select';
 import { Skeleton, SkeletonGroup } from '../Skeleton/Skeleton';
@@ -384,7 +383,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
                 leading={<Icon name="flag" size={16} fill />}
                 description={`${monthDay(m.startAt)} – ${monthDay(m.endAt)}`}
               >
-                {milestoneLabel(m)}
+                {m.name}
               </SelectItem>
             ))}
           </Select>

@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, forgetTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
-import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
 import { editedEvent, movedEvent } from './scheduleEdit';
 import type { ProjectSetupResult } from '../ProjectStart/ProjectStartModal';
@@ -134,7 +133,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
       {steps.length ? <ol>{steps.map((step, index) => <li key={step.id ?? step.title + step.startAt}
         data-complete={index < current}
         aria-current={index === current ? 'step' : undefined}>
-        {step.milestoneType ? milestoneLabel({ type: step.milestoneType, name: step.title }) : step.title}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
+        {step.title}</li>)}</ol> : <p className={styles.emptySetting}>등록한 마일스톤이 없어요.</p>}
     </section>
   </>;
 }

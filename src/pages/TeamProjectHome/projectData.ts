@@ -32,7 +32,7 @@ export type ProjectEvent = {
   endAt?: string | null;
   allDay?: boolean;
   kind?: 'milestone' | 'event';
-  /** 마일스톤 유형 (kind=milestone일 때). 표기 "유형 / 이름"에 써요 */
+  /** 마일스톤 유형 (kind=milestone일 때). 화면에는 표시하지 않아요 */
   milestoneType?: Milestone['type'];
   /** 팀 accent 색. 없으면 중립 색으로 그려요 */
   color?: ProjectColor;

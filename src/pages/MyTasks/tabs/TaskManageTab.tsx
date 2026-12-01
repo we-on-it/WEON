@@ -4,7 +4,7 @@ import { DropdownMenu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../../../
 import { FilterButton } from '../../../components/FilterButton/FilterButton';
 import { Icon } from '../../../components/Icon/Icon';
 import type { IconName } from '../../../components/Icon/icons';
-import { MilestoneChip, milestoneLabel } from '../../../components/MilestoneChip/MilestoneChip';
+import { MilestoneChip } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
@@ -104,7 +104,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   const projectLabel =
     project === ALL ? '프로젝트 전체' : project === PERSONAL ? '개인' : (teams.find((t) => t.id === project)?.name ?? '프로젝트 전체');
   const selectedMilestone = milestones.find((m) => m.id === milestoneId);
-  const milestoneFilterLabel = selectedMilestone ? milestoneLabel(selectedMilestone) : '마일스톤 전체';
+  const milestoneFilterLabel = selectedMilestone ? selectedMilestone.name : '마일스톤 전체';
 
   return (
     <section className={styles.panel} aria-label="태스크 관리">
@@ -134,7 +134,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
                 <MenuRadioItem
                   key={m.id}
                   value={m.id}
-                  label={milestoneLabel(m)}
+                  label={m.name}
                   description={`${formatMonthDay(m.startAt)} – ${formatMonthDay(m.endAt)}`}
                 />
               ))}

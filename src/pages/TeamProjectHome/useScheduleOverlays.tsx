@@ -1,5 +1,4 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import type { EventInput } from '../../mocks/queries';
 import type { ProjectEvent } from './projectData';
 import { ScheduleDeletePopup } from './ScheduleDeletePopup';
@@ -57,9 +56,6 @@ export function useScheduleOverlays(options: ScheduleOverlayOptions) {
   }, []);
   const closePopover = useCallback(() => setPopover(null), []);
 
-  const nameOf = (event: ProjectEvent) =>
-    event.kind === 'milestone' && event.milestoneType ? milestoneLabel({ type: event.milestoneType, name: event.title }) : event.title;
-
   const overlays: ReactNode = (
     <>
       {popover && !modal && !deleting && (
@@ -109,7 +105,7 @@ export function useScheduleOverlays(options: ScheduleOverlayOptions) {
       )}
       {deleting && (
         <ScheduleDeletePopup
-          name={nameOf(deleting)}
+          name={deleting.title}
           kind={deleting.kind === 'milestone' ? 'milestone' : 'event'}
           blockedBy={deleting.kind === 'milestone' && deleting.id ? milestoneTasks(deleting.id) : []}
           onClose={() => setDeleting(null)}

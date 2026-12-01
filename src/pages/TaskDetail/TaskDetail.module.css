@@ -719,15 +719,15 @@
   background: var(--foreground-quaternary);
 }
 
-/* 유형: Body1/SemiBold · secondary. 이 태스크의 마일스톤은 Title · primary */
-.milestoneType {
+/* 이름: Body1/SemiBold · secondary. 이 태스크의 마일스톤은 Title · primary */
+.milestoneName {
   color: var(--foreground-secondary);
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-text);
 }
 
-.milestone[data-current] .milestoneType {
+.milestone[data-current] .milestoneName {
   color: var(--foreground-primary);
   font-size: var(--font-size-title);
 }
@@ -737,18 +737,11 @@
 }
 
 .milestoneDetail {
-  display: flex;
-  gap: var(--gap-4);
-  padding-left: 18px; /* 점(8) + gap(10)만큼 들여 써서 유형 글자와 맞춤 */
-  color: var(--foreground-secondary);
+  padding-left: 18px; /* 점(8) + gap(10)만큼 들여 써서 이름 글자와 맞춤 */
+  color: var(--foreground-tertiary);
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
-}
-
-.milestoneDates {
-  flex-shrink: 0;
-  color: var(--foreground-tertiary);
 }
 
 /* ── 찾을 수 없음 ────────────────────────────────────────── */

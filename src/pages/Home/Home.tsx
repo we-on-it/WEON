@@ -219,7 +219,7 @@ export function Home({
                         nudged={isNudged(t.id)}
                         onNudge={() => {
                           nudge(t.id);
-                          showToast(`${t.assignee?.name ?? '담당자'}님을 콕 찔렀어요! 6시간 뒤에 다시 찌를 수 있어요`);
+                          showToast(`${t.assignee?.name ?? '담당자'}님을 콕 찔렀어요! 1시간 뒤에 다시 찌를 수 있어요`);
                         }}
                         onConfirm={() =>
                           onConfirmTask ? onConfirmTask(t.id) : showToast('결과물 확인 화면은 준비 중이에요')

@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * Figma 홈 최종본과 같은 날짜(11/11 수, 2주차).
  * ‹ › 로 주·달 이동 · 주간/월간 토글 · 나의 할 일 상태 칩을 누르면 StatusMenu ·
- * 할 일 표 찌르기 → "찔렀어요!" + ToastBar (6시간 뒤 다시 찌르기)
+ * 할 일 표 찌르기 → "찔렀어요!" + ToastBar (1시간 뒤 다시 찌르기)
  */
 export const Default: Story = {};
 

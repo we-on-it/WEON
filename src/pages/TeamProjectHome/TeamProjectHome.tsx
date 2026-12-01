@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { NOW, createEvent, createMilestones, currentMilestoneIndex, deleteEvent, deleteMilestone, forgetTeam, getCurrentUser, getMilestoneTasks, getMyNotifications, getMyTasks, getTeamMembers, getUser, moveEvent, updateEvent, updateMilestoneDates, type EventInput, type NewMilestoneInput } from '../../mocks/queries';
 import { milestoneLabel } from '../../components/MilestoneChip/MilestoneChip';
 import { guessMilestoneType } from '../ProjectStart/generateMilestones';
@@ -61,8 +61,10 @@ function Templates({ project }: { project: Project }) {
 /** 로컬 날짜(Date) → 'YYYY-MM-DD' (시작하기 결과의 날짜는 그날 0시예요) */
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride, onDeleteRules }: {
+function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride, onDeleteRules, initialStartOpen = false }: {
   today: string;
+  /** 처음부터 시작하기 모달을 열어 둘지 (팀 생성 [프로젝트 시작하기]로 들어왔을 때) */
+  initialStartOpen?: boolean;
   project: Project;
   /** 프로젝트 설정 > 그라운드 룰 변경에서 저장한 룰. 있으면 시작하기 결과보다 먼저 써요 */
   rulesOverride?: string[];
@@ -81,7 +83,7 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
   const [expanded, setExpanded] = useState(true);
   const settingsId = useId();
   const setup = useProjectSetupDraft(project.id);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialStartOpen);
   // 프로젝트 기간: 팀을 만들 때 정한 기간을 쓰고, 기간이 없는 예전 팀만 오늘 · 일정 · 태스크 마감으로 짐작해요
   // (새 팀은 일정이 없어서 짐작하면 시작일 = 마감일 = 오늘이 되고, 마일스톤 날짜가 전부 같아져요)
   const days = [today, ...project.schedule.flatMap(event => [event.startAt, event.endAt ?? event.startAt]),
@@ -164,14 +166,19 @@ export type TeamProjectHomeProps = {
   settings?: ProjectSettingsTab | null;
   /** 팝업을 열고 닫거나 탭을 바꿀 때. replace = 방문 기록을 쌓지 않음 (탭 바꾸기 · 닫기) */
   onSettingsChange?: (tab: ProjectSettingsTab | null, options?: { replace?: boolean }) => void;
+  /** 처음 보는 프로젝트의 시작하기 모달을 처음부터 열어 둘지 (팀 생성 [프로젝트 시작하기] → ?start=1) */
+  initialStartOpen?: boolean;
 };
 
 /** 프로젝트 설정에서 바꾼 것. DB 연결 전이라 이 화면 안에서만 유지돼요 */
 type ProjectOverride = { name?: string; rules?: string[]; leaderId?: string; removed?: string[] };
 
 export function TeamProjectHome({ projects: projectsProp = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
-  projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false, settings, onSettingsChange }: TeamProjectHomeProps) {
+  projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false, settings, onSettingsChange, initialStartOpen = false }: TeamProjectHomeProps) {
   const [overrides, setOverrides] = useState<Record<string, ProjectOverride>>({});
+  // 시작하기 모달 처음 열기는 첫 화면에서 한 번만 (탭 · 팀을 바꿨다 돌아와도 다시 열리지 않게)
+  const [startPending, setStartPending] = useState(initialStartOpen);
+  useEffect(() => { if (startPending) setStartPending(false); }, []);
   const [goneProjects, setGoneProjects] = useState<string[]>([]);
   // 설정에서 바꾼 이름 · 내보낸 팀원 · 나간/삭제한 팀을 반영한 목록
   const projects = useMemo(() => projectsProp.filter(p => !goneProjects.includes(p.id)).map(p => {
@@ -426,7 +433,8 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           onDeleteRules={(override.leaderId ? override.leaderId === me : project.myRole === 'leader')
             ? selected => setup.saveRules(effectiveRules.filter((_, index) => !selected.includes(index))) : undefined}
           notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')}
-          milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)} />}
+          milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)}
+          initialStartOpen={startPending} />}
         {((tab === '홈' && !noticeOpen) || tab === '팀 태스크 관리') && <TaskBoard key={tab + project.id + (memberFilter?.memberId ?? '')} management={tab === '팀 태스크 관리'}
           initialAssigneeId={tab === '팀 태스크 관리' && memberFilter?.projectId === project.id ? memberFilter.memberId : undefined} tasks={tasks} today={today} projects={[project]} homeList={tab === '홈'}
           initialView={initialView} onSave={saveTask} onDelete={deleteTask} onCreate={() => setCreating(true)} />}

@@ -27,6 +27,15 @@ const settingsTabOf = (value: string | undefined): ProjectSettingsTab | null =>
 
 export function App() {
   const [projects, setProjects] = useState(initialProjects);
+  // 팀 생성 [프로젝트 시작하기]로 들어오면 (?start=1) 시작하기 모달을 처음부터 열고, 주소에서는 바로 지워요
+  // (새로고침 · 뒤로 가기로 다시 열리지 않게)
+  const [startOnLoad] = useState(() => new URLSearchParams(window.location.search).get('start') === '1');
+  useEffect(() => {
+    if (!startOnLoad) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('start');
+    window.history.replaceState(window.history.state, '', url);
+  }, [startOnLoad]);
   useEffect(() => {
     if (!isLoadedFromSupabase() || projects.length === 0) return;
     const controller = new AbortController();
@@ -81,6 +90,7 @@ export function App() {
       onOpenSettings={() => window.location.assign('../settings/')}
       settings={settingsTabOf(params.settings)}
       onSettingsChange={(next, options) => setParams({ settings: next ?? undefined }, undefined, options)}
+      initialStartOpen={startOnLoad}
     />
   );
 }

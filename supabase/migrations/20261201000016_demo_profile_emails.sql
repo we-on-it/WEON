@@ -1,3 +1,4 @@
+-- (번호를 15 → 16으로: 20261201000015_submission_document와 겹쳐서. 내용은 같아요)
 -- 시연 계정 이메일을 이름에 맞춰 바꾼다 (헷갈리지 않게).
 --   구유경 jiyu@ → yugyeong@ · 이시은 seoyun@ → sieun@ · 이지은 harin@ → jieun@ · 김민지 sua@ → minji@
 -- 사이트 코드는 예전 · 새 이메일을 둘 다 같은 사람으로 읽어서(db.ts RENAMED_EMAILS) 실행 순서와 상관없이 안전해요.

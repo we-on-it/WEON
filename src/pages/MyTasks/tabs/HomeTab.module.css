@@ -332,3 +332,27 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
 }
+
+/* 좁은 화면 (1024 미만): 요약 카드는 한 줄에 3개씩, 두 열은 위아래로 */
+@media (max-width: 1023px) {
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-8);
+  }
+  .stat {
+    padding: var(--padding-12) var(--padding-14);
+  }
+  .statLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .panel {
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
+}

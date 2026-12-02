@@ -172,3 +172,79 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .moreRules { display: inline-flex; align-items: center; gap: 2px; margin: var(--gap-8) 0 0; padding: 0; border: 0; background: none; color: var(--foreground-secondary); font: inherit; font-size: var(--font-size-body2); font-weight: var(--font-weight-medium); cursor: pointer; }
 .moreRules:hover { color: var(--foreground-primary); text-decoration: underline; }
 .moreRules:focus-visible { border-radius: var(--round-4); outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* ── 좁은 화면 (1024 미만) ─────────────────────────────────
+ * 카드 여백 16 · radius 16, 2열·3열 배치는 위아래 한 열로
+ * 마일스톤 막대는 가로로 밀어서 보고, 목록 표는 줄마다 세 줄 카드로
+ *   1줄: D-day · 프로젝트 | 상태 · 더보기
+ *   2줄: 제목 + meta
+ *   3줄: 마감 | 진행률 */
+@media (max-width: 1023px) {
+  /* 탭 줄이 길어도 열이 화면 폭을 넘지 않게 */
+  .main { grid-template-columns: minmax(0, 1fr); gap: var(--gap-24); }
+  .tabScroll { min-width: 0; }
+  .tabScroll > :first-child { min-width: 0; max-width: 100%; }
+  .header { margin: 0; }
+  .header[data-tab-action='true'] .tabScroll { flex-wrap: wrap; overflow: visible; }
+  .header[data-tab-action='true'] .tabScroll > button { margin-block: 0; }
+  .notice { margin-bottom: 0; }
+  .page[data-home='true'] .notice { margin-bottom: 0; }
+  .setupBanner { margin-bottom: 0; }
+  .settingsGrid { grid-template-columns: minmax(0, 1fr); gap: var(--gap-16); margin-top: var(--gap-8); }
+  .settingsGrid article { padding: var(--padding-16); }
+  section:has(> .settingsGrid) + .milestone { margin-top: 0; }
+
+  .milestone, .panel { padding: var(--padding-16); border-radius: var(--round-16); }
+  .milestone ol,
+  .milestone ol:has(> :nth-child(4):last-child) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(120px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .board { padding: var(--padding-16); border-radius: var(--round-16); }
+  .boardHeader { height: auto; flex-wrap: wrap; row-gap: var(--gap-12); margin-bottom: var(--gap-16); }
+  .management .boardTitle { font-size: var(--font-size-heading2); }
+  .management { margin-left: 0; gap: var(--gap-16); }
+  .columns { grid-template-columns: minmax(0, 1fr); gap: var(--gap-16); }
+  .column { border-radius: var(--round-16); }
+  .task { padding: var(--padding-16); }
+
+  .taskTable, .taskTable tbody { display: block; }
+  .taskTable thead { display: none; }
+  .taskTable tr {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
+    grid-template-areas:
+      'dday project . status more'
+      'title title title title title'
+      'due due progress progress progress';
+    align-items: center;
+    gap: var(--gap-8);
+    padding: var(--padding-12) var(--padding-4);
+    border-bottom: 1px solid var(--border-weak);
+  }
+  .taskTable td,
+  .taskTable[data-milestones='true'] td { height: auto; padding: 0; border-bottom: 0; }
+  .taskTable td:nth-child(1) { grid-area: dday; }
+  .taskTable td:nth-child(2) { grid-area: project; }
+  .taskTable td:nth-child(3) { grid-area: due; }
+  .taskTable td:nth-child(4) { grid-area: title; }
+  .taskTable td:nth-child(5) { grid-area: progress; }
+  .taskTable td:nth-child(6) { grid-area: status; }
+  .taskTable td:nth-child(7) { grid-area: more; }
+  /* 나의 태스크 › 태스크 관리 목록과 같은 규격으로 맞춰요
+   * D-day Body1 Medium · 제목 Body1 SemiBold · meta Caption1 tertiary
+   * 마감 Body2 (날짜 primary · 시각 tertiary) · 진행률 막대 120 + 퍼센트 오른쪽 */
+  .taskTable td:nth-child(1),
+  .taskTable[data-home-list='true'] td:first-child { font-weight: var(--font-weight-medium); }
+  .taskTable td:nth-child(3) { font-size: var(--font-size-body2); white-space: nowrap; }
+  .taskTable td:nth-child(5) { display: flex; justify-content: flex-end; }
+  .taskTable[data-milestones='true'] .rowMeta,
+  .taskTable .rowMeta { margin-top: var(--gap-6); gap: var(--gap-8); font-size: var(--font-size-caption1); color: var(--foreground-tertiary); }
+  .taskTable .progressRow { gap: var(--gap-8); }
+  .taskTable .progressRow progress { flex: none; width: 120px; }
+  .taskTable .progressRow span { text-align: end; font-weight: var(--font-weight-medium); }
+  .taskTable td[colspan] { grid-column: 1 / -1; grid-row: auto; }
+}

@@ -21,3 +21,11 @@
   align-items: center;
   gap: var(--gap-12);
 }
+
+/* 좁은 화면 (1024 미만): 탭 자리 간격을 실제 탭과 같게, 넘치면 잘라요 */
+@media (max-width: 1023px) {
+  .tabs {
+    gap: var(--gap-16);
+    overflow: hidden;
+  }
+}

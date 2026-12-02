@@ -70,3 +70,26 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* 좁은 화면 (1024 미만): 요일 7칸을 세로 목록으로. 왼쪽 날짜 · 오른쪽 일정 */
+@media (max-width: 1023px) {
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--gap-12);
+    min-height: 0;
+    padding: var(--padding-12);
+  }
+  .date {
+    flex-shrink: 0;
+    width: 52px;
+    min-height: 20px;
+  }
+  .events {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

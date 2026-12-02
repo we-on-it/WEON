@@ -393,3 +393,52 @@
   line-height: var(--line-height-text);
   cursor: pointer;
 }
+
+/* ── 좁은 화면 (1024 미만)
+ * 카드 여백 20/16 · radius 16
+ * 프로필: 사진 + 이름, '프로필 변경하기' 버튼은 아래 줄
+ * 알림 표: 종류 이름 칸이 남는 폭을 쓰고 체크 칸은 좁게 */
+@media (max-width: 1023px) {
+  .card {
+    gap: var(--gap-24);
+    padding: var(--padding-20) var(--padding-16);
+    border-radius: var(--round-16);
+  }
+  .profile {
+    flex-wrap: wrap;
+  }
+  /* 이름 칸이 사진 옆 남는 폭을 다 써서 버튼은 다음 줄 · 이름 아래에 맞춰요 (사진 48 + 간격 16) */
+  .profileText {
+    flex-basis: calc(100% - 48px - var(--gap-16));
+  }
+  .profile > :last-child:not(.profileText) {
+    margin-left: calc(48px + var(--gap-16));
+  }
+  .table thead th {
+    width: 56px;
+  }
+  .table thead th:first-child,
+  .table tbody th {
+    padding-left: var(--padding-12);
+  }
+  .table thead th:last-child,
+  .table tbody td:last-child {
+    width: 56px;
+    padding-right: var(--padding-8);
+  }
+  /* 오른쪽 컨트롤이 안 들어가면 글자 아래 줄로 내려요 */
+  .row {
+    flex-wrap: wrap;
+  }
+  .chips {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .timeRange {
+    flex-wrap: wrap;
+  }
+  .withdraw {
+    width: 100%;
+  }
+}

@@ -225,3 +225,29 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
 }
+
+/* ── 좁은 화면 (1024 미만)
+ * 툴바: 탭이 한 줄을 다 쓰고, 필터 두 개는 아래 줄
+ * 목록 카드 여백·radius를 줄여요 */
+@media (max-width: 1023px) {
+  .header {
+    flex-wrap: wrap;
+  }
+  .headerText {
+    flex-basis: 100%;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    flex: 1 1 100%;
+  }
+  .list {
+    padding: var(--padding-8);
+    border-radius: var(--round-16);
+  }
+  .item {
+    gap: var(--gap-10);
+    padding: var(--padding-12);
+  }
+}

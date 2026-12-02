@@ -77,3 +77,47 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* ── 좁은 화면 (1024 미만): 줄마다 구분선이 있는 세 줄 (나의 할 일과 같은 틀)
+ * 1줄: 제목 (Body1 SemiBold)   | 상태 칩
+ * 2줄: D-day · 팀 배지
+ * 3줄: 마감일 (날짜 · 시각)
+ * 4줄: 담당자                   | 버튼 (찌르기 · 확인하기) */
+@media (max-width: 1023px) {
+  .list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0;
+  }
+  .item {
+    display: block;
+    padding: var(--padding-12) 0;
+    border-bottom: 1px solid var(--border-weak);
+  }
+  .item:first-child { padding-top: 0; }
+  .item:last-child { padding-bottom: 0; border-bottom: 0; }
+  .row {
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+    column-gap: var(--gap-6);
+    row-gap: var(--gap-4);
+  }
+  .title {
+    grid-row: 1;
+    grid-column: 1 / 4;
+    font-weight: var(--font-weight-semibold);
+  }
+  .status { grid-row: 1; grid-column: 4; justify-content: flex-end; }
+  .dDay { grid-row: 2; grid-column: 1; }
+  .team { grid-row: 2; grid-column: 2; }
+  .due { grid-row: 3; grid-column: 1 / -1; color: var(--foreground-secondary); }
+  .assignee { grid-row: 4; grid-column: 1 / 4; }
+  .action { grid-row: 4; grid-column: 4; }
+  .dDay,
+  .due,
+  .assignee .text {
+    font-size: var(--font-size-caption1);
+  }
+  .assignee .text {
+    color: var(--foreground-secondary);
+  }
+}

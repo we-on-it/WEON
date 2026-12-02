@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Calendar } from '../../components/Calendar/Calendar';
+import { useIsMobile } from '../../lib/useIsMobile';
 import { SegmentedControl, type SegmentedControlOption } from '../../components/SegmentedControl/SegmentedControl';
 import { getCalendarMonth, getCalendarWeek, type CalendarView } from './homeData';
 import { MonthCalendar } from './MonthCalendar';
@@ -21,9 +22,12 @@ export type CalendarSectionProps = {
 /**
  * 홈 캘린더 섹션 (보기 전용, 일정 클릭 동작 없음).
  * 공통 Calendar 패널: 제목 "2026년 11월 2주차"(주간) · "2026년 11월"(월간) + ‹ › + 오늘 + 오른쪽 주간/월간 토글.
+ * 좁은 화면(1024 미만)에서는 토글 없이 주간만 보여요 (월간 칸이 너무 좁아서)
  */
 export function CalendarSection({ now, initialView = 'week' }: CalendarSectionProps) {
-  const [view, setView] = useState<CalendarView>(initialView);
+  const [selectedView, setView] = useState<CalendarView>(initialView);
+  const isMobile = useIsMobile();
+  const view: CalendarView = isMobile ? 'week' : selectedView;
   // 주간·월간은 각자 위치를 기억해요 (토글을 오가도 보던 주·달 유지)
   const [weekOffset, setWeekOffset] = useState(0);
   const [monthOffset, setMonthOffset] = useState(0);
@@ -46,7 +50,7 @@ export function CalendarSection({ now, initialView = 'week' }: CalendarSectionPr
       onNext={() => move(1)}
       onToday={goToday}
       todaySize="small"
-      actions={<SegmentedControl aria-label="캘린더 보기" options={VIEW_OPTIONS} value={view} onValueChange={setView} />}
+      actions={isMobile ? undefined : <SegmentedControl aria-label="캘린더 보기" options={VIEW_OPTIONS} value={view} onValueChange={setView} />}
     >
       {isWeek ? <WeekCalendar days={week.days} /> : <MonthCalendar weeks={month.weeks} />}
     </Calendar>

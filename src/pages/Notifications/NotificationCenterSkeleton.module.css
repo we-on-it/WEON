@@ -27,3 +27,15 @@
   gap: 6px;
   min-width: 0;
 }
+
+/* 좁은 화면 (1024 미만): 실제 알림 화면과 같은 탭 간격 · 줄 여백 */
+@media (max-width: 1023px) {
+  .tabs {
+    gap: var(--gap-16);
+    overflow: hidden;
+  }
+  .row {
+    gap: var(--gap-10);
+    padding: var(--padding-12);
+  }
+}

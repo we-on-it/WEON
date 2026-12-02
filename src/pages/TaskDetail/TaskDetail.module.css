@@ -105,6 +105,11 @@
   line-height: var(--line-height-text);
 }
 
+/* 완료된 태스크: 마감일 옆에 D-day 대신 실제 완료(제출) 시각 */
+.doneAt {
+  color: var(--foreground-secondary);
+}
+
 .strong {
   font-weight: var(--font-weight-semibold);
 }
@@ -834,4 +839,40 @@
 
 .aiBox .checkRow[aria-checked='true'] .subtaskTitle {
   color: var(--foreground-primary);
+}
+
+/* ── 좁은 화면 (1024 미만)
+ * 제목 아래 줄로 버튼을 내리고, 메타 4칸은 2칸씩 두 줄
+ * 본문 왼쪽·오른쪽 패널은 위아래로 (오른쪽 패널이 아래로 가요) */
+@media (max-width: 1023px) {
+  /* 제목이 한 줄을 다 쓰고, 제출 버튼은 그 아래 줄로 */
+  .titleRow {
+    flex-wrap: wrap;
+    gap: var(--gap-12);
+  }
+  .titleText {
+    flex-basis: 100%;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-16) var(--gap-12);
+    width: 100%;
+  }
+  .metaItem {
+    width: auto;
+    min-width: 0;
+    padding-right: 0;
+  }
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    flex: 0 0 auto;
+  }
+  .panel {
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
 }

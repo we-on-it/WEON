@@ -32,3 +32,15 @@
   gap: var(--gap-10);
   margin-left: auto;
 }
+
+/* 좁은 화면 (1024 미만): 오른쪽 컨트롤이 안 들어가면 다음 줄로 (제목 크기는 global.css 모바일 토큰) */
+@media (max-width: 1023px) {
+  .toolbar {
+    flex-wrap: wrap;
+    row-gap: var(--gap-8);
+  }
+  .end {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

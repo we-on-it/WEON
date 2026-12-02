@@ -1,7 +1,7 @@
 import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Sidebar } from '../../components/Sidebar/Sidebar';
 import { Skeleton, SkeletonGroup } from '../../components/Skeleton/Skeleton';
-import calendarStyles from './CalendarSection.module.css';
+import calendarPanel from '../../components/Calendar/Calendar.module.css';
 import styles from './Home.module.css';
 import sk from './HomeSkeleton.module.css';
 
@@ -34,17 +34,16 @@ export function HomeSkeleton() {
           </header>
 
           <div className={styles.sections}>
-            <section className={calendarStyles.section}>
-              <div className={calendarStyles.header}>
+            {/* 캘린더 패널 (공통 Calendar 패널 틀 · 제목 줄 + 요일 칸 7개) */}
+            <section className={calendarPanel.panel}>
+              <div className={sk.calendarHead}>
                 <Skeleton width={200} height={28} />
                 <Skeleton width={136} height={36} radius="pill" className={sk.toggle} />
               </div>
-              <div className={calendarStyles.card}>
-                <div className={sk.week}>
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <Skeleton key={i} height={132} radius={14} />
-                  ))}
-                </div>
+              <div className={sk.week}>
+                {Array.from({ length: 7 }, (_, i) => (
+                  <Skeleton key={i} height={132} radius={14} className={sk.day} />
+                ))}
               </div>
             </section>
 

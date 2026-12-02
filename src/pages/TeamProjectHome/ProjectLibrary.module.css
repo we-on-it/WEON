@@ -42,3 +42,17 @@
 .more:hover, .more[data-state='open'] { background: var(--fill-transparent-hover); }
 .more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
 .critical, .critical span { color: var(--foreground-critical); }
+
+/* 좁은 화면 (1024 미만): 카드는 한 열, 사용 중인 양식은 가로로 밀어서 보기, 파일은 두 열 */
+@media (max-width: 1023px) {
+  .library { grid-template-columns: minmax(0, 1fr); gap: var(--gap-24); margin-left: 0; }
+  .recommended { grid-template-columns: minmax(0, 1fr); gap: var(--gap-12); }
+  .recommended, .active, .panel { margin-top: var(--gap-16); }
+  .active { grid-auto-columns: 85%; }
+  .files { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-8); }
+  .panel { padding: var(--padding-16); border-radius: var(--round-16); gap: var(--gap-16); }
+  .tools { flex-wrap: wrap; gap: var(--gap-8); }
+  .search { flex: 1 1 100%; width: 100%; margin-left: 0; }
+  .thumb { height: 96px; }
+  .info { padding: var(--padding-12); }
+}

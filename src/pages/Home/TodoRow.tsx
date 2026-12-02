@@ -4,6 +4,7 @@ import { StatusChip } from '../../components/StatusChip/StatusChip';
 import { STATUS_LABEL, StatusMenu, type TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
 import type { Task } from '../../mocks/types';
 import { daysUntil, formatMonthDay, formatTime } from './homeData';
+import { useIsMobile } from '../../lib/useIsMobile';
 import { TeamBadge } from './TeamBadge';
 import styles from './TodoRow.module.css';
 
@@ -36,20 +37,28 @@ export type TodoRowProps = {
  * TodoRowList 안(TodoRowItem)에 넣어야 줄마다 칸 위치가 같아요.
  */
 export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowProps) {
+  // 모바일은 메타 줄이 작은 글자라 배지도 한 단계 작게 (Body2 → Caption1)
+  const isMobile = useIsMobile();
   return (
     <div className={styles.row}>
-      <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} className={[styles.dDay, styles.num].join(' ')} />
+      <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} done={task.status === 'done'} className={[styles.dDay, styles.num].join(' ')} />
       <span className={styles.team}>
-        <TeamBadge teamId={task.teamId} size="large" />
+        <TeamBadge teamId={task.teamId} size={isMobile ? 'medium' : 'large'} />
       </span>
-      {task.dueAt && (
-        <>
-          <time className={[styles.date, styles.num].join(' ')} dateTime={task.dueAt}>
-            {formatMonthDay(task.dueAt)}
+      {task.dueAt &&
+        (isMobile ? (
+          // 모바일: 날짜·시각을 한 칸에 (D-day 칸 폭을 따라 벌어지지 않게)
+          <time className={[styles.due, styles.num].join(' ')} dateTime={task.dueAt}>
+            {formatMonthDay(task.dueAt)} <span className={styles.time}>{formatTime(task.dueAt)}</span>
           </time>
-          <span className={[styles.time, styles.num].join(' ')}>{formatTime(task.dueAt)}</span>
-        </>
-      )}
+        ) : (
+          <>
+            <time className={[styles.date, styles.num].join(' ')} dateTime={task.dueAt}>
+              {formatMonthDay(task.dueAt)}
+            </time>
+            <span className={[styles.time, styles.num].join(' ')}>{formatTime(task.dueAt)}</span>
+          </>
+        ))}
       <span className={styles.title} title={task.title}>
         {task.title}
       </span>

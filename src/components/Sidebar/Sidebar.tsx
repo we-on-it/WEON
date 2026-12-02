@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
 import { Button } from '../Button/Button';
@@ -123,6 +124,8 @@ export type SidebarProjectItemProps = ItemElementProps & {
   color?: SidebarProjectColor;
   /** Figma `selected`. 선택된 프로젝트는 화살표가 보이고 글자가 팀 색으로 진해져요 (aria-current="page") */
   selected?: boolean;
+  /** 접힌 레일(1024~1279)에서 보여줄 짧은 이름. 없으면 이름 첫 글자 */
+  initial?: string;
 };
 
 /**
@@ -134,6 +137,7 @@ export function SidebarProjectItem({
   label,
   color = 'black',
   selected = false,
+  initial,
   className,
   ...rest
 }: SidebarProjectItemProps) {
@@ -146,6 +150,12 @@ export function SidebarProjectItem({
         <Icon name="chevron-right" size={24} className={styles.chevron} />
       </span>
       <span className={styles.label}>{label}</span>
+      {/* 접힌 레일(1024~1279)에서만 보이는 첫 글자 */}
+      {(initial ?? (typeof label === 'string' ? label.charAt(0) : null)) && (
+        <span className={styles.projectInitial} aria-hidden>
+          {initial ?? (label as string).charAt(0)}
+        </span>
+      )}
     </ItemElement>
   );
 }
@@ -224,6 +234,22 @@ export function Sidebar({
 
   const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체' }, ...projects];
 
+  /* 팀이 많아 목록이 넘치면 목록 안에서 스크롤돼요. 아래에 더 있으면 디바이더 위로 그라데이션을 깔아요 */
+  const projectsRef = useRef<HTMLUListElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const updateMoreBelow = () => {
+    const el = projectsRef.current;
+    if (el) setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
+  };
+  useEffect(() => {
+    const el = projectsRef.current;
+    if (!el) return;
+    updateMoreBelow();
+    const ro = new ResizeObserver(updateMoreBelow);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [projectItems.length, loading]);
+
   return (
     <nav aria-label="사이드바" className={[styles.sidebar, className].filter(Boolean).join(' ')} {...rest}>
       <div className={styles.logo} aria-label="WEON" role="img" dangerouslySetInnerHTML={{ __html: logoMark }} />
@@ -232,9 +258,15 @@ export function Sidebar({
         <ul className={styles.menu}>
           <li>{menuItem('home')}</li>
           <li>{menuItem('my-tasks')}</li>
-          <li>
+          <li className={styles.projectGroup}>
             {menuItem('team-project', onProjectCreate)}
-            <ul className={styles.projects} aria-label="팀 프로젝트">
+            <ul
+              ref={projectsRef}
+              className={styles.projects}
+              aria-label="팀 프로젝트"
+              data-more-below={moreBelow || undefined}
+              onScroll={updateMoreBelow}
+            >
               {loading
                 ? [120, 96, 140].map((w) => (
                     <li key={w} className={styles.skeletonItem}>
@@ -247,6 +279,7 @@ export function Sidebar({
                         label={p.name}
                         color={p.color}
                         selected={activeProjectId === p.id}
+                        initial={p.id === ALL_PROJECTS_ID ? 'All' : undefined}
                         onClick={() => onProjectSelect?.(p.id)}
                       />
                     </li>
@@ -291,6 +324,53 @@ export function Sidebar({
           )}
         </div>
       </div>
+
+      {/* ── 좁은 화면 (1024 미만) 전용. 데스크톱에서는 CSS로 숨겨요 ──
+       * 팀 프로젝트 화면: 위쪽에 팀 전환 탭 (전체 · 팀들 · +)
+       * 모든 화면: 아래 앱 바 (메뉴 5개) */}
+      {activeMenu === 'team-project' && (
+        <div className={styles.projectBar} role="group" aria-label="팀 프로젝트 전환">
+          {loading
+            ? [56, 72, 64].map((w) => <Skeleton key={w} width={w} height={32} />)
+            : projectItems.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={[styles.projectTab, styles[p.color ?? 'black']].join(' ')}
+                  aria-current={activeProjectId === p.id ? 'page' : undefined}
+                  onClick={() => onProjectSelect?.(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+          {onProjectCreate && (
+            <Button
+              variant="neutral-ghost"
+              size="small"
+              icon="plus"
+              aria-label="새 팀 프로젝트 만들기"
+              className={styles.projectBarCreate}
+              onClick={onProjectCreate}
+            />
+          )}
+        </div>
+      )}
+      <ul className={styles.appBar} aria-label="메뉴">
+        {SIDEBAR_MENUS.map((menu) => (
+          <li key={menu}>
+            <button
+              type="button"
+              className={styles.appBarItem}
+              aria-label={MENU[menu].label}
+              title={MENU[menu].label}
+              aria-current={activeMenu === menu ? 'page' : undefined}
+              onClick={() => onMenuSelect?.(menu)}
+            >
+              <Icon name={MENU[menu].icon} fill={activeMenu === menu} size={24} />
+            </button>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

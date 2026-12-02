@@ -313,6 +313,17 @@
   color: var(--foreground-primary);
 }
 
+/* 완료된 태스크: 마감 아래 줄에 실제 완료(제출) 시각 */
+.due:has(.doneAt) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.doneAt {
+  flex-basis: 100%;
+  color: var(--foreground-secondary);
+  font-size: var(--font-size-caption1);
+}
+
 /* ── 보드 ────────────────────────────────────────────── */
 
 /* board: 같은 폭 3열 · gap 16 */
@@ -407,6 +418,8 @@
 
 /* 마감 / 제출: Body2/Medium · secondary */
 .cardDate {
+  display: flex;
+  flex-direction: column;
   color: var(--foreground-secondary);
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
@@ -478,4 +491,83 @@
 /* 줄 끝 ⋯: foreground/tertiary */
 .moreIcon {
   color: var(--foreground-tertiary);
+}
+
+/* ── 좁은 화면 (1024 미만) ─────────────────────────────────
+ * 툴바: 검색창은 한 줄을 다 쓰고 필터는 아래 줄에 줄바꿈
+ * 목록: 열 머리 숨기고 한 행을 세 줄 카드로
+ *   1줄: D-day · 프로젝트 | 상태 · 더보기
+ *   2줄: 제목 + meta
+ *   3줄: 마감 | 진행도
+ * 보드: 세 열을 위아래로 */
+@media (max-width: 1023px) {
+  .panel {
+    gap: var(--gap-16);
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .toolbar > :first-child {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .spacer {
+    display: none;
+  }
+  /* 필터 줄(프로젝트 · 마일스톤 · 상태)은 오른쪽 정렬 */
+  .toolbar > :nth-child(2) {
+    margin-left: auto;
+  }
+  /* 정렬 · 목록/보드 줄: 정렬은 왼쪽, 보기 토글은 오른쪽 끝 */
+  .viewToggle {
+    margin-left: auto;
+  }
+
+  .tableRow {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
+    grid-template-areas:
+      'dday project . status more'
+      'title title title title title'
+      'due due progress progress progress';
+    column-gap: var(--gap-8);
+    row-gap: var(--gap-8);
+  }
+  .tableRow.tableHead {
+    display: none;
+  }
+  .colDDay { grid-area: dday; }
+  .colProject { grid-area: project; }
+  .colTitle { grid-area: title; }
+  .colDue { grid-area: due; }
+  .colProgress { grid-area: progress; justify-content: flex-end; }
+  .colStatus { grid-area: status; }
+  .colMore { grid-area: more; }
+  .rowTitle {
+    font-size: var(--font-size-body1);
+  }
+
+  /* 팀 프로젝트 목록(TeamProjectHome .taskTable)과 같은 규격으로 맞춰요
+   * 마감: Body2 · 날짜 primary · 시각 tertiary / 진행도: 막대 120 + 퍼센트 오른쪽 */
+  .due {
+    gap: var(--gap-4);
+    font-size: var(--font-size-body2);
+  }
+  .dueTime {
+    color: var(--foreground-tertiary);
+  }
+  .colProgress .progress {
+    width: 120px;
+  }
+  .colProgress .progressValue {
+    min-width: 34px;
+    text-align: end;
+  }
+
+  .board {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

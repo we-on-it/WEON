@@ -179,7 +179,11 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
             <dt className={styles.metaLabel}>마감일</dt>
             <dd className={styles.metaValue}>
               <span className={styles.strong}>{formatDue(task.dueAt)}</span>
-              <DDay days={daysUntil(task.dueAt, now)} done={task.status === 'done'} />
+              {task.status === 'done' ? (
+                task.submittedAt && <span className={styles.doneAt}>완료 {formatStamp(task.submittedAt)}</span>
+              ) : (
+                <DDay days={daysUntil(task.dueAt, now)} />
+              )}
             </dd>
           </div>
           <div className={styles.metaItem}>

@@ -16,7 +16,8 @@ export type AppLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & 
  * - 사이드바는 화면 높이에 맞춰 고정(sticky), 바깥 여백 20
  * - 본문은 사이드바 카드에서 40 떨어져 붙고, 위 53 · 아래 40
  * - 화면이 넓어지면 본문이 1440까지 늘어나고, 그보다 남는 공간은 오른쪽에만 생겨요
- * - 최소 지원 폭 1280 (README 화면 폭)
+ * - 최소 지원 폭 1280 (README 화면 폭).
+ *   1024 미만(좁은 화면)에서는 Sidebar가 아래 앱 바(메뉴 5개)와 팀 프로젝트 상단 탭으로 바뀌어요 (Sidebar.module.css)
  */
 export function AppLayout({ sidebar, children, className, ...rest }: AppLayoutProps) {
   return (

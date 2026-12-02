@@ -33,3 +33,9 @@ html:has(.schedule) { overflow-y: scroll; }
 .handle { position: absolute; top: 0; bottom: 0; z-index: 1; width: 8px; cursor: ew-resize; touch-action: none; }
 .handleStart { left: 0; }
 .handleEnd { right: 0; }
+
+/* 좁은 화면 (1024 미만): 왼쪽으로 당긴 여백을 풀어 화면 밖으로 밀리지 않게 */
+@media (max-width: 1023px) {
+  .schedule { margin-left: 0; }
+  .heading { flex-wrap: wrap; }
+}

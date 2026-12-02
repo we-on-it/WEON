@@ -4,6 +4,11 @@
   white-space: nowrap;
 }
 
+/* 완료된 태스크는 D-day를 보이지 않아요. 자리도 차지하지 않게 숨겨요 (부모가 준 display보다 앞서요) */
+.dDay:empty {
+  display: none;
+}
+
 /* 속성 선택자로 우선순위를 높여 부모가 준 기본색(className)보다 앞서요 */
 .dDay[data-tone='critical'] {
   color: var(--foreground-critical);

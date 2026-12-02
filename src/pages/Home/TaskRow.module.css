@@ -109,6 +109,8 @@
   .status { grid-row: 1; grid-column: 4; justify-content: flex-end; }
   .dDay { grid-row: 2; grid-column: 1; }
   .team { grid-row: 2; grid-column: 2; }
+  /* 완료된 태스크는 D-day가 없어요. 팀 배지를 맨 앞으로 */
+  .row:has(.dDay:empty) .team { grid-column: 1; }
   .due { grid-row: 3; grid-column: 1 / -1; color: var(--foreground-secondary); }
   .assignee { grid-row: 4; grid-column: 1 / 4; }
   .action { grid-row: 4; grid-column: 4; }

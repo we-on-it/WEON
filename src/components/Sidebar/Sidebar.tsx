@@ -328,11 +328,12 @@ export function Sidebar({
             <button
               type="button"
               className={styles.appBarItem}
+              aria-label={MENU[menu].label}
+              title={MENU[menu].label}
               aria-current={activeMenu === menu ? 'page' : undefined}
               onClick={() => onMenuSelect?.(menu)}
             >
               <Icon name={MENU[menu].icon} fill={activeMenu === menu} size={24} />
-              <span>{MENU[menu].label}</span>
             </button>
           </li>
         ))}

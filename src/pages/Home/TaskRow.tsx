@@ -4,6 +4,7 @@ import { Button } from '../../components/Button/Button';
 import { DDay } from '../../components/DDay/DDay';
 import { StatusChip } from '../../components/StatusChip/StatusChip';
 import { daysUntil, formatMonthDay, formatTime, type TeamTaskItem } from './homeData';
+import { useIsMobile } from '../../lib/useIsMobile';
 import { TeamBadge } from './TeamBadge';
 import styles from './TaskRow.module.css';
 
@@ -38,6 +39,8 @@ export type TaskRowProps = {
  * TaskRowList 안(TaskRowItem)에 넣어야 줄마다 칸 위치가 같아요.
  */
 export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps) {
+  // 모바일은 메타 줄이 작은 글자라 배지도 한 단계 작게 (Body2 → Caption1)
+  const isMobile = useIsMobile();
   const done = task.status === 'done';
   return (
     <div className={styles.row}>
@@ -46,7 +49,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
         className={[styles.text, styles.num, styles.dDay].join(' ')}
       />
       <span className={styles.team}>
-        <TeamBadge teamId={task.teamId} size="large" />
+        <TeamBadge teamId={task.teamId} size={isMobile ? 'medium' : 'large'} />
       </span>
       <span className={[styles.text, styles.title].join(' ')} title={task.title}>
         {task.title}

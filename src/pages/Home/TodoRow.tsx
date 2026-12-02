@@ -4,6 +4,7 @@ import { StatusChip } from '../../components/StatusChip/StatusChip';
 import { STATUS_LABEL, StatusMenu, type TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
 import type { Task } from '../../mocks/types';
 import { daysUntil, formatMonthDay, formatTime } from './homeData';
+import { useIsMobile } from '../../lib/useIsMobile';
 import { TeamBadge } from './TeamBadge';
 import styles from './TodoRow.module.css';
 
@@ -36,11 +37,13 @@ export type TodoRowProps = {
  * TodoRowList 안(TodoRowItem)에 넣어야 줄마다 칸 위치가 같아요.
  */
 export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowProps) {
+  // 모바일은 메타 줄이 작은 글자라 배지도 한 단계 작게 (Body2 → Caption1)
+  const isMobile = useIsMobile();
   return (
     <div className={styles.row}>
       <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} className={[styles.dDay, styles.num].join(' ')} />
       <span className={styles.team}>
-        <TeamBadge teamId={task.teamId} size="large" />
+        <TeamBadge teamId={task.teamId} size={isMobile ? 'medium' : 'large'} />
       </span>
       {task.dueAt && (
         <>

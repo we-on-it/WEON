@@ -26,6 +26,8 @@ import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, milestoneEvent, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
+import { deleteTask as deleteTaskInDb } from '../../mocks/taskDetailQueries';
+import { isLoadedFromSupabase } from '../../mocks/loadFromSupabase';
 import { deleteTeamInDb } from '../TeamCreate/teamApi';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import { TeamNotice } from '../TeamNotice/TeamNotice';
@@ -292,10 +294,19 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   function deleteTask(task: BoardTask) {
     const owner = task.projectId ? projects.find(item => item.id === task.projectId) : project;
     if (!owner) return;
+    const before = changedTasks[owner.id];
     setChangedTasks(previous => ({ ...previous,
       [owner.id]: (previous[owner.id] ?? owner.tasks).filter(item => item.id !== task.id),
     }));
     recordActivity(owner.id, '태스크 삭제', task.title);
+    // 화면에서 먼저 빼고 DB에서도 지워요 (태스크 상세의 삭제와 같은 함수). 실패하면 다시 보여줘요
+    // 로컬 더미 데이터(Storybook)면 화면에서만 지워요
+    if (!isLoadedFromSupabase()) return;
+    deleteTaskInDb(task.id).catch((error: Error) => {
+      setChangedTasks(previous => ({ ...previous, [owner.id]: before ?? owner.tasks }));
+      setChanges(previous => ({ ...previous, [owner.id]: (previous[owner.id] ?? []).slice(1) }));
+      notify(error.message || '태스크를 삭제하지 못했어요.');
+    });
   }
 
   /** 새 태스크 팝업에서 만든 태스크를 그 팀 보드에 붙여요 (다른 팀을 골랐으면 그 팀 보드에) */

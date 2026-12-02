@@ -5,7 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { Skeleton, SkeletonGroup } from '../../components/Skeleton/Skeleton';
 import { TextArea } from '../../components/TextArea/TextArea';
 import { track } from '../../lib/analytics';
-import { streamAiTask } from '../../lib/aiTask';
+import { isAiMetaReply, streamAiTask } from '../../lib/aiTask';
 import { getUser } from '../../mocks/queries';
 import type { CommentKind, TaskComment } from '../../mocks/types';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
@@ -28,12 +28,13 @@ type Polish =
   | { state: 'idle' }
   | { state: 'loading'; text: string; waiting: boolean }
   | { state: 'ready'; text: string }
-  | { state: 'error' };
+  /** 다듬지 못했거나(failed) 고칠 데가 없을 때. message를 상자에 보여 줘요 */
+  | { state: 'error'; message: string; failed: boolean };
 
 /**
  * 댓글 패널 (Figma 893:23192). 최신 댓글이 위. '수정 요청'으로 보내면 담당자에게 수정 요청 알림이 가요.
- * 보내기를 누르면 AI(ai-task의 comment)가 말투를 다듬은 글을 먼저 보여 주고,
- * 그 글로 보낼지 원문 그대로 보낼지 골라요. 원문이 이미 같으면 바로 보내요.
+ * '보내기'는 쓴 글을 바로 보내요. 'AI로 다듬기'를 누르면 AI(ai-task의 comment)가 말투를 다듬은 글을 보여 주고,
+ * 그 글로 보낼지 원문 그대로 보낼지 골라요.
  */
 export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelProps) {
   const [body, setBody] = useState('');
@@ -68,7 +69,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
     }
   };
 
-  /** 보내기 → AI가 다듬은 글 받기 */
+  /** AI로 다듬기 → AI가 다듬은 글 받기 */
   const startPolish = async () => {
     const original = body.trim();
     if (!original || polish.state === 'loading') return;
@@ -86,15 +87,15 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
         )
       ).trim();
       if (controller.signal.aborted) return;
-      if (!text || text === original) {
-        // 다듬을 게 없으면 원문 그대로 바로 보내요
-        await send(original, false);
+      if (!text || text === original || isAiMetaReply(text)) {
+        // 다듬을 게 없거나 AI가 댓글 대신 되묻는 글을 쓰면 제안 없이 원문을 쓰게 해요
+        setPolish({ state: 'error', message: '고칠 부분이 없어요. 원문 그대로 보내도 돼요.', failed: false });
         return;
       }
       setPolish({ state: 'ready', text });
     } catch {
       if (controller.signal.aborted) return;
-      setPolish({ state: 'error' });
+      setPolish({ state: 'error', message: '말투를 다듬지 못했어요. 원문 그대로 보낼 수 있어요.', failed: true });
     } finally {
       if (abort.current === controller) abort.current = null;
     }
@@ -144,21 +145,28 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
           readOnly={sending}
         />
         {polish.state === 'idle' && (
-          <>
-            <p className={styles.aiHint}>
-              <span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />
-              <span className={styles.aiText}>보내기 전에 AI가 말투를 다듬어 제안해요</span>
-            </p>
-            <div className={styles.composerActions}>
-              <label className={styles.revisionCheck}>
-                <Checkbox checked={revision} onCheckedChange={setRevision} label="수정 요청" />
-                <span>수정 요청</span>
-              </label>
-              <Button size="small" disabled={!body.trim() || sending} onClick={startPolish}>
+          <div className={styles.composerActions}>
+            <label className={styles.revisionCheck}>
+              <Checkbox checked={revision} onCheckedChange={setRevision} label="수정 요청" />
+              <span>수정 요청</span>
+            </label>
+            <div className={styles.composerButtons}>
+              <Button
+                size="small"
+                variant="neutral-weak"
+                className={styles.aiButton}
+                icon={<span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />}
+                disabled={!body.trim() || sending}
+                onClick={startPolish}
+                aria-label="댓글 말투 AI로 다듬기"
+              >
+                <span className={styles.aiLabel}>AI로 다듬기</span>
+              </Button>
+              <Button size="small" disabled={!body.trim() || sending} onClick={() => send(body.trim(), false)}>
                 보내기
               </Button>
             </div>
-          </>
+          </div>
         )}
         {polish.state !== 'idle' && (
           <div className={styles.suggestion} aria-live="polite">
@@ -181,7 +189,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
                 readOnly={polish.state === 'loading' || sending}
               />
             )}
-            {polish.state === 'error' && <p className={styles.formError}>말투를 다듬지 못했어요. 원문 그대로 보낼 수 있어요.</p>}
+            {polish.state === 'error' && <p className={polish.failed ? styles.formError : styles.caption}>{polish.message}</p>}
             <div className={styles.suggestionActions}>
               <Button
                 size="small"

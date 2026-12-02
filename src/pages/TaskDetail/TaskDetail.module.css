@@ -574,22 +574,11 @@
   margin-left: auto;
 }
 
-/* '✦ 보내기 전에 AI가 말투를 다듬어 제안해요' — AI 글자 색(그라디언트) · Caption2/Medium */
-.aiHint {
-  display: inline-flex;
+/* 'AI로 다듬기' · '보내기' 버튼 묶음 (오른쪽 끝) */
+.composerButtons {
+  display: flex;
   align-items: center;
-  gap: var(--gap-4);
-  margin: 0;
-  font-size: var(--font-size-caption2);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-text);
-}
-
-.aiText {
-  background: var(--foreground-ai-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  gap: var(--gap-8);
 }
 
 /* AI 아이콘(16): 같은 모양(mask)에 AI 그라디언트를 채워 그려요 (새 태스크 팝업 AI 버튼과 같음) */

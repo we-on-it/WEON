@@ -78,3 +78,11 @@ export function parseSubtaskLines(text: string): AiSubtask[] {
     })
     .filter((s) => s.title);
 }
+
+/**
+ * AI가 고친 댓글 대신 사용자에게 말을 건 글인지 (예: "댓글 원문이 'ㅇㅇ'뿐이라 어떤 요청인지 알 수 없어요…").
+ * 이런 글은 팀원에게 보내면 안 되니 다듬기 결과로 쓰지 않아요
+ */
+export function isAiMetaReply(text: string): boolean {
+  return /원문|다듬어 ?(드릴|드려)|적어 ?주시면|알려 ?주시면|말씀해 ?주시면|요청인지|고쳐 ?드릴/.test(text);
+}

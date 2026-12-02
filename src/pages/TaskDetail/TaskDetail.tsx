@@ -99,6 +99,8 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
     }
   };
 
+  const readyToSubmit = task.status !== 'done' && task.progress >= 100;
+
   return (
     <main className={[styles.page, className].filter(Boolean).join(' ')}>
       <header className={styles.header}>
@@ -119,7 +121,14 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
             <h1 className={styles.title}>{task.title}</h1>
             {task.description && <p className={styles.description}>{task.description}</p>}
           </div>
-          <Button onClick={() => setSubmitting(true)}>{task.status === 'done' ? '결과물 다시 제출' : '결과물 제출'}</Button>
+          {/* 진행률 100%인데 아직 완료가 아니면 제출할 차례라 브랜드 색으로 눈에 띄게. 완료는 결과물 제출로만 바뀌어요 */}
+          <Button
+            variant={readyToSubmit ? 'brand-solid' : 'neutral-solid'}
+            title={readyToSubmit ? '세부 태스크를 모두 마쳤어요. 결과물을 제출하면 완료로 바뀌어요.' : undefined}
+            onClick={() => setSubmitting(true)}
+          >
+            {task.status === 'done' ? '결과물 다시 제출' : '결과물 제출'}
+          </Button>
         </div>
         <dl className={styles.meta}>
           <div className={styles.metaItem}>

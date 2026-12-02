@@ -7,7 +7,7 @@ import home from './tabs/HomeTab.module.css';
 
 // 이 파일은 데이터를 받기 전에 그려지므로 src/mocks(queries 등)를 import하지 않아요.
 
-const STATS = ['마감 지남', '오늘 마감', '이번 주 마감 (남은)', '진행 중', '안 읽은 요청'];
+const STATS = ['마감 지남', '오늘 마감', '이번 주 마감 (오늘 포함)', '진행 중', '안 읽은 요청'];
 const PANELS = [
   ['마감일이 다가오는 태스크', '중요한 태스크'],
   ['안 읽은 요청', '진행 중인 마일스톤'],

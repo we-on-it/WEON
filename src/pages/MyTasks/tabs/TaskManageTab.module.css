@@ -536,6 +536,23 @@
     font-size: var(--font-size-body1);
   }
 
+  /* 팀 프로젝트 목록(TeamProjectHome .taskTable)과 같은 규격으로 맞춰요
+   * 마감: Body2 · 날짜 primary · 시각 tertiary / 진행도: 막대 120 + 퍼센트 오른쪽 */
+  .due {
+    gap: var(--gap-4);
+    font-size: var(--font-size-body2);
+  }
+  .dueTime {
+    color: var(--foreground-tertiary);
+  }
+  .colProgress .progress {
+    width: 120px;
+  }
+  .colProgress .progressValue {
+    min-width: 34px;
+    text-align: end;
+  }
+
   .board {
     flex-direction: column;
     align-items: stretch;

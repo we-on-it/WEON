@@ -234,5 +234,17 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
   .taskTable td:nth-child(5) { grid-area: progress; }
   .taskTable td:nth-child(6) { grid-area: status; }
   .taskTable td:nth-child(7) { grid-area: more; }
+  /* 나의 태스크 › 태스크 관리 목록과 같은 규격으로 맞춰요
+   * D-day Body1 Medium · 제목 Body1 SemiBold · meta Caption1 tertiary
+   * 마감 Body2 (날짜 primary · 시각 tertiary) · 진행률 막대 120 + 퍼센트 오른쪽 */
+  .taskTable td:nth-child(1),
+  .taskTable[data-home-list='true'] td:first-child { font-weight: var(--font-weight-medium); }
+  .taskTable td:nth-child(3) { font-size: var(--font-size-body2); white-space: nowrap; }
+  .taskTable td:nth-child(5) { display: flex; justify-content: flex-end; }
+  .taskTable[data-milestones='true'] .rowMeta,
+  .taskTable .rowMeta { margin-top: var(--gap-6); gap: var(--gap-8); font-size: var(--font-size-caption1); color: var(--foreground-tertiary); }
+  .taskTable .progressRow { gap: var(--gap-8); }
+  .taskTable .progressRow progress { flex: none; width: 120px; }
+  .taskTable .progressRow span { text-align: end; font-weight: var(--font-weight-medium); }
   .taskTable td[colspan] { grid-column: 1 / -1; grid-row: auto; }
 }

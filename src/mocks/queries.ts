@@ -20,7 +20,7 @@ import type { Activity, ID, Milestone, MilestoneType, Notification, ScheduleEven
 
 export { MOCK_NOW, NOW };
 
-export const getUser = (id: ID): User | undefined => users.find((u) => u.id === id);
+export const getUser = (id: ID | null | undefined): User | undefined => (id ? users.find((u) => u.id === id) : undefined);
 
 export const getTeam = (id: ID): Team | undefined => teams.find((t) => t.id === id);
 
@@ -318,8 +318,8 @@ export const getTeamMilestones = (teamId: ID): Milestone[] =>
 export type NewTaskInput = {
   teamId: ID;
   milestoneId: ID;
-  /** 담당자 (그 팀 팀원) */
-  assigneeId: ID;
+  /** 담당자 (그 팀 팀원). 없으면 null */
+  assigneeId: ID | null;
   title: string;
   /** KST 문자열 ('2026-11-19T18:00:00+09:00') */
   dueAt: string;

@@ -15,7 +15,7 @@ export type BoardTask = Pick<Task, 'id' | 'title' | 'status' | 'core' | 'submitt
   assignee: string;
   /** 담당자 프로필 이미지. 없으면 이름 첫 글자 아바타 */
   assigneeAvatarUrl?: string | null;
-  assigneeId?: string;
+  assigneeId?: string | null;
   progress: number;
   comments: number;
   files: number;

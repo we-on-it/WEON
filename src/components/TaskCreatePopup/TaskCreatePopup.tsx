@@ -38,6 +38,9 @@ export type TaskCreatePopupProps = {
 /** id가 있으면 원래 있던 세부 태스크 (수정 모드) */
 type SubtaskDraft = { key: string; id?: string; title: string; detail: string };
 
+/** 담당자 Select에서 '담당자 없음'을 나타내는 값 (Radix Select는 빈 값을 못 써서) */
+const NO_ASSIGNEE = 'none';
+
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 마감 시각 고르기: 30분 단위 + 하루 끝(23:59) */
@@ -69,7 +72,7 @@ const splitDue = (iso: string): [string, string] => [iso.slice(0, 10), iso.slice
 
 /**
  * 새 태스크 팝업 (Figma 893:29239 '개인 -> 새 태스크').
- * 팀 · 마일스톤 · 마감일이 필수예요. 담당자는 그 팀 팀원 중에서 고르고 기본은 나예요.
+ * 팀 · 마일스톤 · 마감일이 필수예요. 담당자는 그 팀 팀원 중에서 고르고 기본은 나예요. '담당자 없음'으로 비워 둘 수도 있어요.
  * 팀을 고르기 전에는 담당자 · 마일스톤이 비활성이에요.
  * '프로젝트 핵심 태스크예요'는 팀 공통 값(tasks.is_core)으로 저장돼요.
  */
@@ -81,7 +84,7 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
 
   const [title, setTitle] = useState(editing?.title ?? '');
   const [teamId, setTeamId] = useState(editing?.teamId ?? defaultTeamId ?? '');
-  const [assigneeId, setAssigneeId] = useState(editing?.assigneeId ?? me.id);
+  const [assigneeId, setAssigneeId] = useState<ID | null>(editing ? editing.assigneeId : me.id);
   const [milestoneId, setMilestoneId] = useState(
     () => editing?.milestoneId ?? (defaultTeamId ? currentMilestoneId(defaultTeamId) : ''),
   );
@@ -330,12 +333,15 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
             <Select
               id={ids.assignee}
               className={`${styles.control} ${styles.assignee}`}
-              value={teamId ? assigneeId : ''}
-              onValueChange={setAssigneeId}
+              value={teamId ? (assigneeId ?? NO_ASSIGNEE) : ''}
+              onValueChange={(next) => setAssigneeId(next === NO_ASSIGNEE ? null : next)}
               placeholder="팀을 먼저 골라 주세요"
               disabled={!teamId}
               leading={assignee && <MemberAvatar name={assignee.name} src={assignee.avatarUrl} />}
             >
+              <SelectItem value={NO_ASSIGNEE} className={styles.assigneeItem}>
+                담당자 없음
+              </SelectItem>
               {members.map((m) => (
                 <SelectItem
                   key={m.id}

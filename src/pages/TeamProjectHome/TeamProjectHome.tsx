@@ -62,14 +62,15 @@ function Templates({ project }: { project: Project }) {
 /** 로컬 날짜(Date) → 'YYYY-MM-DD' (시작하기 결과의 날짜는 그날 0시예요) */
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride, onDeleteRules, initialStartOpen = false }: {
+function ProjectSummary({ project, milestones, today, show, onFiles, notice, onOpenNotice, onSetupComplete, rulesOverride, onEditRules, initialStartOpen = false }: {
   today: string;
   /** 처음부터 시작하기 모달을 열어 둘지 (팀 생성 [프로젝트 시작하기]로 들어왔을 때) */
   initialStartOpen?: boolean;
   project: Project;
   /** 프로젝트 설정 > 그라운드 룰 변경에서 저장한 룰. 있으면 시작하기 결과보다 먼저 써요 */
   rulesOverride?: string[];
-  onDeleteRules?: (selected: number[]) => boolean;
+  /** 팀장만: 그라운드 룰 전체 보기의 [수정하기] → 프로젝트 설정 > 그라운드 룰 변경 */
+  onEditRules?: () => void;
   /** 이 팀 마일스톤 (전체 일정 탭과 같은 데이터) */
   milestones: ProjectEvent[];
   /** 공지 바에 보여줄 한 줄 (고정 → 최신 공지) */
@@ -122,7 +123,8 @@ function ProjectSummary({ project, milestones, today, show, onFiles, notice, onO
           <button className={styles.sectionLink} aria-label="그라운드 룰 전체 보기" aria-haspopup="dialog" onClick={() => setRulesOpen(true)}>그라운드 룰<Icon name="chevron-right" /></button>
           {previewRules}
           {rulesOpen && <GroundRulesPopup key={JSON.stringify(groundRules)} rules={groundRules}
-            onClose={() => setRulesOpen(false)} onDelete={onDeleteRules} />}
+            onClose={() => setRulesOpen(false)}
+            onEdit={onEditRules && (() => { setRulesOpen(false); onEditRules(); })} />}
         </article>
         <article>
           <button className={styles.sectionLink} onClick={onFiles}>팀 프로젝트 양식<Icon name="chevron-right" /></button>
@@ -441,8 +443,7 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
           onNoticesChange={(next) => setNotices(previous => ({ ...previous, [project.id]: next }))}
           onBack={() => setNoticeOpenFor(null)} />}
         {tab === '홈' && !noticeOpen && <ProjectSummary key={'summary-' + project.id} project={{ ...project, tasks }} today={today} show={show} rulesOverride={effectiveRules}
-          onDeleteRules={(override.leaderId ? override.leaderId === me : project.myRole === 'leader')
-            ? selected => setup.saveRules(effectiveRules.filter((_, index) => !selected.includes(index))) : undefined}
+          onEditRules={(override.leaderId ? override.leaderId === me : project.myRole === 'leader') ? () => openSettings('rules') : undefined}
           notice={headlineOf(projectNotices) ?? project.notice} onOpenNotice={() => setNoticeOpenFor(project.id)} onFiles={() => setTab('자료실')}
           milestones={schedule.filter(event => event.kind === 'milestone')} onSetupComplete={result => saveSetupMilestones(project, result)}
           initialStartOpen={startPending} />}

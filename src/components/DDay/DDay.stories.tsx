@@ -7,7 +7,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: '마감 D-day 표시. D-DAY·D+N은 빨강, D-1·D-2는 노랑, 나머지는 부모 색을 따릅니다. 완료된 태스크는 D-day를 세지 않고 \'완료\'로 보여요.',
+        component: '마감 D-day 표시. D-DAY·D+N은 빨강, D-1·D-2는 노랑, 나머지는 부모 색을 따릅니다. 완료된 태스크는 D-day를 보이지 않아요.',
       },
     },
   },

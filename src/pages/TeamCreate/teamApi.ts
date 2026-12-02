@@ -2,7 +2,7 @@
 // Supabase 데이터로 보고 있을 때만 DB에 쓰고, 로컬 더미 데이터(Storybook 등)면 목 데이터로 대신해요.
 import { supabase } from '../../lib/supabase';
 import { CURRENT_USER_ID, teamMembers, teams } from '../../mocks/db';
-import { isLoadedFromSupabase, teamIntro } from '../../mocks/loadFromSupabase';
+import { isLoadedFromSupabase } from '../../mocks/loadFromSupabase';
 import {
   createMockTeam,
   INVITE_LINK_PREFIX,
@@ -67,7 +67,6 @@ export const createTeamInDb: CreateTeam = async (values) => {
     // 팀 홈 제목 아래 한 줄 소개 = 수업/소속 (비어 있으면 한 줄 소개가 안 보여요)
     description: values.course,
     course: values.course,
-    about: '',
     color: data.color,
     accent: data.accent,
     startDate: toDateString(values.startDate),
@@ -90,34 +89,20 @@ export const updateTeamInDb: UpdateTeam = async (team: CreatedTeam) => {
   const local = teams.find((t) => t.id === team.id);
   // 2단계에서 [이전]으로 돌아가 수업/소속을 고쳐도 한 줄 소개에 바로 반영되게 description도 같이
   if (local) Object.assign(local, {
-    name: row.name, course: row.course, description: teamIntro(row.course, local.about), color: row.color, accent: row.accent, startDate: row.start_date, endDate: row.end_date,
+    name: row.name, course: row.course, description: row.course || local.description, color: row.color, accent: row.accent, startDate: row.start_date, endDate: row.end_date,
   });
 };
 
-export type TeamInfo = { name: string; course: string; about: string };
+export type TeamInfo = { name: string; course: string };
 
-/**
- * 팀 설정 > 팀 관리에서 팀 이름 · 수업/소속 · 설명 저장.
- * 설명(description) 칸은 migrations/20261201000017 실행 전이면 시연 프로필이 고칠 수 없어서,
- * 그때는 이름 · 수업/소속만 저장하고 { aboutSaved: false }를 돌려줘요.
- */
-export async function saveTeamInfoInDb(id: string, info: TeamInfo): Promise<{ aboutSaved: boolean }> {
-  let aboutSaved = true;
+/** 팀 설정 > 팀 관리에서 팀 이름 · 수업/소속 저장. 수업/소속은 팀 홈 제목 아래 한 줄 소개로 보여요 */
+export async function saveTeamInfoInDb(id: string, info: TeamInfo): Promise<void> {
   if (isLoadedFromSupabase()) {
-    const base = { name: info.name, course: info.course };
-    let { error } = await supabase.from('teams').update({ ...base, description: info.about }).eq('id', id);
-    if (error?.code === '42501') {
-      aboutSaved = false;
-      ({ error } = await supabase.from('teams').update(base).eq('id', id));
-    }
+    const { error } = await supabase.from('teams').update({ name: info.name, course: info.course }).eq('id', id);
     if (error) throw new Error('팀 정보를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
   }
   const local = teams.find((t) => t.id === id);
-  if (local) {
-    const about = aboutSaved ? info.about : local.about ?? '';
-    Object.assign(local, { name: info.name, course: info.course, about, description: teamIntro(info.course, about) });
-  }
-  return { aboutSaved };
+  if (local) Object.assign(local, { name: info.name, course: info.course, description: info.course || local.description });
 }
 
 /** 로그인한 팀장은 RLS, 시연 프로필은 팀 생성 브라우저의 증명과 서버 팀장 역할을 확인해요. */

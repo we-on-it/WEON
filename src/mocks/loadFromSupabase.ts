@@ -193,10 +193,17 @@ export async function saveSubmission(input: {
   sources: { url: string; ok: boolean }[];
 }): Promise<SaveResult> {
   if (!loadedFromSupabase) return 'skipped';
-  const { error } = await supabase.rpc('submit_task_result', {
+  const base = {
     p_task_id: input.taskId, p_result_url: input.resultUrl, p_summary: input.summary, p_ai_use: input.aiUse,
-    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID, p_document_id: input.documentId,
-  });
+    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID,
+  };
+  // 자료실 문서로 낼 때만 문서 칸을 보내요. 링크 제출은 문서 칸 없이 보내서,
+  // 문서 연결 SQL(migrations/20261201000015_submission_document)을 아직 실행하지 않은 DB에서도 돼요
+  const { error } = await supabase.rpc('submit_task_result', input.documentId ? { ...base, p_document_id: input.documentId } : base);
+  if (error?.code === 'PGRST202' && input.documentId) {
+    console.error('[WEON] 자료실 문서 제출 함수가 DB에 없어요 (submission_document SQL 미실행)', error);
+    throw new Error('자료실 문서 제출은 아직 준비 중이에요. 지금은 링크로 제출해 주세요.');
+  }
   if (error) fail('제출하지 못했어요.', error);
   return 'saved';
 }

@@ -17,7 +17,12 @@ export interface Team {
   /** 주소에 쓰는 짧은 이름 (예: 'capstone'). 영문 소문자·숫자·- */
   slug: string;
   name: string;
+  /** 팀 홈 제목 아래 한 줄 소개 = 수업/소속 · 설명 (teamIntro) */
   description: string;
+  /** 수업/소속 (DB teams.course). 팀 설정에서 고쳐요 */
+  course?: string;
+  /** 설명 (DB teams.description). 팀 설정에서 고쳐요 */
+  about?: string;
   color: string; // 캘린더·태그 구분용 semantic 변수명 (예: 'var(--fill-brand)')
   /** 팀 배지·사이드바 프로젝트 색. accent 토큰(--accent-*-{색}) 이름 */
   accent: TeamAccent;

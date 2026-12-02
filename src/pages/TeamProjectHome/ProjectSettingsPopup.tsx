@@ -24,11 +24,16 @@ export type ProjectSettingsPopupProps = {
   /** 왼쪽 탭을 바꿨을 때 (주소 ?settings=… 에 남겨서 뒤로 가기로 다시 열 수 있게) */
   onTabChange?: (tab: ProjectSettingsTab) => void;
   projectName: string;
+  /** 수업/소속 · 설명 (팀 관리에서 고쳐요) */
+  projectCourse?: string;
+  projectAbout?: string;
   rules: string[];
   members: SettingsMember[];
   currentUserId: string;
-  /** 팀 이름 저장 */
+  /** 팀 이름 저장 (onSaveInfo가 있으면 그걸 써요) */
   onRename?: (name: string) => void;
+  /** 팀 이름 · 수업/소속 · 설명 저장 */
+  onSaveInfo?: (info: TeamInfoValues) => void;
   /** 그라운드 룰 저장 */
   onSaveRules?: (rules: string[]) => void;
   /** 팀원 프로필을 눌렀을 때: 팀 태스크 관리에서 그 사람 태스크만 보기 */
@@ -41,21 +46,29 @@ export type ProjectSettingsPopupProps = {
 };
 
 const NAME_MAX = 30;
+const COURSE_MAX = 30;
+const ABOUT_MAX = 60;
+
+export type TeamInfoValues = { name: string; course: string; about: string };
 
 /* ── 팀 관리 ─────────────────────────────────────────────────────── */
 
-function TeamTab({ projectName, isLeader, onRename, onDelete }: {
+function TeamTab({ projectName, projectCourse = '', projectAbout = '', isLeader, onSave, onDelete }: {
   projectName: string;
+  projectCourse?: string;
+  projectAbout?: string;
   isLeader: boolean;
-  onRename?: (name: string) => void;
+  onSave?: (info: TeamInfoValues) => void;
   onDelete: () => void;
 }) {
-  const [name, setName] = useState(projectName);
-  const trimmed = name.trim();
-  const error = !trimmed ? '팀 이름을 입력해 주세요.' : undefined;
-  const changed = trimmed !== projectName;
+  const initial = { name: projectName, course: projectCourse, about: projectAbout };
+  const [draft, setDraft] = useState(initial);
+  const next = { name: draft.name.trim(), course: draft.course.trim(), about: draft.about.trim() };
+  const error = !next.name ? '팀 이름을 입력해 주세요.' : undefined;
+  const changed = next.name !== initial.name || next.course !== initial.course || next.about !== initial.about;
+  const set = (key: keyof TeamInfoValues) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }));
   return (
-    <form className={styles.pane} onSubmit={(e) => { e.preventDefault(); if (!error && changed) onRename?.(trimmed); }}>
+    <form className={styles.pane} onSubmit={(e) => { e.preventDefault(); if (!error && changed) onSave?.(next); }}>
       <header className={styles.paneHead}>
         <h3>팀 관리</h3>
         <p>프로젝트의 기본 정보를 변경하고 팀을 관리하세요.</p>
@@ -64,13 +77,31 @@ function TeamTab({ projectName, isLeader, onRename, onDelete }: {
         <h4 className={styles.blockTitle}>프로젝트 정보</h4>
         <TextInputField
           label="팀 이름"
-          value={name}
+          value={draft.name}
           maxLength={NAME_MAX}
-          onChange={(e) => setName(e.target.value)}
+          onChange={set('name')}
           disabled={!isLeader}
           status={error ? 'error' : undefined}
           error={error}
           description={`팀원 모두에게 표시되는 이름이에요. 최대 ${NAME_MAX}자까지 입력할 수 있어요.`}
+        />
+        <TextInputField
+          label="수업/소속"
+          value={draft.course}
+          maxLength={COURSE_MAX}
+          onChange={set('course')}
+          disabled={!isLeader}
+          placeholder="예: UI프로젝트 (3-2)"
+          description="팀 홈 제목 아래에 보여요."
+        />
+        <TextInputField
+          label="설명"
+          value={draft.about}
+          maxLength={ABOUT_MAX}
+          onChange={set('about')}
+          disabled={!isLeader}
+          placeholder="예: 모바일 UX 수업 팀 프로젝트"
+          description={`수업/소속 옆에 함께 보여요. 최대 ${ABOUT_MAX}자까지 입력할 수 있어요.`}
         />
       </section>
       <section className={[styles.block, styles.blockLine].join(' ')}>
@@ -88,7 +119,7 @@ function TeamTab({ projectName, isLeader, onRename, onDelete }: {
       </section>
       {isLeader && (
         <footer className={styles.footer}>
-          <Button variant="neutral-outlined" size="medium" disabled={!changed} onClick={() => setName(projectName)}>취소</Button>
+          <Button variant="neutral-outlined" size="medium" disabled={!changed} onClick={() => setDraft(initial)}>취소</Button>
           <Button type="submit" variant="neutral-solid" size="medium" disabled={!changed || Boolean(error)}>변경 저장</Button>
         </footer>
       )}
@@ -306,8 +337,8 @@ function DeletePopup({ projectName, onClose, onDelete }: { projectName: string; 
  * 왼쪽 메뉴: 팀 관리 · 팀원 관리 · 그라운드 룰 변경. 저장은 콜백으로만 알려요.
  */
 export function ProjectSettingsPopup({
-  open, onClose, initialTab = 'team', onTabChange, projectName, rules, members, currentUserId,
-  onRename, onSaveRules, onShowTasks, onTransferLeader, onRemoveMember, onLeave, onDeleteTeam,
+  open, onClose, initialTab = 'team', onTabChange, projectName, projectCourse, projectAbout, rules, members, currentUserId,
+  onRename, onSaveInfo, onSaveRules, onShowTasks, onTransferLeader, onRemoveMember, onLeave, onDeleteTeam,
 }: ProjectSettingsPopupProps) {
   const [tab, setTab] = useState<ProjectSettingsTab>(initialTab);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
@@ -327,7 +358,8 @@ export function ProjectSettingsPopup({
             ))}
           </nav>
           <div className={styles.slot}>
-            {tab === 'team' && <TeamTab key={projectName} projectName={projectName} isLeader={isLeader} onRename={onRename} onDelete={() => setConfirm({ kind: 'delete' })} />}
+            {tab === 'team' && <TeamTab key={`${projectName}|${projectCourse ?? ''}|${projectAbout ?? ''}`} projectName={projectName} projectCourse={projectCourse} projectAbout={projectAbout} isLeader={isLeader}
+              onSave={onSaveInfo ?? (onRename && ((info) => onRename(info.name)))} onDelete={() => setConfirm({ kind: 'delete' })} />}
             {tab === 'members' && <MembersTab members={members} currentUserId={currentUserId}
               // 팝업 닫기는 쓰는 쪽이 해요 (주소로 관리하면 화면 이동이 팝업을 닫아서, 뒤로 가기로 다시 열려요)
               onShowTasks={(id) => (onShowTasks ? onShowTasks(id) : onClose())}

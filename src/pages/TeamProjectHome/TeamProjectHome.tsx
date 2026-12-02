@@ -26,7 +26,8 @@ import { ProjectLibrary } from './ProjectLibrary';
 import { ProjectSchedule } from './ProjectSchedule';
 import { TaskBoard } from './TaskBoard';
 import { demoToday, getHomeProjects, homeUser, milestoneEvent, toBoardTask, type BoardTask, type Project, type ProjectEvent, type ProjectActivity } from './projectData';
-import { deleteTeamInDb } from '../TeamCreate/teamApi';
+import { deleteTeamInDb, saveTeamInfoInDb } from '../TeamCreate/teamApi';
+import { teamIntro } from '../../mocks/loadFromSupabase';
 import { useTeamCreate } from '../TeamCreate/useTeamCreate';
 import { TeamNotice } from '../TeamNotice/TeamNotice';
 import type { Notice } from '../TeamNotice/noticeData';
@@ -170,7 +171,7 @@ export type TeamProjectHomeProps = {
 };
 
 /** 프로젝트 설정에서 바꾼 것. DB 연결 전이라 이 화면 안에서만 유지돼요 */
-type ProjectOverride = { name?: string; rules?: string[]; leaderId?: string; removed?: string[] };
+type ProjectOverride = { name?: string; course?: string; about?: string; rules?: string[]; leaderId?: string; removed?: string[] };
 
 export function TeamProjectHome({ projects: projectsProp = defaultProjects, profile = homeUser, today = demoToday, initialView, onOpenMyTasks, onOpenHome, onOpenNotifications, onOpenSettings,
   projectId: projectIdProp, tab: tabProp, onNavigate, initialSettingsOpen = false, settings, onSettingsChange, initialStartOpen = false }: TeamProjectHomeProps) {
@@ -183,7 +184,10 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
   const projects = useMemo(() => projectsProp.filter(p => !goneProjects.includes(p.id)).map(p => {
     const o = overrides[p.id];
     if (!o) return p;
-    return { ...p, name: o.name ?? p.name, members: p.members?.filter(m => !o.removed?.includes(m.id)) };
+    const course = o.course ?? p.course ?? p.description;
+    const about = o.about ?? p.about ?? '';
+    const info = o.course !== undefined || o.about !== undefined ? { course, about, description: teamIntro(course, about) } : {};
+    return { ...p, ...info, name: o.name ?? p.name, members: p.members?.filter(m => !o.removed?.includes(m.id)) };
   }), [projectsProp, overrides, goneProjects]);
   const [projectIdState, setProjectIdState] = useState(projectsProp[0]?.id);
   const [tabState, setTabState] = useState<TeamProjectTab>('홈');
@@ -462,7 +466,13 @@ export function TeamProjectHome({ projects: projectsProp = defaultProjects, prof
       {project && <ProjectSettingsPopup key={'settings-' + project.id} open={settingsOpen} onClose={closeSettings} initialTab={settingsTab}
         onTabChange={t => controlled ? onSettingsChange?.(t, { replace: true }) : setSettingsTabState(t)}
         projectName={project.name} rules={effectiveRules} members={settingsMembers} currentUserId={me}
-        onRename={name => { patch(project.id, { name }); notify('팀 이름을 바꿨어요'); }}
+        projectCourse={project.course ?? project.description} projectAbout={project.about ?? ''}
+        onSaveInfo={info => {
+          saveTeamInfoInDb(project.id, info).then(({ aboutSaved }) => {
+            patch(project.id, aboutSaved ? info : { name: info.name, course: info.course });
+            notify(aboutSaved ? '팀 정보를 저장했어요' : '팀 이름 · 수업/소속만 저장했어요. 설명은 서버 준비 후 저장할 수 있어요');
+          }).catch((error: Error) => notify(error.message));
+        }}
         onSaveRules={rules => { if (setup.saveRules(rules)) notify('그라운드 룰을 저장했어요'); }}
         onShowTasks={memberId => {
           // 주소로 관리하면 화면 이동(설정 없이 새 기록)이 팝업을 닫아요. 뒤로 가기 → 팀원 관리 탭이 다시 열려요

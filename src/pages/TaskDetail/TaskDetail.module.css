@@ -535,6 +535,30 @@
   margin-left: auto;
 }
 
+/* 내 댓글 삭제 (휴지통 16 · 24×24 터치 영역) */
+.commentDelete {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round-4);
+  background: none;
+  color: var(--foreground-tertiary);
+  cursor: pointer;
+}
+
+.commentDelete:hover {
+  background: var(--fill-transparent-hover);
+  color: var(--foreground-primary);
+}
+
+.commentDelete:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+
 /* Body2/Medium */
 .commentBody {
   margin: 0;

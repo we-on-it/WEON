@@ -54,3 +54,18 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* 모바일 (768 미만): 탭이 화면보다 길면 가로로 밀어서 봐요 (스크롤바는 숨김) */
+@media (max-width: 767px) {
+  .list {
+    gap: var(--gap-16);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: var(--padding-4); /* 포커스 링이 잘리지 않게 */
+  }
+  .list::-webkit-scrollbar {
+    display: none;
+  }
+}

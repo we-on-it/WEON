@@ -44,3 +44,15 @@
 .tabRow .tabAction {
   margin-left: auto;
 }
+
+/* 모바일 (768 미만): 탭이 길면 가로 스크롤, 오른쪽 버튼은 다음 줄로 */
+@media (max-width: 767px) {
+  .tabRow {
+    flex-wrap: wrap;
+    gap: var(--gap-8);
+  }
+  .tabRow > :first-child {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

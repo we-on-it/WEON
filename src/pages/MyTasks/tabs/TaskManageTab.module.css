@@ -479,3 +479,57 @@
 .moreIcon {
   color: var(--foreground-tertiary);
 }
+
+/* ── 모바일 (768 미만) ─────────────────────────────────
+ * 툴바: 검색창은 한 줄을 다 쓰고 필터는 아래 줄에 줄바꿈
+ * 목록: 열 머리 숨기고 한 행을 세 줄 카드로
+ *   1줄: D-day · 프로젝트 | 상태 · 더보기
+ *   2줄: 제목 + meta
+ *   3줄: 마감 | 진행도
+ * 보드: 세 열을 위아래로 */
+@media (max-width: 767px) {
+  .panel {
+    gap: var(--gap-16);
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .toolbar > :first-child {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .spacer {
+    display: none;
+  }
+
+  .tableRow {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content max-content;
+    grid-template-areas:
+      'dday project . status more'
+      'title title title title title'
+      'due due progress progress progress';
+    column-gap: var(--gap-8);
+    row-gap: var(--gap-8);
+  }
+  .tableRow.tableHead {
+    display: none;
+  }
+  .colDDay { grid-area: dday; }
+  .colProject { grid-area: project; }
+  .colTitle { grid-area: title; }
+  .colDue { grid-area: due; }
+  .colProgress { grid-area: progress; justify-content: flex-end; }
+  .colStatus { grid-area: status; }
+  .colMore { grid-area: more; }
+  .rowTitle {
+    font-size: var(--font-size-body1);
+  }
+
+  .board {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

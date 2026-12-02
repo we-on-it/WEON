@@ -291,6 +291,52 @@ export function Sidebar({
           )}
         </div>
       </div>
+
+      {/* ── 모바일 (768 미만) 전용. 데스크톱에서는 CSS로 숨겨요 ──
+       * 팀 프로젝트 화면: 위쪽에 팀 전환 탭 (전체 · 팀들 · +)
+       * 모든 화면: 아래 앱 바 (메뉴 5개) */}
+      {activeMenu === 'team-project' && (
+        <div className={styles.projectBar} role="group" aria-label="팀 프로젝트 전환">
+          {loading
+            ? [56, 72, 64].map((w) => <Skeleton key={w} width={w} height={32} />)
+            : projectItems.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={[styles.projectTab, styles[p.color ?? 'black']].join(' ')}
+                  aria-current={activeProjectId === p.id ? 'page' : undefined}
+                  onClick={() => onProjectSelect?.(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+          {onProjectCreate && (
+            <Button
+              variant="neutral-ghost"
+              size="small"
+              icon="plus"
+              aria-label="새 팀 프로젝트 만들기"
+              className={styles.projectBarCreate}
+              onClick={onProjectCreate}
+            />
+          )}
+        </div>
+      )}
+      <ul className={styles.appBar} aria-label="메뉴">
+        {SIDEBAR_MENUS.map((menu) => (
+          <li key={menu}>
+            <button
+              type="button"
+              className={styles.appBarItem}
+              aria-current={activeMenu === menu ? 'page' : undefined}
+              onClick={() => onMenuSelect?.(menu)}
+            >
+              <Icon name={MENU[menu].icon} fill={activeMenu === menu} size={24} />
+              <span>{MENU[menu].label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

@@ -94,3 +94,29 @@
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
+
+/* ── 모바일 (768 미만): 두 줄 카드
+ * 1줄: 제목 | 상태 칩
+ * 2줄: D-day · 팀 뱃지 · 날짜 · 시각 */
+@media (max-width: 767px) {
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+  .item,
+  .row {
+    display: block;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: max-content max-content max-content max-content minmax(0, 1fr) max-content;
+    column-gap: var(--gap-8);
+    row-gap: var(--gap-4);
+  }
+  .title { grid-row: 1; grid-column: 1 / 6; }
+  .dDay { grid-row: 2; grid-column: 1; }
+  .team { grid-row: 2; grid-column: 2; }
+  .date { grid-row: 2; grid-column: 3; }
+  .time { grid-row: 2; grid-column: 4; }
+  .statusButton { grid-row: 1 / span 2; grid-column: 6; align-self: center; }
+}

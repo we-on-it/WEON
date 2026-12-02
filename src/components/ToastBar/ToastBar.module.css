@@ -87,3 +87,11 @@
   outline-offset: 2px;
   border-radius: var(--round-4);
 }
+
+/* 모바일 (768 미만): 아래 앱 바 위로 띄워요 */
+@media (max-width: 767px) {
+  .toastBar {
+    bottom: calc(var(--mobile-app-bar-height) + var(--padding-16) + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 2 * var(--padding-16));
+  }
+}

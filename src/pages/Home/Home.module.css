@@ -1,4 +1,4 @@
-/* Figma: 홈 화면 (1502 기준 · 최소 1280, 좁으면 가로 스크롤)
+/* Figma: 홈 화면 (1502 기준 · 최소 1280, 좁으면 가로 스크롤 · 768 미만은 모바일 레이아웃)
  * 사이드바·본문 여백·배경은 다른 화면과 같은 공통 틀(AppLayout)과 global.css body가 맡아요 */
 
 .page {
@@ -100,4 +100,21 @@
   font-size: var(--font-size-body2);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
+}
+
+/* ── 모바일 (768 미만): 요청 · 할 일 카드를 위아래로, 카드 여백 16 ── */
+@media (max-width: 767px) {
+  .page {
+    --toastbar-area-start: 0px;
+  }
+  .main {
+    gap: var(--gap-24);
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
 }

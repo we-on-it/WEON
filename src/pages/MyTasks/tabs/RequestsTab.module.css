@@ -130,3 +130,40 @@
   line-height: var(--line-height-text);
   white-space: nowrap;
 }
+
+/* ── 모바일 (768 미만)
+ * 위: 필터 칩이 줄바꿈되고 '모두 읽음'은 그 아래 오른쪽
+ * 항목: 아바타 | 내용, 시각·버튼은 내용 아래 한 줄로 */
+@media (max-width: 767px) {
+  .card {
+    gap: var(--gap-16);
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--gap-8);
+  }
+  .markAll {
+    align-self: flex-end;
+  }
+  .item {
+    flex-wrap: wrap;
+    gap: var(--gap-12);
+    padding: var(--padding-16) 0;
+  }
+  .body {
+    flex: 1 1 0;
+  }
+  .side {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: calc(32px + var(--gap-12)); /* 아바타(32) 옆 내용 줄에 맞춰요 */
+  }
+  .badges {
+    flex-wrap: wrap;
+  }
+}

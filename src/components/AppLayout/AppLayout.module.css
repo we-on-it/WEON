@@ -55,10 +55,12 @@
     --toastbar-area-start: 0px;
   }
   .rail {
+    position: static; /* 팀 전환 탭은 본문과 같이 스크롤 (아래 앱 바만 fixed) */
     z-index: 20;
     height: auto;
     overflow: visible;
     padding: 0;
+    pointer-events: none; /* 떠 있는 팀 탭 바깥 여백은 아래 본문을 눌러도 되게 (탭·앱 바만 auto, Sidebar) */
   }
   .rail > :only-child {
     min-height: 0;

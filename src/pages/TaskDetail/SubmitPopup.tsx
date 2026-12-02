@@ -155,6 +155,10 @@ export function SubmitPopup({ open, onClose, task, team, milestone, documents, s
     }
   };
 
+  // 아무것도 입력하지 않았으면 dim을 눌러도 바로 닫혀요
+  const empty =
+    resultKind === 'link' && !resultUrl.trim() && !documentId && !summary.trim() && aiUse === null &&
+    !aiTools.trim() && sources.every((s) => !s.url.trim());
   const days = daysUntil(task.dueAt, now);
   const remaining = subtasks.total - subtasks.done;
 
@@ -162,7 +166,7 @@ export function SubmitPopup({ open, onClose, task, team, milestone, documents, s
     <Popup
       open={open}
       onClose={onClose}
-      closeOnDimClick={false}
+      closeOnDimClick={empty}
       className={styles.popup}
       title="결과물 제출"
       actions={

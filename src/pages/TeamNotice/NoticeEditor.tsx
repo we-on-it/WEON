@@ -45,6 +45,9 @@ function EditorForm({ notice, onClose, onSubmit }: Omit<NoticeEditorProps, 'open
   const [requestConfirm, setRequestConfirm] = useState(notice?.requestConfirm ?? true);
   const [triedSubmit, setTriedSubmit] = useState(false);
 
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify([title, body, files.map((f) => f.id), pinned, requestConfirm]);
+  const [initialSnapshot] = useState(snapshot);
   const titleMissing = title.trim() === '';
   const bodyMissing = body.trim() === '';
 
@@ -72,7 +75,7 @@ function EditorForm({ notice, onClose, onSubmit }: Omit<NoticeEditorProps, 'open
     <Popup
       open
       onClose={onClose}
-      closeOnDimClick={false}
+      closeOnDimClick={snapshot === initialSnapshot}
       className={styles.popup}
       aria-labelledby={`${formId}-title`}
       actions={

@@ -27,9 +27,10 @@ export type CommentPanelProps = {
 type Polish =
   | { state: 'idle' }
   | { state: 'loading'; text: string; waiting: boolean }
-  | { state: 'ready'; text: string }
-  /** 다듬지 못했거나(failed) 고칠 데가 없을 때. message를 상자에 보여 줘요 */
-  | { state: 'error'; message: string; failed: boolean };
+  | { state: 'ready'; text: string };
+
+/** 다듬을 게 없거나(failed=false) 다듬지 못했을 때 입력 버튼 아래에 띄우는 안내 */
+type PolishNotice = { message: string; failed: boolean } | null;
 
 /**
  * 댓글 패널 (Figma 893:23192). 최신 댓글이 위. '수정 요청'으로 보내면 담당자에게 수정 요청 알림이 가요.
@@ -40,6 +41,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
   const [body, setBody] = useState('');
   const [revision, setRevision] = useState(false);
   const [polish, setPolish] = useState<Polish>({ state: 'idle' });
+  const [notice, setNotice] = useState<PolishNotice>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const abort = useRef<AbortController | null>(null);
@@ -51,6 +53,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
     abort.current?.abort();
     abort.current = null;
     setPolish({ state: 'idle' });
+    setNotice(null);
   };
 
   const send = async (text: string, polished: boolean) => {
@@ -76,6 +79,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
     const controller = new AbortController();
     abort.current = controller;
     setError('');
+    setNotice(null);
     setPolish({ state: 'loading', text: '', waiting: true });
     try {
       const text = (
@@ -88,14 +92,16 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
       ).trim();
       if (controller.signal.aborted) return;
       if (!text || text === original || isAiMetaReply(text)) {
-        // 다듬을 게 없거나 AI가 댓글 대신 되묻는 글을 쓰면 제안 없이 원문을 쓰게 해요
-        setPolish({ state: 'error', message: '고칠 부분이 없어요. 원문 그대로 보내도 돼요.', failed: false });
+        // 다듬을 게 없거나 AI가 댓글 대신 되묻는 글을 쓰면 제안 상자 없이 평소 입력으로 돌아가요
+        setPolish({ state: 'idle' });
+        setNotice({ message: 'AI가 다듬을 부분을 찾지 못했어요.', failed: false });
         return;
       }
       setPolish({ state: 'ready', text });
     } catch {
       if (controller.signal.aborted) return;
-      setPolish({ state: 'error', message: '말투를 다듬지 못했어요. 원문 그대로 보낼 수 있어요.', failed: true });
+      setPolish({ state: 'idle' });
+      setNotice({ message: '말투를 다듬지 못했어요. 잠시 후 다시 시도해 주세요.', failed: true });
     } finally {
       if (abort.current === controller) abort.current = null;
     }
@@ -137,7 +143,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
           value={body}
           onChange={(event) => {
             setBody(event.target.value);
-            if (polish.state !== 'idle') reset();
+            if (polish.state !== 'idle' || notice) reset();
           }}
           placeholder="댓글 남기기"
           aria-label="댓글"
@@ -156,7 +162,7 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
                 variant="neutral-weak"
                 className={styles.aiButton}
                 icon={<span className={styles.aiIcon} style={{ ['--ai-icon' as string]: `url("${aiIconUrl}")` }} aria-hidden />}
-                disabled={!body.trim() || sending}
+                disabled={!body.trim() || sending || (notice !== null && !notice.failed)}
                 onClick={startPolish}
                 aria-label="댓글 말투 AI로 다듬기"
               >
@@ -189,7 +195,6 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
                 readOnly={polish.state === 'loading' || sending}
               />
             )}
-            {polish.state === 'error' && <p className={polish.failed ? styles.formError : styles.caption}>{polish.message}</p>}
             <div className={styles.suggestionActions}>
               <Button
                 size="small"
@@ -202,17 +207,20 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
               >
                 원문 그대로 보내기
               </Button>
-              {polish.state !== 'error' && (
-                <Button
-                  size="small"
-                  disabled={polish.state !== 'ready' || !polish.text.trim() || sending}
-                  onClick={() => polish.state === 'ready' && send(polish.text.trim(), true)}
-                >
-                  이대로 보내기
-                </Button>
-              )}
+              <Button
+                size="small"
+                disabled={polish.state !== 'ready' || !polish.text.trim() || sending}
+                onClick={() => polish.state === 'ready' && send(polish.text.trim(), true)}
+              >
+                이대로 보내기
+              </Button>
             </div>
           </div>
+        )}
+        {notice && polish.state === 'idle' && (
+          <p className={notice.failed ? styles.formError : styles.caption} aria-live="polite">
+            {notice.message}
+          </p>
         )}
         {error && (
           <p className={styles.formError} role="alert">

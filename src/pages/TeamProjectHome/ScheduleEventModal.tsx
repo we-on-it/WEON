@@ -60,6 +60,9 @@ export function ScheduleEventModal({ mode, teams, initial, today, onClose, onSub
   const editing = mode === 'edit';
   const shownTeams = editing ? teams.filter((t) => t.id === teamId) : teams;
   const missing = { team: !teamId, title: !title.trim() };
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify([teamId, title, date, time, memo]);
+  const [initialSnapshot] = useState(snapshot);
   const timeOptions = time === ALL_DAY || TIMES.includes(time) ? TIMES : [...TIMES, time].sort();
 
   const submit = async () => {
@@ -82,7 +85,7 @@ export function ScheduleEventModal({ mode, teams, initial, today, onClose, onSub
       className={styles.popup}
       title={editing ? '일정 수정' : '일정 추가'}
       onClose={onClose}
-      closeOnDimClick={false}
+      closeOnDimClick={snapshot === initialSnapshot}
       dimClickMessage="작성 중인 일정이 있어요. 닫으려면 취소를 눌러 주세요."
     >
       <form

@@ -113,6 +113,9 @@ function SaveToLibraryForm({ onClose, onSave, defaultFileName, projects, default
   // 내 컴퓨터에는 '온라인 문서'로 저장할 수 없어요
   const effectiveFormat: SaveFormat = location === 'computer' && format === 'online' ? 'docx' : format;
   const nameMissing = fileName.trim() === '';
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify([location, fileName, project, format, notify]);
+  const [initialSnapshot] = useState(snapshot);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -132,7 +135,7 @@ function SaveToLibraryForm({ onClose, onSave, defaultFileName, projects, default
     : `${FORMAT_LABEL[effectiveFormat]} · 1페이지`;
 
   return (
-    <Popup open onClose={onClose} closeOnDimClick={false} className={styles.popup} aria-labelledby={`${formId}-title`}>
+    <Popup open onClose={onClose} closeOnDimClick={snapshot === initialSnapshot} className={styles.popup} aria-labelledby={`${formId}-title`}>
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
         <header className={styles.header}>
           <h2 id={`${formId}-title`}>자료실에 저장하기</h2>
@@ -222,6 +225,9 @@ function SaveAsTemplateForm({ onClose, onSave, defaultName, defaultDescription, 
   const [notify, setNotify] = useState(true);
   const [tried, setTried] = useState(false);
   const nameMissing = name.trim() === '';
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify([name, description, project, notify]);
+  const [initialSnapshot] = useState(snapshot);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -231,7 +237,7 @@ function SaveAsTemplateForm({ onClose, onSave, defaultName, defaultDescription, 
   };
 
   return (
-    <Popup open onClose={onClose} closeOnDimClick={false} className={styles.popup} aria-labelledby={`${formId}-title`}>
+    <Popup open onClose={onClose} closeOnDimClick={snapshot === initialSnapshot} className={styles.popup} aria-labelledby={`${formId}-title`}>
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
         <header className={styles.header}>
           <h2 id={`${formId}-title`}>양식으로 저장하기</h2>

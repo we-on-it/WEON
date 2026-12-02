@@ -49,20 +49,30 @@ const COURSE_MAX = 30;
 
 export type TeamInfoValues = { name: string; course: string };
 
+/** 탭에서 고친 게 있는지 팝업에 알려요. 탭이 사라지면 '없음'으로 돌려요 */
+function useDirty(dirty: boolean, onChange: (dirty: boolean) => void) {
+  useEffect(() => {
+    onChange(dirty);
+  }, [dirty, onChange]);
+  useEffect(() => () => onChange(false), [onChange]);
+}
+
 /* ── 팀 관리 ─────────────────────────────────────────────────────── */
 
-function TeamTab({ projectName, projectCourse = '', isLeader, onSave, onDelete }: {
+function TeamTab({ projectName, projectCourse = '', isLeader, onSave, onDelete, onDirtyChange }: {
   projectName: string;
   projectCourse?: string;
   isLeader: boolean;
   onSave?: (info: TeamInfoValues) => void;
   onDelete: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const initial = { name: projectName, course: projectCourse };
   const [draft, setDraft] = useState(initial);
   const next = { name: draft.name.trim(), course: draft.course.trim() };
   const error = !next.name ? '팀 이름을 입력해 주세요.' : undefined;
   const changed = next.name !== initial.name || next.course !== initial.course;
+  useDirty(draft.name !== initial.name || draft.course !== initial.course, onDirtyChange);
   const set = (key: keyof TeamInfoValues) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }));
   return (
     <form className={styles.pane} onSubmit={(e) => { e.preventDefault(); if (!error && changed) onSave?.(next); }}>
@@ -190,8 +200,9 @@ function MembersTab({ members, currentUserId, onShowTasks, onTransfer, onRemove,
 type RuleDraft = { key: string; text: string };
 const toDrafts = (rules: string[]): RuleDraft[] => rules.map((text) => ({ key: crypto.randomUUID(), text }));
 
-function RulesTab({ rules, onSave }: { rules: string[]; onSave?: (rules: string[]) => void }) {
+function RulesTab({ rules, onSave, onDirtyChange }: { rules: string[]; onSave?: (rules: string[]) => void; onDirtyChange: (dirty: boolean) => void }) {
   const [drafts, setDrafts] = useState(() => toDrafts(rules));
+  useDirty(drafts.map((d) => d.text).join('\n') !== rules.join('\n'), onDirtyChange);
   const cleaned = drafts.map((d) => d.text.trim()).filter(Boolean);
   const changed = cleaned.join('\n') !== rules.join('\n');
   const edit = (key: string, text: string) => setDrafts((list) => list.map((d) => (d.key === key ? { ...d, text } : d)));
@@ -330,12 +341,14 @@ export function ProjectSettingsPopup({
 }: ProjectSettingsPopupProps) {
   const [tab, setTab] = useState<ProjectSettingsTab>(initialTab);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  // 팀 관리 · 그라운드 룰 탭에서 고친 게 없으면 dim을 눌러도 바로 닫혀요
+  const [dirty, setDirty] = useState(false);
   useEffect(() => { if (open) setTab(initialTab); }, [open, initialTab]);
   const isLeader = members.find((m) => m.id === currentUserId)?.role === 'leader';
 
   return (
     <>
-      <Popup open={open && confirm === null} onClose={onClose} className={styles.popup} closeOnDimClick={false}
+      <Popup open={open && confirm === null} onClose={onClose} className={styles.popup} closeOnDimClick={!dirty}
         title={<span className={styles.title}>프로젝트 설정</span>}>
         <div className={styles.body}>
           <nav className={styles.nav} aria-label="프로젝트 설정 메뉴">
@@ -347,14 +360,14 @@ export function ProjectSettingsPopup({
           </nav>
           <div className={styles.slot}>
             {tab === 'team' && <TeamTab key={`${projectName}|${projectCourse ?? ''}`} projectName={projectName} projectCourse={projectCourse} isLeader={isLeader}
-              onSave={onSaveInfo ?? (onRename && ((info) => onRename(info.name)))} onDelete={() => setConfirm({ kind: 'delete' })} />}
+              onSave={onSaveInfo ?? (onRename && ((info) => onRename(info.name)))} onDelete={() => setConfirm({ kind: 'delete' })} onDirtyChange={setDirty} />}
             {tab === 'members' && <MembersTab members={members} currentUserId={currentUserId}
               // 팝업 닫기는 쓰는 쪽이 해요 (주소로 관리하면 화면 이동이 팝업을 닫아서, 뒤로 가기로 다시 열려요)
               onShowTasks={(id) => (onShowTasks ? onShowTasks(id) : onClose())}
               onTransfer={(member) => setConfirm({ kind: 'transfer', member })}
               onRemove={(member) => setConfirm({ kind: 'remove', member })}
               onLeave={() => setConfirm({ kind: 'leave' })} />}
-            {tab === 'rules' && <RulesTab key={rules.join('\n')} rules={rules} onSave={onSaveRules} />}
+            {tab === 'rules' && <RulesTab key={rules.join('\n')} rules={rules} onSave={onSaveRules} onDirtyChange={setDirty} />}
           </div>
         </div>
       </Popup>

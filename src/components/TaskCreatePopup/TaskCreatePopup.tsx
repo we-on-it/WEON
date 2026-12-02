@@ -263,11 +263,18 @@ export function TaskCreatePopup({ open, onClose, defaultTeamId, onCreated, task:
 
   const show = (error: boolean) => attempted && error;
 
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify([
+    title, teamId, assigneeId, milestoneId, dueDate, dueTime, core, description,
+    subtasks.map((s) => [s.title, s.detail]),
+  ]);
+  const [initialSnapshot] = useState(snapshot);
+
   return (
     <Popup
       open={open}
       onClose={onClose}
-      closeOnDimClick={false}
+      closeOnDimClick={snapshot === initialSnapshot}
       className={styles.popup}
       aria-label={editing ? '태스크 수정' : '새 태스크'}
       actions={

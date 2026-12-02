@@ -119,6 +119,9 @@ function TeamCreateFlow({
   }, []);
 
   const values = toValues(draft);
+  // 처음 연 상태에서 바꾼 게 없으면 dim을 눌러도 바로 닫혀요
+  const snapshot = JSON.stringify(draft);
+  const [initialSnapshot] = useState(snapshot);
 
   const changeStartDate = (startDate: Date) =>
     setDraft((d) => ({
@@ -172,7 +175,6 @@ function TeamCreateFlow({
         open
         onClose={close}
         title="새 팀 프로젝트"
-        closeOnDimClick={false}
         actions={
           <>
             <Button variant="neutral-weak" onClick={() => setStep('info')}>
@@ -194,7 +196,7 @@ function TeamCreateFlow({
       open
       onClose={close}
       title="새 팀 프로젝트"
-      closeOnDimClick={false}
+      closeOnDimClick={snapshot === initialSnapshot}
       actions={
         <>
           <Button variant="neutral-weak" onClick={close}>

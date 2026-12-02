@@ -8,6 +8,8 @@ import { MilestoneChip } from '../../../components/MilestoneChip/MilestoneChip';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../../components/StatusChip/StatusChip';
 import { StatusMenu } from '../../../components/StatusMenu/StatusMenu';
 import { SearchField } from '../../../components/SearchField/SearchField';
+import { ToastBar } from '../../../components/ToastBar/ToastBar';
+import { setTaskStatus } from '../../../mocks/taskDetailQueries';
 import { getMilestone, getMyMilestones, getMyTasks, getMyTeams } from '../../../mocks/queries';
 import type { ID, Milestone, Task, TaskStatus } from '../../../mocks/types';
 import {
@@ -62,6 +64,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
   const [status, setStatus] = useState<string>(ALL);
   const [milestoneId, setMilestoneId] = useState<string>(ALL);
   const [sort, setSort] = useState<SortKey>('due');
+  const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
   const [statusOverride, setStatusOverride] = useState<Record<ID, TaskStatus>>({});
 
   const teams = useMemo(() => getMyTeams(), []);
@@ -97,7 +100,17 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
 
   const actions: RowActions = {
     onTaskSelect,
-    onStatusChange: (id, s) => setStatusOverride((prev) => ({ ...prev, [id]: s })),
+    // 화면은 바로 바꾸고 DB에 저장해요. 저장에 실패하면 원래 상태로 돌려요 (팀 칸반 · 홈과 같은 데이터)
+    onStatusChange: (id, s) => {
+      if (s === 'done') return;
+      setStatusOverride((prev) => ({ ...prev, [id]: s }));
+      setTaskStatus(id, s)
+        .then(() => setStatusOverride(({ [id]: _, ...rest }) => rest))
+        .catch((error: Error) => {
+          setStatusOverride(({ [id]: _, ...rest }) => rest);
+          setToast({ message: error.message || '상태를 바꾸지 못했어요.', key: Date.now() });
+        });
+    },
     onRequestSubmit: (id) => onRequestSubmit?.(id),
   };
 
@@ -184,6 +197,7 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
       ) : (
         <TaskBoard rows={sortRows(rows, 'due')} actions={actions} />
       )}
+      <ToastBar key={toast?.key} open={toast !== null} message={toast?.message ?? ''} onClose={() => setToast(null)} />
     </section>
   );
 }

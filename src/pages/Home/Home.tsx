@@ -6,6 +6,7 @@ import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../../components/Dr
 import { FilterButton } from '../../components/FilterButton/FilterButton';
 import { Sidebar, type SidebarMenu } from '../../components/Sidebar/Sidebar';
 import type { TaskStatusValue } from '../../components/StatusMenu/StatusMenu';
+import { setTaskStatus } from '../../mocks/taskDetailQueries';
 import { ToastBar } from '../../components/ToastBar/ToastBar';
 import { NOW, getCurrentUser, getMyTeams } from '../../mocks/queries';
 import type { ID } from '../../mocks/types';
@@ -95,7 +96,7 @@ export function Home({
 
   const requests = useMemo(() => getRequests(), []);
 
-  // 나의 할 일: 상태 칩 메뉴로 바꾼 값을 화면 안에서 기억 (백엔드 연결 전)
+  // 나의 할 일: 상태 칩 메뉴로 바꾼 값 (저장 중 바로 보이게. 저장은 setTaskStatus)
   const [statusOverrides, setStatusOverrides] = useState<Record<ID, TaskStatusValue>>({});
   const todos = useMemo(
     () => getTodos(4).map((t) => ({ ...t, status: statusOverrides[t.id] ?? t.status })),
@@ -173,7 +174,14 @@ export function Home({
                         <TodoRow
                           task={t}
                           now={now}
-                          onStatusChange={(status) => setStatusOverrides((prev) => ({ ...prev, [t.id]: status }))}
+                          onStatusChange={(status) => {
+                            // 화면은 바로 바꾸고 DB에 저장해요. 실패하면 원래 상태로 (나의 태스크 · 팀 칸반과 같은 데이터)
+                            setStatusOverrides((prev) => ({ ...prev, [t.id]: status }));
+                            setTaskStatus(t.id, status).catch((error: Error) => {
+                              setStatusOverrides(({ [t.id]: _, ...rest }) => rest);
+                              showToast(error.message || '상태를 바꾸지 못했어요.');
+                            });
+                          }}
                           onRequestDone={() => showToast('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
                         />
                       </TodoRowItem>

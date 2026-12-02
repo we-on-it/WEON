@@ -33,7 +33,7 @@
  * 타이포는 모바일용 세트를 따로 두지 않고, 제목(Heading)만 한 단계씩 줄여요. 본문·캡션 크기는 그대로.
  * 화면마다 font-size를 고치지 않아도 토큰을 쓰는 곳은 모두 같이 줄어요 */
 :root {
-  --mobile-app-bar-height: 64px; /* 아래 앱 바 높이 (Sidebar). 본문·토스트가 이만큼 비켜요 */
+  --mobile-app-bar-height: 72px; /* 아래 앱 바가 차지하는 높이 (바 60 + 아래 여백 12, Sidebar). 본문·토스트가 이만큼 비켜요 */
 }
 @media (max-width: 767px) {
   :root {

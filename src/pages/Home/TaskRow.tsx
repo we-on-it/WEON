@@ -46,6 +46,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
     <div className={styles.row}>
       <DDay
         days={task.dueAt ? daysUntil(task.dueAt, now) : null}
+        done={done}
         className={[styles.text, styles.num, styles.dDay].join(' ')}
       />
       <span className={styles.team}>

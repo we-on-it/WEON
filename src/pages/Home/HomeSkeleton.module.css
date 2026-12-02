@@ -30,3 +30,24 @@
   gap: var(--gap-6);
   min-width: 0;
 }
+
+/* 캘린더 제목 줄: 제목 · (토글은 오른쪽 끝) */
+.calendarHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-10);
+  min-height: 36px;
+}
+
+/* 좁은 화면 (1024 미만): 실제 화면처럼 토글 없음 · 요일 칸은 세로 목록 */
+@media (max-width: 1023px) {
+  .toggle {
+    display: none;
+  }
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day {
+    height: 44px;
+  }
+}

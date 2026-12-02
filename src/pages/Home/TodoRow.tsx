@@ -41,7 +41,7 @@ export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowPro
   const isMobile = useIsMobile();
   return (
     <div className={styles.row}>
-      <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} className={[styles.dDay, styles.num].join(' ')} />
+      <DDay days={task.dueAt ? daysUntil(task.dueAt, now) : null} done={task.status === 'done'} className={[styles.dDay, styles.num].join(' ')} />
       <span className={styles.team}>
         <TeamBadge teamId={task.teamId} size={isMobile ? 'medium' : 'large'} />
       </span>

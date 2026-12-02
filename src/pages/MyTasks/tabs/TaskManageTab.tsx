@@ -320,6 +320,9 @@ function TaskTable({ rows, actions }: { rows: Row[]; actions: RowActions }) {
                 <>
                   <span>{formatMonthDay(row.dueAt)}</span>
                   <span className={styles.dueTime}>{formatTime(row.dueAt)}</span>
+                  {row.status === 'done' && row.submittedAt && (
+                    <span className={styles.doneAt}>완료 {formatMonthDay(row.submittedAt)} {formatTime(row.submittedAt)}</span>
+                  )}
                 </>
               ) : (
                 <span className={styles.dueTime}>마감 미정</span>
@@ -394,11 +397,9 @@ function TaskBoard({ rows, actions }: { rows: Row[]; actions: RowActions }) {
 function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
   const updated = formatUpdatedAgo(row.updatedAt);
   const done = row.status === 'done';
-  const dateLine = done && row.submittedAt
-    ? `제출 ${formatMonthDay(row.submittedAt)} ${formatTime(row.submittedAt)}`
-    : row.dueAt
-      ? `마감 ${formatMonthDay(row.dueAt)} ${formatTime(row.dueAt)}`
-      : '마감 미정';
+  const dueLine = row.dueAt ? `마감 ${formatMonthDay(row.dueAt)} ${formatTime(row.dueAt)}` : '마감 미정';
+  // 완료된 태스크는 D-day 대신 마감일과 실제 완료(제출) 시각을 함께 보여요
+  const doneLine = done && row.submittedAt ? `완료 ${formatMonthDay(row.submittedAt)} ${formatTime(row.submittedAt)}` : null;
 
   return (
     <article className={styles.card} data-clickable={!!actions.onTaskSelect || undefined}>
@@ -408,7 +409,10 @@ function KanbanCard({ row, actions }: { row: Row; actions: RowActions }) {
       </div>
       <Title row={row} actions={actions} className={styles.cardTitle} />
       {row.milestone && <MilestoneChip type={row.milestone.type} name={row.milestone.name} />}
-      <span className={styles.cardDate}>{dateLine}</span>
+      <span className={styles.cardDate}>
+        {dueLine}
+        {doneLine && <span>{doneLine}</span>}
+      </span>
       <div className={styles.progressRow}>
         <Progress row={row} label={`${row.percent}%`} />
       </div>

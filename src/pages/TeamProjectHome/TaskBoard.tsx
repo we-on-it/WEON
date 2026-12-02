@@ -11,6 +11,7 @@ import { getTaskDetail, type TaskDetailData } from '../../mocks/taskDetailQuerie
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES } from '../../components/StatusChip/StatusChip';
 import { TaskMoreMenu } from './MoreMenu';
+import { formatStamp } from '../TaskDetail/format';
 import { deadline, toBoardTask, type BoardTask, type Project } from './projectData';
 import styles from './TeamProjectHome.module.css';
 import { track } from '../../lib/analytics';
@@ -63,10 +64,11 @@ function TaskTable({ tasks, today, projects, homeList, allProjects, onEdit, onDe
       const due = deadline(task.dueAt, today);
       const [day, time] = due.date.split(' ');
       return <tr key={task.id} className={styles.taskRow}>
-        <td><DDay days={due.days} done={homeList && task.status === 'done'} /></td>
+        <td><DDay days={due.days} done={task.status === 'done'} /></td>
         <td><Badge size="large" style={{ background: 'var(--accent-background-' + project.color + ')',
           color: 'var(--accent-foreground-' + project.color + ')' }}>{project.name}</Badge></td>
-        <td>{day} <span className={styles.time}>{time}</span></td>
+        <td>{day} <span className={styles.time}>{time}</span>
+          {task.status === 'done' && task.submittedAt && <div className={styles.time}>완료 {formatStamp(task.submittedAt)}</div>}</td>
         {/* 제목 링크가 ::after로 줄 전체를 덮어서, 줄 아무 데나 눌러도 태스크 상세로 가요 */}
         <td><strong data-done={task.status === 'done'}><a className={styles.titleLink} href={taskHref(task.id)}>{task.title}</a></strong>
           <div className={styles.rowMeta}>
@@ -88,7 +90,7 @@ function TaskCard({ task, today, onEdit, onDelete }: { onDelete: () => void; tas
       <div className={styles.row}>
         <strong className={styles.inline}>
           {task.core && <Icon name="siren" size={16} className={styles.siren} title="핵심 태스크" />}
-          <DDay days={due.days} />
+          <DDay days={due.days} done={task.status === 'done'} />
         </strong>
         <TaskMoreMenu title={task.title} onEdit={onEdit} onDelete={onDelete} />
       </div>
@@ -97,7 +99,7 @@ function TaskCard({ task, today, onEdit, onDelete }: { onDelete: () => void; tas
         <h4 className="typo-title">
           <a className={styles.titleLink} href={taskHref(task.id)} draggable={false}>{task.title}</a>
         </h4>
-        <div className={styles.taskMeta}><span>마감 {due.date}</span><strong><TaskAssignee task={task} /></strong></div>
+        <div className={styles.taskMeta}><span>마감 {due.date}</span>{task.status === 'done' && task.submittedAt && <span>완료 {formatStamp(task.submittedAt)}</span>}<strong><TaskAssignee task={task} /></strong></div>
       </div>
       <TaskProgress task={task} />
       <footer className={styles.taskFooter}>

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from 'react';
 import logoMark from '../../assets/logo-mark.svg?raw';
 import { Button } from '../Button/Button';
@@ -233,6 +234,22 @@ export function Sidebar({
 
   const projectItems: SidebarProject[] = [{ id: ALL_PROJECTS_ID, name: '전체' }, ...projects];
 
+  /* 팀이 많아 목록이 넘치면 목록 안에서 스크롤돼요. 아래에 더 있으면 디바이더 위로 그라데이션을 깔아요 */
+  const projectsRef = useRef<HTMLUListElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const updateMoreBelow = () => {
+    const el = projectsRef.current;
+    if (el) setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
+  };
+  useEffect(() => {
+    const el = projectsRef.current;
+    if (!el) return;
+    updateMoreBelow();
+    const ro = new ResizeObserver(updateMoreBelow);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [projectItems.length, loading]);
+
   return (
     <nav aria-label="사이드바" className={[styles.sidebar, className].filter(Boolean).join(' ')} {...rest}>
       <div className={styles.logo} aria-label="WEON" role="img" dangerouslySetInnerHTML={{ __html: logoMark }} />
@@ -241,9 +258,15 @@ export function Sidebar({
         <ul className={styles.menu}>
           <li>{menuItem('home')}</li>
           <li>{menuItem('my-tasks')}</li>
-          <li>
+          <li className={styles.projectGroup}>
             {menuItem('team-project', onProjectCreate)}
-            <ul className={styles.projects} aria-label="팀 프로젝트">
+            <ul
+              ref={projectsRef}
+              className={styles.projects}
+              aria-label="팀 프로젝트"
+              data-more-below={moreBelow || undefined}
+              onScroll={updateMoreBelow}
+            >
               {loading
                 ? [120, 96, 140].map((w) => (
                     <li key={w} className={styles.skeletonItem}>

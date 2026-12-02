@@ -105,6 +105,11 @@
   line-height: var(--line-height-text);
 }
 
+/* 완료된 태스크: 마감일 옆에 D-day 대신 실제 완료(제출) 시각 */
+.doneAt {
+  color: var(--foreground-secondary);
+}
+
 .strong {
   font-weight: var(--font-weight-semibold);
 }

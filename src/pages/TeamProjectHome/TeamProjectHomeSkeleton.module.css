@@ -64,3 +64,25 @@
   border-radius: var(--round-16);
   background: var(--background-floated);
 }
+
+/* 좁은 화면 (1024 미만): 실제 화면(TeamProjectHome.module.css)과 같은 한 열 · 여백 16 */
+@media (max-width: 1023px) {
+  .tabs {
+    gap: var(--gap-16);
+    overflow: hidden;
+  }
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-16);
+  }
+  .card {
+    padding: var(--padding-16);
+  }
+  .milestone {
+    padding: var(--padding-16);
+    border-radius: var(--round-16);
+  }
+  .task {
+    padding: var(--padding-16);
+  }
+}

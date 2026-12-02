@@ -47,6 +47,52 @@
   list-style: none;
 }
 
+/* ── 팀이 많을 때: 팀 목록만 안에서 스크롤 ─────────────────
+ * 메뉴는 남는 높이를 채우고(기본 크기 0 → 내용 계산에서 팀 목록을 빼요),
+ * 팀 묶음은 내용만큼 자라되 자리가 모자라면 줄어들어 목록 안에서 스크롤돼요.
+ * 창이 아주 낮아도 팀 항목 2개(96)는 남기고, 그보다 낮으면 사이드바 영역(AppLayout)이 스크롤돼요 */
+.menu {
+  flex: 1 1 0;
+  min-height: min-content;
+}
+.menu > li {
+  flex-shrink: 0;
+}
+.menu > .projectGroup {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: calc(48px * 3); /* 팀 프로젝트 메뉴 48 + 팀 항목 2개 */
+  max-height: max-content;
+}
+.projects {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* 스크롤바 대신 아래 그라데이션으로 더 있음을 알려요 */
+}
+.projects::-webkit-scrollbar {
+  display: none;
+}
+/* 디바이더 바로 위: 아래에 팀이 더 있으면 카드 배경색으로 흐려져요 */
+.projectGroup::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px; /* 팀 항목 하나 높이 */
+  background: linear-gradient(to bottom, transparent, var(--background-floated));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.projectGroup:has(.projects[data-more-below])::after {
+  opacity: 1;
+}
+
 .divider {
   padding: var(--padding-16) 0;
 }

@@ -363,7 +363,7 @@ export async function deleteTask(taskId: ID): Promise<void> {
 export type TaskEditInput = {
   taskId: ID;
   milestoneId: ID;
-  assigneeId: ID;
+  assigneeId: ID | null;
   title: string;
   dueAt: string;
   core: boolean;

@@ -85,7 +85,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
           <Button variant="brand-solid" size="xsmall" icon="check" onClick={onConfirm}>
             확인하기
           </Button>
-        ) : nudged ? (
+        ) : !task.assignee ? null : nudged ? (
           <Button variant="neutral-weak" size="xsmall" icon="hand-point-left" disabled>
             찔렀어요!
           </Button>
@@ -94,7 +94,7 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
             variant="neutral-weak"
             size="xsmall"
             icon="hand-point-left"
-            aria-label={`${task.assignee?.name ?? '담당자'}님 찌르기`}
+            aria-label={`${task.assignee.name}님 찌르기`}
             onClick={onNudge}
           >
             찌르기

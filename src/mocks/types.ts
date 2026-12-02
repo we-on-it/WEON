@@ -84,7 +84,8 @@ export interface Task {
   siren: boolean;
   /** 프로젝트 핵심 태스크. 팀 공통이라 팀원 모두에게 똑같이 보여요 (없으면 false) */
   core?: boolean;
-  assigneeId: ID;
+  /** 담당자. 없으면 null (담당자 없이 만든 태스크) */
+  assigneeId: ID | null;
   /** 마감일 (필수) */
   dueAt: string;
   createdBy: ID;

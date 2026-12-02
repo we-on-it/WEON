@@ -14,3 +14,8 @@
   line-height: var(--line-height-text);
   white-space: nowrap;
 }
+
+/* 깃발 아이콘 14 (16 원본을 줄여 씀) · 글자와 같은 색 */
+.icon {
+  flex-shrink: 0;
+}

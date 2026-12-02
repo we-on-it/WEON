@@ -96,8 +96,9 @@
 }
 
 /* ── 모바일 (768 미만): 줄마다 구분선이 있는 두 줄
- * 1줄: 제목 (Body1 SemiBold)          | 상태 칩 (제목 줄 높이에 맞춰 위쪽 정렬)
- * 2줄: D-day · 팀 배지 · 날짜 · 시각 (Caption1, 회색 메타) */
+ * 1줄: 제목 (Body1 SemiBold)   | 상태 칩
+ * 2줄: D-day · 팀 배지
+ * 3줄: 마감일 (날짜 · 시각)  — 팀 할 일(TaskRow)과 같은 순서 */
 @media (max-width: 767px) {
   .list {
     display: flex;
@@ -113,27 +114,32 @@
   .item:last-child { padding-bottom: 0; border-bottom: 0; }
   .row {
     display: grid;
-    grid-template-columns: max-content max-content max-content max-content minmax(0, 1fr) max-content;
+    grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
     align-items: center;
     column-gap: var(--gap-6);
     row-gap: var(--gap-4);
   }
   .title {
     grid-row: 1;
-    grid-column: 1 / 6;
+    grid-column: 1 / 4;
     font-weight: var(--font-weight-semibold);
   }
-  .statusButton { grid-row: 1; grid-column: 6; }
+  .statusButton { grid-row: 1; grid-column: 4; }
   .dDay { grid-row: 2; grid-column: 1; }
   .team { grid-row: 2; grid-column: 2; }
-  .date { grid-row: 2; grid-column: 3; }
-  .time { grid-row: 2; grid-column: 4; }
-  .dDay,
-  .date,
-  .time {
-    font-size: var(--font-size-caption1);
-  }
-  .date {
+  .due {
+    grid-row: 3;
+    grid-column: 1 / -1;
     color: var(--foreground-secondary);
+    font-size: var(--font-size-caption1);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-text);
+    white-space: nowrap;
+  }
+  .due .time {
+    font-size: inherit;
+  }
+  .dDay {
+    font-size: var(--font-size-caption1);
   }
 }

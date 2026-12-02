@@ -45,14 +45,20 @@ export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowPro
       <span className={styles.team}>
         <TeamBadge teamId={task.teamId} size={isMobile ? 'medium' : 'large'} />
       </span>
-      {task.dueAt && (
-        <>
-          <time className={[styles.date, styles.num].join(' ')} dateTime={task.dueAt}>
-            {formatMonthDay(task.dueAt)}
+      {task.dueAt &&
+        (isMobile ? (
+          // 모바일: 날짜·시각을 한 칸에 (D-day 칸 폭을 따라 벌어지지 않게)
+          <time className={[styles.due, styles.num].join(' ')} dateTime={task.dueAt}>
+            {formatMonthDay(task.dueAt)} <span className={styles.time}>{formatTime(task.dueAt)}</span>
           </time>
-          <span className={[styles.time, styles.num].join(' ')}>{formatTime(task.dueAt)}</span>
-        </>
-      )}
+        ) : (
+          <>
+            <time className={[styles.date, styles.num].join(' ')} dateTime={task.dueAt}>
+              {formatMonthDay(task.dueAt)}
+            </time>
+            <span className={[styles.time, styles.num].join(' ')}>{formatTime(task.dueAt)}</span>
+          </>
+        ))}
       <span className={styles.title} title={task.title}>
         {task.title}
       </span>

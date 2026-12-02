@@ -503,6 +503,14 @@
   .spacer {
     display: none;
   }
+  /* 필터 줄(프로젝트 · 마일스톤 · 상태)은 오른쪽 정렬 */
+  .toolbar > :nth-child(2) {
+    margin-left: auto;
+  }
+  /* 정렬 · 목록/보드 줄: 정렬은 왼쪽, 보기 토글은 오른쪽 끝 */
+  .viewToggle {
+    margin-left: auto;
+  }
 
   .tableRow {
     display: grid;

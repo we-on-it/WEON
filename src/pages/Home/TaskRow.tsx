@@ -60,14 +60,20 @@ export function TaskRow({ task, now, nudged, onConfirm, onNudge }: TaskRowProps)
         )}
         <span className={styles.text}>{task.assignee?.name ?? '미정'}</span>
       </span>
-      {task.dueAt && (
-        <>
-          <time className={[styles.text, styles.num, styles.date].join(' ')} dateTime={task.dueAt}>
-            {formatMonthDay(task.dueAt)}
+      {task.dueAt &&
+        (isMobile ? (
+          // 모바일: 날짜·시각을 한 칸에 (D-day 칸 폭을 따라 벌어지지 않게)
+          <time className={[styles.text, styles.num, styles.due].join(' ')} dateTime={task.dueAt}>
+            {formatMonthDay(task.dueAt)} <span className={styles.time}>{formatTime(task.dueAt)}</span>
           </time>
-          <span className={[styles.text, styles.num, styles.time].join(' ')}>{formatTime(task.dueAt)}</span>
-        </>
-      )}
+        ) : (
+          <>
+            <time className={[styles.text, styles.num, styles.date].join(' ')} dateTime={task.dueAt}>
+              {formatMonthDay(task.dueAt)}
+            </time>
+            <span className={[styles.text, styles.num, styles.time].join(' ')}>{formatTime(task.dueAt)}</span>
+          </>
+        ))}
 
       <span className={styles.status}>
         <StatusChip status={task.status} />

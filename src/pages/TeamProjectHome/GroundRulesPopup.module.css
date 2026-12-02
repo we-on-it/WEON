@@ -1,8 +1,45 @@
 .popup { --popup-px: var(--padding-28); }
-.description {
+
+/* 안내 문구 + 오른쪽 끝 [수정하기] */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-12);
   margin: 0 0 var(--gap-24);
+}
+.description {
+  margin: 0;
   color: var(--foreground-secondary);
   font-size: var(--font-size-body1);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-text);
 }
+
+/* 룰 목록: 박스 없이 점 목록 (홈 카드와 같은 모양), 글자는 진하게 */
+.rules {
+  display: grid;
+  gap: var(--gap-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-8);
+  color: var(--foreground-primary);
+  font-size: var(--font-size-body1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-text);
+}
+.rules li::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--foreground-tertiary);
+  transform: translateY(-3px);
+}
+.empty { margin: 0; color: var(--foreground-tertiary); }

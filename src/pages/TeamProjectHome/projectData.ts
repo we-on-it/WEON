@@ -64,6 +64,9 @@ export type Project = {
   name: string;
   color: ProjectColor;
   description: string;
+  /** 수업/소속 · 설명 (팀 설정에서 고치는 원래 값). 없으면 description을 수업/소속으로 봐요 */
+  course?: string;
+  about?: string;
   /** 프로젝트 기간 (DB teams.start_date · end_date, 'YYYY-MM-DD'). 없으면 undefined */
   startDate?: string;
   endDate?: string;
@@ -141,7 +144,7 @@ export function getHomeProjects(): Project[] {
     const phases = milestones.filter(item => item.teamId === team.id);
     return {
       // 프로젝트 색은 DB의 팀 accent를 그대로 써요 (나의 태스크 사이드바와 같은 색)
-      id: team.id, myRole: team.myRole, name: team.name, description: team.description, color: team.accent,
+      id: team.id, myRole: team.myRole, name: team.name, description: team.description, course: team.course, about: team.about, color: team.accent,
       startDate: team.startDate, endDate: team.endDate,
       rules: [], templates: [],
       ...teamSettings[slug],

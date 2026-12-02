@@ -54,6 +54,10 @@ type Row = Record<string, any>;
 /** Supabase에서 받아온 데이터로 보고 있는지. 아니면(로컬 더미 · Storybook) DB에 쓰지 않는다 */
 let loadedFromSupabase = false;
 
+/** 팀 한 줄 소개: '수업/소속 · 설명' (빈 칸은 빼요) */
+export const teamIntro = (course?: string | null, about?: string | null): string =>
+  [course?.trim(), about?.trim()].filter(Boolean).join(' · ');
+
 /** Supabase 데이터로 보고 있으면 true. 이때만 화면의 저장이 DB에 들어가요 */
 export const isLoadedFromSupabase = () => loadedFromSupabase;
 
@@ -391,8 +395,9 @@ export async function loadFromSupabase(): Promise<boolean> {
     })));
     replace<Team>(teams, t.map((r) => ({
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요
-      // 한 줄 소개: 새 팀 모달의 수업/소속(course)이 있으면 그걸, 없으면 기존 데모 description
-      id: r.id, slug: r.slug ?? r.id, name: r.name, description: r.course || r.description, color: r.color, accent: r.accent,
+      // 한 줄 소개: 수업/소속(course) · 설명(description). 둘 중 있는 것만
+      id: r.id, slug: r.slug ?? r.id, name: r.name, description: teamIntro(r.course, r.description),
+      course: r.course ?? '', about: r.description ?? '', color: r.color, accent: r.accent,
       startDate: r.start_date ?? undefined, endDate: r.end_date ?? undefined,
       createdAt: kst(r.created_at),
     })));

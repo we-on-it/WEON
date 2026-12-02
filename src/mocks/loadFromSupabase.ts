@@ -54,6 +54,10 @@ type Row = Record<string, any>;
 /** Supabase에서 받아온 데이터로 보고 있는지. 아니면(로컬 더미 · Storybook) DB에 쓰지 않는다 */
 let loadedFromSupabase = false;
 
+/** 팀 한 줄 소개: '수업/소속 · 설명' (빈 칸은 빼요) */
+export const teamIntro = (course?: string | null, about?: string | null): string =>
+  [course?.trim(), about?.trim()].filter(Boolean).join(' · ');
+
 /** Supabase 데이터로 보고 있으면 true. 이때만 화면의 저장이 DB에 들어가요 */
 export const isLoadedFromSupabase = () => loadedFromSupabase;
 
@@ -193,10 +197,17 @@ export async function saveSubmission(input: {
   sources: { url: string; ok: boolean }[];
 }): Promise<SaveResult> {
   if (!loadedFromSupabase) return 'skipped';
-  const { error } = await supabase.rpc('submit_task_result', {
+  const base = {
     p_task_id: input.taskId, p_result_url: input.resultUrl, p_summary: input.summary, p_ai_use: input.aiUse,
-    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID, p_document_id: input.documentId,
-  });
+    p_ai_tools: input.aiTools, p_sources: input.sources, p_actor: CURRENT_USER_ID,
+  };
+  // 자료실 문서로 낼 때만 문서 칸을 보내요. 링크 제출은 문서 칸 없이 보내서,
+  // 문서 연결 SQL(migrations/20261201000015_submission_document)을 아직 실행하지 않은 DB에서도 돼요
+  const { error } = await supabase.rpc('submit_task_result', input.documentId ? { ...base, p_document_id: input.documentId } : base);
+  if (error?.code === 'PGRST202' && input.documentId) {
+    console.error('[WEON] 자료실 문서 제출 함수가 DB에 없어요 (submission_document SQL 미실행)', error);
+    throw new Error('자료실 문서 제출은 아직 준비 중이에요. 지금은 링크로 제출해 주세요.');
+  }
   if (error) fail('제출하지 못했어요.', error);
   return 'saved';
 }
@@ -391,8 +402,9 @@ export async function loadFromSupabase(): Promise<boolean> {
     })));
     replace<Team>(teams, t.map((r) => ({
       // slug 칸이 아직 없는 DB(migrations/20261129000006 적용 전)면 id를 주소에 써요
-      // 한 줄 소개: 새 팀 모달의 수업/소속(course)이 있으면 그걸, 없으면 기존 데모 description
-      id: r.id, slug: r.slug ?? r.id, name: r.name, description: r.course || r.description, color: r.color, accent: r.accent,
+      // 한 줄 소개: 수업/소속(course) · 설명(description). 둘 중 있는 것만
+      id: r.id, slug: r.slug ?? r.id, name: r.name, description: teamIntro(r.course, r.description),
+      course: r.course ?? '', about: r.description ?? '', color: r.color, accent: r.accent,
       startDate: r.start_date ?? undefined, endDate: r.end_date ?? undefined,
       createdAt: kst(r.created_at),
     })));

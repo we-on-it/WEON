@@ -173,12 +173,13 @@ const findUserByName = (name: string, teamId: ID | null): User | undefined =>
 
 /* ── 나의 할 일 ──────────────────────────────────────── */
 
-/** 이번 주 일요일 이후 마감인 내 태스크, 마감 빠른 순 */
-export function getTodos(limit = 4, now: string = MOCK_NOW): Task[] {
-  const today = kstDay(now);
-  const sunday = today - weekdayOf(today);
+/**
+ * 아직 끝나지 않은 내 태스크, 마감 빠른 순 (마감 지난 것 → 오늘 → 그 뒤).
+ * 나의 태스크 홈과 같은 기준이라 두 화면에 같은 태스크가 같은 순서로 나와요
+ */
+export function getTodos(limit = 4): Task[] {
   return getMyTasks()
-    .filter((t) => t.dueAt !== null && kstDay(t.dueAt) >= sunday)
+    .filter((t) => t.status !== 'done' && t.dueAt !== null)
     .slice(0, limit);
 }
 
@@ -194,14 +195,27 @@ export const getTeamFilters = (): { id: string; name: string }[] => [
 
 export type TeamTaskItem = Task & { assignee: User | undefined };
 
-/** 내 팀에서 다른 팀원이 맡은 태스크, 마감 빠른 순. 내 일은 찌를 수 없어서 빼요 */
+/**
+ * 내 팀에서 다른 팀원이 맡은 태스크. 내 일은 찌를 수 없어서 빼요.
+ * 팀마다 '안 끝난 것(마감 빠른 순) → 완료된 것' 순으로 줄을 세우고, 팀을 돌아가며 하나씩 골라요.
+ * 그래서 마감 지난 태스크가 많은 팀 하나가 칸을 다 차지하지 않고, 완료된 태스크('확인하기')는 남는 칸에만 나와요.
+ * 고른 뒤에는 안 끝난 것 → 완료된 것, 그 안에서 마감 빠른 순으로 보여줘요.
+ */
 export function getTeamTaskRows(teamId: string = ALL_TEAMS, limit = 5): TeamTaskItem[] {
   const me = getCurrentUser().id;
   const teams = teamId === ALL_TEAMS ? getMyTeams().map((t) => t.id) : [teamId];
-  return teams
-    .flatMap((id) => getTeamTasks(id))
-    .filter((t) => t.assigneeId !== me && t.dueAt !== null)
-    .sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!))
-    .slice(0, limit)
-    .map((t) => ({ ...t, assignee: getUser(t.assigneeId) }));
+  const order = (a: Task, b: Task) =>
+    Number(a.status === 'done') - Number(b.status === 'done') || Date.parse(a.dueAt!) - Date.parse(b.dueAt!);
+  const queues = teams.map((id) =>
+    getTeamTasks(id)
+      .filter((t) => t.assigneeId !== me && t.dueAt !== null)
+      .sort(order),
+  );
+  const picked: Task[] = [];
+  for (let round = 0; picked.length < limit && queues.some((q) => q.length > round); round++) {
+    for (const q of queues) {
+      if (picked.length < limit && q[round]) picked.push(q[round]);
+    }
+  }
+  return picked.sort(order).map((t) => ({ ...t, assignee: getUser(t.assigneeId) }));
 }

@@ -192,7 +192,7 @@ export function HomeTab({ overview, onTaskSelect, onRequestSelect }: HomeTabProp
       <dl className={styles.summary}>
         <Stat label="마감 지남" value={overdue.length} tone={overdue.length > 0 ? 'critical' : undefined} />
         <Stat label="오늘 마감" value={dueToday.length} />
-        <Stat label="이번 주 마감 (남은)" value={dueToday.length + dueLaterThisWeek.length} />
+        <Stat label="이번 주 마감 (오늘 포함)" value={dueToday.length + dueLaterThisWeek.length} />
         <Stat label="진행 중" value={inProgressCount} tone="brand" />
         <Stat label="안 읽은 요청" value={unreadRequests.length} />
       </dl>

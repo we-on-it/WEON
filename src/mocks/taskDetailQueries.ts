@@ -196,22 +196,31 @@ export async function setTaskCore(taskId: ID, core: boolean): Promise<void> {
   );
 }
 
-/** 세부 태스크 체크 · 체크 해제 */
+/** 세부 태스크 체크 · 체크 해제. 시작 전 태스크에서 하나를 체크하면 진행 중으로 바뀌어요 (진행 보고와 같은 규칙) */
 export async function setSubtaskDone(subtaskId: ID, done: boolean): Promise<void> {
   const subtask = subtasks.find((s) => s.id === subtaskId);
   if (!subtask || subtask.done === done) return;
   const task = findTask(subtask.taskId);
-  const before = { progress: task.progress, subtasks: task.subtasks };
+  const before = { progress: task.progress, subtasks: task.subtasks, status: task.status };
+  const start = done && task.status === 'todo';
   await optimistic(
     () => {
       subtask.done = done;
       refreshProgress(task);
+      if (start) {
+        task.status = 'in_progress';
+        logActivity(task, 'task_status_changed', `${STATUS_LABEL.todo} → ${STATUS_LABEL.in_progress}`);
+      }
       return () => {
         subtask.done = !done;
         Object.assign(task, before);
+        if (start) activities.pop();
       };
     },
-    () => saveSubtaskChanges({ updated: [subtask] }),
+    async () => {
+      await saveSubtaskChanges({ updated: [subtask] });
+      if (start) await saveTaskPatch(task.id, { status: 'in_progress', progress: task.progress });
+    },
   );
 }
 

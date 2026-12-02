@@ -98,8 +98,8 @@ export function Home({
   // 나의 할 일: 상태 칩 메뉴로 바꾼 값을 화면 안에서 기억 (백엔드 연결 전)
   const [statusOverrides, setStatusOverrides] = useState<Record<ID, TaskStatusValue>>({});
   const todos = useMemo(
-    () => getTodos(4, now).map((t) => ({ ...t, status: statusOverrides[t.id] ?? t.status })),
-    [statusOverrides, now],
+    () => getTodos(4).map((t) => ({ ...t, status: statusOverrides[t.id] ?? t.status })),
+    [statusOverrides],
   );
 
   const teamFilters = useMemo(() => getTeamFilters(), []);

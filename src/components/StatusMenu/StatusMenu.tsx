@@ -4,8 +4,10 @@ import { DropdownMenu, MenuRadioGroup, MenuRadioItem } from '../Dropdown/Dropdow
 import { Icon } from '../Icon/Icon';
 import { Popup } from '../Popup/Popup';
 import { STATUS_LABEL, StatusChip, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
+import { TaskSubmitPopup } from '../SubmitPopup/SubmitPopup';
 import styles from './StatusMenu.module.css';
 import { track } from '../../lib/analytics';
+import type { ID } from '../../mocks/types';
 
 // 상태 값·라벨은 StatusChip에 있어요. 기존 import 경로가 깨지지 않게 다시 내보내요
 export { STATUS_LABEL, TASK_STATUSES, type TaskStatusValue } from '../StatusChip/StatusChip';
@@ -15,8 +17,10 @@ export type StatusMenuProps = {
   value: TaskStatusValue;
   /** '시작 전' · '진행 중'을 골랐을 때 */
   onValueChange: (value: Exclude<TaskStatusValue, 'done'>) => void;
-  /** '완료'를 골랐을 때. 완료는 결과물을 제출해야 바뀌므로 값을 바꾸지 않고 제출 화면으로 보내 주세요 */
-  onRequestDone: () => void;
+  /** 상태를 바꿀 태스크. '완료'를 고르면 이 태스크의 결과물 제출 팝업이 열려요 */
+  taskId: ID;
+  /** 결과물을 제출해 '완료'가 됐을 때. 화면을 다시 읽을 때 써요 */
+  onSubmitted?: () => void;
   /**
    * 메뉴를 여는 요소. Figma 규칙: StatusChip(chevron 켬)을 넣어요.
    * ref를 받는 요소여야 해요 (button 등).
@@ -31,12 +35,14 @@ export type StatusMenuProps = {
 /**
  * Figma `StatusMenu` 컴포넌트 (node 877:23215). 칩을 누르면 열리는 완성형 메뉴.
  * 행 = 칩(라벨 숨김) · 완료 행 meta ‘결과물 제출로 이동’ · footer 안내. 문구·순서는 여기 고정입니다.
+ * '완료'를 고르면 값을 바로 바꾸지 않고 결과물 제출 팝업을 열어요 (어느 화면이든 같아요).
  * 완료인 태스크를 시작 전·진행 중으로 내리면 바로 바꾸지 않고 확인 팝업(완료를 취소할까요?)을 띄워요.
  */
 export function StatusMenu({
   value,
   onValueChange,
-  onRequestDone,
+  taskId,
+  onSubmitted,
   trigger,
   renderChip = (status) => <StatusChip status={status} />,
   open,
@@ -44,13 +50,14 @@ export function StatusMenu({
 }: StatusMenuProps) {
   /** 완료 → 시작 전·진행 중으로 내리려 할 때 확인을 기다리는 값 */
   const [pendingUndo, setPendingUndo] = useState<Exclude<TaskStatusValue, 'done'> | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (next: string) => {
     if (next === value) return;
     if (next === 'done') {
       // 완료는 결과물 제출로 가야 바뀌어요. 제출하러 가려는 시도를 세요
       track('task_done_request', { from: value });
-      onRequestDone();
+      setSubmitting(true);
       return;
     }
     const target = next as Exclude<TaskStatusValue, 'done'>;
@@ -114,6 +121,9 @@ export function StatusMenu({
       >
         다시 완료하려면 결과물을 새로 제출해야 해요.
       </Popup>
+      {submitting && (
+        <TaskSubmitPopup taskId={taskId} open onClose={() => setSubmitting(false)} onSubmitted={onSubmitted} />
+      )}
     </>
   );
 }

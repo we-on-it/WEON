@@ -1,22 +1,21 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Badge } from '../../components/Badge/Badge';
-import { Button } from '../../components/Button/Button';
-import { Chip } from '../../components/Chip/Chip';
-import { DDay } from '../../components/DDay/DDay';
-import { FieldFooter, FieldHeader } from '../../components/Field/Field';
-import { Icon } from '../../components/Icon/Icon';
-import { MilestoneChip } from '../../components/MilestoneChip/MilestoneChip';
-import { Popup } from '../../components/Popup/Popup';
-import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
-import { Select, SelectItem } from '../../components/Select/Select';
-import { TextAreaField } from '../../components/TextAreaField/TextAreaField';
-import { TextInput } from '../../components/TextInput/TextInput';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Badge } from '../Badge/Badge';
+import { Button } from '../Button/Button';
+import { Chip } from '../Chip/Chip';
+import { DDay } from '../DDay/DDay';
+import { FieldFooter, FieldHeader } from '../Field/Field';
+import { Icon } from '../Icon/Icon';
+import { MilestoneChip } from '../MilestoneChip/MilestoneChip';
+import { Popup } from '../Popup/Popup';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
+import { Select, SelectItem } from '../Select/Select';
+import { TextAreaField } from '../TextAreaField/TextAreaField';
+import { TextInput } from '../TextInput/TextInput';
 import { track } from '../../lib/analytics';
 import { checkLinks } from '../../lib/checkLinks';
-import { AI_USE_LABEL, isHttpUrl, type SubmissionInput } from '../../mocks/taskDetailQueries';
-import type { AiUseLevel, Milestone, Task, Team, TeamDocument } from '../../mocks/types';
-import { daysUntil } from '../MyTasks/myTasksOverview';
-import { formatDue } from './format';
+import { NOW } from '../../mocks/queries';
+import { AI_USE_LABEL, getTaskDetail, isHttpUrl, submitResult, type SubmissionInput } from '../../mocks/taskDetailQueries';
+import type { AiUseLevel, ID, Milestone, Task, Team, TeamDocument } from '../../mocks/types';
 import styles from './SubmitPopup.module.css';
 
 const SUMMARY_MAX = 300;
@@ -35,6 +34,19 @@ const RESULT_KINDS = [
   { value: 'link', label: '링크' },
   { value: 'document', label: '자료실 문서' },
 ] as const;
+
+const KST_MS = 9 * 3_600_000;
+const DAY_MS = 86_400_000;
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const kstDay = (iso: string) => Math.floor((Date.parse(iso) + KST_MS) / DAY_MS);
+/** 마감까지 남은 날 수 (KST 날짜 기준) */
+const daysUntil = (dueAt: string, now: string) => kstDay(dueAt) - kstDay(now);
+/** 마감일: '11/16 (월) 18:00' (새 태스크 팝업 마감일 칸과 같은 모양) */
+const formatDue = (iso: string) => {
+  const d = new Date(Date.parse(iso) + KST_MS);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAYS[d.getUTCDay()]}) ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+};
 
 const FORMAT_LABEL: Record<TeamDocument['format'], string> = { docx: 'Word', pdf: 'PDF', online: 'WEON 문서' };
 
@@ -395,6 +407,40 @@ function SourceStatus({ ok }: { ok: SourceDraft['ok'] }) {
     );
   if (ok === 'unknown') return <span className={styles.checking}>확인하지 못했어요</span>;
   return null;
+}
+
+export type TaskSubmitPopupProps = {
+  taskId: ID;
+  open: boolean;
+  onClose: () => void;
+  /** 제출이 끝났을 때 (태스크가 '완료'로 바뀐 뒤). 화면을 다시 읽을 때 써요 */
+  onSubmitted?: () => void;
+  now?: string;
+};
+
+/**
+ * 태스크 id만 받아 필요한 데이터를 읽고 제출까지 하는 결과물 제출 팝업.
+ * StatusMenu에서 '완료'를 고르면 어느 화면이든 이 팝업이 열려요.
+ */
+export function TaskSubmitPopup({ taskId, open, onClose, onSubmitted, now = NOW }: TaskSubmitPopupProps) {
+  const data = useMemo(() => (open ? getTaskDetail(taskId) : undefined), [taskId, open]);
+  if (!data) return null;
+  return (
+    <SubmitPopup
+      open={open}
+      onClose={onClose}
+      task={data.task}
+      team={data.team}
+      milestone={data.milestone}
+      documents={data.documents}
+      subtasks={data.task.subtasks ?? { done: 0, total: 0 }}
+      now={now}
+      onSubmit={async (input) => {
+        await submitResult(input);
+        onSubmitted?.();
+      }}
+    />
+  );
 }
 
 export default SubmitPopup;

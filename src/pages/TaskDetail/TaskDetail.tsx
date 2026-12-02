@@ -30,7 +30,7 @@ import { CommentPanel } from './CommentPanel';
 import { formatDue, formatStamp } from './format';
 import { AttachmentPanel, HistoryPanel, MilestonePanel } from './InfoPanels';
 import { ReportPanel } from './ReportPanel';
-import { SubmitPopup } from './SubmitPopup';
+import { SubmitPopup } from '../../components/SubmitPopup/SubmitPopup';
 import { SubtaskPanel } from './SubtaskPanel';
 import styles from './TaskDetail.module.css';
 
@@ -137,7 +137,11 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
               <StatusMenu
                 value={task.status}
                 onValueChange={(status) => run(() => setTaskStatus(task.id, status))}
-                onRequestDone={() => setSubmitting(true)}
+                taskId={task.id}
+                onSubmitted={() => {
+                  setToast('결과물을 제출했어요.');
+                  refresh();
+                }}
                 trigger={
                   <button type="button" className={styles.chipButton} aria-label={`상태 ${STATUS_LABEL[task.status]}`}>
                     <StatusChip status={task.status} chevron />

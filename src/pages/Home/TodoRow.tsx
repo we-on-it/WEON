@@ -27,8 +27,8 @@ export type TodoRowProps = {
   now: string;
   /** 상태 칩 메뉴에서 '시작 전'·'진행 중'을 골랐을 때 */
   onStatusChange: (status: Exclude<TaskStatusValue, 'done'>) => void;
-  /** 상태 칩 메뉴에서 '완료'를 골랐을 때 (완료는 결과물 제출로 바뀌어요) */
-  onRequestDone: () => void;
+  /** 상태 칩 메뉴의 '완료' → 결과물 제출 팝업에서 제출을 마쳤을 때 */
+  onSubmitted?: () => void;
 };
 
 /**
@@ -36,7 +36,7 @@ export type TodoRowProps = {
  * 상태 칩(chevron)을 누르면 StatusMenu가 열려 바로 바꿀 수 있어요.
  * TodoRowList 안(TodoRowItem)에 넣어야 줄마다 칸 위치가 같아요.
  */
-export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowProps) {
+export function TodoRow({ task, now, onStatusChange, onSubmitted }: TodoRowProps) {
   // 모바일은 메타 줄이 작은 글자라 배지도 한 단계 작게 (Body2 → Caption1)
   const isMobile = useIsMobile();
   return (
@@ -65,7 +65,8 @@ export function TodoRow({ task, now, onStatusChange, onRequestDone }: TodoRowPro
       <StatusMenu
         value={task.status}
         onValueChange={onStatusChange}
-        onRequestDone={onRequestDone}
+        taskId={task.id}
+        onSubmitted={onSubmitted}
         trigger={
           <button
             type="button"

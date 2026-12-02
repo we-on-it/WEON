@@ -34,8 +34,8 @@ html:has(.schedule) { overflow-y: scroll; }
 .handleStart { left: 0; }
 .handleEnd { right: 0; }
 
-/* 모바일 (768 미만): 왼쪽으로 당긴 여백을 풀어 화면 밖으로 밀리지 않게 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 왼쪽으로 당긴 여백을 풀어 화면 밖으로 밀리지 않게 */
+@media (max-width: 1023px) {
   .schedule { margin-left: 0; }
   .heading { flex-wrap: wrap; }
 }

@@ -17,6 +17,6 @@ Claude Code·Codex 등 모든 AI 에이전트가 지킨다. (Claude Code는 `CLA
   - push는 실행 전에 승인 창이 뜬다 (Claude는 `.claude/settings.json`, Codex는 `.codex/rules/`).
   - `gh`가 없거나 로그인되어 있지 않으면 push까지만 하고, GitHub에서 PR을 열 수 있는 링크를 알려준다.
 - merge는 하지 않는다. 사용자가 리뷰 후 직접 한다. (merge된 브랜치는 GitHub에서 자동 삭제됨)
-- 화면·컴포넌트를 만들 때는 README "화면 폭" 섹션을 따른다. 디자인 기준은 1502px, 최소 지원 폭은 1280px이다. 모바일(768px 미만)은 README에 정한 규칙(`@media (max-width: 767px)` 하나)으로만 맞추고, 그 밖의 브레이크포인트는 임의로 만들지 않는다.
+- 화면·컴포넌트를 만들 때는 README "화면 폭" 섹션을 따른다. 디자인 기준은 1502px, 최소 지원 폭은 1280px이다. 1280px 미만은 README에 정한 모바일 레이아웃 규칙(`@media (max-width: 1023px)`, 768~1023 가운데 정렬은 AppLayout · Sidebar에만)으로 맞추고, 그 밖의 브레이크포인트는 임의로 만들지 않는다. 어느 폭에서도 화면이 잘리면 안 된다.
 - 화면 배경은 README "화면 배경" 섹션대로 `global.css`의 전역 배경만 쓴다. 화면마다 배경을 따로 만들거나 덮어쓰지 않는다.
 - 새 화면(페이지)을 만들면 README "화면 추가 · 배포" 절차대로 진입점을 등록한다. 등록하지 않으면 weonit.kr에 올라가지 않는다.

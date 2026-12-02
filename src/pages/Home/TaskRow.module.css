@@ -78,12 +78,12 @@
   justify-content: flex-end;
 }
 
-/* ── 모바일 (768 미만): 줄마다 구분선이 있는 세 줄 (나의 할 일과 같은 틀)
+/* ── 좁은 화면 (1024 미만): 줄마다 구분선이 있는 세 줄 (나의 할 일과 같은 틀)
  * 1줄: 제목 (Body1 SemiBold)   | 상태 칩
  * 2줄: D-day · 팀 배지
  * 3줄: 마감일 (날짜 · 시각)
  * 4줄: 담당자                   | 버튼 (찌르기 · 확인하기) */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .list {
     display: flex;
     flex-direction: column;

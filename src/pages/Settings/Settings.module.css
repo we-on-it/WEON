@@ -394,11 +394,11 @@
   cursor: pointer;
 }
 
-/* ── 모바일 (768 미만)
+/* ── 좁은 화면 (1024 미만)
  * 카드 여백 20/16 · radius 16
  * 프로필: 사진 + 이름, '프로필 변경하기' 버튼은 아래 줄
  * 알림 표: 종류 이름 칸이 남는 폭을 쓰고 체크 칸은 좁게 */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .card {
     gap: var(--gap-24);
     padding: var(--padding-20) var(--padding-16);

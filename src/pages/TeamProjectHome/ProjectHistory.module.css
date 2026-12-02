@@ -22,8 +22,8 @@
 .icon[data-kind='역할 변경 수락'] { background: var(--fill-success-weak); color: var(--foreground-success); }
 .icon[data-kind='문서 등록'] { background: var(--fill-brand-weak); color: var(--foreground-brand); }
 
-/* 모바일 (768 미만): 열이 화면 폭을 넘지 않게, 필터는 줄바꿈, 검색창은 한 줄 전체 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 열이 화면 폭을 넘지 않게, 필터는 줄바꿈, 검색창은 한 줄 전체 */
+@media (max-width: 1023px) {
   .history { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
   .panel { padding: var(--padding-16); border-radius: var(--round-16); gap: var(--gap-16); }
   .tools { flex-wrap: wrap; gap: var(--gap-8); }

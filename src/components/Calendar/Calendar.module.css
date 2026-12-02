@@ -10,8 +10,8 @@
   background: var(--background-floated);
 }
 
-/* 모바일 (768 미만): 패널 여백 16 · radius 16 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 패널 여백 16 · radius 16 */
+@media (max-width: 1023px) {
   .panel {
     padding: var(--padding-16);
     border-radius: var(--round-16);

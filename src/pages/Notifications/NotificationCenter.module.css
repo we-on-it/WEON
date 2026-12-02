@@ -226,10 +226,10 @@
   line-height: var(--line-height-text);
 }
 
-/* ── 모바일 (768 미만)
+/* ── 좁은 화면 (1024 미만)
  * 툴바: 탭이 한 줄을 다 쓰고, 필터 두 개는 아래 줄
  * 목록 카드 여백·radius를 줄여요 */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .header {
     flex-wrap: wrap;
   }

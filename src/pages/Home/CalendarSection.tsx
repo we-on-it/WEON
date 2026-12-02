@@ -22,7 +22,7 @@ export type CalendarSectionProps = {
 /**
  * 홈 캘린더 섹션 (보기 전용, 일정 클릭 동작 없음).
  * 공통 Calendar 패널: 제목 "2026년 11월 2주차"(주간) · "2026년 11월"(월간) + ‹ › + 오늘 + 오른쪽 주간/월간 토글.
- * 모바일(768 미만)에서는 토글 없이 주간만 보여요 (월간 칸이 너무 좁아서)
+ * 좁은 화면(1024 미만)에서는 토글 없이 주간만 보여요 (월간 칸이 너무 좁아서)
  */
 export function CalendarSection({ now, initialView = 'week' }: CalendarSectionProps) {
   const [selectedView, setView] = useState<CalendarView>(initialView);

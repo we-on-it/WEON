@@ -29,13 +29,13 @@
   --letter-spacing-heading1: -0.015em; /* -0.42px @ 28px */
 }
 
-/* ── 모바일 (768 미만) ──
+/* ── 좁은 화면 (1024 미만) ──
  * 타이포는 모바일용 세트를 따로 두지 않고, 제목(Heading)만 한 단계씩 줄여요. 본문·캡션 크기는 그대로.
  * 화면마다 font-size를 고치지 않아도 토큰을 쓰는 곳은 모두 같이 줄어요 */
 :root {
   --mobile-app-bar-height: 72px; /* 아래 앱 바가 차지하는 높이 (바 60 + 아래 여백 12, Sidebar). 본문·토스트가 이만큼 비켜요 */
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   :root {
     --font-size-heading1: 1.5rem; /* 24px */
     --font-size-heading2: 1.375rem; /* 22px */

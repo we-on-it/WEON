@@ -123,6 +123,8 @@ export type SidebarProjectItemProps = ItemElementProps & {
   color?: SidebarProjectColor;
   /** Figma `selected`. 선택된 프로젝트는 화살표가 보이고 글자가 팀 색으로 진해져요 (aria-current="page") */
   selected?: boolean;
+  /** 접힌 레일(1024~1279)에서 보여줄 짧은 이름. 없으면 이름 첫 글자 */
+  initial?: string;
 };
 
 /**
@@ -134,6 +136,7 @@ export function SidebarProjectItem({
   label,
   color = 'black',
   selected = false,
+  initial,
   className,
   ...rest
 }: SidebarProjectItemProps) {
@@ -146,6 +149,12 @@ export function SidebarProjectItem({
         <Icon name="chevron-right" size={24} className={styles.chevron} />
       </span>
       <span className={styles.label}>{label}</span>
+      {/* 접힌 레일(1024~1279)에서만 보이는 첫 글자 */}
+      {(initial ?? (typeof label === 'string' ? label.charAt(0) : null)) && (
+        <span className={styles.projectInitial} aria-hidden>
+          {initial ?? (label as string).charAt(0)}
+        </span>
+      )}
     </ItemElement>
   );
 }
@@ -247,6 +256,7 @@ export function Sidebar({
                         label={p.name}
                         color={p.color}
                         selected={activeProjectId === p.id}
+                        initial={p.id === ALL_PROJECTS_ID ? 'All' : undefined}
                         onClick={() => onProjectSelect?.(p.id)}
                       />
                     </li>
@@ -292,7 +302,7 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* ── 모바일 (768 미만) 전용. 데스크톱에서는 CSS로 숨겨요 ──
+      {/* ── 좁은 화면 (1024 미만) 전용. 데스크톱에서는 CSS로 숨겨요 ──
        * 팀 프로젝트 화면: 위쪽에 팀 전환 탭 (전체 · 팀들 · +)
        * 모든 화면: 아래 앱 바 (메뉴 5개) */}
       {activeMenu === 'team-project' && (

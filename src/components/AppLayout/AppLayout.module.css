@@ -41,13 +41,13 @@
 }
 
 
-/* ── 모바일 (768 미만) ─────────────────────────────────────
+/* ── 좁은 화면 (1024 미만) ─────────────────────────────────────
  * 시안이 없어 데스크톱 시안을 바탕으로 정한 레이아웃이에요 (README 화면 폭).
  * - 최소 폭 1280을 풀고 본문이 화면 폭에 맞춰요 (좌우 16)
  * - 사이드바 자리(rail)는 위에 붙는 띠가 돼요. 팀 프로젝트 화면에서만 팀 전환 탭이 보이고,
  *   메뉴 5개는 화면 아래 앱 바(fixed)로 나가요 (Sidebar.module.css)
  * - 본문 아래는 앱 바 높이만큼 비워요 */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .layout {
     flex-direction: column;
     min-width: 0;
@@ -67,5 +67,22 @@
   }
   .content {
     padding: var(--padding-20) var(--padding-16) calc(var(--mobile-app-bar-height) + var(--padding-28) + env(safe-area-inset-bottom));
+  }
+}
+
+/* 768 ~ 1023 (태블릿 · 좁은 데스크톱 창): 모바일 레이아웃을 쓰되 너무 넓게 늘어나지 않게 본문을 가운데 720으로 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
+
+/* 1024 ~ 1279: 데스크톱 레이아웃 그대로, 최소 폭 1280을 풀고 사이드바는 접힌 레일(80, Sidebar)로 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layout {
+    min-width: 0;
+    /* ToastBar: 레일 영역(여백 20 + 80 + 20)을 뺀 본문 가운데 */
+    --toastbar-area-start: 120px;
   }
 }

@@ -55,8 +55,8 @@
   cursor: not-allowed;
 }
 
-/* 모바일 (768 미만): 탭이 화면보다 길면 가로로 밀어서 봐요 (스크롤바는 숨김) */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 탭이 화면보다 길면 가로로 밀어서 봐요 (스크롤바는 숨김) */
+@media (max-width: 1023px) {
   .list {
     gap: var(--gap-16);
     min-width: 0;

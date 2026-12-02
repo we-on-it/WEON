@@ -173,13 +173,13 @@ section:has(> .settingsGrid) + .milestone { margin-top: -16px; }
 .moreRules:hover { color: var(--foreground-primary); text-decoration: underline; }
 .moreRules:focus-visible { border-radius: var(--round-4); outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
-/* ── 모바일 (768 미만) ─────────────────────────────────
+/* ── 좁은 화면 (1024 미만) ─────────────────────────────────
  * 카드 여백 16 · radius 16, 2열·3열 배치는 위아래 한 열로
  * 마일스톤 막대는 가로로 밀어서 보고, 목록 표는 줄마다 세 줄 카드로
  *   1줄: D-day · 프로젝트 | 상태 · 더보기
  *   2줄: 제목 + meta
  *   3줄: 마감 | 진행률 */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   /* 탭 줄이 길어도 열이 화면 폭을 넘지 않게 */
   .main { grid-template-columns: minmax(0, 1fr); gap: var(--gap-24); }
   .tabScroll { min-width: 0; }

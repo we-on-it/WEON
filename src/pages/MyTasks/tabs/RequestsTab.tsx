@@ -64,6 +64,26 @@ function RequestAvatar({ n, unread }: { n: Notification; unread: boolean }) {
   );
 }
 
+/**
+ * 요청 문구. ‘태스크 이름’ 부분을 누르면 그 태스크 상세로 가요.
+ * 태스크가 없거나 문구에 ‘ ’가 없으면 그냥 글자로 보여줘요.
+ */
+function RequestMessage({ n, onTaskOpen }: { n: Notification; onTaskOpen: () => void }) {
+  const match = n.taskId ? /‘([^’]+)’/.exec(n.message) : null;
+  if (!match) return <>{n.message}</>;
+  const before = n.message.slice(0, match.index);
+  const after = n.message.slice(match.index + match[0].length);
+  return (
+    <>
+      {before}‘
+      <button type="button" className={styles.taskLink} onClick={onTaskOpen}>
+        {match[1]}
+      </button>
+      ’{after}
+    </>
+  );
+}
+
 export type RequestsTabProps = {
   /** 이 화면에서 읽음 처리한 알림 id. 처음 받아온 read 값과 합쳐서 봐요 */
   readIds: ReadonlySet<ID>;
@@ -134,7 +154,9 @@ export function RequestsTab({ readIds, onMarkRead, onTaskSelect, onRequestSubmit
                     </Badge>
                     <TeamBadge teamId={n.teamId} />
                   </div>
-                  <p className={styles.message}>{n.message}</p>
+                  <p className={styles.message}>
+                    <RequestMessage n={n} onTaskOpen={() => handleAction(n, 'view')} />
+                  </p>
                   {n.detail && <p className={styles.detail}>{n.detail}</p>}
                 </div>
                 <div className={styles.side}>

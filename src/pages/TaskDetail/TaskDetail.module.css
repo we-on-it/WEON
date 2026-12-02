@@ -836,10 +836,10 @@
   color: var(--foreground-primary);
 }
 
-/* ── 모바일 (768 미만)
+/* ── 좁은 화면 (1024 미만)
  * 제목 아래 줄로 버튼을 내리고, 메타 4칸은 2칸씩 두 줄
  * 본문 왼쪽·오른쪽 패널은 위아래로 (오른쪽 패널이 아래로 가요) */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   /* 제목이 한 줄을 다 쓰고, 제출 버튼은 그 아래 줄로 */
   .titleRow {
     flex-wrap: wrap;

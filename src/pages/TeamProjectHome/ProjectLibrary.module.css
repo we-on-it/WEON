@@ -43,8 +43,8 @@
 .more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
 .critical, .critical span { color: var(--foreground-critical); }
 
-/* 모바일 (768 미만): 카드는 한 열, 사용 중인 양식은 가로로 밀어서 보기, 파일은 두 열 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 카드는 한 열, 사용 중인 양식은 가로로 밀어서 보기, 파일은 두 열 */
+@media (max-width: 1023px) {
   .library { grid-template-columns: minmax(0, 1fr); gap: var(--gap-24); margin-left: 0; }
   .recommended { grid-template-columns: minmax(0, 1fr); gap: var(--gap-12); }
   .recommended, .active, .panel { margin-top: var(--gap-16); }

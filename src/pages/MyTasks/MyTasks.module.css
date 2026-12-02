@@ -45,8 +45,8 @@
   margin-left: auto;
 }
 
-/* 모바일 (768 미만): 탭이 길면 가로 스크롤, 오른쪽 버튼은 다음 줄로 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 탭이 길면 가로 스크롤, 오른쪽 버튼은 다음 줄로 */
+@media (max-width: 1023px) {
   .tabRow {
     flex-wrap: wrap;
     gap: var(--gap-8);

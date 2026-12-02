@@ -95,11 +95,11 @@
   outline-offset: 2px;
 }
 
-/* ── 모바일 (768 미만): 줄마다 구분선이 있는 두 줄
+/* ── 좁은 화면 (1024 미만): 줄마다 구분선이 있는 두 줄
  * 1줄: 제목 (Body1 SemiBold)   | 상태 칩
  * 2줄: D-day · 팀 배지
  * 3줄: 마감일 (날짜 · 시각)  — 팀 할 일(TaskRow)과 같은 순서 */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .list {
     display: flex;
     flex-direction: column;

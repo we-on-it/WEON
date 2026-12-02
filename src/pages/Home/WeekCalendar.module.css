@@ -71,8 +71,8 @@
   white-space: nowrap;
 }
 
-/* 모바일 (768 미만): 요일 7칸을 세로 목록으로. 왼쪽 날짜 · 오른쪽 일정 */
-@media (max-width: 767px) {
+/* 좁은 화면 (1024 미만): 요일 7칸을 세로 목록으로. 왼쪽 날짜 · 오른쪽 일정 */
+@media (max-width: 1023px) {
   .days {
     grid-template-columns: minmax(0, 1fr);
   }

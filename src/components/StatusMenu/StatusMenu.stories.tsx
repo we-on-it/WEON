@@ -9,7 +9,7 @@ const meta = {
   args: {
     value: 'todo',
     onValueChange: () => {},
-    onRequestDone: () => {},
+    taskId: 'k14',
     trigger: <button />,
   },
   parameters: { controls: { disable: true } },
@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * 트리거·행의 칩은 임시입니다. StatusChip이 생기면
  * `trigger={<StatusChip status={value} chevron />}` · `renderChip={(s) => <StatusChip status={s} />}`로 연결하세요.
- * ‘완료’를 고르면 값이 바뀌지 않고 onRequestDone이 불려요.
+ * ‘완료’를 고르면 값이 바뀌지 않고 그 태스크(taskId)의 결과물 제출 팝업이 열려요.
  */
 export const Playground: Story = {
   render: () => {
@@ -42,7 +42,8 @@ export const Playground: Story = {
             setValue(v);
             setLog('');
           }}
-          onRequestDone={() => setLog('→ 결과물 제출 화면으로 이동')}
+          taskId="k14"
+          onSubmitted={() => setLog('→ 결과물을 제출했어요')}
           trigger={<FilterButton>{STATUS_LABEL[value]}</FilterButton>}
         />
         {log && <span style={{ color: 'var(--foreground-tertiary)', fontSize: 13 }}>{log}</span>}

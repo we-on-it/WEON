@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { AppLayout } from '../../components/AppLayout/AppLayout';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Button } from '../../components/Button/Button';
@@ -98,14 +98,16 @@ export function Home({
 
   // 나의 할 일: 상태 칩 메뉴로 바꾼 값 (저장 중 바로 보이게. 저장은 setTaskStatus)
   const [statusOverrides, setStatusOverrides] = useState<Record<ID, TaskStatusValue>>({});
+  // 결과물을 제출하면 가짜 DB가 바뀌어요. 할 일 · 팀 할 일 표를 다시 읽어요
+  const [version, refresh] = useReducer((v: number) => v + 1, 0);
   const todos = useMemo(
     () => getTodos(4).map((t) => ({ ...t, status: statusOverrides[t.id] ?? t.status })),
-    [statusOverrides],
+    [statusOverrides, version],
   );
 
   const teamFilters = useMemo(() => getTeamFilters(), []);
   const [teamFilter, setTeamFilter] = useState(ALL_TEAMS);
-  const taskRows = useMemo(() => getTeamTaskRows(teamFilter), [teamFilter]);
+  const taskRows = useMemo(() => getTeamTaskRows(teamFilter), [teamFilter, version]);
 
   const { isNudged, nudge } = useNudges();
 
@@ -182,7 +184,11 @@ export function Home({
                               showToast(error.message || '상태를 바꾸지 못했어요.');
                             });
                           }}
-                          onRequestDone={() => showToast('완료는 결과물을 제출하면 바뀌어요. 제출 화면은 준비 중이에요')}
+                          onSubmitted={() => {
+                            setStatusOverrides(({ [t.id]: _, ...rest }) => rest);
+                            refresh();
+                            showToast('결과물을 제출했어요.');
+                          }}
                         />
                       </TodoRowItem>
                     ))}

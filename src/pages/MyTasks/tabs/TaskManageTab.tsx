@@ -112,6 +112,11 @@ export function TaskManageTab({ defaultView = 'list', onTaskSelect, onRequestSub
         });
     },
     onRequestSubmit: (id) => onRequestSubmit?.(id),
+    // 제출하면 가짜 DB가 '완료'로 바뀌어요. 줄을 다시 읽도록 상태를 맞춰요
+    onSubmitted: (id) => {
+      setStatusOverride((prev) => ({ ...prev, [id]: 'done' }));
+      setToast({ message: '결과물을 제출했어요.', key: Date.now() });
+    },
   };
 
   const projectLabel =
@@ -227,6 +232,8 @@ type RowActions = {
   onTaskSelect?: (taskId: ID) => void;
   onStatusChange: (taskId: ID, status: TaskStatus) => void;
   onRequestSubmit: (taskId: ID) => void;
+  /** 상태 메뉴의 '완료' → 제출 팝업에서 제출을 마쳤을 때 */
+  onSubmitted: (taskId: ID) => void;
 };
 
 /** 제목. 누를 수 있으면 버튼이고, ::after가 줄·카드 전체를 덮어 어디를 눌러도 열려요 */
@@ -244,7 +251,8 @@ function StatusTrigger({ row, actions }: { row: Row; actions: RowActions }) {
     <StatusMenu
       value={row.status}
       onValueChange={(s) => actions.onStatusChange(row.id, s)}
-      onRequestDone={() => actions.onRequestSubmit(row.id)}
+      taskId={row.id}
+      onSubmitted={() => actions.onSubmitted(row.id)}
       trigger={
         <button type="button" className={styles.chipButton} aria-label={`상태 ${STATUS_LABEL[row.status]}`}>
           <StatusChip status={row.status} chevron />

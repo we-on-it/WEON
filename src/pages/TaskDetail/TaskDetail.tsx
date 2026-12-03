@@ -14,6 +14,7 @@ import { track } from '../../lib/analytics';
 import { getCurrentUser, NOW } from '../../mocks/queries';
 import {
   addComment,
+  deleteComment,
   addSubtask,
   addSubtasks,
   deleteTask,
@@ -266,6 +267,11 @@ export function TaskDetail({ taskId, now = NOW, openSubmit = false, onDeleted, o
             now={now}
             onSend={async (body, kind) => {
               await addComment(task.id, body, kind);
+              refresh();
+            }}
+            onDelete={async (commentId) => {
+              await deleteComment(commentId);
+              setToast('댓글을 삭제했어요.');
               refresh();
             }}
           />

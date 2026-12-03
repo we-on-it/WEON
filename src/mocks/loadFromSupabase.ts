@@ -164,6 +164,15 @@ export async function saveComment(comment: TaskComment): Promise<SaveResult> {
   return 'saved';
 }
 
+/** 내가 쓴 댓글 지우기 (delete_comment_as_author). 댓글 수는 DB 트리거가 줄여요 */
+export async function removeComment(id: string): Promise<SaveResult> {
+  if (!loadedFromSupabase) return 'skipped';
+  const { data, error } = await supabase.rpc('delete_comment_as_author', { p_comment: id, p_profile: CURRENT_USER_ID });
+  if (error) fail('댓글을 삭제하지 못했어요.', error);
+  if (!data) throw new Error('내가 쓴 댓글만 삭제할 수 있어요.');
+  return 'saved';
+}
+
 /** 진행 상황 보고 (submit_task_report). 보고 직후 진행률을 돌려줘요 */
 export async function saveReport(input: {
   taskId: string;

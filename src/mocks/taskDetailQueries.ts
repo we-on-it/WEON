@@ -15,6 +15,7 @@ import {
 } from './db';
 import {
   isLoadedFromSupabase,
+  removeComment,
   saveComment,
   saveReport,
   saveSubmission,
@@ -266,6 +267,18 @@ export async function addComment(taskId: ID, body: string, kind: CommentKind): P
   task.commentCount = (task.commentCount ?? 0) + 1;
   task.updatedAt = comment.createdAt;
   return comment;
+}
+
+/** 내가 쓴 댓글 지우기 */
+export async function deleteComment(commentId: ID): Promise<void> {
+  const index = taskComments.findIndex((c) => c.id === commentId);
+  if (index < 0) return;
+  const comment = taskComments[index];
+  if (comment.authorId !== CURRENT_USER_ID) throw new Error('내가 쓴 댓글만 삭제할 수 있어요.');
+  await removeComment(commentId);
+  taskComments.splice(taskComments.indexOf(comment), 1);
+  const task = findTask(comment.taskId);
+  task.commentCount = Math.max((task.commentCount ?? 1) - 1, 0);
 }
 
 export type ReportInput = {

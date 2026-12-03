@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
+import { Icon } from '../../components/Icon/Icon';
+import { Popup } from '../../components/Popup/Popup';
 import { Skeleton, SkeletonGroup } from '../../components/Skeleton/Skeleton';
 import { TextArea } from '../../components/TextArea/TextArea';
 import { track } from '../../lib/analytics';
 import { isAiMetaReply, streamAiTask } from '../../lib/aiTask';
+import { CURRENT_USER_ID } from '../../mocks/db';
 import { getUser } from '../../mocks/queries';
 import type { CommentKind, TaskComment } from '../../mocks/types';
 import aiIconUrl from '../../assets/icons/16/ai.svg?url';
@@ -21,6 +24,8 @@ export type CommentPanelProps = {
   now: string;
   /** 댓글 달기. 실패하면 Error를 던져 주세요 (쓴 글을 남겨 둬요) */
   onSend: (body: string, kind: CommentKind) => Promise<void>;
+  /** 내가 쓴 댓글 지우기. 실패하면 Error를 던져 주세요 */
+  onDelete: (commentId: string) => Promise<void>;
 };
 
 /** 다듬기 상태. waiting은 첫 글자가 오기 전 (그동안 스켈레톤) */
@@ -37,13 +42,16 @@ type PolishNotice = { message: string; failed: boolean } | null;
  * '보내기'는 쓴 글을 바로 보내요. 'AI로 다듬기'를 누르면 AI(ai-task의 comment)가 말투를 다듬은 글을 보여 주고,
  * 그 글로 보낼지 원문 그대로 보낼지 골라요.
  */
-export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelProps) {
+export function CommentPanel({ comments, taskTitle, now, onSend, onDelete }: CommentPanelProps) {
   const [body, setBody] = useState('');
   const [revision, setRevision] = useState(false);
   const [polish, setPolish] = useState<Polish>({ state: 'idle' });
   const [notice, setNotice] = useState<PolishNotice>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  /** 삭제를 확인하는 댓글 */
+  const [deleting, setDeleting] = useState<TaskComment | null>(null);
+  const [removing, setRemoving] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   // 패널이 사라지면 다듬던 것을 멈춰요
@@ -131,6 +139,11 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
                 <Badge type="critical-weak" size="small">
                   수정 요청
                 </Badge>
+              )}
+              {c.authorId === CURRENT_USER_ID && (
+                <button type="button" className={styles.commentDelete} onClick={() => setDeleting(c)} aria-label="댓글 삭제">
+                  <Icon name="trash" size={16} />
+                </button>
               )}
             </div>
             <p className={styles.commentBody}>{c.body}</p>
@@ -228,6 +241,42 @@ export function CommentPanel({ comments, taskTitle, now, onSend }: CommentPanelP
           </p>
         )}
       </div>
+
+      <Popup
+        open={deleting !== null}
+        size="small"
+        title="댓글 삭제"
+        onClose={() => !removing && setDeleting(null)}
+        actions={
+          <>
+            <Button variant="neutral-weak" disabled={removing} onClick={() => setDeleting(null)}>
+              취소
+            </Button>
+            <Button
+              variant="critical-solid"
+              disabled={removing}
+              onClick={async () => {
+                if (!deleting) return;
+                setRemoving(true);
+                setError('');
+                try {
+                  await onDelete(deleting.id);
+                  track('task_comment_delete', { revision: deleting.kind === 'revision_request' });
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : '댓글을 삭제하지 못했어요. 다시 시도해 주세요.');
+                } finally {
+                  setRemoving(false);
+                  setDeleting(null);
+                }
+              }}
+            >
+              삭제하기
+            </Button>
+          </>
+        }
+      >
+        댓글을 삭제할까요? 삭제한 댓글은 되돌릴 수 없어요.
+      </Popup>
     </section>
   );
 }
